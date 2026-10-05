@@ -554,14 +554,10 @@ export class WineCellarCard extends LitElement {
         }
       }
 
-      /* Touch: a bottle's size is its cabinet's width divided by its column
-         count, so fewer, wider cabinets per row is what makes the cells big
-         enough to tap. Declared after the width queries above so it wins. */
+      /* Touch: finger-sized header and list controls. Rack sizing is left
+         to the width queries above — forcing wider cabinets here made every
+         bottle far too large on a tablet. */
       @media (pointer: coarse) {
-        .cabinets-row {
-          grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
-          gap: 16px;
-        }
         .stat-action {
           display: inline-flex;
           align-items: center;
