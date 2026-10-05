@@ -30,9 +30,6 @@ export class CabinetGrid extends LitElement {
   // circle with no letter (green/blue/purple) — a settings-level choice,
   // not per-bottle.
   @property({ type: String }) dispositionDisplay: "letter" | "dot" | "off" = "letter";
-  // Set when the card shows this rack on its own tab. The D/H/P badge then
-  // shrinks into the top-left corner so the label photo stays visible.
-  @property({ type: Boolean, reflect: true }) single = false;
 
   @state() private _dragOverCell: string | null = null;
   @state() private _quickEdit = false;
@@ -336,7 +333,8 @@ export class CabinetGrid extends LitElement {
 
       .depth-dots {
         position: absolute;
-        bottom: 16%;
+        /* Clear of the Drink/Hold/Past pill along the bottom edge. */
+        bottom: 26%;
         left: 50%;
         transform: translateX(-50%);
         display: flex;
@@ -459,6 +457,8 @@ export class CabinetGrid extends LitElement {
         position: relative;
         width: 28px;
         height: 28px;
+        /* Sizes its Drink/Hold/Past pill (cqi) like a rack cell's. */
+        container-type: inline-size;
         border-radius: 4px;
         display: flex;
         align-items: center;
@@ -492,12 +492,12 @@ export class CabinetGrid extends LitElement {
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
       }
 
-      /* Single-rack view: a short text pill ("Drink"/"Hold"/"Past") along
-         the bottom edge instead of covering the middle of the label. Same
-         colors as the badge; only the shape and position change. */
-      :host([single]) .cell .disposition,
-      :host([single]) .zone-bottle .disposition,
-      :host([single]) .zone-shelf-dot .disposition {
+      /* A short text pill ("Drink"/"Hold"/"Past") along the bottom edge
+         instead of a letter covering the middle of the label. Same colors
+         as the badge; only the shape and position change. */
+      .cell .disposition,
+      .zone-bottle .disposition,
+      .zone-shelf-dot .disposition {
         top: auto;
         bottom: 4%;
         left: 50%;
@@ -515,9 +515,32 @@ export class CabinetGrid extends LitElement {
         text-overflow: ellipsis;
       }
 
-      /* Lift the depth dots clear of the pill. */
-      :host([single]) .depth-dots {
-        bottom: 26%;
+      .disposition .disp-letter {
+        display: none;
+      }
+
+      /* Too small for a word: back to the round letter badge. */
+      @container (max-width: 25px) {
+        .disposition .disp-word {
+          display: none;
+        }
+        .disposition .disp-letter {
+          display: inline;
+        }
+        .cell .disposition,
+        .zone-bottle .disposition,
+        .zone-shelf-dot .disposition {
+          bottom: auto;
+          top: 50%;
+          transform: translate(-50%, -50%);
+          width: 68%;
+          height: 68%;
+          max-width: none;
+          padding: 0;
+          border-radius: 50%;
+          font-size: 9px;
+          font-weight: 700;
+        }
       }
 
       .zone-bottle:hover {
@@ -1088,17 +1111,16 @@ export class CabinetGrid extends LitElement {
     return currentYear >= peakStart && currentYear <= drinkEnd;
   }
 
-  // The classic D/H/P letter badge (a "Drink"/"Hold"/"Past" pill in the
-  // single-rack view) — only in "letter" mode. In "dot" mode
+  // The "Drink"/"Hold"/"Past" pill — only in "letter" mode. In "dot" mode
   // there's no badge at all; _dispositionRingStyle below draws the status
   // as a thicker colored ring around the bottle instead, so the photo
   // stays uncovered.
   private _dispositionBadge(dispClass: string, disp: string, wine?: Wine, className = "disposition") {
     if (!dispClass || this.dispositionDisplay !== "letter") return nothing;
     const peakClass = dispClass === "drink" && this._isInOrAfterPeakWindow(wine) ? "peak" : "";
-    // Single-rack view has room for a word instead of the bare letter.
-    const text = this.single ? this._t(`ui.disposition.${dispClass}`) : disp;
-    return html`<span class="${className} ${dispClass} ${peakClass}">${text}</span>`;
+    // Both are rendered; a container query picks the letter when the bottle
+    // is too small for the word (a dense rack in the all-racks view).
+    return html`<span class="${className} ${dispClass} ${peakClass}"><span class="disp-word">${this._t(`ui.disposition.${dispClass}`)}</span><span class="disp-letter">${disp}</span></span>`;
   }
 
   // "dot" mode's ring: a thicker border colored by disposition (green/blue/
