@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { sharedStyles } from "./styles";
+import { sharedStyles, touchStyles } from "./styles";
 import { Wine, Cabinet, CellarStats, WINE_TYPE_COLORS, WineType, StorageRow, StorageRowType, BOX_SIZES, getRackSlots, getWineLocation, isStaggered, rowSlotCount, getShelfSlotGroups, ShelfSlotGroup, getSteppedSlotGroups, SteppedSlotGroup } from "./models";
 import { t } from "./i18n";
 import { matchesQuery } from "./utils/search";
@@ -273,12 +273,6 @@ export class WineCellarCard extends LitElement {
         display: flex;
         flex-direction: column;
         gap: 0;
-      }
-
-      .title-credit {
-        font-size: 0.45em;
-        font-weight: 400;
-        color: var(--wc-text-secondary);
       }
 
       .header-actions {
@@ -558,7 +552,35 @@ export class WineCellarCard extends LitElement {
           gap: 16px;
         }
       }
+
+      /* Touch: a bottle's size is its cabinet's width divided by its column
+         count, so fewer, wider cabinets per row is what makes the cells big
+         enough to tap. Declared after the width queries above so it wins. */
+      @media (pointer: coarse) {
+        .cabinets-row {
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+          gap: 16px;
+        }
+        .stat-action {
+          display: inline-flex;
+          align-items: center;
+          min-height: 44px;
+          padding: 0 12px;
+          margin: 0;
+        }
+        .stats-bar {
+          align-items: center;
+        }
+        .header-actions {
+          gap: 8px;
+        }
+        .wine-list-item,
+        .removal-entry {
+          min-height: 52px;
+        }
+      }
     `,
+    touchStyles,
   ];
 
   setConfig(config: WineCellarCardConfig) {
@@ -2642,30 +2664,9 @@ export class WineCellarCard extends LitElement {
             <span class="title-icon">🍷</span>
             <div class="title-text">
               <div>${title}</div>
-              <div class="title-credit">${this._t("ui.card.titleCredit")}</div>
             </div>
           </div>
           <div class="header-actions">
-            ${this._hasGemini ? html`
-              <button
-                class="btn btn-primary"
-                style="font-size: 0.8em; padding: 5px 10px; background: #1565c0;"
-                @click=${this._batchAnalyzeWines}
-                title="${this._t("ui.card.fullAiAnalysisTitle")}"
-                ?disabled=${this._analyzing || this._batchVivino}
-              >
-                ${this._analyzing ? this._t("ui.card.aiScanning") : this._t("ui.card.aiBatchScanBtn")}
-              </button>
-            ` : nothing}
-            <button
-              class="btn btn-primary"
-              style="font-size: 0.8em; padding: 5px 10px; background: #8e24aa;"
-              @click=${this._batchRefreshVivino}
-              title="${this._t("ui.card.refreshVivinoTitle")}"
-              ?disabled=${this._batchVivino || this._analyzing}
-            >
-              ${this._batchVivino ? this._t("ui.card.vivinoScanning") : this._t("ui.card.vivinoBatchScanBtn")}
-            </button>
             ${this._hasVivinoAccount ? html`
               <button
                 class="btn btn-primary"
@@ -2677,16 +2678,6 @@ export class WineCellarCard extends LitElement {
                 ${this._vivinoSyncing
                   ? (this._vivinoSyncMode ? this._t("ui.card.vivinoSyncing") : this._t("ui.card.vivinoImporting"))
                   : (this._vivinoSyncMode ? this._t("ui.card.vivinoSyncBtn") : this._t("ui.card.vivinoImportBtn"))}
-              </button>
-            ` : nothing}
-            ${this._hasGemini ? html`
-              <button
-                class="btn btn-primary"
-                style="font-size: 0.8em; padding: 5px 10px; background: #00695c;"
-                @click=${() => (this._showWineList = true)}
-                title="${this._t("ui.card.scanListTitle")}"
-              >
-                ${this._t("ui.card.scanListBtn")}
               </button>
             ` : nothing}
             <button
@@ -2940,6 +2931,7 @@ export class WineCellarCard extends LitElement {
                       .map(
                         (cab) => html`
                           <cabinet-grid
+                            single
                             .hass=${this.hass}
                             .cabinet=${cab}
                             .wines=${this._getCabinetWines(cab.id)}
@@ -3141,6 +3133,7 @@ export class WineCellarCard extends LitElement {
                             <div class="wine-list-meta">
                               ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}
                               ${wine.rating ? ` · ★${wine.rating}` : ""}
+                              ${wine.price ? html` · ${this._metadataCurrency} ${wine.price}` : nothing}
                               ${wine.disposition
                                 ? html` · <span style="color: ${
                                     wine.disposition === "D" ? "#2e7d32" :
@@ -3224,6 +3217,136 @@ export class WineCellarCard extends LitElement {
             </div>
           </div>
         ` : nothing}
+
+        <!-- Wine Detail Dialog -->
+        <wine-detail-dialog
+          .wine=${this._selectedWine}
+          .wines=${this._wines}
+          .hass=${this.hass}
+          .cabinets=${this._cabinets}
+          .open=${this._showDetail}
+          .hasGemini=${this._hasGemini}
+          .aiFallbackAlways=${this._aiFallbackAlways}
+          .showVivinoAwards=${this._showVivinoAwards}
+          .enableWhisky=${this._enableWhisky}
+          .enableCider=${this._enableCider}
+          .currency=${this._metadataCurrency}
+          .mode=${this._detailMode}
+          .chamberingRoomSensor=${this._chamberingRoomSensor}
+          .chamberingTimeConstantMinutes=${this._chamberingTimeConstantMinutes}
+          .chamberingEquilibrationHours=${this._chamberingEquilibrationHours}
+          @close=${() => (this._showDetail = false)}
+          @remove-wine=${this._onRemoveWine}
+          @remove-buy-list-item=${(e: CustomEvent) => {
+            this._removeBuyListItem(e.detail.item_id);
+          }}
+          @wine-updated=${() => this._loadData()}
+          @buy-list-updated=${() => this._loadData()}
+          @copy-wine=${(e: CustomEvent) => this._copyWine(e.detail.wine)}
+          @locate-wine=${(e: CustomEvent) => this._locateWine(e.detail.wine)}
+          @set-ai-fallback-always=${(e: CustomEvent) => this._setAiFallbackAlways(e.detail.value)}
+          @move-wine=${(e: CustomEvent) => {
+            this._showDetail = false;
+            // Close any open side panel and show every rack, so any rack/zone in the cellar is reachable as a target.
+            this._zonePanelOpen = false;
+            this._rackPanelOpen = false;
+            this._shelfPanelOpen = false;
+            this._depthPanelOpen = false;
+            this._activeTab = "all";
+            this._movingWine = e.detail.wine;
+            this._showToast(this._t("toast.tapToMove", { name: e.detail.wine.name }));
+          }}
+        ></wine-detail-dialog>
+
+        <!-- Add Wine Dialog -->
+        <add-wine-dialog
+          .open=${this._showAddDialog}
+          .hass=${this.hass}
+          .cabinets=${this._cabinets}
+          .wines=${this._wines}
+          .preselectedCabinet=${this._addPreselect.cabinet}
+          .preselectedRow=${this._addPreselect.row}
+          .preselectedCol=${this._addPreselect.col}
+          .preselectedZone=${this._addPreselect.zone}
+          .preselectedDepth=${this._addPreselect.depth || 0}
+          .buyListMode=${this._addToBuyListMode}
+          .enableWhisky=${this._enableWhisky}
+          .enableCider=${this._enableCider}
+          .defaultWineType=${this._defaultWineType}
+          @close=${() => { this._showAddDialog = false; this._addToBuyListMode = false; }}
+          @scan-list=${() => (this._showWineList = true)}
+          @wine-added=${this._onWineAdded}
+          @buy-list-updated=${() => this._loadData()}
+        ></add-wine-dialog>
+
+        <!-- Wine List Scanner Dialog -->
+        <wine-list-dialog
+          .open=${this._showWineList}
+          .hass=${this.hass}
+          .hasGemini=${this._hasGemini}
+          .cellarWines=${this._wines}
+          @close=${() => (this._showWineList = false)}
+          @wine-added=${this._onWineAdded}
+          @buy-list-updated=${() => this._loadData()}
+        ></wine-list-dialog>
+
+        <!-- Arrangement report -->
+        <arrangement-dialog
+          .open=${this._showArrangement}
+          .hass=${this.hass}
+          .wines=${this._wines}
+          .cabinets=${this._cabinets}
+          .dismissed=${this._dismissedArrangements}
+          @close=${() => (this._showArrangement = false)}
+          @moves-applied=${() => this._loadData()}
+          @dismiss-finding=${(e: CustomEvent) => this._dismissArrangement(e.detail.id)}
+        ></arrangement-dialog>
+
+        <!-- Inventory Dialog -->
+        <inventory-dialog
+          .open=${this._showInventory}
+          .hass=${this.hass}
+          .wines=${this._wines}
+          .cabinets=${this._cabinets}
+          .hasGemini=${this._hasGemini}
+          .showVivinoAwards=${this._showVivinoAwards}
+          .enableWhisky=${this._enableWhisky}
+          .enableCider=${this._enableCider}
+          .currency=${this._metadataCurrency}
+          .metadataLanguage=${this._metadataLanguage}
+          .chamberingRoomSensor=${this._chamberingRoomSensor}
+          .chamberingTimeConstantMinutes=${this._chamberingTimeConstantMinutes}
+          .chamberingEquilibrationHours=${this._chamberingEquilibrationHours}
+          .aiFallbackAlways=${this._aiFallbackAlways}
+          @set-ai-fallback-always=${(e: CustomEvent) => this._setAiFallbackAlways(e.detail.value)}
+          .analyzing=${this._analyzing}
+          .batchVivino=${this._batchVivino}
+          @close=${() => (this._showInventory = false)}
+          @wine-updated=${() => this._loadData()}
+          @locate-wine=${(e: CustomEvent) => {
+            this._showInventory = false;
+            this._locateWine(e.detail.wine);
+          }}
+          @copy-wine=${(e: CustomEvent) => {
+            this._showInventory = false;
+            this._copyWine(e.detail.wine);
+          }}
+          @move-wine=${(e: CustomEvent) => {
+            this._showInventory = false;
+            this._zonePanelOpen = false;
+            this._rackPanelOpen = false;
+            this._shelfPanelOpen = false;
+            this._depthPanelOpen = false;
+            this._activeTab = "all";
+            this._movingWine = e.detail.wine;
+            this._showToast(this._t("toast.tapToMove", { name: e.detail.wine.name }));
+          }}
+          @remove-wine=${this._onRemoveWine}
+          @batch-ai-scan=${this._batchAnalyzeWines}
+          @batch-vivino-scan=${this._batchRefreshVivino}
+        ></inventory-dialog>
+
+        <!-- Batch scan confirms: after the inventory dialog, which launches them, so they stack above it -->
         ${this._showBatchVivinoConfirm ? html`
           <div class="dialog-overlay" @click=${() => (this._showBatchVivinoConfirm = false)}>
             <div class="dialog" style="max-width:340px;padding:24px;text-align:center" @click=${(e: Event) => e.stopPropagation()}>
@@ -3284,129 +3407,6 @@ export class WineCellarCard extends LitElement {
             </div>
           </div>
         ` : nothing}
-
-        <!-- Wine Detail Dialog -->
-        <wine-detail-dialog
-          .wine=${this._selectedWine}
-          .wines=${this._wines}
-          .hass=${this.hass}
-          .cabinets=${this._cabinets}
-          .open=${this._showDetail}
-          .hasGemini=${this._hasGemini}
-          .aiFallbackAlways=${this._aiFallbackAlways}
-          .showVivinoAwards=${this._showVivinoAwards}
-          .enableWhisky=${this._enableWhisky}
-          .enableCider=${this._enableCider}
-          .currency=${this._metadataCurrency}
-          .mode=${this._detailMode}
-          .chamberingRoomSensor=${this._chamberingRoomSensor}
-          .chamberingTimeConstantMinutes=${this._chamberingTimeConstantMinutes}
-          .chamberingEquilibrationHours=${this._chamberingEquilibrationHours}
-          @close=${() => (this._showDetail = false)}
-          @remove-wine=${this._onRemoveWine}
-          @remove-buy-list-item=${(e: CustomEvent) => {
-            this._removeBuyListItem(e.detail.item_id);
-          }}
-          @wine-updated=${() => this._loadData()}
-          @buy-list-updated=${() => this._loadData()}
-          @copy-wine=${(e: CustomEvent) => this._copyWine(e.detail.wine)}
-          @locate-wine=${(e: CustomEvent) => this._locateWine(e.detail.wine)}
-          @set-ai-fallback-always=${(e: CustomEvent) => this._setAiFallbackAlways(e.detail.value)}
-          @move-wine=${(e: CustomEvent) => {
-            this._showDetail = false;
-            // Close any open side panel and show every rack, so any rack/zone in the cellar is reachable as a target.
-            this._zonePanelOpen = false;
-            this._rackPanelOpen = false;
-            this._shelfPanelOpen = false;
-            this._depthPanelOpen = false;
-            this._activeTab = "all";
-            this._movingWine = e.detail.wine;
-            this._showToast(this._t("toast.tapToMove", { name: e.detail.wine.name }));
-          }}
-        ></wine-detail-dialog>
-
-        <!-- Add Wine Dialog -->
-        <add-wine-dialog
-          .open=${this._showAddDialog}
-          .hass=${this.hass}
-          .cabinets=${this._cabinets}
-          .wines=${this._wines}
-          .preselectedCabinet=${this._addPreselect.cabinet}
-          .preselectedRow=${this._addPreselect.row}
-          .preselectedCol=${this._addPreselect.col}
-          .preselectedZone=${this._addPreselect.zone}
-          .preselectedDepth=${this._addPreselect.depth || 0}
-          .buyListMode=${this._addToBuyListMode}
-          .enableWhisky=${this._enableWhisky}
-          .enableCider=${this._enableCider}
-          .defaultWineType=${this._defaultWineType}
-          @close=${() => { this._showAddDialog = false; this._addToBuyListMode = false; }}
-          @wine-added=${this._onWineAdded}
-          @buy-list-updated=${() => this._loadData()}
-        ></add-wine-dialog>
-
-        <!-- Wine List Scanner Dialog -->
-        <wine-list-dialog
-          .open=${this._showWineList}
-          .hass=${this.hass}
-          .hasGemini=${this._hasGemini}
-          .cellarWines=${this._wines}
-          @close=${() => (this._showWineList = false)}
-          @wine-added=${this._onWineAdded}
-          @buy-list-updated=${() => this._loadData()}
-        ></wine-list-dialog>
-
-        <!-- Arrangement report -->
-        <arrangement-dialog
-          .open=${this._showArrangement}
-          .hass=${this.hass}
-          .wines=${this._wines}
-          .cabinets=${this._cabinets}
-          .dismissed=${this._dismissedArrangements}
-          @close=${() => (this._showArrangement = false)}
-          @moves-applied=${() => this._loadData()}
-          @dismiss-finding=${(e: CustomEvent) => this._dismissArrangement(e.detail.id)}
-        ></arrangement-dialog>
-
-        <!-- Inventory Dialog -->
-        <inventory-dialog
-          .open=${this._showInventory}
-          .hass=${this.hass}
-          .wines=${this._wines}
-          .cabinets=${this._cabinets}
-          .hasGemini=${this._hasGemini}
-          .showVivinoAwards=${this._showVivinoAwards}
-          .enableWhisky=${this._enableWhisky}
-          .enableCider=${this._enableCider}
-          .currency=${this._metadataCurrency}
-          .metadataLanguage=${this._metadataLanguage}
-          .chamberingRoomSensor=${this._chamberingRoomSensor}
-          .chamberingTimeConstantMinutes=${this._chamberingTimeConstantMinutes}
-          .chamberingEquilibrationHours=${this._chamberingEquilibrationHours}
-          .aiFallbackAlways=${this._aiFallbackAlways}
-          @set-ai-fallback-always=${(e: CustomEvent) => this._setAiFallbackAlways(e.detail.value)}
-          @close=${() => (this._showInventory = false)}
-          @wine-updated=${() => this._loadData()}
-          @locate-wine=${(e: CustomEvent) => {
-            this._showInventory = false;
-            this._locateWine(e.detail.wine);
-          }}
-          @copy-wine=${(e: CustomEvent) => {
-            this._showInventory = false;
-            this._copyWine(e.detail.wine);
-          }}
-          @move-wine=${(e: CustomEvent) => {
-            this._showInventory = false;
-            this._zonePanelOpen = false;
-            this._rackPanelOpen = false;
-            this._shelfPanelOpen = false;
-            this._depthPanelOpen = false;
-            this._activeTab = "all";
-            this._movingWine = e.detail.wine;
-            this._showToast(this._t("toast.tapToMove", { name: e.detail.wine.name }));
-          }}
-          @remove-wine=${this._onRemoveWine}
-        ></inventory-dialog>
 
         <!-- Rack Settings Dialog -->
         <rack-settings-dialog
