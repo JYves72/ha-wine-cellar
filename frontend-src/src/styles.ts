@@ -252,6 +252,10 @@ export const sharedStyles = css`
 
   /* Phone: full-screen dialogs, compact forms */
   @media (max-width: 599px) {
+    /* The sheet stops below the iPhone's Dynamic Island / notch / status
+       bar: Home Assistant draws edge to edge (viewport-fit=cover), so a
+       sheet allowed the full 100vh slid under it. The overlay keeps that
+       strip clear and the sheet fills at most what's left. */
     .dialog {
       width: 100%;
       max-width: 100%;
@@ -292,6 +296,8 @@ export const sharedStyles = css`
     .depth-panel {
       width: 100% !important;
       border-radius: 0 !important;
+      /* Full-screen here, so it too must clear the Dynamic Island. */
+      padding-top: env(safe-area-inset-top, 0px);
     }
   }
 
