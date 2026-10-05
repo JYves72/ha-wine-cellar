@@ -3,7 +3,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import { Cabinet, Wine, StorageRow, WINE_TYPE_COLORS, WineType, getShelfSlotGroups, ShelfSlotGroup, getSteppedSlotGroups, SteppedSlotGroup, rowSlotCount } from "../models";
 import { sharedStyles } from "../styles";
 import { t } from "../i18n";
-import { MANUAL_SENSOR, readCabinetHumidity, readCabinetTemp } from "../utils/chambering";
+import { MANUAL_SENSOR, cabinetTempUnit, readCabinetHumidity, readCabinetTemp } from "../utils/chambering";
 
 @customElement("cabinet-grid")
 export class CabinetGrid extends LitElement {
@@ -894,6 +894,11 @@ export class CabinetGrid extends LitElement {
     );
   }
 
+  // The sensor's own unit (°F in a US home), not an assumed °C.
+  private _tempUnit(): string {
+    return cabinetTempUnit(this.hass, this.cabinet);
+  }
+
   // Live temperature/humidity of the zone, shown in its title banner.
   private _renderSensorBadge() {
     const temp = readCabinetTemp(this.hass, this.cabinet);
@@ -919,7 +924,7 @@ export class CabinetGrid extends LitElement {
         title=${manualTitle}
         @click=${stamps.length ? this._openQuickEdit : nothing}
       >
-        ${temp !== null ? html`🌡️ ${temp}°C` : nothing}${temp !== null && humidity !== null ? " · " : nothing}${humidity !== null ? html`💧 ${humidity}%` : nothing}${stamps.length ? " ✍️" : nothing}
+        ${temp !== null ? html`🌡️ ${temp}${this._tempUnit()}` : nothing}${temp !== null && humidity !== null ? " · " : nothing}${humidity !== null ? html`💧 ${humidity}%` : nothing}${stamps.length ? " ✍️" : nothing}
       </span>
     `;
   }
@@ -973,7 +978,7 @@ export class CabinetGrid extends LitElement {
                   step="0.5"
                   .value=${this._quickTemp}
                   @input=${(e: Event) => (this._quickTemp = (e.target as HTMLInputElement).value)}
-                />°C</label>`
+                />${this._tempUnit()}</label>`
             : nothing}
           ${humManual
             ? html`<label>💧

@@ -93,7 +93,13 @@ def _wine_storage_temp(hass: HomeAssistant, wine: dict[str, Any]) -> float | Non
         return None
     source = cabinet.get("temp_sensor_entity_id") or ""
     if source == "manual":
+        # Typed in Home Assistant's unit system, like the card shows it.
         raw = cabinet.get("temp_manual_value")
+        if raw is not None and hass.config.units.temperature_unit == "°F":
+            try:
+                raw = (float(raw) - 32) * 5 / 9
+            except (TypeError, ValueError):
+                return None
     elif source:
         state = hass.states.get(source)
         if state is None:

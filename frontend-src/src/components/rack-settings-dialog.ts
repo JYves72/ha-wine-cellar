@@ -3,7 +3,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import { Cabinet, Wine, StorageRow, getStorageRowTypeLabels, BOX_SIZES, getSteppedLevels, rowSlotCount, isStaggered } from "../models";
 import { sharedStyles, touchStyles } from "../styles";
 import { t } from "../i18n";
-import { MANUAL_SENSOR } from "../utils/chambering";
+import { MANUAL_SENSOR, usesFahrenheit } from "../utils/chambering";
 
 type Mode = "list" | "add" | "edit" | "delete-confirm";
 type RackStyle = "grid" | "shelf" | "bulk" | "box" | "stepped";
@@ -663,7 +663,7 @@ export class RackSettingsDialog extends LitElement {
                       ...this._editCabinet,
                       temp_manual_value: toNumber((e.target as HTMLInputElement).value),
                     })}
-                />°C`
+                />${usesFahrenheit(this.hass) ? "°F" : "°C"}`
             : nothing}
         </div>
         <div class="sensor-picker-wrap">
