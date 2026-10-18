@@ -934,6 +934,15 @@ export class CabinetGrid extends LitElement {
     );
   }
 
+  // A sensor reading to one decimal, written the way the viewer's language
+  // writes decimals (12,5 in French). Display only.
+  private _oneDecimal(value: number): string {
+    return value.toLocaleString(this.hass?.language || undefined, {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
+  }
+
   // The sensor's own unit (°F in a US home), not an assumed °C.
   private _tempUnit(): string {
     return cabinetTempUnit(this.hass, this.cabinet);
@@ -964,7 +973,7 @@ export class CabinetGrid extends LitElement {
         title=${manualTitle}
         @click=${stamps.length ? this._openQuickEdit : nothing}
       >
-        ${temp !== null ? html`🌡️ ${temp}${this._tempUnit()}` : nothing}${temp !== null && humidity !== null ? " · " : nothing}${humidity !== null ? html`💧 ${humidity}%` : nothing}${stamps.length ? " ✍️" : nothing}
+        ${temp !== null ? html`🌡️ ${this._oneDecimal(temp)}${this._tempUnit()}` : nothing}${temp !== null && humidity !== null ? " · " : nothing}${humidity !== null ? html`💧 ${this._oneDecimal(humidity)}%` : nothing}${stamps.length ? " ✍️" : nothing}
       </span>
     `;
   }
