@@ -2889,7 +2889,7 @@ export class WineCellarCard extends LitElement {
     return html`
       <ha-card
         class=${this._copiedWine || this._movingWine || this._movingBuyListItem ? "mode-armed" : ""}
-        style=${this._cardBackground ? "--wc-rack-interior: linear-gradient(180deg, rgba(26, 26, 58, 0.35) 0%, rgba(13, 13, 43, 0.35) 100%)" : ""}
+        style=${this._cardBackground ? "--wc-rack-interior: linear-gradient(180deg, rgba(26, 26, 58, 0.35) 0%, rgba(13, 13, 43, 0.35) 100%); --wc-rack-fill: none; --wc-rack-inner-radius: 0" : ""}
       >
         <div
           class="card-bg ${this._cardBackground ? "custom" : ""}"

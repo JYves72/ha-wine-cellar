@@ -5497,11 +5497,15 @@ CabinetGrid.styles = [
         display: block;
       }
 
-      /* The gold is painted as a frame (::before, masked to the padding
-         ring) plus the title strip, never behind the grid — otherwise the
-         semi-transparent .grid-inner just shows gold instead of the page. */
+      /* Normally the whole rack is gold, like it always was. Over an uploaded
+         card background the interior is translucent: the gold is then only a
+         frame (::before, masked to the padding ring) plus the title strip,
+         so the picture shows through instead of gold (--wc-rack-fill: none,
+         set by the card), and the interior's corners go square so no page
+         shows between the frame's square inner edge and a rounded interior. */
       .cabinet {
         --wc-rack-gold: linear-gradient(135deg, #8b6914 0%, #c4973b 50%, #8b6914 100%);
+        background: var(--wc-rack-fill, var(--wc-rack-gold));
         position: relative;
         border-radius: 12px;
         padding: 8px;
@@ -5546,7 +5550,7 @@ CabinetGrid.styles = [
 
       .grid-inner {
         background: var(--wc-rack-interior, linear-gradient(180deg, #1a1a3a 0%, #0d0d2b 100%));
-        border-radius: 8px;
+        border-radius: var(--wc-rack-inner-radius, 8px);
         padding: 6px;
         position: relative;
         overflow: hidden;
@@ -23400,7 +23404,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         return b$1 `
       <ha-card
         class=${this._copiedWine || this._movingWine || this._movingBuyListItem ? "mode-armed" : ""}
-        style=${this._cardBackground ? "--wc-rack-interior: linear-gradient(180deg, rgba(26, 26, 58, 0.35) 0%, rgba(13, 13, 43, 0.35) 100%)" : ""}
+        style=${this._cardBackground ? "--wc-rack-interior: linear-gradient(180deg, rgba(26, 26, 58, 0.35) 0%, rgba(13, 13, 43, 0.35) 100%); --wc-rack-fill: none; --wc-rack-inner-radius: 0" : ""}
       >
         <div
           class="card-bg ${this._cardBackground ? "custom" : ""}"
