@@ -640,15 +640,15 @@ export class WineCellarCard extends LitElement {
         .title {
           font-size: 1.1em;
         }
-        /* The header buttons get their own row under the title, sharing it
-           equally, instead of wrapping into a stack beside it. The
+        /* The header buttons get their own rows under the title, three to a
+           row sharing it equally, instead of a stack beside it. The
            !important beats the buttons' inline padding/font-size. */
         .header-actions {
           flex: 1 1 100%;
-          flex-wrap: nowrap;
+          flex-wrap: wrap;
         }
         .header-actions .btn {
-          flex: 1 1 0;
+          flex: 1 1 calc((100% - 16px) / 3);
           min-width: 0;
           padding: 6px 4px !important;
           font-size: 0.8em !important;
@@ -2887,7 +2887,10 @@ export class WineCellarCard extends LitElement {
     const showUnassigned = this._activeTab === "unassigned" && !isSearching;
 
     return html`
-      <ha-card class=${this._copiedWine || this._movingWine || this._movingBuyListItem ? "mode-armed" : ""}>
+      <ha-card
+        class=${this._copiedWine || this._movingWine || this._movingBuyListItem ? "mode-armed" : ""}
+        style=${this._cardBackground ? "--wc-rack-interior: linear-gradient(180deg, rgba(26, 26, 58, 0.35) 0%, rgba(13, 13, 43, 0.35) 100%)" : ""}
+      >
         <div
           class="card-bg ${this._cardBackground ? "custom" : ""}"
           style=${this._cardBackground ? `--wc-card-bg-image:url("${this._cardBackground}")` : ""}
@@ -2947,6 +2950,26 @@ export class WineCellarCard extends LitElement {
               `
             : nothing}
           <div class="header-actions">
+            ${this._hasGemini ? html`
+              <button
+                class="btn btn-primary"
+                style="font-size: 0.8em; padding: 5px 10px; background: #1565c0;"
+                @click=${this._batchAnalyzeWines}
+                title="${this._t("ui.card.fullAiAnalysisTitle")}"
+                ?disabled=${this._analyzing || this._batchVivino}
+              >
+                ${this._analyzing ? this._t("ui.card.aiScanning") : this._t("ui.card.aiBatchScanBtn")}
+              </button>
+            ` : nothing}
+            <button
+              class="btn btn-primary"
+              style="font-size: 0.8em; padding: 5px 10px; background: #8e24aa;"
+              @click=${this._batchRefreshVivino}
+              title="${this._t("ui.card.refreshVivinoTitle")}"
+              ?disabled=${this._batchVivino || this._analyzing}
+            >
+              ${this._batchVivino ? this._t("ui.card.vivinoScanning") : this._t("ui.card.vivinoBatchScanBtn")}
+            </button>
             ${this._hasVivinoAccount ? html`
               <button
                 class="btn btn-primary"

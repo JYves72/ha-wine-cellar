@@ -91,7 +91,7 @@ export class CabinetGrid extends LitElement {
       }
 
       .grid-inner {
-        background: linear-gradient(180deg, rgba(26, 26, 58, 0.35) 0%, rgba(13, 13, 43, 0.35) 100%);
+        background: var(--wc-rack-interior, linear-gradient(180deg, #1a1a3a 0%, #0d0d2b 100%));
         border-radius: 8px;
         padding: 6px;
         position: relative;
@@ -573,7 +573,7 @@ export class CabinetGrid extends LitElement {
          golden ledge (matching .row::after) instead of the whole zone
          being solid gold. */
       .zone-shelf {
-        background: linear-gradient(180deg, rgba(26, 26, 58, 0.35) 0%, rgba(13, 13, 43, 0.35) 100%);
+        background: var(--wc-rack-interior, linear-gradient(180deg, #1a1a3a 0%, #0d0d2b 100%));
       }
 
       .zone-shelf-levels {
@@ -592,27 +592,18 @@ export class CabinetGrid extends LitElement {
         padding-bottom: 5px;
       }
 
-      /* Board-to-board seam within the SAME étagère: thin, since it's just
-         marking where one stacked board ends and the next begins. */
-      .zone-shelf-level::after {
+      /* Only the bottom-most board of the étagère gets a ledge, marking the
+         end of the whole étagère before the next one. Boards stacked within
+         the same étagère have no seam between them: on a translucent rack it
+         read as a separate shelf. */
+      .zone-shelf-level.last::after {
         content: "";
         position: absolute;
         bottom: 0;
-        left: 20%;
-        right: 20%;
-        height: 1px;
-        background: linear-gradient(90deg, #6b5010 0%, #a07828 50%, #6b5010 100%);
-        opacity: 0.6;
-      }
-
-      /* The bottom-most board of the étagère: this ledge marks the end of
-         the whole étagère (before the next one), so it stays full-width
-         and full weight instead of the thin board-to-board seam above. */
-      .zone-shelf-level.last::after {
         left: 0;
         right: 0;
         height: 3px;
-        opacity: 1;
+        background: linear-gradient(90deg, #6b5010 0%, #a07828 50%, #6b5010 100%);
         border-radius: 0 0 2px 2px;
       }
 
