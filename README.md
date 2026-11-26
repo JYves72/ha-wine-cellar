@@ -54,6 +54,8 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 ### Inventory Browser & Wine History
 - **Full Inventory Dialog** — Browse, search, sort, and export your entire cellar collection from the 📦 Inventory button
 - **Wine History** — Track removed bottles with reason (Drank, Gifted, Sold, Broken, Spoiled, Other). Switch between Inventory and History tabs to see your consumption log sorted by date.
+- **Drink & Tasting Log** — The 🍷 Drink button archives a bottle with your own rating, notes and a "Buy again" tick that puts it on the Buy List. Ratings and notes can be edited later from History, which can also show buy-again wines only. **Delete permanently** removes a bottle (or a History entry) without archiving it.
+- **Pairings Finder** — The 🍽️ Pairings button asks what you are eating and lists the wines that go with it
 - **Multi-Field Search** — Search across name, winery, region, country, grape variety, vintage, barcode, notes, and description
 - **Sort Options** — Sort by name, winery, vintage, type, rating, your own rating, price, drink-by date, urgency, purchase date, date added, or cabinet location (ascending/descending)
 - **Type Filter Chips** — Quick-filter by type (All / Red / White / Rosé / Sparkling / Dessert, plus Whisky and Cider when enabled)
@@ -100,6 +102,7 @@ A custom Home Assistant integration for managing your wine collection. Track bot
   title: Wine fridge      # optional
   show_header: true       # optional, bottle count line
   ```
+- **Pairings shortcut** — Give the main card `pairings_hash: "#winepairing"` and it opens the Pairings finder whenever the page's address ends with that hash, so a dashboard button (for example a Bubble Card pop-up) can jump straight to "what are you eating?".
 
 ### Vivino Integration
 - **Cellar Connection** — Connect your Vivino cellar by signing in with your Vivino email and password, or by pasting your cellar URL and session cookie (see **[docs/vivino-import.md](docs/vivino-import.md)**). One tap on the card's button then brings in every bottle you own (with ratings, images, region, grape data, and your personal star ratings/notes) as unassigned wines. Bottle counts are respected and already-imported bottles are never duplicated.
@@ -119,7 +122,7 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 <img src="docs/screenshot-vivino-profile.png" alt="Vivino profile on a wine sheet" width="500">
 
 ### Scanning & Input
-- **Camera Barcode Scanning** — Point your phone or tablet camera at a barcode to auto-lookup details from Vivino and Open Food Facts
+- **Camera Barcode Scanning** — Point your phone or tablet camera at a barcode to auto-lookup details from Vivino and Open Food Facts. Works on iPhone and iPad too, through a barcode decoder served by the integration itself (no internet needed for decoding).
 - **Label Scanning** — Take a photo of a label, or pick one from your photo library. It is read by the AI, or recognised by Vivino first when you are signed in with your Vivino email.
 - **Manual Entry** — Add wines by hand with a comprehensive form
 

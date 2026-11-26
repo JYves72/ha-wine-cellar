@@ -352,6 +352,7 @@ export const WINE_TYPE_INK: Record<WineType, string> = {
   sparkling: "#3a4614",
   dessert: "#3d2a00",
   whisky: "#fff",
+  cider: "#2f3a00",
 };
 
 // Inline custom properties for a .type-chip (see typeChipStyles in

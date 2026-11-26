@@ -362,6 +362,12 @@ export class WineCellarCard extends LitElement {
         gap: 0;
       }
 
+      .title-credit {
+        font-size: 0.45em;
+        font-weight: 400;
+        color: var(--wc-text-secondary);
+      }
+
       .header-actions {
         display: flex;
         margin-left: auto;
@@ -2891,6 +2897,7 @@ export class WineCellarCard extends LitElement {
             <span class="title-icon">🍷</span>
             <div class="title-text">
               <div>${title}</div>
+              <div class="title-credit">${this._t("ui.card.titleCredit")}</div>
             </div>
           </div>
           <!-- Stats bar -->

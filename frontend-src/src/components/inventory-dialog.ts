@@ -1211,7 +1211,7 @@ export class InventoryDialog extends LitElement {
     if (!this._showPairingPicker) return nothing;
     const counts = new Map<string, number>();
     for (const w of this.wines) {
-      for (const id of new Set(splitMulti(w.food_pairings).map(categorizeFoodPairing))) {
+      for (const id of new Set(splitMulti(w.food_pairings).map((p) => categorizeFoodPairing(p, this.metadataLanguage)))) {
         counts.set(id, (counts.get(id) ?? 0) + 1);
       }
     }

@@ -32,58 +32,89 @@ typeof SuppressedError === "function" ? SuppressedError : function (error, suppr
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const t$3=globalThis,e$2=t$3.ShadowRoot&&(void 0===t$3.ShadyCSS||t$3.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,s$2=Symbol(),o$4=new WeakMap;let n$3 = class n{constructor(t,e,o){if(this._$cssResult$=true,o!==s$2)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e;}get styleSheet(){let t=this.o;const s=this.t;if(e$2&&void 0===t){const e=void 0!==s&&1===s.length;e&&(t=o$4.get(s)),void 0===t&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),e&&o$4.set(s,t));}return t}toString(){return this.cssText}};const r$4=t=>new n$3("string"==typeof t?t:t+"",void 0,s$2),i$3=(t,...e)=>{const o=1===t.length?t[0]:e.reduce((e,s,o)=>e+(t=>{if(true===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+t[o+1],t[0]);return new n$3(o,t,s$2)},S$1=(s,o)=>{if(e$2)s.adoptedStyleSheets=o.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(const e of o){const o=document.createElement("style"),n=t$3.litNonce;void 0!==n&&o.setAttribute("nonce",n),o.textContent=e.cssText,s.appendChild(o);}},c$2=e$2?t=>t:t=>t instanceof CSSStyleSheet?(t=>{let e="";for(const s of t.cssRules)e+=s.cssText;return r$4(e)})(t):t;
+const t$4=globalThis,e$3=t$4.ShadowRoot&&(void 0===t$4.ShadyCSS||t$4.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,s$3=Symbol(),o$5=new WeakMap;let n$4 = class n{constructor(t,e,o){if(this._$cssResult$=true,o!==s$3)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e;}get styleSheet(){let t=this.o;const s=this.t;if(e$3&&void 0===t){const e=void 0!==s&&1===s.length;e&&(t=o$5.get(s)),void 0===t&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),e&&o$5.set(s,t));}return t}toString(){return this.cssText}};const r$5=t=>new n$4("string"==typeof t?t:t+"",void 0,s$3),i$4=(t,...e)=>{const o=1===t.length?t[0]:e.reduce((e,s,o)=>e+(t=>{if(true===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+t[o+1],t[0]);return new n$4(o,t,s$3)},S$2=(s,o)=>{if(e$3)s.adoptedStyleSheets=o.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(const e of o){const o=document.createElement("style"),n=t$4.litNonce;void 0!==n&&o.setAttribute("nonce",n),o.textContent=e.cssText,s.appendChild(o);}},c$3=e$3?t=>t:t=>t instanceof CSSStyleSheet?(t=>{let e="";for(const s of t.cssRules)e+=s.cssText;return r$5(e)})(t):t;
 
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */const{is:i$2,defineProperty:e$1,getOwnPropertyDescriptor:h$1,getOwnPropertyNames:r$3,getOwnPropertySymbols:o$3,getPrototypeOf:n$2}=Object,a$1=globalThis,c$1=a$1.trustedTypes,l$1=c$1?c$1.emptyScript:"",p$1=a$1.reactiveElementPolyfillSupport,d$1=(t,s)=>t,u$1={toAttribute(t,s){switch(s){case Boolean:t=t?l$1:null;break;case Object:case Array:t=null==t?t:JSON.stringify(t);}return t},fromAttribute(t,s){let i=t;switch(s){case Boolean:i=null!==t;break;case Number:i=null===t?null:Number(t);break;case Object:case Array:try{i=JSON.parse(t);}catch(t){i=null;}}return i}},f$1=(t,s)=>!i$2(t,s),b$1={attribute:true,type:String,converter:u$1,reflect:false,useDefault:false,hasChanged:f$1};Symbol.metadata??=Symbol("metadata"),a$1.litPropertyMetadata??=new WeakMap;let y$1 = class y extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t);}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,s=b$1){if(s.state&&(s.attribute=false),this._$Ei(),this.prototype.hasOwnProperty(t)&&((s=Object.create(s)).wrapped=true),this.elementProperties.set(t,s),!s.noAccessor){const i=Symbol(),h=this.getPropertyDescriptor(t,i,s);void 0!==h&&e$1(this.prototype,t,h);}}static getPropertyDescriptor(t,s,i){const{get:e,set:r}=h$1(this.prototype,t)??{get(){return this[s]},set(t){this[s]=t;}};return {get:e,set(s){const h=e?.call(this);r?.call(this,s),this.requestUpdate(t,h,i);},configurable:true,enumerable:true}}static getPropertyOptions(t){return this.elementProperties.get(t)??b$1}static _$Ei(){if(this.hasOwnProperty(d$1("elementProperties")))return;const t=n$2(this);t.finalize(),void 0!==t.l&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties);}static finalize(){if(this.hasOwnProperty(d$1("finalized")))return;if(this.finalized=true,this._$Ei(),this.hasOwnProperty(d$1("properties"))){const t=this.properties,s=[...r$3(t),...o$3(t)];for(const i of s)this.createProperty(i,t[i]);}const t=this[Symbol.metadata];if(null!==t){const s=litPropertyMetadata.get(t);if(void 0!==s)for(const[t,i]of s)this.elementProperties.set(t,i);}this._$Eh=new Map;for(const[t,s]of this.elementProperties){const i=this._$Eu(t,s);void 0!==i&&this._$Eh.set(i,t);}this.elementStyles=this.finalizeStyles(this.styles);}static finalizeStyles(s){const i=[];if(Array.isArray(s)){const e=new Set(s.flat(1/0).reverse());for(const s of e)i.unshift(c$2(s));}else void 0!==s&&i.push(c$2(s));return i}static _$Eu(t,s){const i=s.attribute;return  false===i?void 0:"string"==typeof i?i:"string"==typeof t?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=false,this.hasUpdated=false,this._$Em=null,this._$Ev();}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this));}addController(t){(this._$EO??=new Set).add(t),void 0!==this.renderRoot&&this.isConnected&&t.hostConnected?.();}removeController(t){this._$EO?.delete(t);}_$E_(){const t=new Map,s=this.constructor.elementProperties;for(const i of s.keys())this.hasOwnProperty(i)&&(t.set(i,this[i]),delete this[i]);t.size>0&&(this._$Ep=t);}createRenderRoot(){const t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return S$1(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(true),this._$EO?.forEach(t=>t.hostConnected?.());}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.());}attributeChangedCallback(t,s,i){this._$AK(t,i);}_$ET(t,s){const i=this.constructor.elementProperties.get(t),e=this.constructor._$Eu(t,i);if(void 0!==e&&true===i.reflect){const h=(void 0!==i.converter?.toAttribute?i.converter:u$1).toAttribute(s,i.type);this._$Em=t,null==h?this.removeAttribute(e):this.setAttribute(e,h),this._$Em=null;}}_$AK(t,s){const i=this.constructor,e=i._$Eh.get(t);if(void 0!==e&&this._$Em!==e){const t=i.getPropertyOptions(e),h="function"==typeof t.converter?{fromAttribute:t.converter}:void 0!==t.converter?.fromAttribute?t.converter:u$1;this._$Em=e;const r=h.fromAttribute(s,t.type);this[e]=r??this._$Ej?.get(e)??r,this._$Em=null;}}requestUpdate(t,s,i,e=false,h){if(void 0!==t){const r=this.constructor;if(false===e&&(h=this[t]),i??=r.getPropertyOptions(t),!((i.hasChanged??f$1)(h,s)||i.useDefault&&i.reflect&&h===this._$Ej?.get(t)&&!this.hasAttribute(r._$Eu(t,i))))return;this.C(t,s,i);} false===this.isUpdatePending&&(this._$ES=this._$EP());}C(t,s,{useDefault:i,reflect:e,wrapped:h},r){i&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,r??s??this[t]),true!==h||void 0!==r)||(this._$AL.has(t)||(this.hasUpdated||i||(s=void 0),this._$AL.set(t,s)),true===e&&this._$Em!==t&&(this._$Eq??=new Set).add(t));}async _$EP(){this.isUpdatePending=true;try{await this._$ES;}catch(t){Promise.reject(t);}const t=this.scheduleUpdate();return null!=t&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(const[t,s]of this._$Ep)this[t]=s;this._$Ep=void 0;}const t=this.constructor.elementProperties;if(t.size>0)for(const[s,i]of t){const{wrapped:t}=i,e=this[s];true!==t||this._$AL.has(s)||void 0===e||this.C(s,void 0,i,e);}}let t=false;const s=this._$AL;try{t=this.shouldUpdate(s),t?(this.willUpdate(s),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(s)):this._$EM();}catch(s){throw t=false,this._$EM(),s}t&&this._$AE(s);}willUpdate(t){}_$AE(t){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=true,this.firstUpdated(t)),this.updated(t);}_$EM(){this._$AL=new Map,this.isUpdatePending=false;}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return  true}update(t){this._$Eq&&=this._$Eq.forEach(t=>this._$ET(t,this[t])),this._$EM();}updated(t){}firstUpdated(t){}};y$1.elementStyles=[],y$1.shadowRootOptions={mode:"open"},y$1[d$1("elementProperties")]=new Map,y$1[d$1("finalized")]=new Map,p$1?.({ReactiveElement:y$1}),(a$1.reactiveElementVersions??=[]).push("2.1.2");
-
-/**
- * @license
- * Copyright 2017 Google LLC
- * SPDX-License-Identifier: BSD-3-Clause
- */
-const t$2=globalThis,i$1=t=>t,s$1=t$2.trustedTypes,e=s$1?s$1.createPolicy("lit-html",{createHTML:t=>t}):void 0,h="$lit$",o$2=`lit$${Math.random().toFixed(9).slice(2)}$`,n$1="?"+o$2,r$2=`<${n$1}>`,l=document,c=()=>l.createComment(""),a=t=>null===t||"object"!=typeof t&&"function"!=typeof t,u=Array.isArray,d=t=>u(t)||"function"==typeof t?.[Symbol.iterator],f="[ \t\n\f\r]",v=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,_=/-->/g,m=/>/g,p=RegExp(`>|${f}(?:([^\\s"'>=/]+)(${f}*=${f}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),g=/'/g,$=/"/g,y=/^(?:script|style|textarea|title)$/i,x=t=>(i,...s)=>({_$litType$:t,strings:i,values:s}),b=x(1),E=Symbol.for("lit-noChange"),A=Symbol.for("lit-nothing"),C=new WeakMap,P=l.createTreeWalker(l,129);function V(t,i){if(!u(t)||!t.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==e?e.createHTML(i):i}const N=(t,i)=>{const s=t.length-1,e=[];let n,l=2===i?"<svg>":3===i?"<math>":"",c=v;for(let i=0;i<s;i++){const s=t[i];let a,u,d=-1,f=0;for(;f<s.length&&(c.lastIndex=f,u=c.exec(s),null!==u);)f=c.lastIndex,c===v?"!--"===u[1]?c=_:void 0!==u[1]?c=m:void 0!==u[2]?(y.test(u[2])&&(n=RegExp("</"+u[2],"g")),c=p):void 0!==u[3]&&(c=p):c===p?">"===u[0]?(c=n??v,d=-1):void 0===u[1]?d=-2:(d=c.lastIndex-u[2].length,a=u[1],c=void 0===u[3]?p:'"'===u[3]?$:g):c===$||c===g?c=p:c===_||c===m?c=v:(c=p,n=void 0);const x=c===p&&t[i+1].startsWith("/>")?" ":"";l+=c===v?s+r$2:d>=0?(e.push(a),s.slice(0,d)+h+s.slice(d)+o$2+x):s+o$2+(-2===d?i:x);}return [V(t,l+(t[s]||"<?>")+(2===i?"</svg>":3===i?"</math>":"")),e]};class S{constructor({strings:t,_$litType$:i},e){let r;this.parts=[];let l=0,a=0;const u=t.length-1,d=this.parts,[f,v]=N(t,i);if(this.el=S.createElement(f,e),P.currentNode=this.el.content,2===i||3===i){const t=this.el.content.firstChild;t.replaceWith(...t.childNodes);}for(;null!==(r=P.nextNode())&&d.length<u;){if(1===r.nodeType){if(r.hasAttributes())for(const t of r.getAttributeNames())if(t.endsWith(h)){const i=v[a++],s=r.getAttribute(t).split(o$2),e=/([.?@])?(.*)/.exec(i);d.push({type:1,index:l,name:e[2],strings:s,ctor:"."===e[1]?I:"?"===e[1]?L:"@"===e[1]?z:H}),r.removeAttribute(t);}else t.startsWith(o$2)&&(d.push({type:6,index:l}),r.removeAttribute(t));if(y.test(r.tagName)){const t=r.textContent.split(o$2),i=t.length-1;if(i>0){r.textContent=s$1?s$1.emptyScript:"";for(let s=0;s<i;s++)r.append(t[s],c()),P.nextNode(),d.push({type:2,index:++l});r.append(t[i],c());}}}else if(8===r.nodeType)if(r.data===n$1)d.push({type:2,index:l});else {let t=-1;for(;-1!==(t=r.data.indexOf(o$2,t+1));)d.push({type:7,index:l}),t+=o$2.length-1;}l++;}}static createElement(t,i){const s=l.createElement("template");return s.innerHTML=t,s}}function M(t,i,s=t,e){if(i===E)return i;let h=void 0!==e?s._$Co?.[e]:s._$Cl;const o=a(i)?void 0:i._$litDirective$;return h?.constructor!==o&&(h?._$AO?.(false),void 0===o?h=void 0:(h=new o(t),h._$AT(t,s,e)),void 0!==e?(s._$Co??=[])[e]=h:s._$Cl=h),void 0!==h&&(i=M(t,h._$AS(t,i.values),h,e)),i}class R{constructor(t,i){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=i;}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){const{el:{content:i},parts:s}=this._$AD,e=(t?.creationScope??l).importNode(i,true);P.currentNode=e;let h=P.nextNode(),o=0,n=0,r=s[0];for(;void 0!==r;){if(o===r.index){let i;2===r.type?i=new k(h,h.nextSibling,this,t):1===r.type?i=new r.ctor(h,r.name,r.strings,this,t):6===r.type&&(i=new Z(h,this,t)),this._$AV.push(i),r=s[++n];}o!==r?.index&&(h=P.nextNode(),o++);}return P.currentNode=l,e}p(t){let i=0;for(const s of this._$AV) void 0!==s&&(void 0!==s.strings?(s._$AI(t,s,i),i+=s.strings.length-2):s._$AI(t[i])),i++;}}class k{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,i,s,e){this.type=2,this._$AH=A,this._$AN=void 0,this._$AA=t,this._$AB=i,this._$AM=s,this.options=e,this._$Cv=e?.isConnected??true;}get parentNode(){let t=this._$AA.parentNode;const i=this._$AM;return void 0!==i&&11===t?.nodeType&&(t=i.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,i=this){t=M(this,t,i),a(t)?t===A||null==t||""===t?(this._$AH!==A&&this._$AR(),this._$AH=A):t!==this._$AH&&t!==E&&this._(t):void 0!==t._$litType$?this.$(t):void 0!==t.nodeType?this.T(t):d(t)?this.k(t):this._(t);}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t));}_(t){this._$AH!==A&&a(this._$AH)?this._$AA.nextSibling.data=t:this.T(l.createTextNode(t)),this._$AH=t;}$(t){const{values:i,_$litType$:s}=t,e="number"==typeof s?this._$AC(t):(void 0===s.el&&(s.el=S.createElement(V(s.h,s.h[0]),this.options)),s);if(this._$AH?._$AD===e)this._$AH.p(i);else {const t=new R(e,this),s=t.u(this.options);t.p(i),this.T(s),this._$AH=t;}}_$AC(t){let i=C.get(t.strings);return void 0===i&&C.set(t.strings,i=new S(t)),i}k(t){u(this._$AH)||(this._$AH=[],this._$AR());const i=this._$AH;let s,e=0;for(const h of t)e===i.length?i.push(s=new k(this.O(c()),this.O(c()),this,this.options)):s=i[e],s._$AI(h),e++;e<i.length&&(this._$AR(s&&s._$AB.nextSibling,e),i.length=e);}_$AR(t=this._$AA.nextSibling,s){for(this._$AP?.(false,true,s);t!==this._$AB;){const s=i$1(t).nextSibling;i$1(t).remove(),t=s;}}setConnected(t){ void 0===this._$AM&&(this._$Cv=t,this._$AP?.(t));}}class H{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,i,s,e,h){this.type=1,this._$AH=A,this._$AN=void 0,this.element=t,this.name=i,this._$AM=e,this.options=h,s.length>2||""!==s[0]||""!==s[1]?(this._$AH=Array(s.length-1).fill(new String),this.strings=s):this._$AH=A;}_$AI(t,i=this,s,e){const h=this.strings;let o=false;if(void 0===h)t=M(this,t,i,0),o=!a(t)||t!==this._$AH&&t!==E,o&&(this._$AH=t);else {const e=t;let n,r;for(t=h[0],n=0;n<h.length-1;n++)r=M(this,e[s+n],i,n),r===E&&(r=this._$AH[n]),o||=!a(r)||r!==this._$AH[n],r===A?t=A:t!==A&&(t+=(r??"")+h[n+1]),this._$AH[n]=r;}o&&!e&&this.j(t);}j(t){t===A?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"");}}class I extends H{constructor(){super(...arguments),this.type=3;}j(t){this.element[this.name]=t===A?void 0:t;}}class L extends H{constructor(){super(...arguments),this.type=4;}j(t){this.element.toggleAttribute(this.name,!!t&&t!==A);}}class z extends H{constructor(t,i,s,e,h){super(t,i,s,e,h),this.type=5;}_$AI(t,i=this){if((t=M(this,t,i,0)??A)===E)return;const s=this._$AH,e=t===A&&s!==A||t.capture!==s.capture||t.once!==s.once||t.passive!==s.passive,h=t!==A&&(s===A||e);e&&this.element.removeEventListener(this.name,this,s),h&&this.element.addEventListener(this.name,this,t),this._$AH=t;}handleEvent(t){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t);}}class Z{constructor(t,i,s){this.element=t,this.type=6,this._$AN=void 0,this._$AM=i,this.options=s;}get _$AU(){return this._$AM._$AU}_$AI(t){M(this,t);}}const B=t$2.litHtmlPolyfillSupport;B?.(S,k),(t$2.litHtmlVersions??=[]).push("3.3.2");const D=(t,i,s)=>{const e=s?.renderBefore??i;let h=e._$litPart$;if(void 0===h){const t=s?.renderBefore??null;e._$litPart$=h=new k(i.insertBefore(c(),t),t,void 0,s??{});}return h._$AI(t),h};
-
-/**
- * @license
- * Copyright 2017 Google LLC
- * SPDX-License-Identifier: BSD-3-Clause
- */const s=globalThis;class i extends y$1{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0;}createRenderRoot(){const t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){const r=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=D(r,this.renderRoot,this.renderOptions);}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(true);}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(false);}render(){return E}}i._$litElement$=true,i["finalized"]=true,s.litElementHydrateSupport?.({LitElement:i});const o$1=s.litElementPolyfillSupport;o$1?.({LitElement:i});(s.litElementVersions??=[]).push("4.2.2");
+ */const{is:i$3,defineProperty:e$2,getOwnPropertyDescriptor:h$2,getOwnPropertyNames:r$4,getOwnPropertySymbols:o$4,getPrototypeOf:n$3}=Object,a$2=globalThis,c$2=a$2.trustedTypes,l$2=c$2?c$2.emptyScript:"",p$2=a$2.reactiveElementPolyfillSupport,d$2=(t,s)=>t,u$2={toAttribute(t,s){switch(s){case Boolean:t=t?l$2:null;break;case Object:case Array:t=null==t?t:JSON.stringify(t);}return t},fromAttribute(t,s){let i=t;switch(s){case Boolean:i=null!==t;break;case Number:i=null===t?null:Number(t);break;case Object:case Array:try{i=JSON.parse(t);}catch(t){i=null;}}return i}},f$2=(t,s)=>!i$3(t,s),b$2={attribute:true,type:String,converter:u$2,reflect:false,useDefault:false,hasChanged:f$2};Symbol.metadata??=Symbol("metadata"),a$2.litPropertyMetadata??=new WeakMap;let y$2 = class y extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t);}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,s=b$2){if(s.state&&(s.attribute=false),this._$Ei(),this.prototype.hasOwnProperty(t)&&((s=Object.create(s)).wrapped=true),this.elementProperties.set(t,s),!s.noAccessor){const i=Symbol(),h=this.getPropertyDescriptor(t,i,s);void 0!==h&&e$2(this.prototype,t,h);}}static getPropertyDescriptor(t,s,i){const{get:e,set:r}=h$2(this.prototype,t)??{get(){return this[s]},set(t){this[s]=t;}};return {get:e,set(s){const h=e?.call(this);r?.call(this,s),this.requestUpdate(t,h,i);},configurable:true,enumerable:true}}static getPropertyOptions(t){return this.elementProperties.get(t)??b$2}static _$Ei(){if(this.hasOwnProperty(d$2("elementProperties")))return;const t=n$3(this);t.finalize(),void 0!==t.l&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties);}static finalize(){if(this.hasOwnProperty(d$2("finalized")))return;if(this.finalized=true,this._$Ei(),this.hasOwnProperty(d$2("properties"))){const t=this.properties,s=[...r$4(t),...o$4(t)];for(const i of s)this.createProperty(i,t[i]);}const t=this[Symbol.metadata];if(null!==t){const s=litPropertyMetadata.get(t);if(void 0!==s)for(const[t,i]of s)this.elementProperties.set(t,i);}this._$Eh=new Map;for(const[t,s]of this.elementProperties){const i=this._$Eu(t,s);void 0!==i&&this._$Eh.set(i,t);}this.elementStyles=this.finalizeStyles(this.styles);}static finalizeStyles(s){const i=[];if(Array.isArray(s)){const e=new Set(s.flat(1/0).reverse());for(const s of e)i.unshift(c$3(s));}else void 0!==s&&i.push(c$3(s));return i}static _$Eu(t,s){const i=s.attribute;return  false===i?void 0:"string"==typeof i?i:"string"==typeof t?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=false,this.hasUpdated=false,this._$Em=null,this._$Ev();}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this));}addController(t){(this._$EO??=new Set).add(t),void 0!==this.renderRoot&&this.isConnected&&t.hostConnected?.();}removeController(t){this._$EO?.delete(t);}_$E_(){const t=new Map,s=this.constructor.elementProperties;for(const i of s.keys())this.hasOwnProperty(i)&&(t.set(i,this[i]),delete this[i]);t.size>0&&(this._$Ep=t);}createRenderRoot(){const t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return S$2(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(true),this._$EO?.forEach(t=>t.hostConnected?.());}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.());}attributeChangedCallback(t,s,i){this._$AK(t,i);}_$ET(t,s){const i=this.constructor.elementProperties.get(t),e=this.constructor._$Eu(t,i);if(void 0!==e&&true===i.reflect){const h=(void 0!==i.converter?.toAttribute?i.converter:u$2).toAttribute(s,i.type);this._$Em=t,null==h?this.removeAttribute(e):this.setAttribute(e,h),this._$Em=null;}}_$AK(t,s){const i=this.constructor,e=i._$Eh.get(t);if(void 0!==e&&this._$Em!==e){const t=i.getPropertyOptions(e),h="function"==typeof t.converter?{fromAttribute:t.converter}:void 0!==t.converter?.fromAttribute?t.converter:u$2;this._$Em=e;const r=h.fromAttribute(s,t.type);this[e]=r??this._$Ej?.get(e)??r,this._$Em=null;}}requestUpdate(t,s,i,e=false,h){if(void 0!==t){const r=this.constructor;if(false===e&&(h=this[t]),i??=r.getPropertyOptions(t),!((i.hasChanged??f$2)(h,s)||i.useDefault&&i.reflect&&h===this._$Ej?.get(t)&&!this.hasAttribute(r._$Eu(t,i))))return;this.C(t,s,i);} false===this.isUpdatePending&&(this._$ES=this._$EP());}C(t,s,{useDefault:i,reflect:e,wrapped:h},r){i&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,r??s??this[t]),true!==h||void 0!==r)||(this._$AL.has(t)||(this.hasUpdated||i||(s=void 0),this._$AL.set(t,s)),true===e&&this._$Em!==t&&(this._$Eq??=new Set).add(t));}async _$EP(){this.isUpdatePending=true;try{await this._$ES;}catch(t){Promise.reject(t);}const t=this.scheduleUpdate();return null!=t&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(const[t,s]of this._$Ep)this[t]=s;this._$Ep=void 0;}const t=this.constructor.elementProperties;if(t.size>0)for(const[s,i]of t){const{wrapped:t}=i,e=this[s];true!==t||this._$AL.has(s)||void 0===e||this.C(s,void 0,i,e);}}let t=false;const s=this._$AL;try{t=this.shouldUpdate(s),t?(this.willUpdate(s),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(s)):this._$EM();}catch(s){throw t=false,this._$EM(),s}t&&this._$AE(s);}willUpdate(t){}_$AE(t){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=true,this.firstUpdated(t)),this.updated(t);}_$EM(){this._$AL=new Map,this.isUpdatePending=false;}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return  true}update(t){this._$Eq&&=this._$Eq.forEach(t=>this._$ET(t,this[t])),this._$EM();}updated(t){}firstUpdated(t){}};y$2.elementStyles=[],y$2.shadowRootOptions={mode:"open"},y$2[d$2("elementProperties")]=new Map,y$2[d$2("finalized")]=new Map,p$2?.({ReactiveElement:y$2}),(a$2.reactiveElementVersions??=[]).push("2.1.2");
 
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const t$1=t=>(e,o)=>{ void 0!==o?o.addInitializer(()=>{customElements.define(t,e);}):customElements.define(t,e);};
+const t$3=globalThis,i$2=t=>t,s$2=t$3.trustedTypes,e$1=s$2?s$2.createPolicy("lit-html",{createHTML:t=>t}):void 0,h$1="$lit$",o$3=`lit$${Math.random().toFixed(9).slice(2)}$`,n$2="?"+o$3,r$3=`<${n$2}>`,l$1=document,c$1=()=>l$1.createComment(""),a$1=t=>null===t||"object"!=typeof t&&"function"!=typeof t,u$1=Array.isArray,d$1=t=>u$1(t)||"function"==typeof t?.[Symbol.iterator],f$1="[ \t\n\f\r]",v$1=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,_=/-->/g,m$1=/>/g,p$1=RegExp(`>|${f$1}(?:([^\\s"'>=/]+)(${f$1}*=${f$1}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),g$1=/'/g,$=/"/g,y$1=/^(?:script|style|textarea|title)$/i,x$1=t=>(i,...s)=>({_$litType$:t,strings:i,values:s}),b$1=x$1(1),E$1=Symbol.for("lit-noChange"),A$1=Symbol.for("lit-nothing"),C$1=new WeakMap,P$1=l$1.createTreeWalker(l$1,129);function V(t,i){if(!u$1(t)||!t.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==e$1?e$1.createHTML(i):i}const N$1=(t,i)=>{const s=t.length-1,e=[];let n,l=2===i?"<svg>":3===i?"<math>":"",c=v$1;for(let i=0;i<s;i++){const s=t[i];let a,u,d=-1,f=0;for(;f<s.length&&(c.lastIndex=f,u=c.exec(s),null!==u);)f=c.lastIndex,c===v$1?"!--"===u[1]?c=_:void 0!==u[1]?c=m$1:void 0!==u[2]?(y$1.test(u[2])&&(n=RegExp("</"+u[2],"g")),c=p$1):void 0!==u[3]&&(c=p$1):c===p$1?">"===u[0]?(c=n??v$1,d=-1):void 0===u[1]?d=-2:(d=c.lastIndex-u[2].length,a=u[1],c=void 0===u[3]?p$1:'"'===u[3]?$:g$1):c===$||c===g$1?c=p$1:c===_||c===m$1?c=v$1:(c=p$1,n=void 0);const x=c===p$1&&t[i+1].startsWith("/>")?" ":"";l+=c===v$1?s+r$3:d>=0?(e.push(a),s.slice(0,d)+h$1+s.slice(d)+o$3+x):s+o$3+(-2===d?i:x);}return [V(t,l+(t[s]||"<?>")+(2===i?"</svg>":3===i?"</math>":"")),e]};let S$1 = class S{constructor({strings:t,_$litType$:i},e){let r;this.parts=[];let l=0,a=0;const u=t.length-1,d=this.parts,[f,v]=N$1(t,i);if(this.el=S.createElement(f,e),P$1.currentNode=this.el.content,2===i||3===i){const t=this.el.content.firstChild;t.replaceWith(...t.childNodes);}for(;null!==(r=P$1.nextNode())&&d.length<u;){if(1===r.nodeType){if(r.hasAttributes())for(const t of r.getAttributeNames())if(t.endsWith(h$1)){const i=v[a++],s=r.getAttribute(t).split(o$3),e=/([.?@])?(.*)/.exec(i);d.push({type:1,index:l,name:e[2],strings:s,ctor:"."===e[1]?I:"?"===e[1]?L:"@"===e[1]?z:H}),r.removeAttribute(t);}else t.startsWith(o$3)&&(d.push({type:6,index:l}),r.removeAttribute(t));if(y$1.test(r.tagName)){const t=r.textContent.split(o$3),i=t.length-1;if(i>0){r.textContent=s$2?s$2.emptyScript:"";for(let s=0;s<i;s++)r.append(t[s],c$1()),P$1.nextNode(),d.push({type:2,index:++l});r.append(t[i],c$1());}}}else if(8===r.nodeType)if(r.data===n$2)d.push({type:2,index:l});else {let t=-1;for(;-1!==(t=r.data.indexOf(o$3,t+1));)d.push({type:7,index:l}),t+=o$3.length-1;}l++;}}static createElement(t,i){const s=l$1.createElement("template");return s.innerHTML=t,s}};function M$1(t,i,s=t,e){if(i===E$1)return i;let h=void 0!==e?s._$Co?.[e]:s._$Cl;const o=a$1(i)?void 0:i._$litDirective$;return h?.constructor!==o&&(h?._$AO?.(false),void 0===o?h=void 0:(h=new o(t),h._$AT(t,s,e)),void 0!==e?(s._$Co??=[])[e]=h:s._$Cl=h),void 0!==h&&(i=M$1(t,h._$AS(t,i.values),h,e)),i}class R{constructor(t,i){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=i;}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){const{el:{content:i},parts:s}=this._$AD,e=(t?.creationScope??l$1).importNode(i,true);P$1.currentNode=e;let h=P$1.nextNode(),o=0,n=0,r=s[0];for(;void 0!==r;){if(o===r.index){let i;2===r.type?i=new k$1(h,h.nextSibling,this,t):1===r.type?i=new r.ctor(h,r.name,r.strings,this,t):6===r.type&&(i=new Z(h,this,t)),this._$AV.push(i),r=s[++n];}o!==r?.index&&(h=P$1.nextNode(),o++);}return P$1.currentNode=l$1,e}p(t){let i=0;for(const s of this._$AV) void 0!==s&&(void 0!==s.strings?(s._$AI(t,s,i),i+=s.strings.length-2):s._$AI(t[i])),i++;}}let k$1 = class k{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,i,s,e){this.type=2,this._$AH=A$1,this._$AN=void 0,this._$AA=t,this._$AB=i,this._$AM=s,this.options=e,this._$Cv=e?.isConnected??true;}get parentNode(){let t=this._$AA.parentNode;const i=this._$AM;return void 0!==i&&11===t?.nodeType&&(t=i.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,i=this){t=M$1(this,t,i),a$1(t)?t===A$1||null==t||""===t?(this._$AH!==A$1&&this._$AR(),this._$AH=A$1):t!==this._$AH&&t!==E$1&&this._(t):void 0!==t._$litType$?this.$(t):void 0!==t.nodeType?this.T(t):d$1(t)?this.k(t):this._(t);}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t));}_(t){this._$AH!==A$1&&a$1(this._$AH)?this._$AA.nextSibling.data=t:this.T(l$1.createTextNode(t)),this._$AH=t;}$(t){const{values:i,_$litType$:s}=t,e="number"==typeof s?this._$AC(t):(void 0===s.el&&(s.el=S$1.createElement(V(s.h,s.h[0]),this.options)),s);if(this._$AH?._$AD===e)this._$AH.p(i);else {const t=new R(e,this),s=t.u(this.options);t.p(i),this.T(s),this._$AH=t;}}_$AC(t){let i=C$1.get(t.strings);return void 0===i&&C$1.set(t.strings,i=new S$1(t)),i}k(t){u$1(this._$AH)||(this._$AH=[],this._$AR());const i=this._$AH;let s,e=0;for(const h of t)e===i.length?i.push(s=new k(this.O(c$1()),this.O(c$1()),this,this.options)):s=i[e],s._$AI(h),e++;e<i.length&&(this._$AR(s&&s._$AB.nextSibling,e),i.length=e);}_$AR(t=this._$AA.nextSibling,s){for(this._$AP?.(false,true,s);t!==this._$AB;){const s=i$2(t).nextSibling;i$2(t).remove(),t=s;}}setConnected(t){ void 0===this._$AM&&(this._$Cv=t,this._$AP?.(t));}};class H{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,i,s,e,h){this.type=1,this._$AH=A$1,this._$AN=void 0,this.element=t,this.name=i,this._$AM=e,this.options=h,s.length>2||""!==s[0]||""!==s[1]?(this._$AH=Array(s.length-1).fill(new String),this.strings=s):this._$AH=A$1;}_$AI(t,i=this,s,e){const h=this.strings;let o=false;if(void 0===h)t=M$1(this,t,i,0),o=!a$1(t)||t!==this._$AH&&t!==E$1,o&&(this._$AH=t);else {const e=t;let n,r;for(t=h[0],n=0;n<h.length-1;n++)r=M$1(this,e[s+n],i,n),r===E$1&&(r=this._$AH[n]),o||=!a$1(r)||r!==this._$AH[n],r===A$1?t=A$1:t!==A$1&&(t+=(r??"")+h[n+1]),this._$AH[n]=r;}o&&!e&&this.j(t);}j(t){t===A$1?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"");}}class I extends H{constructor(){super(...arguments),this.type=3;}j(t){this.element[this.name]=t===A$1?void 0:t;}}class L extends H{constructor(){super(...arguments),this.type=4;}j(t){this.element.toggleAttribute(this.name,!!t&&t!==A$1);}}class z extends H{constructor(t,i,s,e,h){super(t,i,s,e,h),this.type=5;}_$AI(t,i=this){if((t=M$1(this,t,i,0)??A$1)===E$1)return;const s=this._$AH,e=t===A$1&&s!==A$1||t.capture!==s.capture||t.once!==s.once||t.passive!==s.passive,h=t!==A$1&&(s===A$1||e);e&&this.element.removeEventListener(this.name,this,s),h&&this.element.addEventListener(this.name,this,t),this._$AH=t;}handleEvent(t){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t);}}class Z{constructor(t,i,s){this.element=t,this.type=6,this._$AN=void 0,this._$AM=i,this.options=s;}get _$AU(){return this._$AM._$AU}_$AI(t){M$1(this,t);}}const B=t$3.litHtmlPolyfillSupport;B?.(S$1,k$1),(t$3.litHtmlVersions??=[]).push("3.3.2");const D$1=(t,i,s)=>{const e=s?.renderBefore??i;let h=e._$litPart$;if(void 0===h){const t=s?.renderBefore??null;e._$litPart$=h=new k$1(i.insertBefore(c$1(),t),t,void 0,s??{});}return h._$AI(t),h};
 
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */const o={attribute:true,type:String,converter:u$1,reflect:false,hasChanged:f$1},r$1=(t=o,e,r)=>{const{kind:n,metadata:i}=r;let s=globalThis.litPropertyMetadata.get(i);if(void 0===s&&globalThis.litPropertyMetadata.set(i,s=new Map),"setter"===n&&((t=Object.create(t)).wrapped=true),s.set(r.name,t),"accessor"===n){const{name:o}=r;return {set(r){const n=e.get.call(this);e.set.call(this,r),this.requestUpdate(o,n,t,true,r);},init(e){return void 0!==e&&this.C(o,void 0,t,e),e}}}if("setter"===n){const{name:o}=r;return function(r){const n=this[o];e.call(this,r),this.requestUpdate(o,n,t,true,r);}}throw Error("Unsupported decorator location: "+n)};function n(t){return (e,o)=>"object"==typeof o?r$1(t,e,o):((t,e,o)=>{const r=e.hasOwnProperty(o);return e.constructor.createProperty(o,t),r?Object.getOwnPropertyDescriptor(e,o):void 0})(t,e,o)}
+ */const s$1=globalThis;let i$1 = class i extends y$2{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0;}createRenderRoot(){const t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){const r=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=D$1(r,this.renderRoot,this.renderOptions);}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(true);}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(false);}render(){return E$1}};i$1._$litElement$=true,i$1["finalized"]=true,s$1.litElementHydrateSupport?.({LitElement:i$1});const o$2=s$1.litElementPolyfillSupport;o$2?.({LitElement:i$1});(s$1.litElementVersions??=[]).push("4.2.2");
 
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */function r(r){return n({...r,state:true,attribute:false})}
+ */
+const t$2=t=>(e,o)=>{ void 0!==o?o.addInitializer(()=>{customElements.define(t,e);}):customElements.define(t,e);};
 
-const sharedStyles = i$3 `
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */const o$1={attribute:true,type:String,converter:u$2,reflect:false,hasChanged:f$2},r$2=(t=o$1,e,r)=>{const{kind:n,metadata:i}=r;let s=globalThis.litPropertyMetadata.get(i);if(void 0===s&&globalThis.litPropertyMetadata.set(i,s=new Map),"setter"===n&&((t=Object.create(t)).wrapped=true),s.set(r.name,t),"accessor"===n){const{name:o}=r;return {set(r){const n=e.get.call(this);e.set.call(this,r),this.requestUpdate(o,n,t,true,r);},init(e){return void 0!==e&&this.C(o,void 0,t,e),e}}}if("setter"===n){const{name:o}=r;return function(r){const n=this[o];e.call(this,r),this.requestUpdate(o,n,t,true,r);}}throw Error("Unsupported decorator location: "+n)};function n$1(t){return (e,o)=>"object"==typeof o?r$2(t,e,o):((t,e,o)=>{const r=e.hasOwnProperty(o);return e.constructor.createProperty(o,t),r?Object.getOwnPropertyDescriptor(e,o):void 0})(t,e,o)}
+
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */function r$1(r){return n$1({...r,state:true,attribute:false})}
+
+/* The one close button every pop-up uses: a circled ✕ pinned to the
+   top-right corner of the sheet. It sits in a zero-height sticky bar as the
+   dialog's first child, so it takes no room in the layout, stays put while
+   the dialog scrolls, and lands in exactly the same spot in every dialog.
+   Headers leave room for it with padding-right (see .dialog-header). */
+const closeIcon = b$1 `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+  <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+</svg>`;
+function dialogClose(onClose, label) {
+    return b$1 `
+    <div class="dialog-close-bar">
+      <button class="dialog-close" title=${label} aria-label=${label} @click=${onClose}>
+        ${closeIcon}
+      </button>
+    </div>
+  `;
+}
+const sharedStyles = i$4 `
   :host {
     --wc-primary: #722f37;
     --wc-primary-light: #9a4a54;
     --wc-primary-text: #c48b91;
-    --wc-bg: var(--ha-card-background, var(--card-background-color, #fff));
-    --wc-surface: var(--ha-card-background, var(--card-background-color, #fff));
+    /* Pop-ups, side panels and fields used to paint --ha-card-background,
+       which a frosted/"liquid glass" theme makes nearly transparent — the
+       card behind it is blurred by the theme, a pop-up floating over the
+       whole page is not, so its text sat on whatever was underneath.
+       They now use our own glass surface: translucent enough to look like
+       glass, opaque enough to read on any wallpaper, and blurred by us.
+       The --wc-glass-* values are set once on the card host (light or dark,
+       from the theme's text colour) and inherited by every dialog, so they
+       must not be declared here, where each component would reset them. */
+    --wc-bg: var(--wc-glass-surface, rgba(250, 248, 247, 0.84));
+    --wc-surface: var(--wc-glass-surface, rgba(250, 248, 247, 0.84));
+    --wc-field-bg: var(--wc-glass-field, rgba(255, 255, 255, 0.6));
     --wc-text: var(--primary-text-color, #212121);
     --wc-text-secondary: var(--secondary-text-color, #727272);
-    --wc-border: var(--divider-color, #e0e0e0);
+    --wc-border: var(--wc-glass-line, rgba(0, 0, 0, 0.1));
     --wc-shadow: var(--ha-card-box-shadow, 0 2px 6px rgba(0, 0, 0, 0.1));
-    --wc-hover: rgba(128, 128, 128, 0.12);
+    --wc-hover: rgba(128, 128, 128, 0.14);
+    --wc-blur: blur(28px) saturate(170%);
+    --wc-edge: var(--wc-glass-edge, rgba(255, 255, 255, 0.7));
+    --wc-sheen: var(--wc-glass-sheen, inset 0 1px 0 rgba(255, 255, 255, 0.75));
+    --wc-primary-grad: linear-gradient(160deg, #9a4450 0%, #722f37 55%, #5a222a 100%);
     font-family: var(--paper-font-body1_-_font-family, "Roboto", sans-serif);
   }
 
@@ -125,57 +156,44 @@ const sharedStyles = i$3 `
     gap: 4px;
     padding: 8px 16px;
     overflow-x: auto;
-    border-bottom: 1px solid var(--wc-border);
   }
 
   .tab {
     padding: 6px 16px;
     border-radius: 20px;
     border: 1px solid var(--wc-border);
-    background: transparent;
+    background: var(--wc-field-bg);
+    box-shadow: var(--wc-sheen);
     color: var(--wc-text-secondary);
     cursor: pointer;
     white-space: nowrap;
     font-size: 0.85em;
-    transition: all 0.2s;
+    font-weight: 500;
+    transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.15s;
   }
 
   .tab:hover {
     background: var(--wc-hover);
+    color: var(--wc-text);
+  }
+
+  .tab:active {
+    transform: scale(0.97);
   }
 
   .tab.active {
-    background: var(--wc-primary);
+    background: var(--wc-primary-grad);
     color: #fff;
-    border-color: var(--wc-primary);
+    border-color: transparent;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 3px 10px rgba(114, 47, 55, 0.35);
   }
 
+  /* Manage Racks and Settings look like the other tabs; they're only
+     pushed to the right end of the bar. Settings sits right after Manage
+     Racks with the bar's normal gap — no margin-left: auto of its own, or
+     it would claim the remaining space and drift away from it. */
   .manage-racks-btn {
     margin-left: auto;
-    border-color: transparent;
-    color: var(--wc-primary-text);
-    font-weight: 500;
-    font-size: 0.8em;
-    padding: 6px 12px;
-  }
-
-  .manage-racks-btn:hover {
-    background: var(--wc-hover);
-  }
-
-  /* Sits right after .manage-racks-btn with the tab-bar's normal gap — no
-     margin-left: auto of its own, or it would claim the remaining space and
-     drift away from it instead of staying grouped together. */
-  .settings-tab-btn {
-    border-color: transparent;
-    color: var(--wc-primary-text);
-    font-weight: 500;
-    font-size: 0.8em;
-    padding: 6px 12px;
-  }
-
-  .settings-tab-btn:hover {
-    background: var(--wc-hover);
   }
 
   .btn {
@@ -188,26 +206,40 @@ const sharedStyles = i$3 `
     cursor: pointer;
     font-size: 0.9em;
     font-weight: 500;
-    transition: all 0.2s;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.15s, filter 0.2s;
   }
 
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  /* No longer "background: var(--wc-primary)": many buttons override just
+     their colour inline (style="background:#e65100"), and that still wins
+     over the gradient, as it did over the flat fill. */
   .btn-primary {
-    background: var(--wc-primary);
+    background: var(--wc-primary-grad);
     color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 14px rgba(114, 47, 55, 0.3);
   }
 
-  .btn-primary:hover {
-    background: var(--wc-primary-light);
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.1);
   }
 
   .btn-outline {
-    background: transparent;
+    background: var(--wc-field-bg);
     color: var(--wc-text);
     border: 1px solid var(--wc-border);
+    box-shadow: var(--wc-sheen);
   }
 
-  .btn-outline:hover {
-    background: rgba(255, 255, 255, 0.06);
+  .btn-outline:hover:not(:disabled) {
+    background: var(--wc-hover);
   }
 
   .btn-icon {
@@ -232,7 +264,9 @@ const sharedStyles = i$3 `
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(10, 6, 8, 0.38);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -242,8 +276,12 @@ const sharedStyles = i$3 `
 
   .dialog {
     background: var(--wc-bg);
-    border-radius: 16px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.24);
+    -webkit-backdrop-filter: var(--wc-blur);
+    backdrop-filter: var(--wc-blur);
+    border: 1px solid var(--wc-edge);
+    border-radius: 22px;
+    box-shadow: var(--wc-sheen), 0 24px 60px rgba(0, 0, 0, 0.3);
+    color: var(--wc-text);
     max-width: 500px;
     width: 90%;
     max-height: 85vh;
@@ -258,8 +296,56 @@ const sharedStyles = i$3 `
     -webkit-touch-callout: default;
   }
 
+  .dialog-close-bar {
+    position: sticky;
+    top: 0;
+    height: 0;
+    /* Under the in-dialog confirm overlays (z-index 10), which have their
+       own Cancel, so the ✕ can't close the whole dialog out from under one. */
+    z-index: 5;
+    display: flex;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  .dialog-close,
+  .depth-panel-close {
+    pointer-events: auto;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--wc-border);
+    background: var(--wc-bg);
+    -webkit-backdrop-filter: var(--wc-blur);
+    backdrop-filter: var(--wc-blur);
+    box-shadow: var(--wc-sheen), 0 2px 10px rgba(0, 0, 0, 0.18);
+    color: var(--wc-text);
+    cursor: pointer;
+    line-height: 1;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .dialog-close {
+    margin: 12px 12px 0 0;
+  }
+
+  .dialog-close:hover,
+  .depth-panel-close:hover {
+    background: var(--wc-hover);
+  }
+
+  .dialog-close:active,
+  .depth-panel-close:active {
+    transform: scale(0.92);
+  }
+
   .dialog-header {
-    padding: 20px 20px 12px;
+    padding: 20px 64px 12px 20px;
     font-size: 1.2em;
     font-weight: 500;
     border-bottom: 1px solid var(--wc-border);
@@ -294,11 +380,28 @@ const sharedStyles = i$3 `
     width: 100%;
     padding: 8px 12px;
     border: 1px solid var(--wc-border);
-    border-radius: 8px;
+    border-radius: 10px;
     font-size: 0.95em;
-    background: var(--wc-bg);
+    background: var(--wc-field-bg);
     color: var(--wc-text);
     box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: var(--wc-primary-text);
+    box-shadow: 0 0 0 3px rgba(154, 74, 84, 0.2);
+  }
+
+  /* A <select>'s open list is drawn by the OS from this element's own
+     background; a translucent one gives white-on-white options in some
+     browsers, so the options get a solid colour of their own. */
+  option {
+    background: var(--wc-glass-solid, #fff);
+    color: var(--wc-text);
   }
 
   .form-group textarea {
@@ -324,6 +427,10 @@ const sharedStyles = i$3 `
 
   /* Phone: full-screen dialogs, compact forms */
   @media (max-width: 599px) {
+    /* The sheet stops below the iPhone's Dynamic Island / notch / status
+       bar: Home Assistant draws edge to edge (viewport-fit=cover), so a
+       sheet allowed the full 100vh slid under it. The overlay keeps that
+       strip clear and the sheet fills at most what's left. */
     .dialog {
       width: 100%;
       max-width: 100%;
@@ -331,7 +438,14 @@ const sharedStyles = i$3 `
          edge-to-edge, so a full-height dialog put its top-right close button
          under the clock and battery, where touches never reach it. */
       max-height: calc(100vh - env(safe-area-inset-top, 0px));
-      border-radius: 12px 12px 0 0;
+      border-radius: 20px 20px 0 0;
+      border-bottom: none;
+      /* One wide child (a long unbroken name, a row of chips) must not make
+         the whole sheet scroll sideways; and scrolling the sheet to its end
+         must not carry on into the dashboard behind it. */
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      overflow-wrap: anywhere;
       margin-top: auto;
     }
     .dialog-overlay {
@@ -340,7 +454,7 @@ const sharedStyles = i$3 `
       box-sizing: border-box;
     }
     .dialog-header {
-      padding: 16px 16px 10px;
+      padding: 16px 64px 10px 16px;
       font-size: 1.1em;
     }
     .dialog-body {
@@ -364,6 +478,8 @@ const sharedStyles = i$3 `
     .depth-panel {
       width: 100% !important;
       border-radius: 0 !important;
+      /* Full-screen here, so it too must clear the Dynamic Island. */
+      padding-top: env(safe-area-inset-top, 0px);
     }
   }
 
@@ -371,7 +487,9 @@ const sharedStyles = i$3 `
   .depth-panel-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.4);
+    background: rgba(10, 6, 8, 0.3);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
     z-index: 99;
     animation: fadeIn 0.2s ease;
   }
@@ -389,8 +507,12 @@ const sharedStyles = i$3 `
     bottom: 0;
     width: 300px;
     background: var(--wc-bg);
+    -webkit-backdrop-filter: var(--wc-blur);
+    backdrop-filter: var(--wc-blur);
+    border-left: 1px solid var(--wc-edge);
+    color: var(--wc-text);
     z-index: 100;
-    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+    box-shadow: -8px 0 40px rgba(0, 0, 0, 0.25);
     display: flex;
     flex-direction: column;
     transform: translateX(100%);
@@ -406,9 +528,17 @@ const sharedStyles = i$3 `
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px;
+    /* 13px top/right puts the ✕ exactly where the dialogs' one sits. */
+    padding: 13px 13px 13px 16px;
     border-bottom: 1px solid var(--wc-border, #e0e0e0);
     flex-shrink: 0;
+    /* Pinned, like the dialogs' ✕, so the panel's close never scrolls away. */
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: var(--wc-bg);
+    -webkit-backdrop-filter: var(--wc-blur);
+    backdrop-filter: var(--wc-blur);
   }
 
   .depth-panel-title {
@@ -503,20 +633,6 @@ const sharedStyles = i$3 `
     color: var(--wc-text-secondary, #888);
   }
 
-  .depth-panel-close {
-    background: none;
-    border: none;
-    font-size: 1.2em;
-    cursor: pointer;
-    padding: 4px 8px;
-    border-radius: 6px;
-    color: var(--wc-text-secondary, #888);
-  }
-
-  .depth-panel-close:hover {
-    background: var(--wc-hover);
-  }
-
   .depth-panel-slots {
     padding: 12px;
     display: flex;
@@ -584,7 +700,7 @@ const sharedStyles = i$3 `
     padding: 8px 10px;
     border-radius: 8px;
     border: 1px solid var(--wc-border, #ddd);
-    background: var(--wc-bg);
+    background: var(--wc-field-bg);
     color: var(--wc-text, #333);
     font-size: 0.85em;
   }
@@ -609,7 +725,7 @@ const sharedStyles = i$3 `
     align-items: center;
     gap: 10px;
     padding: 10px 12px;
-    background: var(--wc-bg);
+    background: var(--wc-field-bg);
     border: 1px solid var(--wc-border);
     border-radius: 10px;
   }
@@ -744,6 +860,133 @@ const sharedStyles = i$3 `
     color: var(--wc-primary-text);
   }
 `;
+/* Finger-sized controls on touch screens. Each component appends this LAST
+   in its static styles so it outranks the component's own compact sizing
+   (equal-specificity rules resolve by order). Gated on pointer: coarse rather
+   than width: a tablet in landscape is as wide as a laptop but still has no
+   mouse, while a narrow desktop window still has one. 44px is Apple's minimum
+   tap target, and min-height wins over any fixed height a component sets. */
+const touchStyles = i$4 `
+  @media (pointer: coarse) {
+    button,
+    select,
+    .tab,
+    .btn,
+    .file-input-label {
+      min-height: 44px;
+    }
+
+    /* Icon-only buttons by name, not every button: an explicit min-width on a
+       flex item replaces its default min-width: auto, letting labelled
+       buttons (the tabs) shrink below their text and overlap. */
+    .btn-icon,
+    .icon-btn,
+    .dialog-close,
+    .inv-sort-dir,
+    .small-btn,
+    .photo-action-btn,
+    .bl-remove-btn,
+    .depth-panel-close,
+    .search-clear,
+    .edit-toggle {
+      min-width: 44px;
+    }
+
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea {
+      min-height: 44px;
+      /* Under 16px, Safari zooms the whole page when the field takes focus,
+         and doesn't zoom back out — the "page I have to pinch out of".
+         !important because a bare "select"/"textarea" here lost to every
+         component rule like ".edit-form .form-group select" and to inline
+         font-size styles, leaving eight fields at 11–15px. */
+      font-size: 16px !important;
+    }
+
+    input[type="checkbox"],
+    input[type="radio"] {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* Leave room between neighbours so a fat finger doesn't hit two. */
+    .tab-bar,
+    .dialog-footer {
+      gap: 8px;
+    }
+
+    .depth-panel-slots {
+      gap: 12px;
+    }
+
+    .depth-slot-delete {
+      width: 32px;
+      height: 32px;
+      top: 4px;
+      right: 4px;
+      font-size: 1em;
+    }
+
+    .depth-slot-wine,
+    .depth-slot-empty,
+    .depth-panel-grow {
+      min-height: 52px;
+      box-sizing: border-box;
+    }
+
+    .depth-panel {
+      width: 360px;
+    }
+  }
+`;
+/* Wine-type filter chips (All / Red / White / Rosé / Sparkling / Dessert /
+   Whisky), shared by the card's search bar and the Inventory dialog so both
+   rows look the same. Each chip takes its colour from the inline custom
+   properties typeChipStyle() (models.ts) sets: tinted at rest, filled with
+   its own colour when selected. */
+const typeChipStyles = i$4 `
+  .type-chip {
+    --chip-color: #722f37;
+    --chip-tint: rgba(114, 47, 55, 0.12);
+    --chip-glow: rgba(114, 47, 55, 0.35);
+    --chip-ink: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--wc-border);
+    background: linear-gradient(var(--chip-tint), var(--chip-tint)), var(--wc-field-bg);
+    box-shadow: var(--wc-sheen);
+    color: var(--wc-text);
+    cursor: pointer;
+    font-size: 0.78em;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background 0.2s, box-shadow 0.2s, color 0.2s, transform 0.15s;
+  }
+
+  .type-chip:hover {
+    background: linear-gradient(var(--chip-tint), var(--chip-tint)),
+      linear-gradient(var(--chip-tint), var(--chip-tint)), var(--wc-field-bg);
+  }
+
+  .type-chip:active {
+    transform: scale(0.96);
+  }
+
+  .type-chip.active {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 65%), var(--chip-color);
+    color: var(--chip-ink);
+    border-color: transparent;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 12px var(--chip-glow);
+  }
+
+  .type-chip.all.active {
+    background: var(--wc-primary-grad);
+  }
+`;
 
 var wineType$1 = {
 	red: "Red",
@@ -782,6 +1025,29 @@ var wineLocation$1 = {
 	storage: "Storage",
 	slot: "Slot"
 };
+var foodCategory$1 = {
+	aperitif: "Aperitif & snacks",
+	charcuterie: "Charcuterie",
+	foie_gras: "Foie gras",
+	cheese: "Cheese",
+	seafood: "Seafood",
+	fish: "Fish",
+	duck: "Duck",
+	poultry: "Poultry",
+	lamb: "Lamb",
+	game: "Game",
+	beef: "Beef & red meat",
+	pork: "Pork & veal",
+	stew: "Stews & braised dishes",
+	grill: "Grills & barbecue",
+	spicy: "Spicy & world cuisine",
+	pasta: "Pasta & pizza",
+	mediterranean: "Mediterranean cuisine",
+	salad: "Salads",
+	vegetarian: "Vegetarian dishes",
+	dessert: "Desserts",
+	other: "Other pairings"
+};
 var ui$1 = {
 	sectionCard: {
 		loading: "Loading…",
@@ -812,13 +1078,15 @@ var ui$1 = {
 		replace: "replace",
 		"new": "new",
 		colonSep: ": ",
-		clearSearch: "Clear search"
+		clearSearch: "Clear search",
+		save: "Save"
 	},
 	disposition: {
 		drink: "Drink",
 		drinkNow: "Drink Now",
 		hold: "Hold",
-		pastPeak: "Past Peak"
+		pastPeak: "Past Peak",
+		past: "Past"
 	},
 	arrangement: {
 		header: "🧹 Arrangement",
@@ -878,8 +1146,9 @@ var ui$1 = {
 		vivinoScanning: "Vivino Scanning...",
 		vivinoSyncBtn: "🔄 Vivino Sync",
 		vivinoSyncing: "Vivino Syncing...",
-		scanListBtn: "🍽️ Scan List",
 		inventoryBtn: "📦 Inventory",
+		pairingsBtn: "🍽️ Pairings",
+		pairingsTitle: "Find a wine to go with what you're eating",
 		addWineBtn: "+ Add Wine",
 		fullAiAnalysisTitle: "Full AI analysis on all wines (disposition, ratings, price, description)",
 		refreshVivinoTitle: "Refresh all wines from Vivino (ratings, price, description)",
@@ -906,13 +1175,11 @@ var ui$1 = {
 		syncCountConfirmBodyOne: "Vivino will be set to {n} bottle — the count in Cork Dork right now. The adjustment shows up in your Vivino cellar history and can be undone there.",
 		syncCountConfirmBodyMany: "Vivino will be set to {n} bottles — the count in Cork Dork right now. The adjustment shows up in your Vivino cellar history and can be undone there.",
 		syncCountConfirmBtn: "Yes — update Vivino",
-		scanListTitle: "Scan a wine list or receipt for ratings and value",
 		inventoryTitle: "Browse full cellar inventory",
 		unplacedTitle: "Bottles in Unassigned, not yet placed on a rack",
 		suggestionsTitle: "Suggestions read from where your bottles already are",
 		statBottles: "bottles",
 		statCapacity: "capacity",
-		statAvailable: "available",
 		statUnplaced: "unplaced",
 		statValue: "value",
 		tidyUp: "tidy-up",
@@ -963,11 +1230,14 @@ var ui$1 = {
 		reorderRackTitle: "Tap to view and reorder this rack"
 	},
 	inventory: {
+		reviewBtn: "🔎 Inventory review",
+		reviewTitle: "Inventory review",
+		reviewIntro: "Re-check every bottle in the cellar. Choose a source:",
 		title: "📦 Inventory",
 		tabInventory: "Inventory",
 		tabHistory: "History",
 		loadingHistory: "Loading history...",
-		noHistory: "No removal history yet",
+		noHistory: "No history yet — bottles you drink or remove show up here",
 		winesRemoved: "{n} wines removed",
 		restoreBtn: "Restore",
 		clearHistoryBtn: "Clear History",
@@ -1036,8 +1306,13 @@ var ui$1 = {
 		filterNotAnalyzed: "Not analyzed",
 		pairsWith: "Pairs with",
 		anyFood: "Any food",
-		missingPairingsHintOne: "{n} wine has no pairing data. Only Vivino supplies pairings — use “Fill from Vivino” below the list.",
-		missingPairingsHintMany: "{n} wines have no pairing data. Only Vivino supplies pairings — use “Fill from Vivino” below the list.",
+		pairingTitle: "What are you eating?",
+		pairingIntro: "Pick a dish to see the wines that go with it.",
+		pairingEmpty: "No wines have food pairings yet. A Vivino lookup adds them.",
+		pairingBanner: "Pairs with {food}",
+		pairingChange: "Change",
+		missingPairingsHintOne: "{n} wine has no pairing data. Vivino or an AI analysis can fill them in.",
+		missingPairingsHintMany: "{n} wines have no pairing data. Vivino or an AI analysis can fill them in.",
 		country: "Country",
 		grape: "Grape",
 		cabinet: "Cabinet",
@@ -1126,7 +1401,22 @@ var ui$1 = {
 		racksWord: "racks",
 		buyListItemsWord: "buy list items",
 		createdLabel: "Created: {date}",
-		restoreNowBtn: "Restore Now"
+		restoreNowBtn: "Restore Now",
+		buyAgainOnly: "🛒 Buy again only",
+		noBuyAgain: "No wines marked “buy again” yet",
+		buyAgainTitle: "Buy again — on your Buy List",
+		addNotesBtn: "📝 Add notes",
+		editNotesBtn: "📝 Notes",
+		myRatingLabel: "My rating",
+		drinkNotesPlaceholder: "How was it? What did you pair it with?",
+		buyAgainLabel: "Buy again?",
+		buyAgainHint: "Adds it to your Buy List",
+		historySaved: "Saved",
+		historySaveFailed: "Failed to save",
+		deleteBtn: "Delete",
+		deleteConfirmBtn: "Tap to confirm",
+		historyEntryDeleted: "Entry deleted",
+		deleteHistoryEntryFailed: "Failed to delete entry"
 	},
 	addWine: {
 		title: "Add Wine",
@@ -1148,6 +1438,8 @@ var ui$1 = {
 		recognizingLabelVivino: "Recognizing label with Vivino...",
 		configureLabelScanTitle: "Sign in to Vivino or configure an AI provider in the integration settings",
 		requiresLabelScan: "Requires a Vivino sign-in or an AI provider in settings",
+		scanListTitle: "Scan Wine List",
+		scanListDesc: "Photo of a wine list or receipt — ratings and value",
 		orEnterManually: "or enter manually",
 		barcodePlaceholder: "Enter barcode...",
 		lookUpBtn: "Look Up",
@@ -1194,7 +1486,9 @@ var ui$1 = {
 		fullTitle: "Full — free a slot or raise its capacity",
 		rowLabel: "Row (1-based)",
 		columnLabel: "Column (1-based)",
-		pickZoneOrRowCol: "Pick a zone, or enter both Row and Column, so the bottle has a findable spot.",
+		nextOpenSlotHint: "Leave blank to use the next open slot (row {row}, column {col}).",
+		gridFull: "Every grid slot in this rack is full — pick a zone or another rack.",
+		pickZoneOrRowCol: "Enter both Row and Column, or leave both blank to use the next open slot.",
 		slotOutside: "That slot is outside {cabinet} ({rows} rows × {cols} columns).",
 		slotsTotal: "{n} slots",
 		slotOutsideRow: "That slot is outside {cabinet}: row {row} has {n} slots.",
@@ -1272,7 +1566,13 @@ var ui$1 = {
 		aiScanBtn: "AI Scan",
 		priceLockLabel: "Lock price",
 		priceLockTitle: "Locked: AI and Vivino scans (single or batch) never change this price.",
-		scanLabelBtn: "Scan Label",
+		scanLabelBtn: "Label",
+		lookupBtn: "Vivino / AI",
+		lookupTitle: "Update this bottle's details from Vivino or AI",
+		lookupChooserTitle: "Update details",
+		lookupChooserIntro: "Choose a source:",
+		lookupVivinoDesc: "Ratings, description, grapes and food pairings from Vivino",
+		lookupAiDesc: "Full AI analysis: disposition, ratings, price, description",
 		scanLabelTitle: "Take a fresh photo of the label to update this bottle's photo and details",
 		resetAiContentBtn: "Reset text",
 		resetAiContentTitle: "Clear the description and food pairings so the next Vivino/AI lookup regenerates them from scratch (fixes text stuck in the wrong language)",
@@ -1296,6 +1596,7 @@ var ui$1 = {
 		alcoholPlaceholder: "e.g. 13.5%",
 		servingTempLabel: "Serving temp.",
 		servingTempPlaceholder: "e.g. 16-18°C",
+		servingTempPlaceholderF: "e.g. 61-64°F",
 		purchaseDateLabel: "Purchase Date",
 		drinkFromLabel: "Drink From",
 		drinkFromPlaceholder: "e.g. 2025",
@@ -1372,7 +1673,17 @@ var ui$1 = {
 		chamberingReady: "🌡️ Ready to serve",
 		chamberingWarmUp: "🌡️ Take out {duration} before serving",
 		chamberingChill: "🧊 Chill ~15–20 min before serving",
-		aiLabel: "AI"
+		aiLabel: "AI",
+		drinkBtn: "Drink",
+		drinkTitle: "🍷 Cheers!",
+		drinkIntro: "Log how it was — or skip and add notes later from History.",
+		drinkNotesPlaceholder: "How was it? What did you pair it with?",
+		buyAgainLabel: "Buy again?",
+		buyAgainHint: "Adds it to your Buy List",
+		drinkConfirmBtn: "Drink it",
+		deleteBtn: "Delete permanently",
+		deleteConfirmBtn: "Tap again to delete",
+		deleteHint: "For mistakes or test entries — not kept in History."
 	},
 	rack: {
 		failedToAddRack: "Failed to add rack.",
@@ -1477,7 +1788,12 @@ var ui$1 = {
 		aiDispositionInfo: "{drinkNow} / {hold} / {pastPeak} + {window}",
 		drinkingWindow: "drinking window",
 		aiGrapeInfo: "Grape variety, region, country, type — only when scanning a label photo, not on a refresh",
-		infoNote: "AI never provides a photo, a Vivino community rating, or food pairings — when Vivino can't find a confident match, AI fills in what it can (mainly price, description, and critic scores), not everything Vivino would have."
+		infoNote: "AI never provides a photo, a Vivino community rating, or food pairings — when Vivino can't find a confident match, AI fills in what it can (mainly price, description, and critic scores), not everything Vivino would have.",
+		cardBackgroundLabel: "Card background",
+		cardBackgroundTheme: "Theme default",
+		cardBackgroundUpload: "Upload photo",
+		cardBackgroundChange: "Change",
+		cardBackgroundRemove: "Remove"
 	},
 	camera: {
 		blockedInsecure: "The live camera needs a secure connection. Home Assistant is being served over http://, and browsers only allow camera access over https:// (or on localhost).",
@@ -1613,7 +1929,11 @@ var toast$1 = {
 	tapToPlace: "Tap a cell to place \"{name}\"",
 	movedToCellar: "Moved \"{name}\" to cellar",
 	moveToCellarFailed: "Failed to move to cellar",
-	tapToMove: "Tap a cell to move \"{name}\""
+	tapToMove: "Tap a cell to move \"{name}\"",
+	wineDrunk: "Cheers! {name} is now in History",
+	removeWineFailed: "Failed to remove wine",
+	changeCardBackgroundFailed: "Failed to change the card background",
+	wineDeleted: "{name} deleted"
 };
 var en = {
 	wineType: wineType$1,
@@ -1621,6 +1941,7 @@ var en = {
 	storageRowType: storageRowType$1,
 	removalReason: removalReason$1,
 	wineLocation: wineLocation$1,
+	foodCategory: foodCategory$1,
 	ui: ui$1,
 	toast: toast$1
 };
@@ -1662,6 +1983,29 @@ var wineLocation = {
 	storage: "Stockage",
 	slot: "Emplacement"
 };
+var foodCategory = {
+	aperitif: "Apéritif & tapas",
+	charcuterie: "Charcuterie",
+	foie_gras: "Foie gras",
+	cheese: "Fromages",
+	seafood: "Fruits de mer",
+	fish: "Poissons",
+	duck: "Canard",
+	poultry: "Volaille",
+	lamb: "Agneau",
+	game: "Gibier",
+	beef: "Bœuf & viandes rouges",
+	pork: "Porc & veau",
+	stew: "Plats mijotés & en sauce",
+	grill: "Grillades & barbecue",
+	spicy: "Cuisine épicée & du monde",
+	pasta: "Pâtes & pizzas",
+	mediterranean: "Cuisine méditerranéenne",
+	salad: "Salades",
+	vegetarian: "Plats végétariens",
+	dessert: "Desserts",
+	other: "Autres accords"
+};
 var ui = {
 	sectionCard: {
 		loading: "Chargement…",
@@ -1692,13 +2036,15 @@ var ui = {
 		replace: "remplacer",
 		"new": "nouveau{plural}",
 		colonSep: " : ",
-		clearSearch: "Effacer la recherche"
+		clearSearch: "Effacer la recherche",
+		save: "Enregistrer"
 	},
 	disposition: {
 		drink: "Boire",
 		drinkNow: "À boire",
 		hold: "À garder",
-		pastPeak: "Sur le déclin"
+		pastPeak: "Sur le déclin",
+		past: "Déclin"
 	},
 	arrangement: {
 		header: "🧹 Rangement",
@@ -1758,8 +2104,9 @@ var ui = {
 		vivinoScanning: "Analyse Vivino en cours...",
 		vivinoSyncBtn: "🔄 Synchro Vivino",
 		vivinoSyncing: "Synchro Vivino en cours...",
-		scanListBtn: "🍽️ Scanner une liste",
 		inventoryBtn: "📦 Inventaire",
+		pairingsBtn: "🍽️ Accords",
+		pairingsTitle: "Trouver un vin pour accompagner votre plat",
 		addWineBtn: "+ Ajouter un vin",
 		fullAiAnalysisTitle: "Analyse IA complète sur tous les vins (disposition, notes, prix, description)",
 		refreshVivinoTitle: "Rafraîchir tous les vins depuis Vivino (notes, prix, description)",
@@ -1786,13 +2133,11 @@ var ui = {
 		syncCountConfirmBodyOne: "Vivino sera réglé sur {n} bouteille — le nombre actuel dans Cork Dork. L'ajustement apparaît dans l'historique de votre cave Vivino et peut y être annulé.",
 		syncCountConfirmBodyMany: "Vivino sera réglé sur {n} bouteilles — le nombre actuel dans Cork Dork. L'ajustement apparaît dans l'historique de votre cave Vivino et peut y être annulé.",
 		syncCountConfirmBtn: "Oui — mettre à jour Vivino",
-		scanListTitle: "Scanner une carte des vins ou un reçu pour obtenir les notes et la valeur",
 		inventoryTitle: "Parcourir l'inventaire complet de la cave",
 		unplacedTitle: "Bouteilles non assignées, pas encore placées",
 		suggestionsTitle: "Suggestions basées sur l'emplacement actuel de vos bouteilles",
 		statBottles: "bouteilles",
 		statCapacity: "capacité",
-		statAvailable: "disponible",
 		statUnplaced: "non placées",
 		statValue: "valeur",
 		tidyUp: "à ranger",
@@ -1843,11 +2188,14 @@ var ui = {
 		reorderRackTitle: "Toucher pour voir et réorganiser ce rack"
 	},
 	inventory: {
+		reviewBtn: "🔎 Revue d'inventaire",
+		reviewTitle: "Revue d'inventaire",
+		reviewIntro: "Revérifier chaque bouteille de la cave. Choisissez une source :",
 		title: "📦 Inventaire",
 		tabInventory: "Inventaire",
 		tabHistory: "Historique",
 		loadingHistory: "Chargement de l'historique...",
-		noHistory: "Aucun historique de retrait pour le moment",
+		noHistory: "Aucun historique — les bouteilles bues ou retirées apparaissent ici",
 		winesRemoved: "{n} vins retirés",
 		restoreBtn: "Restaurer",
 		clearHistoryBtn: "Effacer l'historique",
@@ -1916,8 +2264,13 @@ var ui = {
 		filterNotAnalyzed: "Non analysé",
 		pairsWith: "Accords avec",
 		anyFood: "Tout accord",
-		missingPairingsHintOne: "{n} vin n'a pas d'accords. Seul Vivino fournit les accords — utilisez « Compléter depuis Vivino » ci-dessous.",
-		missingPairingsHintMany: "{n} vins n'ont pas d'accords. Seul Vivino fournit les accords — utilisez « Compléter depuis Vivino » ci-dessous.",
+		pairingTitle: "Que mangez-vous ?",
+		pairingIntro: "Choisissez un plat pour voir les vins qui l'accompagnent.",
+		pairingEmpty: "Aucun vin n'a encore d'accords mets-vins. Une recherche Vivino les ajoute.",
+		pairingBanner: "Accords avec {food}",
+		pairingChange: "Changer",
+		missingPairingsHintOne: "{n} vin n'a pas d'accords. Vivino ou une analyse IA peuvent les compléter.",
+		missingPairingsHintMany: "{n} vins n'ont pas d'accords. Vivino ou une analyse IA peuvent les compléter.",
 		country: "Pays",
 		grape: "Cépage",
 		cabinet: "Rack",
@@ -2006,7 +2359,22 @@ var ui = {
 		racksWord: "racks",
 		buyListItemsWord: "éléments de liste d'achat",
 		createdLabel: "Créée le : {date}",
-		restoreNowBtn: "Restaurer maintenant"
+		restoreNowBtn: "Restaurer maintenant",
+		buyAgainOnly: "🛒 À racheter uniquement",
+		noBuyAgain: "Aucun vin marqué « à racheter » pour le moment",
+		buyAgainTitle: "À racheter — dans votre liste d'achat",
+		addNotesBtn: "📝 Ajouter des notes",
+		editNotesBtn: "📝 Notes",
+		myRatingLabel: "Ma note",
+		drinkNotesPlaceholder: "Comment était-il ? Avec quoi l'avez-vous accompagné ?",
+		buyAgainLabel: "À racheter ?",
+		buyAgainHint: "L'ajoute à votre liste d'achat",
+		historySaved: "Enregistré",
+		historySaveFailed: "Échec de l'enregistrement",
+		deleteBtn: "Supprimer",
+		deleteConfirmBtn: "Confirmer",
+		historyEntryDeleted: "Entrée supprimée",
+		deleteHistoryEntryFailed: "Échec de la suppression"
 	},
 	addWine: {
 		title: "Ajouter un vin",
@@ -2028,6 +2396,8 @@ var ui = {
 		recognizingLabelVivino: "Reconnaissance de l'étiquette par Vivino...",
 		configureLabelScanTitle: "Connectez-vous à Vivino ou configurez un fournisseur d'IA dans les paramètres de l'intégration",
 		requiresLabelScan: "Nécessite une connexion Vivino ou un fournisseur d'IA dans les paramètres",
+		scanListTitle: "Scanner une liste",
+		scanListDesc: "Photo d'une carte des vins ou d'un reçu — notes et valeur",
 		orEnterManually: "ou entrez manuellement",
 		barcodePlaceholder: "Entrez le code-barres...",
 		lookUpBtn: "Rechercher",
@@ -2074,7 +2444,9 @@ var ui = {
 		fullTitle: "Plein — libérez un emplacement ou augmentez sa capacité",
 		rowLabel: "Ligne (à partir de 1)",
 		columnLabel: "Colonne (à partir de 1)",
-		pickZoneOrRowCol: "Choisissez une zone, ou renseignez à la fois la ligne et la colonne, pour que la bouteille ait un emplacement repérable.",
+		nextOpenSlotHint: "Laissez vide pour utiliser le prochain emplacement libre (ligne {row}, colonne {col}).",
+		gridFull: "Tous les emplacements de la grille de ce rack sont pleins — choisissez une zone ou un autre rack.",
+		pickZoneOrRowCol: "Renseignez à la fois la ligne et la colonne, ou laissez les deux vides pour utiliser le prochain emplacement libre.",
 		slotOutside: "Cet emplacement est hors de {cabinet} ({rows} lignes × {cols} colonnes).",
 		slotsTotal: "{n} emplacements",
 		slotOutsideRow: "Cet emplacement est hors de {cabinet} : la ligne {row} a {n} emplacements.",
@@ -2152,7 +2524,13 @@ var ui = {
 		aiScanBtn: "Analyse IA",
 		priceLockLabel: "Bloquer le prix",
 		priceLockTitle: "Bloqué : les scans IA et Vivino (individuels ou groupés) ne modifient jamais ce prix.",
-		scanLabelBtn: "Scanner l'étiquette",
+		scanLabelBtn: "Étiquette",
+		lookupBtn: "Vivino / IA",
+		lookupTitle: "Mettre à jour les détails de cette bouteille via Vivino ou l'IA",
+		lookupChooserTitle: "Mettre à jour les détails",
+		lookupChooserIntro: "Choisissez une source :",
+		lookupVivinoDesc: "Notes, description, cépages et accords mets-vins depuis Vivino",
+		lookupAiDesc: "Analyse IA complète : disposition, notes, prix, description",
 		scanLabelTitle: "Prendre une nouvelle photo de l'étiquette pour mettre à jour la photo et les détails de cette bouteille",
 		resetAiContentBtn: "Réinitialiser",
 		resetAiContentTitle: "Effacer la description et les accords mets-vins pour que la prochaine recherche Vivino/IA les régénère entièrement (corrige un texte resté dans la mauvaise langue)",
@@ -2176,6 +2554,7 @@ var ui = {
 		alcoholPlaceholder: "ex. 13,5 %",
 		servingTempLabel: "Température idéale",
 		servingTempPlaceholder: "ex. 16-18°C",
+		servingTempPlaceholderF: "ex. 61-64°F",
 		purchaseDateLabel: "Date d'achat",
 		drinkFromLabel: "À boire à partir de",
 		drinkFromPlaceholder: "ex. 2025",
@@ -2252,7 +2631,17 @@ var ui = {
 		chamberingReady: "🌡️ Prêt à servir",
 		chamberingWarmUp: "🌡️ Sortir {duration} avant de servir",
 		chamberingChill: "🧊 Rafraîchir ~15–20 min avant de servir",
-		aiLabel: "IA"
+		aiLabel: "IA",
+		drinkBtn: "Boire",
+		drinkTitle: "🍷 Santé !",
+		drinkIntro: "Notez vos impressions — ou passez et ajoutez-les plus tard depuis l'Historique.",
+		drinkNotesPlaceholder: "Comment était-il ? Avec quoi l'avez-vous accompagné ?",
+		buyAgainLabel: "À racheter ?",
+		buyAgainHint: "L'ajoute à votre liste d'achat",
+		drinkConfirmBtn: "Boire",
+		deleteBtn: "Supprimer définitivement",
+		deleteConfirmBtn: "Appuyer à nouveau pour supprimer",
+		deleteHint: "Pour les erreurs ou les tests — non conservé dans l'Historique."
 	},
 	rack: {
 		failedToAddRack: "Échec de l'ajout du rack.",
@@ -2357,7 +2746,12 @@ var ui = {
 		aiDispositionInfo: "{drinkNow} / {hold} / {pastPeak} + {window}",
 		drinkingWindow: "fenêtre de dégustation",
 		aiGrapeInfo: "Cépage, région, pays, type — uniquement lors du scan d'une photo d'étiquette, pas lors d'une actualisation",
-		infoNote: "L'IA ne fournit jamais de photo, de note de la communauté Vivino, ni d'accords mets-vins — quand Vivino ne trouve pas de correspondance fiable, l'IA complète ce qu'elle peut (surtout le prix, la description et les notes des critiques), pas tout ce que Vivino aurait fourni."
+		infoNote: "L'IA ne fournit jamais de photo, de note de la communauté Vivino, ni d'accords mets-vins — quand Vivino ne trouve pas de correspondance fiable, l'IA complète ce qu'elle peut (surtout le prix, la description et les notes des critiques), pas tout ce que Vivino aurait fourni.",
+		cardBackgroundLabel: "Arrière-plan de la carte",
+		cardBackgroundTheme: "Thème par défaut",
+		cardBackgroundUpload: "Importer une photo",
+		cardBackgroundChange: "Changer",
+		cardBackgroundRemove: "Retirer"
 	},
 	camera: {
 		blockedInsecure: "La caméra en direct nécessite une connexion sécurisée. Home Assistant est servi en http://, et les navigateurs n'autorisent l'accès à la caméra qu'en https:// (ou sur localhost).",
@@ -2493,7 +2887,11 @@ var toast = {
 	tapToPlace: "Touchez une case pour placer « {name} »",
 	movedToCellar: "« {name} » déplacé vers la cave",
 	moveToCellarFailed: "Échec du déplacement vers la cave",
-	tapToMove: "Touchez une case pour déplacer « {name} »"
+	tapToMove: "Touchez une case pour déplacer « {name} »",
+	wineDrunk: "Santé ! {name} est maintenant dans l'Historique",
+	removeWineFailed: "Échec du retrait du vin",
+	changeCardBackgroundFailed: "Échec du changement d'arrière-plan",
+	wineDeleted: "{name} supprimé"
 };
 var fr = {
 	wineType: wineType,
@@ -2501,6 +2899,7 @@ var fr = {
 	storageRowType: storageRowType,
 	removalReason: removalReason,
 	wineLocation: wineLocation,
+	foodCategory: foodCategory,
 	ui: ui,
 	toast: toast
 };
@@ -2529,7 +2928,7 @@ const TRANSLATIONS = { en, fr };
 // `"moved": "Moved \"{name}\""`. A placeholder with no matching param is
 // left as-is rather than blanked out, so a missed param is visible in
 // testing instead of silently disappearing.
-function t(key, language, params) {
+function t$1(key, language, params) {
     const lang = (language || "en").split("-")[0];
     const dict = TRANSLATIONS[lang] || TRANSLATIONS.en;
     const value = lookup(dict, key);
@@ -2634,6 +3033,25 @@ const WINE_TYPE_COLORS = {
     whisky: "#B5651D",
     cider: "#8DB600",
 };
+// Text colour that reads on a filled WINE_TYPE_COLORS swatch: white on the
+// dark ones, a deep shade of the same hue on the pale ones.
+const WINE_TYPE_INK = {
+    red: "#fff",
+    white: "#4a3a1c",
+    rosé: "#5c1f3b",
+    sparkling: "#3a4614",
+    dessert: "#3d2a00",
+    whisky: "#fff",
+    cider: "#2f3a00",
+};
+// Inline custom properties for a .type-chip (see typeChipStyles in
+// styles.ts). "all" and unknown ids get none and keep the wine-red default.
+function typeChipStyle(id) {
+    const color = WINE_TYPE_COLORS[id];
+    if (!color)
+        return "";
+    return `--chip-color:${color};--chip-tint:${color}33;--chip-glow:${color}66;--chip-ink:${WINE_TYPE_INK[id]}`;
+}
 const WINE_TYPE_LABELS = {
     red: "Red",
     white: "White",
@@ -2729,6 +3147,36 @@ function getWineLocation(wine, cabinets, language) {
         return { text: `${cabinet.name} · ${cabinet.bottom_zone_name || loc.storage}`, cabinet, zone: "bottom", storageRow: null };
     }
     return { text: cabinet.name, cabinet, zone: "", storageRow: null };
+}
+
+/** Resize a base64 JPEG (no data: prefix) to a thumbnail data URL for storage.
+ *  640px/0.78 keeps back-label text (small print, appellation info) legible
+ *  while staying well within reason for a JSON-embedded data URI — roughly
+ *  10x the pixels of the old 200px/0.6 default, still only tens of KB. */
+function resizeImageForStorage(base64, maxDim = 640, quality = 0.78) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            if (w > h) {
+                h = Math.round(h * maxDim / w);
+                w = maxDim;
+            }
+            else {
+                w = Math.round(w * maxDim / h);
+                h = maxDim;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve(dataUrl);
+        };
+        img.onerror = () => resolve("");
+        img.src = `data:image/jpeg;base64,${base64}`;
+    });
 }
 
 // Shared search / filter / sort helpers.
@@ -3021,6 +3469,23 @@ function placementIn(c, cabinet, wines) {
         depth: usage.nextDepth,
     };
 }
+// The grid slot a bottle should take when the user picked a rack but no
+// position: the first empty slot in reading order, so it doesn't end up
+// stacked behind some other wine, or failing that the first slot with depth
+// left. Null when the grid is full.
+function nextOpenSlot(cabinet, wines) {
+    if (!cabinet)
+        return null;
+    let partial = null;
+    for (const s of getRackSlots(cabinet)) {
+        const usage = containerUsage({ cabinetId: cabinet.id, kind: "slot", zone: "", row: s.row, col: s.col }, cabinet, wines);
+        if (usage.used === 0)
+            return s;
+        if (!usage.full && !partial)
+            partial = s;
+    }
+    return partial;
+}
 // Where each of `count` identical bottles would land, given a chosen
 // destination. Returns fewer entries than asked when the destination runs out
 // of room, so the caller can clamp rather than silently dropping bottles.
@@ -3185,7 +3650,7 @@ function vintageList(wines) {
 }
 function reasonFor(tier, draft, matches, language) {
     const n = matches.length;
-    const bottles = t(n === 1 ? "ui.suggest.bottleOne" : "ui.suggest.bottleMany", language, { n });
+    const bottles = t$1(n === 1 ? "ui.suggest.bottleOne" : "ui.suggest.bottleMany", language, { n });
     // Type names are nouns in the sentence ("de rouge"), not labels, so French
     // wants them lower-cased; other languages keep the catalog's casing.
     const typeName = (type) => {
@@ -3196,22 +3661,22 @@ function reasonFor(tier, draft, matches, language) {
         const years = vintageList(matches);
         const sameYear = matches.every((w) => w.vintage === draft.vintage);
         if (sameYear)
-            return t("ui.suggest.exactWine", language, { bottles });
+            return t$1("ui.suggest.exactWine", language, { bottles });
         return years
-            ? t("ui.suggest.wineYears", language, { bottles, years })
-            : t("ui.suggest.wineAlready", language, { bottles });
+            ? t$1("ui.suggest.wineYears", language, { bottles, years })
+            : t$1("ui.suggest.wineAlready", language, { bottles });
     }
     if (tier === "same-winery") {
-        const winery = matches[0]?.winery || draft.winery || t("ui.suggest.thisWinery", language);
-        return t("ui.suggest.fromWinery", language, { bottles, winery });
+        const winery = matches[0]?.winery || draft.winery || t$1("ui.suggest.thisWinery", language);
+        return t$1("ui.suggest.fromWinery", language, { bottles, winery });
     }
     if (tier === "same-type") {
-        return t("ui.suggest.ofKind", language, { bottles, kind: typeName(draft.type) });
+        return t$1("ui.suggest.ofKind", language, { bottles, kind: typeName(draft.type) });
     }
     const first = matches[0];
     const region = first?.region || draft.region || "";
     const kind = [region, first ? typeName(first.type) : ""].filter(Boolean).join(" ").replace(/\s+/g, " ");
-    return t("ui.suggest.ofKind", language, { bottles, kind });
+    return t$1("ui.suggest.ofKind", language, { bottles, kind });
 }
 // The best place to send the bottle instead, when the natural destination is
 // full: somewhere in the same cabinet with room, preferring a container that
@@ -3405,12 +3870,12 @@ function findScatter(placed, live, cabinets, wines, language) {
         if (!movable.length)
             continue;
         const targetLabel = containerLabel(target.container, cabinets, language);
-        const name = entries[0].wine.name || entries[0].wine.winery || t("ui.arrangement.findings.consolidateFallbackName", language);
+        const name = entries[0].wine.name || entries[0].wine.winery || t$1("ui.arrangement.findings.consolidateFallbackName", language);
         const partial = movable.length < strays.length;
         out.push({
             id: `consolidate:${key}`,
             kind: "consolidate",
-            title: t("ui.arrangement.findings.consolidateTitle", language, {
+            title: t$1("ui.arrangement.findings.consolidateTitle", language, {
                 name,
                 n: entries.length,
                 plural: entries.length === 1 ? "" : "s",
@@ -3418,13 +3883,13 @@ function findScatter(placed, live, cabinets, wines, language) {
                 placesPlural: byContainer.size === 1 ? "" : "s",
             }),
             detail: partial
-                ? t("ui.arrangement.findings.consolidateDetailPartial", language, {
+                ? t$1("ui.arrangement.findings.consolidateDetailPartial", language, {
                     targetLabel,
                     held: target.held.length,
                     movable: movable.length,
                     strays: strays.length,
                 })
-                : t("ui.arrangement.findings.consolidateDetailFull", language, {
+                : t$1("ui.arrangement.findings.consolidateDetailFull", language, {
                     targetLabel,
                     held: target.held.length,
                     movable: movable.length,
@@ -3500,8 +3965,8 @@ function findOutliers(placed, live, cabinets, wines, language) {
         out.push({
             id: `outlier:${ck}:${dom.type}`,
             kind: "outlier",
-            title: t("ui.arrangement.findings.outlierTitle", language, { label, pct: Math.round(dom.share * 100), type: typeName }),
-            detail: t(intruders.length === 1 ? "ui.arrangement.findings.outlierDetailOne" : "ui.arrangement.findings.outlierDetailMany", language, { n: intruders.length, type: typeName }),
+            title: t$1("ui.arrangement.findings.outlierTitle", language, { label, pct: Math.round(dom.share * 100), type: typeName }),
+            detail: t$1(intruders.length === 1 ? "ui.arrangement.findings.outlierDetailOne" : "ui.arrangement.findings.outlierDetailMany", language, { n: intruders.length, type: typeName }),
             wines: intruders,
             moves,
         });
@@ -3575,14 +4040,14 @@ function findBuried(placed, cabinets, language) {
                 continue;
             const label = containerLabel(e.container, cabinets, language);
             const year = drinkByYear(e.wine);
-            const name = e.wine.name || t("ui.arrangement.findings.buriedFallbackName", language);
+            const name = e.wine.name || t$1("ui.arrangement.findings.buriedFallbackName", language);
             out.push({
                 id: `buried:${e.wine.id}`,
                 kind: "buried",
                 title: year
-                    ? t("ui.arrangement.findings.buriedTitleWithYear", language, { name, year })
-                    : t("ui.arrangement.findings.buriedTitleNoYear", language, { name }),
-                detail: t(inFront.length === 1 ? "ui.arrangement.findings.buriedDetailOne" : "ui.arrangement.findings.buriedDetailMany", language, { slot: depth + 1, label, n: inFront.length }),
+                    ? t$1("ui.arrangement.findings.buriedTitleWithYear", language, { name, year })
+                    : t$1("ui.arrangement.findings.buriedTitleNoYear", language, { name }),
+                detail: t$1(inFront.length === 1 ? "ui.arrangement.findings.buriedDetailOne" : "ui.arrangement.findings.buriedDetailMany", language, { slot: depth + 1, label, n: inFront.length }),
                 wines: [e.wine, ...inFront.map((o) => o.wine)],
                 moves: [],
             });
@@ -3634,14 +4099,14 @@ function findWrongLevel(placed, cabinets, language) {
                 continue;
             const label = containerLabel(e.container, cabinets, language);
             const year = drinkByYear(e.wine);
-            const name = e.wine.name || t("ui.arrangement.findings.buriedFallbackName", language);
+            const name = e.wine.name || t$1("ui.arrangement.findings.buriedFallbackName", language);
             out.push({
                 id: `wrongLevel:${e.wine.id}`,
                 kind: "buried",
                 title: year
-                    ? t("ui.arrangement.findings.buriedTitleWithYear", language, { name, year })
-                    : t("ui.arrangement.findings.buriedTitleNoYear", language, { name }),
-                detail: t(aboveKeepers.length === 1 ? "ui.arrangement.findings.wrongLevelDetailOne" : "ui.arrangement.findings.wrongLevelDetailMany", language, { label, n: aboveKeepers.length }),
+                    ? t$1("ui.arrangement.findings.buriedTitleWithYear", language, { name, year })
+                    : t$1("ui.arrangement.findings.buriedTitleNoYear", language, { name }),
+                detail: t$1(aboveKeepers.length === 1 ? "ui.arrangement.findings.wrongLevelDetailOne" : "ui.arrangement.findings.wrongLevelDetailMany", language, { label, n: aboveKeepers.length }),
                 wines: [e.wine, ...aboveKeepers.map((o) => o.wine)],
                 moves: [],
             });
@@ -3670,18 +4135,18 @@ function getSections(language) {
     return [
         {
             kind: "consolidate",
-            title: t("ui.arrangement.sectionScatteredTitle", language),
-            blurb: t("ui.arrangement.sectionScatteredBlurb", language),
+            title: t$1("ui.arrangement.sectionScatteredTitle", language),
+            blurb: t$1("ui.arrangement.sectionScatteredBlurb", language),
         },
         {
             kind: "outlier",
-            title: t("ui.arrangement.sectionOutlierTitle", language),
-            blurb: t("ui.arrangement.sectionOutlierBlurb", language),
+            title: t$1("ui.arrangement.sectionOutlierTitle", language),
+            blurb: t$1("ui.arrangement.sectionOutlierBlurb", language),
         },
         {
             kind: "buried",
-            title: t("ui.arrangement.sectionBuriedTitle", language),
-            blurb: t("ui.arrangement.sectionBuriedBlurb", language),
+            title: t$1("ui.arrangement.sectionBuriedTitle", language),
+            blurb: t$1("ui.arrangement.sectionBuriedBlurb", language),
         },
     ];
 }
@@ -3692,7 +4157,7 @@ function getSections(language) {
 // follows the bottles, never the other way around: renumbering a rack the
 // moment a suggestion is generated would make every later "where is it"
 // a lie.
-let ArrangementDialog = class ArrangementDialog extends i {
+let ArrangementDialog = class ArrangementDialog extends i$1 {
     constructor() {
         super(...arguments);
         this.open = false;
@@ -3704,7 +4169,7 @@ let ArrangementDialog = class ArrangementDialog extends i {
     }
     // Shorthand for t(key, this.hass?.language, params) — see wine-cellar-card.ts.
     _t(key, params) {
-        return t(key, this.hass?.language, params);
+        return t$1(key, this.hass?.language, params);
     }
     get _findings() {
         return analyzeArrangement(this.wines, this.cabinets, this.dismissed, this.hass?.language);
@@ -3755,7 +4220,7 @@ let ArrangementDialog = class ArrangementDialog extends i {
         }));
     }
     _renderMove(move) {
-        return b `
+        return b$1 `
       <div class="arr-move">
         <span>${move.wine.name || this._t("ui.arrangement.bottleFallback")}${move.wine.vintage ? ` ${move.wine.vintage}` : ""}</span>
         <span class="arr-move-where">${move.fromLabel}</span>
@@ -3766,16 +4231,16 @@ let ArrangementDialog = class ArrangementDialog extends i {
     }
     _renderFinding(finding) {
         const busy = this._busy === finding.id;
-        return b `
+        return b$1 `
       <div class="arr-finding">
         <div class="arr-title">${finding.title}</div>
         <div class="arr-detail">${finding.detail}</div>
         ${finding.moves.length
-            ? b `<div class="arr-moves">${finding.moves.map((m) => this._renderMove(m))}</div>`
-            : A}
+            ? b$1 `<div class="arr-moves">${finding.moves.map((m) => this._renderMove(m))}</div>`
+            : A$1}
         <div class="arr-actions">
           ${finding.moves.length
-            ? b `
+            ? b$1 `
                 <button class="btn btn-primary" ?disabled=${busy} @click=${() => this._applyMoves(finding)}>
                   ${busy
                 ? this._t("ui.arrangement.recordingBtn")
@@ -3784,7 +4249,7 @@ let ArrangementDialog = class ArrangementDialog extends i {
                     : this._t("ui.arrangement.movedAllBtn", { n: finding.moves.length })}
                 </button>
               `
-            : A}
+            : A$1}
           <button class="btn btn-outline" ?disabled=${busy} @click=${() => this._dismiss(finding)}>
             ${finding.moves.length ? this._t("ui.arrangement.leaveAsIsBtn") : this._t("ui.arrangement.notedBtn")}
           </button>
@@ -3794,29 +4259,30 @@ let ArrangementDialog = class ArrangementDialog extends i {
     }
     render() {
         if (!this.open)
-            return A;
+            return A$1;
         const findings = this._findings;
-        return b `
+        return b$1 `
       <div class="dialog-overlay" @click=${() => this.dispatchEvent(new CustomEvent("close"))}>
         <div class="dialog" style="max-width:620px" @click=${(e) => e.stopPropagation()}>
+          ${dialogClose(() => this.dispatchEvent(new CustomEvent("close")), this._t("ui.common.close"))}
           <div class="dialog-header">${this._t("ui.arrangement.header")}</div>
 
           <div class="dialog-body">
             ${findings.length === 0
-            ? b `
+            ? b$1 `
                   <div class="arr-empty">
                     ${this._t("ui.arrangement.emptyState")}
                   </div>
                 `
-            : b `
+            : b$1 `
                   <div class="arr-intro">
                     ${this._t("ui.arrangement.intro")}
                   </div>
                   ${getSections(this.hass?.language).map((section) => {
                 const inSection = findings.filter((f) => f.kind === section.kind);
                 if (!inSection.length)
-                    return A;
-                return b `
+                    return A$1;
+                return b$1 `
                       <div class="arr-section">
                         <div class="arr-section-title">${section.title}</div>
                         <div class="arr-section-blurb">${section.blurb}</div>
@@ -3825,7 +4291,7 @@ let ArrangementDialog = class ArrangementDialog extends i {
                     `;
             })}
                 `}
-            ${this._error ? b `<div class="arr-error">${this._error}</div>` : A}
+            ${this._error ? b$1 `<div class="arr-error">${this._error}</div>` : A$1}
           </div>
 
           <div class="dialog-footer">
@@ -3840,7 +4306,7 @@ let ArrangementDialog = class ArrangementDialog extends i {
 };
 ArrangementDialog.styles = [
     sharedStyles,
-    i$3 `
+    i$4 `
       .arr-intro {
         font-size: 0.85em;
         color: var(--wc-text-secondary);
@@ -3924,30 +4390,31 @@ ArrangementDialog.styles = [
         margin-top: 8px;
       }
     `,
+    touchStyles,
 ];
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], ArrangementDialog.prototype, "open", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], ArrangementDialog.prototype, "hass", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], ArrangementDialog.prototype, "wines", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], ArrangementDialog.prototype, "cabinets", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], ArrangementDialog.prototype, "dismissed", void 0);
 __decorate([
-    r()
+    r$1()
 ], ArrangementDialog.prototype, "_busy", void 0);
 __decorate([
-    r()
+    r$1()
 ], ArrangementDialog.prototype, "_error", void 0);
 ArrangementDialog = __decorate([
-    t$1("arrangement-dialog")
+    t$2("arrangement-dialog")
 ], ArrangementDialog);
 
 // "Chambering" = bringing a bottle from its storage zone's temperature up to
@@ -3964,6 +4431,26 @@ function readCabinetTemp(hass, cabinet) {
     if (cabinet.temp_sensor_entity_id === MANUAL_SENSOR)
         return cabinet.temp_manual_value ?? null;
     return readSensorValue(hass, cabinet.temp_sensor_entity_id || "");
+}
+// The rack's temperature in °C, for the warm-up math. A sensor is converted
+// from its own unit; a value typed by hand is in Home Assistant's unit system,
+// the unit the quick-edit dialog shows.
+function readCabinetTempC(hass, cabinet) {
+    if (!cabinet)
+        return null;
+    if (cabinet.temp_sensor_entity_id === MANUAL_SENSOR) {
+        const value = cabinet.temp_manual_value ?? null;
+        return value !== null && usesFahrenheit(hass) ? fToC(value) : value;
+    }
+    return readTemperatureC(hass, cabinet.temp_sensor_entity_id || "");
+}
+// The unit a rack's temperature reading is shown in: the sensor's own (°F in
+// a US home), or Home Assistant's unit system for a value typed by hand.
+function cabinetTempUnit(hass, cabinet) {
+    const id = cabinet?.temp_sensor_entity_id || "";
+    if (!id || id === MANUAL_SENSOR)
+        return usesFahrenheit(hass) ? "°F" : "°C";
+    return hass?.states?.[id]?.attributes?.unit_of_measurement || "°C";
 }
 function readCabinetHumidity(hass, cabinet) {
     if (!cabinet)
@@ -3982,7 +4469,8 @@ function readSensorValue(hass, entityId) {
     return Number.isFinite(value) ? value : null;
 }
 // Parses "16-18°C" / "16°C" / "16-18" / "16" — lenient on purpose since this
-// is an AI-filled free-text field, not a structured one.
+// is an AI-filled free-text field, not a structured one. Always returns °C:
+// a value marked °F (typed by hand in a US home) is converted.
 function parseServingTemp(servingTemp) {
     if (!servingTemp)
         return null;
@@ -3992,15 +4480,46 @@ function parseServingTemp(servingTemp) {
     const numbers = (servingTemp.match(/\d+(?:[.,]\d+)?/g) || []).map((n) => parseFloat(n.replace(",", ".")));
     if (numbers.length === 0 || numbers.some((n) => !Number.isFinite(n)))
         return null;
-    if (numbers.length === 1)
-        return { low: numbers[0], high: numbers[0] };
-    return { low: Math.min(numbers[0], numbers[1]), high: Math.max(numbers[0], numbers[1]) };
+    const toC = /°\s*F|\dF\b/i.test(servingTemp) ? fToC : (n) => n;
+    const [a, b] = numbers.length === 1 ? [numbers[0], numbers[0]] : [numbers[0], numbers[1]];
+    return { low: toC(Math.min(a, b)), high: toC(Math.max(a, b)) };
+}
+const cToF = (c) => (c * 9) / 5 + 32;
+const fToC = (f) => ((f - 32) * 5) / 9;
+// Whether temperatures should be shown in °F: Home Assistant's own unit
+// system (Settings > System > General), not anything the card configures.
+function usesFahrenheit(hass) {
+    return hass?.config?.unit_system?.temperature === "°F";
+}
+// A serving temperature for display, in the unit Home Assistant uses.
+// Stored values are °C (that's what the AI writes); text that doesn't parse
+// as a temperature is shown as typed.
+function formatServingTemp(servingTemp, hass) {
+    const range = parseServingTemp(servingTemp);
+    if (!range)
+        return servingTemp || "";
+    const f = usesFahrenheit(hass);
+    const show = (c) => String(Math.round(f ? cToF(c) : c));
+    const unit = f ? "°F" : "°C";
+    const low = show(range.low);
+    const high = show(range.high);
+    return low === high ? `${low}${unit}` : `${low}-${high}${unit}`;
+}
+// A temperature sensor's reading in °C, whatever unit it reports in. A US
+// Home Assistant reports °F, while serving temperatures and the warm-up
+// math below are in °C.
+function readTemperatureC(hass, entityId) {
+    const value = readSensorValue(hass, entityId);
+    if (value === null)
+        return null;
+    const unit = hass.states[entityId]?.attributes?.unit_of_measurement;
+    return unit === "°F" ? fToC(value) : value;
 }
 function getChamberingAdvice(wine, cabinet, hass, roomSensorEntityId, timeConstantMinutes, equilibrationHours) {
     const range = parseServingTemp(wine.serving_temp);
     if (!range)
         return null;
-    const cellarTemp = readCabinetTemp(hass, cabinet);
+    const cellarTemp = readCabinetTempC(hass, cabinet);
     if (cellarTemp === null)
         return null;
     if (wine.location_updated_at) {
@@ -4022,7 +4541,7 @@ function getChamberingAdvice(wine, cabinet, hass, roomSensorEntityId, timeConsta
     // so reaching `target` takes t = tau * ln((room - cellar) / (room - target)).
     // A warmer room therefore means a shorter wait, and the bottle can never
     // pass the room temperature — a target at or above it is unreachable.
-    const roomTemp = readSensorValue(hass, roomSensorEntityId);
+    const roomTemp = readTemperatureC(hass, roomSensorEntityId);
     if (roomTemp === null || !(timeConstantMinutes > 0))
         return null;
     // Aim for the middle of the serving range; if the room is too close to (or
@@ -4046,7 +4565,7 @@ function formatDuration(minutes) {
     return `${h}h${String(m).padStart(2, "0")}`;
 }
 
-let CabinetGrid = class CabinetGrid extends i {
+let CabinetGrid = class CabinetGrid extends i$1 {
     constructor() {
         super(...arguments);
         this.wines = [];
@@ -4087,7 +4606,7 @@ let CabinetGrid = class CabinetGrid extends i {
     }
     // Shorthand for t(key, this.hass?.language, params) — see wine-cellar-card.ts.
     _t(key, params) {
-        return t(key, this.hass?.language, params);
+        return t$1(key, this.hass?.language, params);
     }
     _getWinesAt(row, col) {
         return this.wines.filter((w) => w.cabinet_id === this.cabinet.id && w.row === row && w.col === col);
@@ -4106,12 +4625,24 @@ let CabinetGrid = class CabinetGrid extends i {
     _getBottomZoneWines() {
         return this.wines.filter((w) => w.cabinet_id === this.cabinet.id && w.zone === "bottom");
     }
+    // A sensor reading to one decimal, written the way the viewer's language
+    // writes decimals (12,5 in French). Display only.
+    _oneDecimal(value) {
+        return value.toLocaleString(this.hass?.language || undefined, {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+        });
+    }
+    // The sensor's own unit (°F in a US home), not an assumed °C.
+    _tempUnit() {
+        return cabinetTempUnit(this.hass, this.cabinet);
+    }
     // Live temperature/humidity of the zone, shown in its title banner.
     _renderSensorBadge() {
         const temp = readCabinetTemp(this.hass, this.cabinet);
         const humidity = readCabinetHumidity(this.hass, this.cabinet);
         if (temp === null && humidity === null)
-            return A;
+            return A$1;
         // A hand-typed reading says so and when it was entered, since unlike a
         // live sensor it can silently go stale.
         const stamps = [
@@ -4126,13 +4657,13 @@ let CabinetGrid = class CabinetGrid extends i {
                 }),
             })
             : "";
-        return b `
+        return b$1 `
       <span
         class="zone-sensor-badge ${stamps.length ? "editable" : ""}"
         title=${manualTitle}
-        @click=${stamps.length ? this._openQuickEdit : A}
+        @click=${stamps.length ? this._openQuickEdit : A$1}
       >
-        ${temp !== null ? b `🌡️ ${temp}°C` : A}${temp !== null && humidity !== null ? " · " : A}${humidity !== null ? b `💧 ${humidity}%` : A}${stamps.length ? " ✍️" : A}
+        ${temp !== null ? b$1 `🌡️ ${this._oneDecimal(temp)}${this._tempUnit()}` : A$1}${temp !== null && humidity !== null ? " · " : A$1}${humidity !== null ? b$1 `💧 ${this._oneDecimal(humidity)}%` : A$1}${stamps.length ? " ✍️" : A$1}
       </span>
     `;
     }
@@ -4163,31 +4694,31 @@ let CabinetGrid = class CabinetGrid extends i {
     }
     _renderQuickEdit() {
         if (!this._quickEdit)
-            return A;
+            return A$1;
         const tempManual = this.cabinet.temp_sensor_entity_id === MANUAL_SENSOR;
         const humManual = this.cabinet.humidity_sensor_entity_id === MANUAL_SENSOR;
-        return b `
+        return b$1 `
       <div class="quick-edit-backdrop" @click=${() => (this._quickEdit = false)}>
         <div class="quick-edit" @click=${(e) => e.stopPropagation()}>
           <div class="quick-edit-title">${this._t("ui.rack.quickEditTitle")} — ${this.cabinet.name}</div>
           ${tempManual
-            ? b `<label>🌡️
+            ? b$1 `<label>🌡️
                 <input
                   type="number"
                   step="0.5"
                   .value=${this._quickTemp}
                   @input=${(e) => (this._quickTemp = e.target.value)}
-                />°C</label>`
-            : A}
+                />${this._tempUnit()}</label>`
+            : A$1}
           ${humManual
-            ? b `<label>💧
+            ? b$1 `<label>💧
                 <input
                   type="number"
                   step="1"
                   .value=${this._quickHumidity}
                   @input=${(e) => (this._quickHumidity = e.target.value)}
                 />%</label>`
-            : A}
+            : A$1}
           <div class="quick-edit-actions">
             <button @click=${() => (this._quickEdit = false)}>${this._t("ui.common.cancel")}</button>
             <button class="primary" @click=${() => this._saveQuickEdit()}>${this._t("ui.rack.quickEditSave")}</button>
@@ -4277,15 +4808,17 @@ let CabinetGrid = class CabinetGrid extends i {
         const drinkEnd = drinkYears.length === 2 ? drinkYears[1] : drinkYears[0];
         return currentYear >= peakStart && currentYear <= drinkEnd;
     }
-    // The classic D/H/P letter badge — only in "letter" mode. In "dot" mode
+    // The "Drink"/"Hold"/"Past" pill — only in "letter" mode. In "dot" mode
     // there's no badge at all; _dispositionRingStyle below draws the status
     // as a thicker colored ring around the bottle instead, so the photo
     // stays uncovered.
     _dispositionBadge(dispClass, disp, wine, className = "disposition") {
         if (!dispClass || this.dispositionDisplay !== "letter")
-            return A;
+            return A$1;
         const peakClass = dispClass === "drink" && this._isInOrAfterPeakWindow(wine) ? "peak" : "";
-        return b `<span class="${className} ${dispClass} ${peakClass}">${disp}</span>`;
+        // Both are rendered; a container query picks the letter when the bottle
+        // is too small for the word (a dense rack in the all-racks view).
+        return b$1 `<span class="${className} ${dispClass} ${peakClass}"><span class="disp-word">${this._t(`ui.disposition.${dispClass}`)}</span><span class="disp-letter">${disp}</span></span>`;
     }
     // "dot" mode's ring: a thicker border colored by disposition (green/blue/
     // purple) instead of the classic centered badge — the whole point is to
@@ -4488,19 +5021,19 @@ let CabinetGrid = class CabinetGrid extends i {
         return this._renderBulkZone(zoneId, zoneKey, zoneName, capacity, wines, isDragOver, sr);
     }
     _renderBulkZone(zoneId, zoneKey, name, capacity, wines, isDragOver, sr) {
-        return b `
+        return b$1 `
       <div class="bottom-zone ${isDragOver ? "drag-over" : ""}"
         @click=${() => sr ? this._onZoneContainerClick(zoneId, sr) : this._onZoneClick(undefined, zoneId)}
         @dragover=${(e) => this._onDragOver(e, zoneKey)}
         @dragleave=${(e) => this._onDragLeave(e)}
         @drop=${(e) => this._onDrop(e, undefined, undefined, zoneId)}>
-        ${name ? b `<div class="bottom-zone-label">${name}</div>` : A}
+        ${name ? b$1 `<div class="bottom-zone-label">${name}</div>` : A$1}
         ${wines.map((wine) => {
             const disp = wine.disposition || "";
             const dispClass = disp === "D" ? "drink" : disp === "H" ? "hold" : disp === "P" ? "past" : "";
             const bottleKey = `${zoneKey}-${wine.id}`;
             const bgColor = WINE_TYPE_COLORS[wine.type] || WINE_TYPE_COLORS.red;
-            return b `
+            return b$1 `
             <div
               class="zone-bottle ${this._dragOverCell === bottleKey ? "drag-over" : ""} ${wine.id === this.highlightWineId ? "locate-highlight" : ""} ${this.removalHighlightIds.includes(wine.id) ? "removal-highlight" : ""} ${wine.id === this.movingWineId ? "move-source" : ""}"
               style="background: ${bgColor};${this._dispositionRingStyle(dispClass, this._brightenColor(bgColor), wine)}"
@@ -4547,15 +5080,15 @@ let CabinetGrid = class CabinetGrid extends i {
                     boxWines.some((w) => this.removalHighlightIds.includes(w.id)),
             };
         });
-        return b `
+        return b$1 `
       <div class="bottom-zone zone-box-row ${isDragOver ? "drag-over" : ""}"
         @click=${() => this._onZoneContainerClick(zoneId, sr)}
         @dragover=${(e) => this._onDragOver(e, zoneKey)}
         @dragleave=${(e) => this._onDragLeave(e)}
         @drop=${(e) => this._onDrop(e, undefined, undefined, zoneId)}>
-        ${name ? b `<div class="bottom-zone-label">${name}</div>` : A}
+        ${name ? b$1 `<div class="bottom-zone-label">${name}</div>` : A$1}
         <div class="zone-box-grid">
-          ${boxSegments.map((seg) => b `
+          ${boxSegments.map((seg) => b$1 `
             <div class="zone-box-item ${seg.wineCount > 0 ? "has-wine" : ""} ${seg.hasHighlight ? "locate-highlight" : ""} ${seg.hasRemoval ? "removal-highlight" : ""}">
               <div class="zone-box-shape">
                 <div class="box-lid"></div>
@@ -4627,21 +5160,21 @@ let CabinetGrid = class CabinetGrid extends i {
             const disp = wine?.disposition || "";
             const dispClass = disp === "D" ? "drink" : disp === "H" ? "hold" : disp === "P" ? "past" : "";
             const basis = scale === 1 ? dotBasis : `calc(${dotBasis} * ${scale})`;
-            return b `<span
+            return b$1 `<span
         class="zone-shelf-dot ${wine ? "filled" : ""} ${this._dragOverCell === dotKey ? "drag-over" : ""} ${wine && wine.id === this.highlightWineId ? "locate-highlight" : ""} ${wine && this.removalHighlightIds.includes(wine.id) ? "removal-highlight" : ""} ${wine && wine.id === this.movingWineId ? "move-source" : ""}"
         style="flex-basis:${basis};max-width:${basis}${wine ? `;background:${bg};--bottle-type-color:${ring};${this._dispositionRingStyle(dispClass, ring, wine)}` : ""}"
         title="${wine ? `${wine.name} (${wine.vintage || "NV"})` : ""}"
         draggable=${wine ? "true" : "false"}
         @click=${(e) => { e.stopPropagation(); this._onZoneClick(wine, zoneId, depth); }}
-        @dragstart=${wine ? (e) => { e.stopPropagation(); this._onDragStart(e, wine, undefined, undefined, zoneId); } : A}
+        @dragstart=${wine ? (e) => { e.stopPropagation(); this._onDragStart(e, wine, undefined, undefined, zoneId); } : A$1}
         @dragend=${(e) => this._onDragEnd(e)}
         @dragover=${(e) => { e.stopPropagation(); this._onDragOver(e, dotKey); }}
         @dragleave=${(e) => { e.stopPropagation(); this._onDragLeave(e); }}
         @drop=${(e) => { e.stopPropagation(); this._onDrop(e, undefined, undefined, zoneId, wine, depth); }}
-        @touchstart=${wine ? (e) => { e.stopPropagation(); this._onTouchStart(wine); } : A}
+        @touchstart=${wine ? (e) => { e.stopPropagation(); this._onTouchStart(wine); } : A$1}
         @touchend=${(e) => this._onTouchEnd(e)}
         @touchmove=${(e) => this._onTouchMove(e)}
-      >${wine?.image_url ? b `<img class="wine-thumb" src="${wine.image_url}" alt="" />` : A}${this._dispositionBadge(dispClass, disp, wine)}</span>`;
+      >${wine?.image_url ? b$1 `<img class="wine-thumb" src="${wine.image_url}" alt="" />` : A$1}${this._dispositionBadge(dispClass, disp, wine)}</span>`;
         };
         // Whichever lane is longer leads the sequence (its dot comes first at
         // each position), with the shorter one nested right after — any surplus
@@ -4671,13 +5204,13 @@ let CabinetGrid = class CabinetGrid extends i {
                         items.push(renderDot(front, i, 1));
                 }
             }
-            return b `<div class="zone-shelf-lane">${items}</div>`;
+            return b$1 `<div class="zone-shelf-lane">${items}</div>`;
         };
-        return b `
+        return b$1 `
       <div class="bottom-zone zone-shelf">
-        ${name ? b `<div class="bottom-zone-label">${name}</div>` : A}
+        ${name ? b$1 `<div class="bottom-zone-label">${name}</div>` : A$1}
         <div class="zone-shelf-levels">
-          ${levels.map(([level, lanes], idx) => b `
+          ${levels.map(([level, lanes], idx) => b$1 `
             <div class="zone-shelf-level ${idx === levels.length - 1 ? "last" : ""}">
               ${renderInterleavedLane(lanes.front, lanes.back, level)}
             </div>
@@ -4701,7 +5234,7 @@ let CabinetGrid = class CabinetGrid extends i {
         // gaps, plus a fixed margin so the end dots don't sit flush against the
         // cabinet's frame.
         const dotBasis = `calc((100% - ${(maxCount - 1) * 2 + 8}px) / ${maxCount})`;
-        const renderDots = (group) => b `
+        const renderDots = (group) => b$1 `
       <div class="zone-shelf-lane">
         ${Array.from({ length: group.size }, (_, i) => {
             const depth = group.start + i;
@@ -4711,32 +5244,32 @@ let CabinetGrid = class CabinetGrid extends i {
             const ring = wine ? this._brightenColor(bg) : "";
             const disp = wine?.disposition || "";
             const dispClass = disp === "D" ? "drink" : disp === "H" ? "hold" : disp === "P" ? "past" : "";
-            return b `<span
+            return b$1 `<span
             class="zone-shelf-dot ${wine ? "filled" : ""} ${this._dragOverCell === dotKey ? "drag-over" : ""} ${wine && wine.id === this.highlightWineId ? "locate-highlight" : ""} ${wine && this.removalHighlightIds.includes(wine.id) ? "removal-highlight" : ""} ${wine && wine.id === this.movingWineId ? "move-source" : ""}"
             style="flex-basis:${dotBasis};max-width:${dotBasis}${wine ? `;background:${bg};--bottle-type-color:${ring};${this._dispositionRingStyle(dispClass, ring, wine)}` : ""}"
             title="${wine ? `${wine.name} (${wine.vintage || "NV"})` : ""}"
             draggable=${wine ? "true" : "false"}
             @click=${(e) => { e.stopPropagation(); this._onZoneClick(wine, zoneId, depth); }}
-            @dragstart=${wine ? (e) => { e.stopPropagation(); this._onDragStart(e, wine, undefined, undefined, zoneId); } : A}
+            @dragstart=${wine ? (e) => { e.stopPropagation(); this._onDragStart(e, wine, undefined, undefined, zoneId); } : A$1}
             @dragend=${(e) => this._onDragEnd(e)}
             @dragover=${(e) => { e.stopPropagation(); this._onDragOver(e, dotKey); }}
             @dragleave=${(e) => { e.stopPropagation(); this._onDragLeave(e); }}
             @drop=${(e) => { e.stopPropagation(); this._onDrop(e, undefined, undefined, zoneId, wine, depth); }}
-            @touchstart=${wine ? (e) => { e.stopPropagation(); this._onTouchStart(wine); } : A}
+            @touchstart=${wine ? (e) => { e.stopPropagation(); this._onTouchStart(wine); } : A$1}
             @touchend=${(e) => this._onTouchEnd(e)}
             @touchmove=${(e) => this._onTouchMove(e)}
-          >${wine?.image_url ? b `<img class="wine-thumb" src="${wine.image_url}" alt="" />` : A}${this._dispositionBadge(dispClass, disp, wine)}</span>`;
+          >${wine?.image_url ? b$1 `<img class="wine-thumb" src="${wine.image_url}" alt="" />` : A$1}${this._dispositionBadge(dispClass, disp, wine)}</span>`;
         })}
       </div>
     `;
         // Level 0 is the bottom row (see models.ts) — reverse for display, since
         // flex-direction: column lays out children top-to-bottom.
         const reversed = [...groups].sort((a, b) => b.level - a.level);
-        return b `
+        return b$1 `
       <div class="bottom-zone zone-shelf">
-        ${name ? b `<div class="bottom-zone-label">${name}</div>` : A}
+        ${name ? b$1 `<div class="bottom-zone-label">${name}</div>` : A$1}
         <div class="zone-shelf-levels">
-          ${reversed.map((group, idx) => b `
+          ${reversed.map((group, idx) => b$1 `
             <div class="zone-shelf-level ${idx === reversed.length - 1 ? "last" : ""}">
               ${renderDots(group)}
             </div>
@@ -4751,7 +5284,7 @@ let CabinetGrid = class CabinetGrid extends i {
         // which offsets it by half a slot against its neighbours.
         const slots = rowSlotCount(this.cabinet, row);
         const short = slots < cols;
-        return b `
+        return b$1 `
       <div class="row ${short ? "short" : ""}" style=${short ? `--rack-cols: ${cols}` : ""}>
         ${Array.from({ length: slots }, (_, col) => {
             const wines = this._getWinesAt(row, col);
@@ -4772,17 +5305,17 @@ let CabinetGrid = class CabinetGrid extends i {
             const isRemovalCandidate = this.removalHighlightIds.length > 0 &&
                 wines.some((w) => this.removalHighlightIds.includes(w.id));
             const isMoving = !!this.movingWineId && wines.some((w) => w.id === this.movingWineId);
-            return b `
+            return b$1 `
             <div
               class="cell ${frontWine ? "filled" : "empty"} ${isDragOver ? "drag-over" : ""} ${isHighlighted ? "locate-highlight" : ""} ${isRemovalCandidate ? "removal-highlight" : ""} ${isMoving ? "move-source" : ""}"
               style=${frontWine ? `background: ${bgColor}; --bottle-type-color: ${ringColor};${this._dispositionRingStyle(dispClass, ringColor, frontWine)}` : ""}
               draggable=${frontWine ? "true" : "false"}
               @click=${() => this._onCellClick(row, col, frontWine, wineCount, cabinetDepth, wines)}
-              @touchstart=${frontWine ? () => this._onTouchStart(frontWine) : A}
-              @touchend=${frontWine ? (e) => this._onTouchEnd(e) : A}
-              @touchmove=${frontWine ? (e) => this._onTouchMove(e) : A}
-              @dragstart=${frontWine ? (e) => this._onDragStart(e, frontWine, row, col) : A}
-              @dragend=${frontWine ? (e) => this._onDragEnd(e) : A}
+              @touchstart=${frontWine ? () => this._onTouchStart(frontWine) : A$1}
+              @touchend=${frontWine ? (e) => this._onTouchEnd(e) : A$1}
+              @touchmove=${frontWine ? (e) => this._onTouchMove(e) : A$1}
+              @dragstart=${frontWine ? (e) => this._onDragStart(e, frontWine, row, col) : A$1}
+              @dragend=${frontWine ? (e) => this._onDragEnd(e) : A$1}
               @dragover=${(e) => this._onDragOver(e, cellKey)}
               @dragleave=${(e) => this._onDragLeave(e)}
               @drop=${(e) => this._onDrop(e, row, col)}
@@ -4791,36 +5324,36 @@ let CabinetGrid = class CabinetGrid extends i {
                 : this._t("ui.card.emptyCellTitle", { row: row + 1, col: col + 1 })}
             >
               ${frontWine
-                ? b `
-                    ${frontWine.image_url ? b `<img class="wine-thumb" src="${frontWine.image_url}" alt="" />` : A}
+                ? b$1 `
+                    ${frontWine.image_url ? b$1 `<img class="wine-thumb" src="${frontWine.image_url}" alt="" />` : A$1}
                     <span class="bottle-label">${frontWine.vintage || "NV"}</span>
                     ${this._dispositionBadge(dispClass, disp, frontWine)}
-                    ${ratingDisplay ? b `<span class="rating-badge">★${ratingDisplay}</span>` : A}
-                    ${wineCount > 1 ? b `<span class="depth-badge">${wineCount}</span>` : A}
+                    ${ratingDisplay ? b$1 `<span class="rating-badge">★${ratingDisplay}</span>` : A$1}
+                    ${wineCount > 1 ? b$1 `<span class="depth-badge">${wineCount}</span>` : A$1}
                     ${cabinetDepth >= 2
-                    ? b `
+                    ? b$1 `
                           <span class="depth-dots">
                             ${Array.from({ length: cabinetDepth }, (_, d) => {
                         const wineAtDepth = wines.find((w) => (w.depth || 0) === d);
                         const dotColor = wineAtDepth
                             ? WINE_TYPE_COLORS[wineAtDepth.type] || WINE_TYPE_COLORS.red
                             : "";
-                        return b `<span
+                        return b$1 `<span
                                 class="depth-dot ${wineAtDepth ? "" : "empty"}"
                                 style=${wineAtDepth ? `background: ${dotColor}` : ""}
                               ></span>`;
                     })}
                           </span>
                         `
-                    : A}
+                    : A$1}
                   `
                 : cabinetDepth >= 2 && wineCount === 0
-                    ? b `
+                    ? b$1 `
                       <span class="depth-dots">
-                        ${Array.from({ length: cabinetDepth }, () => b `<span class="depth-dot empty"></span>`)}
+                        ${Array.from({ length: cabinetDepth }, () => b$1 `<span class="depth-dot empty"></span>`)}
                       </span>
                     `
-                    : A}
+                    : A$1}
             </div>
           `;
         })}
@@ -4843,17 +5376,17 @@ let CabinetGrid = class CabinetGrid extends i {
         const ringColor = frontWine ? this._brightenColor(bgColor) : "";
         const cellKey = `${row}-${col}`;
         const isDragOver = this._dragOverCell === cellKey;
-        return b `
+        return b$1 `
       <div
         class="cell ${frontWine ? "filled" : "empty"} ${isDragOver ? "drag-over" : ""}"
         style=${frontWine ? `background: ${bgColor}; --bottle-type-color: ${ringColor};${this._dispositionRingStyle(dispClass, ringColor, frontWine)}` : ""}
         draggable=${frontWine ? "true" : "false"}
         @click=${() => this._onCellClick(row, col, frontWine, wineCount, cabinetDepth, wines)}
-        @touchstart=${frontWine ? () => this._onTouchStart(frontWine) : A}
-        @touchend=${frontWine ? (e) => this._onTouchEnd(e) : A}
-        @touchmove=${frontWine ? (e) => this._onTouchMove(e) : A}
-        @dragstart=${frontWine ? (e) => this._onDragStart(e, frontWine, row, col) : A}
-        @dragend=${frontWine ? (e) => this._onDragEnd(e) : A}
+        @touchstart=${frontWine ? () => this._onTouchStart(frontWine) : A$1}
+        @touchend=${frontWine ? (e) => this._onTouchEnd(e) : A$1}
+        @touchmove=${frontWine ? (e) => this._onTouchMove(e) : A$1}
+        @dragstart=${frontWine ? (e) => this._onDragStart(e, frontWine, row, col) : A$1}
+        @dragend=${frontWine ? (e) => this._onDragEnd(e) : A$1}
         @dragover=${(e) => this._onDragOver(e, cellKey)}
         @dragleave=${(e) => this._onDragLeave(e)}
         @drop=${(e) => this._onDrop(e, row, col)}
@@ -4862,36 +5395,36 @@ let CabinetGrid = class CabinetGrid extends i {
             : this._t("ui.card.emptyCellTitle", { row: row + 1, col: col + 1 })}
       >
         ${frontWine
-            ? b `
-              ${frontWine.image_url ? b `<img class="wine-thumb" src="${frontWine.image_url}" alt="" />` : A}
+            ? b$1 `
+              ${frontWine.image_url ? b$1 `<img class="wine-thumb" src="${frontWine.image_url}" alt="" />` : A$1}
               <span class="bottle-label">${frontWine.vintage || "NV"}</span>
               ${this._dispositionBadge(dispClass, disp, frontWine)}
-              ${ratingDisplay ? b `<span class="rating-badge">★${ratingDisplay}</span>` : A}
-              ${wineCount > 1 ? b `<span class="depth-badge">${wineCount}</span>` : A}
+              ${ratingDisplay ? b$1 `<span class="rating-badge">★${ratingDisplay}</span>` : A$1}
+              ${wineCount > 1 ? b$1 `<span class="depth-badge">${wineCount}</span>` : A$1}
               ${cabinetDepth >= 2
-                ? b `
+                ? b$1 `
                     <span class="depth-dots">
                       ${Array.from({ length: cabinetDepth }, (_, d) => {
                     const wineAtDepth = wines.find((w) => (w.depth || 0) === d);
                     const dotColor = wineAtDepth
                         ? WINE_TYPE_COLORS[wineAtDepth.type] || WINE_TYPE_COLORS.red
                         : "";
-                    return b `<span
+                    return b$1 `<span
                           class="depth-dot ${wineAtDepth ? "" : "empty"}"
                           style=${wineAtDepth ? `background: ${dotColor}` : ""}
                         ></span>`;
                 })}
                     </span>
                   `
-                : A}
+                : A$1}
             `
             : cabinetDepth >= 2 && wineCount === 0
-                ? b `
+                ? b$1 `
                 <span class="depth-dots">
-                  ${Array.from({ length: cabinetDepth }, () => b `<span class="depth-dot empty"></span>`)}
+                  ${Array.from({ length: cabinetDepth }, () => b$1 `<span class="depth-dot empty"></span>`)}
                 </span>
               `
-                : A}
+                : A$1}
       </div>
     `;
     }
@@ -4911,12 +5444,12 @@ let CabinetGrid = class CabinetGrid extends i {
         // which tells the two apart from the cabinet's own storage_rows).
         const hasShelfRows = (this.cabinet.storage_rows || []).some((sr) => sr.type === "shelf");
         const titleClickable = hasGridRows || hasShelfRows;
-        return b `
+        return b$1 `
       ${this._renderQuickEdit()}
       <div class="cabinet">
         <div
           class="cabinet-name ${titleClickable ? "clickable" : ""}"
-          @click=${titleClickable ? () => this._onRackClick() : A}
+          @click=${titleClickable ? () => this._onRackClick() : A$1}
           title=${titleClickable ? this._t("ui.card.reorderRackTitle") : ""}
         ><span>${this.cabinet.name}</span>${this._renderSensorBadge()}</div>
         <div class="grid-inner">
@@ -4925,7 +5458,7 @@ let CabinetGrid = class CabinetGrid extends i {
             : this._renderGridRow(row, cols))}
         </div>
         ${this.cabinet.has_bottom_zone
-            ? b `
+            ? b$1 `
               <div class="bottom-zone ${this._dragOverCell === "zone-bottom" ? "drag-over" : ""}"
                 @click=${() => this._onZoneClick()}
                 @dragover=${(e) => this._onDragOver(e, "zone-bottom")}
@@ -4934,7 +5467,7 @@ let CabinetGrid = class CabinetGrid extends i {
                 <div class="bottom-zone-label">
                   ${this.cabinet.bottom_zone_name}
                 </div>
-                ${this._getBottomZoneWines().map((wine) => b `
+                ${this._getBottomZoneWines().map((wine) => b$1 `
                     <div
                       class="zone-bottle"
                       style="background: ${WINE_TYPE_COLORS[wine.type] || WINE_TYPE_COLORS.red}"
@@ -4952,27 +5485,44 @@ let CabinetGrid = class CabinetGrid extends i {
                   `)}
               </div>
             `
-            : A}
+            : A$1}
       </div>
     `;
     }
 };
 CabinetGrid.styles = [
     sharedStyles,
-    i$3 `
+    i$4 `
       :host {
         display: block;
       }
 
+      /* The gold is painted as a frame (::before, masked to the padding
+         ring) plus the title strip, never behind the grid — otherwise the
+         semi-transparent .grid-inner just shows gold instead of the page. */
       .cabinet {
-        background: linear-gradient(135deg, #8b6914 0%, #c4973b 50%, #8b6914 100%);
+        --wc-rack-gold: linear-gradient(135deg, #8b6914 0%, #c4973b 50%, #8b6914 100%);
+        position: relative;
         border-radius: 12px;
         padding: 8px;
-        box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3),
-          0 4px 12px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      }
+
+      .cabinet::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        padding: inherit;
+        border-radius: inherit;
+        background: var(--wc-rack-gold);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+        pointer-events: none;
       }
 
       .cabinet-name {
+        background: var(--wc-rack-gold);
         display: flex;
         justify-content: space-between;
         align-items: baseline;
@@ -4987,15 +5537,15 @@ CabinetGrid.styles = [
 
       .cabinet-name.clickable {
         cursor: pointer;
-        border-radius: 6px;
       }
 
       .cabinet-name.clickable:hover {
-        background: rgba(255, 255, 255, 0.08);
+        background: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08)),
+          var(--wc-rack-gold);
       }
 
       .grid-inner {
-        background: linear-gradient(180deg, #1a1a3a 0%, #0d0d2b 100%);
+        background: linear-gradient(180deg, rgba(26, 26, 58, 0.35) 0%, rgba(13, 13, 43, 0.35) 100%);
         border-radius: 8px;
         padding: 6px;
         position: relative;
@@ -5012,7 +5562,7 @@ CabinetGrid.styles = [
         bottom: 0;
         background: radial-gradient(
           ellipse at center,
-          rgba(50, 100, 255, 0.15) 0%,
+          rgba(50, 100, 255, 0.05) 0%,
           transparent 70%
         );
         pointer-events: none;
@@ -5254,7 +5804,8 @@ CabinetGrid.styles = [
 
       .depth-dots {
         position: absolute;
-        bottom: 16%;
+        /* Clear of the Drink/Hold/Past pill along the bottom edge. */
+        bottom: 26%;
         left: 50%;
         transform: translateX(-50%);
         display: flex;
@@ -5377,6 +5928,8 @@ CabinetGrid.styles = [
         position: relative;
         width: 28px;
         height: 28px;
+        /* Sizes its Drink/Hold/Past pill (cqi) like a rack cell's. */
+        container-type: inline-size;
         border-radius: 4px;
         display: flex;
         align-items: center;
@@ -5410,6 +5963,57 @@ CabinetGrid.styles = [
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
       }
 
+      /* A short text pill ("Drink"/"Hold"/"Past") along the bottom edge
+         instead of a letter covering the middle of the label. Same colors
+         as the badge; only the shape and position change. */
+      .cell .disposition,
+      .zone-bottle .disposition,
+      .zone-shelf-dot .disposition {
+        top: auto;
+        bottom: 4%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: auto;
+        height: auto;
+        max-width: 92%;
+        padding: 2px 6px;
+        border-radius: 999px;
+        border-width: 1px;
+        font-size: clamp(7px, 16cqi, 11px);
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .disposition .disp-letter {
+        display: none;
+      }
+
+      /* Too small for a word: back to the round letter badge. */
+      @container (max-width: 25px) {
+        .disposition .disp-word {
+          display: none;
+        }
+        .disposition .disp-letter {
+          display: inline;
+        }
+        .cell .disposition,
+        .zone-bottle .disposition,
+        .zone-shelf-dot .disposition {
+          bottom: auto;
+          top: 50%;
+          transform: translate(-50%, -50%);
+          width: 68%;
+          height: 68%;
+          max-width: none;
+          padding: 0;
+          border-radius: 50%;
+          font-size: 9px;
+          font-weight: 700;
+        }
+      }
+
       .zone-bottle:hover {
         transform: scale(1.1);
       }
@@ -5423,7 +6027,7 @@ CabinetGrid.styles = [
          golden ledge (matching .row::after) instead of the whole zone
          being solid gold. */
       .zone-shelf {
-        background: linear-gradient(180deg, #1a1a3a 0%, #0d0d2b 100%);
+        background: linear-gradient(180deg, rgba(26, 26, 58, 0.35) 0%, rgba(13, 13, 43, 0.35) 100%);
       }
 
       .zone-shelf-levels {
@@ -5748,76 +6352,47 @@ CabinetGrid.styles = [
           margin-bottom: 1px;
         }
       }
+
     `,
 ];
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], CabinetGrid.prototype, "hass", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], CabinetGrid.prototype, "cabinet", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], CabinetGrid.prototype, "wines", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], CabinetGrid.prototype, "highlightWineId", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], CabinetGrid.prototype, "removalHighlightIds", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], CabinetGrid.prototype, "movingWineId", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], CabinetGrid.prototype, "dispositionDisplay", void 0);
 __decorate([
-    r()
+    r$1()
 ], CabinetGrid.prototype, "_dragOverCell", void 0);
 __decorate([
-    r()
+    r$1()
 ], CabinetGrid.prototype, "_quickEdit", void 0);
 __decorate([
-    r()
+    r$1()
 ], CabinetGrid.prototype, "_quickTemp", void 0);
 __decorate([
-    r()
+    r$1()
 ], CabinetGrid.prototype, "_quickHumidity", void 0);
 CabinetGrid = __decorate([
-    t$1("cabinet-grid")
+    t$2("cabinet-grid")
 ], CabinetGrid);
 
-/** Resize a base64 JPEG (no data: prefix) to a thumbnail data URL for storage.
- *  640px/0.78 keeps back-label text (small print, appellation info) legible
- *  while staying well within reason for a JSON-embedded data URI — roughly
- *  10x the pixels of the old 200px/0.6 default, still only tens of KB. */
-function resizeImageForStorage(base64, maxDim = 640, quality = 0.78) {
-    return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-            const canvas = document.createElement("canvas");
-            let w = img.width, h = img.height;
-            if (w > h) {
-                h = Math.round(h * maxDim / w);
-                w = maxDim;
-            }
-            else {
-                w = Math.round(w * maxDim / h);
-                h = maxDim;
-            }
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL("image/jpeg", quality);
-            resolve(dataUrl);
-        };
-        img.onerror = () => resolve("");
-        img.src = `data:image/jpeg;base64,${base64}`;
-    });
-}
-
-let StarRating = class StarRating extends i {
+let StarRating = class StarRating extends i$1 {
     constructor() {
         super(...arguments);
         this.value = 0;
@@ -5845,7 +6420,7 @@ let StarRating = class StarRating extends i {
         let starSvg;
         if (fill >= 1) {
             // Full star
-            starSvg = b `
+            starSvg = b$1 `
         <svg width=${s} height=${s} viewBox="0 0 24 24">
           <path fill="#f5a623" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
         </svg>
@@ -5853,7 +6428,7 @@ let StarRating = class StarRating extends i {
         }
         else if (fill >= 0.5) {
             // Half star
-            starSvg = b `
+            starSvg = b$1 `
         <svg width=${s} height=${s} viewBox="0 0 24 24">
           <defs>
             <linearGradient id="half-${index}">
@@ -5867,13 +6442,13 @@ let StarRating = class StarRating extends i {
         }
         else {
             // Empty star
-            starSvg = b `
+            starSvg = b$1 `
         <svg width=${s} height=${s} viewBox="0 0 24 24">
           <path fill="none" stroke="#ccc" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
         </svg>
       `;
         }
-        return b `
+        return b$1 `
       <span
         class="star ${this.readonly ? "readonly" : ""}"
         @click=${(e) => this._onClick(index, e)}
@@ -5883,15 +6458,15 @@ let StarRating = class StarRating extends i {
     `;
     }
     render() {
-        return b `
+        return b$1 `
       ${[0, 1, 2, 3, 4].map((i) => this._renderStar(i))}
       ${this.value > 0
-            ? b `<span class="rating-text">${this.value.toFixed(1)}</span>`
+            ? b$1 `<span class="rating-text">${this.value.toFixed(1)}</span>`
             : ""}
     `;
     }
 };
-StarRating.styles = i$3 `
+StarRating.styles = i$4 `
     :host {
       display: inline-flex;
       align-items: center;
@@ -5921,6 +6496,18 @@ StarRating.styles = i$3 `
       display: block;
     }
 
+    /* Touch: tapping the left or right half of a star picks a half or a
+       whole point, so each half needs to be finger-sized. _onClick measures
+       the padded box, so the halves stay correct. */
+    @media (pointer: coarse) {
+      .star:not(.readonly) {
+        padding: 10px 6px;
+      }
+      :host {
+        gap: 0;
+      }
+    }
+
     .rating-text {
       margin-left: 6px;
       font-size: 0.9em;
@@ -5929,16 +6516,16 @@ StarRating.styles = i$3 `
     }
   `;
 __decorate([
-    n({ type: Number })
+    n$1({ type: Number })
 ], StarRating.prototype, "value", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], StarRating.prototype, "readonly", void 0);
 __decorate([
-    n({ type: Number })
+    n$1({ type: Number })
 ], StarRating.prototype, "size", void 0);
 StarRating = __decorate([
-    t$1("star-rating")
+    t$2("star-rating")
 ], StarRating);
 
 // Shared camera diagnostics.
@@ -5958,10 +6545,10 @@ StarRating = __decorate([
 // own camera, which needs no secure context.
 function cameraBlockedReason(language) {
     if (typeof window !== "undefined" && !window.isSecureContext) {
-        return t("ui.camera.blockedInsecure", language);
+        return t$1("ui.camera.blockedInsecure", language);
     }
     if (!navigator.mediaDevices?.getUserMedia) {
-        return t("ui.camera.notOffered", language);
+        return t$1("ui.camera.notOffered", language);
     }
     return "";
 }
@@ -5970,21 +6557,21 @@ function describeCameraError(err, language) {
     switch (err?.name) {
         case "NotAllowedError":
         case "SecurityError":
-            return t("ui.camera.accessDenied", language);
+            return t$1("ui.camera.accessDenied", language);
         case "NotFoundError":
         case "OverconstrainedError":
-            return t("ui.camera.notFound", language);
+            return t$1("ui.camera.notFound", language);
         case "NotReadableError":
         case "AbortError":
-            return t("ui.camera.busy", language);
+            return t$1("ui.camera.busy", language);
         default:
-            return t("ui.camera.genericError", language, {
+            return t$1("ui.camera.genericError", language, {
                 detail: err?.name ? ` (${err.name})` : "",
             });
     }
 }
 
-let LabelCamera = class LabelCamera extends i {
+let LabelCamera = class LabelCamera extends i$1 {
     constructor() {
         super(...arguments);
         this.active = false;
@@ -5997,7 +6584,7 @@ let LabelCamera = class LabelCamera extends i {
     }
     // Shorthand for t(key, this.hass?.language, params) — see wine-cellar-card.ts.
     _t(key, params) {
-        return t(key, this.hass?.language, params);
+        return t$1(key, this.hass?.language, params);
     }
     updated(changedProps) {
         if (changedProps.has("active")) {
@@ -6124,21 +6711,21 @@ let LabelCamera = class LabelCamera extends i {
     }
     render() {
         if (!this.active)
-            return A;
+            return A$1;
         if (this._captured) {
-            return b `
+            return b$1 `
         <img class="captured-preview" src=${this._capturedImage} alt="Captured label" />
       `;
         }
-        return b `
+        return b$1 `
       ${this._error
-            ? b `
+            ? b$1 `
             <div class="error-message">${this._error}</div>
             <div class="hint">
               ${this._t("ui.camera.fallbackHint")}
             </div>
           `
-            : b `
+            : b$1 `
             <div class="camera-container">
               <video autoplay playsinline muted></video>
             </div>
@@ -6150,7 +6737,7 @@ let LabelCamera = class LabelCamera extends i {
 
       <div class="fallback-area">
         ${this._error
-            ? b `
+            ? b$1 `
               <!-- No live camera (e.g. plain http): capture="environment"
                    opens the device's own camera without a secure context. -->
               <label class="file-input-label">
@@ -6158,7 +6745,7 @@ let LabelCamera = class LabelCamera extends i {
                 <input type="file" accept="image/*" capture="environment" @change=${this._onFileSelected} />
               </label>
             `
-            : A}
+            : A$1}
         <!-- Never capture= here: on iOS it skips the photo library and
              opens the camera, so "gallery" could not pick an existing photo. -->
         <label class="file-input-label">
@@ -6171,7 +6758,7 @@ let LabelCamera = class LabelCamera extends i {
 };
 LabelCamera.styles = [
     sharedStyles,
-    i$3 `
+    i$4 `
       :host {
         display: block;
       }
@@ -6298,33 +6885,34 @@ LabelCamera.styles = [
         color: var(--wc-text-secondary);
       }
     `,
+    touchStyles,
 ];
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], LabelCamera.prototype, "hass", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], LabelCamera.prototype, "active", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], LabelCamera.prototype, "hint", void 0);
 __decorate([
-    r()
+    r$1()
 ], LabelCamera.prototype, "_stream", void 0);
 __decorate([
-    r()
+    r$1()
 ], LabelCamera.prototype, "_error", void 0);
 __decorate([
-    r()
+    r$1()
 ], LabelCamera.prototype, "_captured", void 0);
 __decorate([
-    r()
+    r$1()
 ], LabelCamera.prototype, "_capturedImage", void 0);
 LabelCamera = __decorate([
-    t$1("label-camera")
+    t$2("label-camera")
 ], LabelCamera);
 
-let WineDetailDialog = class WineDetailDialog extends i {
+let WineDetailDialog = class WineDetailDialog extends i$1 {
     constructor() {
         super(...arguments);
         this.wine = null;
@@ -6347,10 +6935,16 @@ let WineDetailDialog = class WineDetailDialog extends i {
         this._saving = false;
         this._refreshing = false;
         this._analyzing = false;
+        this._showLookupChooser = false;
         this._resettingAiContent = false;
         this._scanningLabel = false;
         this._showLabelCamera = false;
         this._showRemoveConfirm = false;
+        this._deleteArmed = false;
+        this._showDrinkDialog = false;
+        this._drinkRating = 0;
+        this._drinkNotes = "";
+        this._drinkBuyAgain = false;
         this._pendingVivinoImage = null;
         this._showPhotoCamera = false;
         this._photoBusy = false;
@@ -6376,9 +6970,22 @@ let WineDetailDialog = class WineDetailDialog extends i {
         this.chamberingTimeConstantMinutes = 75;
         this.chamberingEquilibrationHours = 24;
     }
+    // Rack name on its own prominent line, the slot/zone underneath.
+    _renderLocation(wine) {
+        const loc = getWineLocation(wine, this.cabinets, this.hass?.language);
+        const rack = loc.cabinet ? loc.cabinet.name : loc.text;
+        const prefix = `${rack} · `;
+        const detail = loc.cabinet && loc.text.startsWith(prefix) ? loc.text.slice(prefix.length) : "";
+        return b$1 `
+      <div class="wine-location" title="${this._t('ui.wineDetail.tapToLocate')}" @click=${this._onLocate}>
+        <span class="wine-location-rack">📍 ${rack}</span>
+        ${detail ? b$1 `<span class="wine-location-detail">${detail}</span>` : A$1}
+      </div>
+    `;
+    }
     // Shorthand for t(key, this.hass?.language, params) — see wine-cellar-card.ts.
     _t(key, params) {
-        return t(key, this.hass?.language, params);
+        return t$1(key, this.hass?.language, params);
     }
     updated(changedProps) {
         if (changedProps.has("wine") && this.wine) {
@@ -6416,7 +7023,9 @@ let WineDetailDialog = class WineDetailDialog extends i {
             peak_window: this.wine.peak_window || "",
             notes: this.wine.notes || "",
             alcohol: this.wine.alcohol || "",
-            serving_temp: this.wine.serving_temp || "",
+            // Edited in the unit Home Assistant uses (°F in a US home); see
+            // _saveFields for how an untouched value keeps its stored text.
+            serving_temp: formatServingTemp(this.wine.serving_temp, this.hass),
         };
         const windowStart = (this.wine.drink_window || "").match(/\b(?:19|20)\d{2}\b/);
         this._editDrinkFrom = windowStart ? windowStart[0] : "";
@@ -6476,6 +7085,11 @@ let WineDetailDialog = class WineDetailDialog extends i {
                 updates.retail_price = null;
             else
                 updates.retail_price = parseFloat(updates.retail_price) || null;
+            // The field showed the stored °C value converted for display; if it
+            // wasn't touched, keep the stored text rather than rewriting it.
+            if (updates.serving_temp === formatServingTemp(this.wine.serving_temp, this.hass)) {
+                updates.serving_temp = this.wine.serving_temp || "";
+            }
             if (this.mode === "buylist") {
                 await this.hass.callWS({
                     type: "wine_cellar/update_buy_list_item",
@@ -6540,14 +7154,57 @@ let WineDetailDialog = class WineDetailDialog extends i {
         }
         else {
             // Show reason prompt for cellar wines
+            this._deleteArmed = false;
             this._showRemoveConfirm = true;
         }
+    }
+    _onDrink() {
+        if (!this.wine)
+            return;
+        this._drinkRating = this.wine.user_rating ?? 0;
+        this._drinkNotes = "";
+        this._drinkBuyAgain = false;
+        this._showDrinkDialog = true;
+    }
+    _confirmDrink() {
+        if (!this.wine)
+            return;
+        this.dispatchEvent(new CustomEvent("remove-wine", {
+            detail: {
+                wine_id: this.wine.id,
+                reason: "drank",
+                name: this.wine.name,
+                personal_rating: this._drinkRating || null,
+                drink_notes: this._drinkNotes.trim(),
+                buy_again: this._drinkBuyAgain,
+            },
+            bubbles: true,
+            composed: true,
+        }));
+        this._showDrinkDialog = false;
+        this._close();
     }
     _confirmRemove(reason) {
         if (!this.wine)
             return;
         this.dispatchEvent(new CustomEvent("remove-wine", {
             detail: { wine_id: this.wine.id, reason },
+            bubbles: true,
+            composed: true,
+        }));
+        this._showRemoveConfirm = false;
+        this._close();
+    }
+    /** Delete outright, skipping history — for mistakes and test entries. Needs a second tap. */
+    _confirmDelete() {
+        if (!this.wine)
+            return;
+        if (!this._deleteArmed) {
+            this._deleteArmed = true;
+            return;
+        }
+        this.dispatchEvent(new CustomEvent("remove-wine", {
+            detail: { wine_id: this.wine.id, reason: "other", archive: false, name: this.wine.name },
             bubbles: true,
             composed: true,
         }));
@@ -6633,8 +7290,8 @@ let WineDetailDialog = class WineDetailDialog extends i {
         const cabinet = this.cabinets.find((c) => c.id === wine.cabinet_id);
         const advice = getChamberingAdvice(wine, cabinet, this.hass, this.chamberingRoomSensor, this.chamberingTimeConstantMinutes, this.chamberingEquilibrationHours);
         if (!advice)
-            return A;
-        return b `
+            return A$1;
+        return b$1 `
       <div class="drink-by-banner chambering-${advice.status}">
         ${advice.status === "ready"
             ? this._t("ui.wineDetail.chamberingReady")
@@ -6822,6 +7479,25 @@ let WineDetailDialog = class WineDetailDialog extends i {
             alert(this._t("ui.wineDetail.linkRemoveFailed"));
         }
         this._unlinking = false;
+    }
+    // One "Vivino / AI" button: without an AI provider there's nothing to
+    // choose, so it goes straight to Vivino; otherwise it opens the same
+    // source chooser as the inventory review.
+    _onLookup() {
+        if (!this.hasGemini) {
+            this._refreshFromVivino();
+            return;
+        }
+        this._showLookupChooser = true;
+    }
+    _pickLookup(kind) {
+        this._showLookupChooser = false;
+        if (kind === "vivino")
+            this._refreshFromVivino();
+        else if (kind === "ai")
+            this._analyzeWithAI();
+        else
+            this._resetAiContent();
     }
     async _confirmAiFallback(remember) {
         this._aiFallbackReason = null;
@@ -7099,15 +7775,15 @@ let WineDetailDialog = class WineDetailDialog extends i {
     // having tried at all.
     _renderSourceDates(updatedAt, checkedAt) {
         if (!updatedAt) {
-            return b `${this._t("ui.wineDetail.nothingFoundChecked", { date: this._formatUpdatedAt(checkedAt) })}`;
+            return b$1 `${this._t("ui.wineDetail.nothingFoundChecked", { date: this._formatUpdatedAt(checkedAt) })}`;
         }
         if (checkedAt && checkedAt > updatedAt) {
-            return b `${this._t("ui.wineDetail.recheckedNothingNew", {
+            return b$1 `${this._t("ui.wineDetail.recheckedNothingNew", {
                 date1: this._formatUpdatedAt(updatedAt),
                 date2: this._formatUpdatedAt(checkedAt),
             })}`;
         }
-        return b `${this._formatUpdatedAt(updatedAt)}`;
+        return b$1 `${this._formatUpdatedAt(updatedAt)}`;
     }
     _formatUpdatedAt(iso) {
         if (!iso)
@@ -7122,7 +7798,7 @@ let WineDetailDialog = class WineDetailDialog extends i {
     }
     _renderEditForm() {
         const d = this._editData;
-        return b `
+        return b$1 `
       <div class="edit-form">
         <div class="form-group">
           <label>${this._t("ui.wineDetail.wineNameLabel")}</label>
@@ -7148,7 +7824,7 @@ let WineDetailDialog = class WineDetailDialog extends i {
             <label>${this._t("ui.wineDetail.typeLabel")}</label>
             <select .value=${d.type}
               @change=${(e) => this._updateEditField("type", e.target.value)}>
-              ${getSelectableWineTypes(this.enableWhisky || d.type === "whisky", this.enableCider || d.type === "cider", this.hass?.language).map(([value, label]) => b `<option value=${value} ?selected=${d.type === value}>${label}</option>`)}
+              ${getSelectableWineTypes(this.enableWhisky || d.type === "whisky", this.enableCider || d.type === "cider", this.hass?.language).map(([value, label]) => b$1 `<option value=${value} ?selected=${d.type === value}>${label}</option>`)}
             </select>
           </div>
           <div class="form-group">
@@ -7189,7 +7865,7 @@ let WineDetailDialog = class WineDetailDialog extends i {
           </div>
           <div class="form-group">
             <label>${this._t("ui.wineDetail.servingTempLabel")}</label>
-            <input type="text" .value=${d.serving_temp} placeholder="${this._t('ui.wineDetail.servingTempPlaceholder')}"
+            <input type="text" .value=${d.serving_temp} placeholder="${this._t(usesFahrenheit(this.hass) ? 'ui.wineDetail.servingTempPlaceholderF' : 'ui.wineDetail.servingTempPlaceholder')}"
               @input=${(e) => this._updateEditField("serving_temp", e.target.value)} />
           </div>
         </div>
@@ -7258,13 +7934,13 @@ let WineDetailDialog = class WineDetailDialog extends i {
         const awards = this.showVivinoAwards ? wine.vivino_awards || [] : [];
         const critics = wine.vivino_critics || [];
         if (!wine.vivino_style && !bars.length && !flavors.length && !awards.length && !critics.length) {
-            return A;
+            return A$1;
         }
-        return b `
+        return b$1 `
       <div class="vivino-profile">
         <div class="detail-label" style="margin-bottom: 6px">${this._t("ui.wineDetail.vivinoProfile.title")}</div>
-        ${wine.vivino_style ? b `<div class="vp-style">${wine.vivino_style}</div>` : A}
-        ${bars.map(([k, low, high]) => b `
+        ${wine.vivino_style ? b$1 `<div class="vp-style">${wine.vivino_style}</div>` : A$1}
+        ${bars.map(([k, low, high]) => b$1 `
             <div class="vp-scale">
               <span class="vp-low">${this._t(`ui.wineDetail.vivinoProfile.${low}`)}</span>
               <span class="vp-track"><span class="vp-fill" style="left: ${((Math.min(5, Math.max(1, taste[k])) - 1) / 4) * 78}%"></span></span>
@@ -7272,34 +7948,30 @@ let WineDetailDialog = class WineDetailDialog extends i {
             </div>
           `)}
         ${flavors.length
-            ? b `<div class="vp-chips">${flavors.map((f) => b `<span class="vp-chip">${f}</span>`)}</div>`
-            : A}
+            ? b$1 `<div class="vp-chips">${flavors.map((f) => b$1 `<span class="vp-chip">${f}</span>`)}</div>`
+            : A$1}
         ${awards.length
-            ? b `<div class="vp-list">${awards.map((a) => b `<div>🏅 ${[this._awardLabel(a.medal), this._awardLabel(a.trophy), a.score, a.competition, a.year].filter(Boolean).join(" · ")}</div>`)}</div>`
-            : A}
+            ? b$1 `<div class="vp-list">${awards.map((a) => b$1 `<div>🏅 ${[this._awardLabel(a.medal), this._awardLabel(a.trophy), a.score, a.competition, a.year].filter(Boolean).join(" · ")}</div>`)}</div>`
+            : A$1}
         ${critics.length
-            ? b `<div class="vp-list">${critics.map((c) => b `<div>✒️ ${c.critic || this._t("ui.wineDetail.vivinoProfile.critic")}: <b>${c.score}</b>${c.score_max ? `/${c.score_max}` : ""}</div>`)}</div>`
-            : A}
+            ? b$1 `<div class="vp-list">${critics.map((c) => b$1 `<div>✒️ ${c.critic || this._t("ui.wineDetail.vivinoProfile.critic")}: <b>${c.score}</b>${c.score_max ? `/${c.score_max}` : ""}</div>`)}</div>`
+            : A$1}
       </div>
     `;
     }
     render() {
         if (!this.open || !this.wine)
-            return A;
+            return A$1;
         const wine = this.wine;
         const typeColor = WINE_TYPE_COLORS[wine.type] || WINE_TYPE_COLORS.red;
         const typeLabel = getWineTypeLabels(this.hass?.language)[wine.type] || wine.type;
         const showingBack = this._photoSide === "back";
         const currentImageUrl = showingBack ? wine.back_image_url : wine.image_url;
-        return b `
+        return b$1 `
       <div class="dialog-overlay" @click=${this._close}>
         <div class="dialog" style="position:relative" @click=${(e) => e.stopPropagation()}>
-          <div class="dialog-top-bar">
-            ${this.mode !== "winelist"
-            ? b `<button class="icon-btn" title="${this._t('ui.common.edit')}" @click=${this._startEditingFields}>✏️</button>`
-            : A}
-            <button class="icon-btn close-btn" title="${this._t('ui.common.close')}" @click=${this._close}>✕</button>
-          </div>
+          ${dialogClose(this._close, this._t('ui.common.close'))}
+          <div class="dialog-top-bar"></div>
           <div class="wine-header">
             <div class="wine-image-col">
               <div
@@ -7308,13 +7980,13 @@ let WineDetailDialog = class WineDetailDialog extends i {
                 @pointerup=${this._onImageSwipeEnd}
               >
                 ${currentImageUrl
-            ? b `<img class="wine-image" src="${currentImageUrl}" alt="${wine.name}${showingBack ? this._t('ui.wineDetail.backLabelSuffix') : ""}" />`
-            : b `
+            ? b$1 `<img class="wine-image" src="${currentImageUrl}" alt="${wine.name}${showingBack ? this._t('ui.wineDetail.backLabelSuffix') : ""}" />`
+            : b$1 `
                       <div class="wine-image-placeholder" style="background: ${typeColor}">
                         🍷
                       </div>
                     `}
-                ${showingBack ? b `<div class="photo-side-badge">${this._t('ui.wineDetail.backLabelBadge')}</div>` : A}
+                ${showingBack ? b$1 `<div class="photo-side-badge">${this._t('ui.wineDetail.backLabelBadge')}</div>` : A$1}
                 <div class="photo-dots">
                   <span
                     class="photo-dot ${this._photoSide === "front" ? "active" : ""}"
@@ -7327,8 +7999,8 @@ let WineDetailDialog = class WineDetailDialog extends i {
                     @click=${() => (this._photoSide = "back")}
                   ></span>
                 </div>
-                ${this.mode !== "winelist"
-            ? b `
+                ${this.mode !== "winelist" && this._editingFields
+            ? b$1 `
                       <div class="photo-actions">
                         <button
                           class="photo-action-btn"
@@ -7337,24 +8009,22 @@ let WineDetailDialog = class WineDetailDialog extends i {
                           @click=${() => (this._showPhotoCamera = true)}
                         >📷</button>
                         ${currentImageUrl
-                ? b `<button
+                ? b$1 `<button
                               class="photo-action-btn"
                               title="${showingBack ? this._t('ui.wineDetail.deleteBackPhotoTitle') : this._t('ui.wineDetail.deletePhotoTitle')}"
                               ?disabled=${this._photoBusy}
                               @click=${this._onDeletePhoto}
                             >🗑️</button>`
-                : A}
+                : A$1}
                       </div>
                     `
-            : A}
+            : A$1}
               </div>
               ${this.mode === "cellar"
-            ? b `
-                    <div class="wine-location" title="${this._t('ui.wineDetail.tapToLocate')}" @click=${this._onLocate}>
-                      📍 ${getWineLocation(wine, this.cabinets, this.hass?.language).text}
-                    </div>
+            ? b$1 `
+                    ${this._renderLocation(wine)}
                   `
-            : A}
+            : A$1}
             </div>
             <div class="wine-title">
               <div class="wine-name">${wine.name}</div>
@@ -7364,15 +8034,15 @@ let WineDetailDialog = class WineDetailDialog extends i {
                   ${typeLabel}
                 </span>
                 ${wine.disposition
-            ? b `<span class="wine-type-badge" style="background: ${wine.disposition === "D" ? "#2e7d32" :
+            ? b$1 `<span class="wine-type-badge" style="background: ${wine.disposition === "D" ? "#2e7d32" :
                 wine.disposition === "H" ? "#1565c0" :
                     wine.disposition === "P" ? "#c62828" : "#666"}">${wine.disposition === "D" ? this._t("ui.disposition.drinkNow") :
                 wine.disposition === "H" ? this._t("ui.disposition.hold") :
                     wine.disposition === "P" ? this._t("ui.disposition.pastPeak") : wine.disposition}</span>`
-            : A}
+            : A$1}
               </div>
               ${wine.rating
-            ? b `
+            ? b$1 `
                     <div class="wine-rating">
                       <span class="rating-star">★</span>
                       ${wine.rating.toFixed(1)}
@@ -7381,10 +8051,10 @@ let WineDetailDialog = class WineDetailDialog extends i {
                       </span>
                     </div>
                   `
-            : A}
+            : A$1}
               ${this.mode !== "winelist"
-            ? b `
-                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:0.9em">
+            ? b$1 `
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-top:4px;font-size:0.9em">
                       <span style="font-size:0.8em;color:var(--wc-text-secondary)">${this._t('ui.wineDetail.myRating')}</span>
                       <star-rating
                         .value=${this._userRating}
@@ -7393,115 +8063,121 @@ let WineDetailDialog = class WineDetailDialog extends i {
                         @rating-change=${this._onRatingChange}
                       ></star-rating>
                       ${!this._editing && this._userRating === 0
-                ? b `<span class="no-rating" style="font-size:0.8em">${this._t('ui.common.notRated')}</span>`
-                : A}
+                ? b$1 `<span class="no-rating" style="font-size:0.8em">${this._t('ui.common.notRated')}</span>`
+                : A$1}
                       <button class="edit-toggle" style="font-size:0.75em;padding:2px 6px" @click=${() => (this._editing = !this._editing)}>
                         ${this._editing ? this._t('ui.common.cancel') : this._t('ui.common.edit')}
                       </button>
                     </div>
                   `
-            : A}
+            : A$1}
             </div>
           </div>
 
           ${!this._editingFields && (this.mode === "cellar" || this.mode === "buylist")
-            ? b `
-                <div class="actions">
-                  <button class="btn btn-primary" style="background:#8e24aa"
-                    ?disabled=${this._refreshing} @click=${this._refreshFromVivino}>
-                    ${this._refreshing ? "..." : "🍇 Vivino"}
-                  </button>
-                  ${this.hasGemini
-                ? b `<button class="btn btn-primary" style="background:#1565c0"
-                        ?disabled=${this._analyzing} @click=${() => this._analyzeWithAI()}>
-                        ${this._analyzing ? "..." : `🤖 ${this._t("ui.wineDetail.aiScanBtn")}`}
+            ? b$1 `
+                <div class="actions grouped">
+                  <div class="action-cards">
+                    <div class="action-card">
+                      <button class="btn btn-primary" style="background:#8e24aa"
+                        ?disabled=${this._refreshing || this._analyzing} @click=${this._onLookup}
+                        title="${this._t('ui.wineDetail.lookupTitle')}">
+                        ${this._refreshing || this._analyzing ? "..." : `🔎 ${this._t("ui.wineDetail.lookupBtn")}`}
                       </button>
-                      <button class="btn btn-primary" style="background:#2e7d32"
-                        ?disabled=${this._scanningLabel} @click=${() => (this._showLabelCamera = true)}
-                        title="${this._t('ui.wineDetail.scanLabelTitle')}">
-                        ${this._scanningLabel ? "..." : `📷 ${this._t("ui.wineDetail.scanLabelBtn")}`}
-                      </button>
-                      <button class="btn btn-primary" style="background:#78909c"
-                        ?disabled=${this._resettingAiContent} @click=${this._resetAiContent}
-                        title="${this._t('ui.wineDetail.resetAiContentTitle')}">
-                        ${this._resettingAiContent ? "..." : `♻️ ${this._t("ui.wineDetail.resetAiContentBtn")}`}
-                      </button>`
-                : A}
+                      ${this.hasGemini
+                ? b$1 `<button class="btn btn-primary" style="background:#2e7d32"
+                            ?disabled=${this._scanningLabel} @click=${() => (this._showLabelCamera = true)}
+                            title="${this._t('ui.wineDetail.scanLabelTitle')}">
+                            ${this._scanningLabel ? "..." : `📷 ${this._t("ui.wineDetail.scanLabelBtn")}`}
+                          </button>`
+                : A$1}
+                      <button class="btn btn-primary" style="background:#455a64"
+                        @click=${this._startEditingFields}>✏️ ${this._t("ui.common.edit")}</button>
+                    </div>
+                    <div class="action-card">
+                      ${this.mode === "cellar"
+                ? b$1 `
+                            <button class="btn btn-primary" style="background:#546e7a" @click=${this._onCopy}>📋 ${this._t("ui.wineDetail.copyBtn")}</button>
+                            <button class="btn btn-primary" style="background:#6d4c41" @click=${this._onMove}>↔ ${this._t("ui.wineDetail.moveBtn")}</button>
+                            ${wine.cabinet_id
+                    ? b$1 `<button class="btn btn-primary" style="background:#ef6c00" @click=${this._moveToUnassigned}>📦 ${this._t("ui.wineDetail.unassignBtn")}</button>`
+                    : A$1}
+                          `
+                : A$1}
+                      <button class="btn btn-primary" style="background:#c62828"
+                        @click=${this._onRemove}>✕ ${this._t("ui.wineDetail.removeBtn")}</button>
+                    </div>
+                  </div>
                   ${this.mode === "cellar"
-                ? b `
-                        <button class="btn btn-primary" style="background:#546e7a" @click=${this._onCopy}>📋 ${this._t("ui.wineDetail.copyBtn")}</button>
-                        <button class="btn btn-primary" style="background:#6d4c41" @click=${this._onMove}>↔ ${this._t("ui.wineDetail.moveBtn")}</button>
-                        ${wine.cabinet_id
-                    ? b `<button class="btn btn-primary" style="background:#ef6c00" @click=${this._moveToUnassigned}>📦 ${this._t("ui.wineDetail.unassignBtn")}</button>`
-                    : A}
-                      `
-                : A}
-                  <button class="btn btn-primary" style="background:#c62828"
-                    @click=${this._onRemove}>✕ ${this._t("ui.wineDetail.removeBtn")}</button>
+                ? b$1 `<div class="action-card">
+                        <button class="btn btn-primary drink-btn" style="background:#722F37"
+                          @click=${this._onDrink}>🍷 ${this._t("ui.wineDetail.drinkBtn")}</button>
+                      </div>`
+                : A$1}
                 </div>
                 ${this.mode === "cellar"
-                ? b `<div style="text-align:center;font-size:0.78em;margin:-4px 0 8px;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;align-items:center">
+                ? b$1 `<div style="text-align:center;font-size:0.78em;margin:-4px 0 8px;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;align-items:center">
                       ${wine.vivino_id
-                    ? b `<span style="color:var(--wc-text)">${wine.vivino_linked ? "🔗" : "🍇"}
+                    ? b$1 `<span style="color:var(--wc-text)">${wine.vivino_linked ? "🔗" : "🍇"}
                             ${wine.vivino_linked ? this._t("ui.wineDetail.linkedLabel") : this._t("ui.wineDetail.matchedLabel")}${this._t("ui.common.colonSep")}<a
                               href="https://www.vivino.com/w/${wine.vivino_id}" target="_blank" rel="noopener noreferrer"
                               style="color:#8e24aa;text-decoration:underline"
                               @click=${(e) => e.stopPropagation()}
                             >vivino.com/w/${wine.vivino_id}</a></span>`
-                    : A}
+                    : A$1}
                       <a href="#" style="color:#8e24aa;text-decoration:underline"
                         @click=${(e) => { e.preventDefault(); e.stopPropagation(); this._openVivinoLink(); }}
                       >${wine.vivino_id ? this._t("ui.wineDetail.linkVivinoChange") : `🔗 ${this._t("ui.wineDetail.linkVivinoBtn")}`}</a>
                       ${wine.vivino_id && wine.vivino_linked
-                    ? b `<a href="#" style="color:#c62828;text-decoration:underline"
+                    ? b$1 `<a href="#" style="color:#c62828;text-decoration:underline"
                             @click=${(e) => { e.preventDefault(); e.stopPropagation(); this._unlinkVivino(); }}
                           >✕ ${this._t("ui.wineDetail.linkRemoveBtn")}</a>`
-                    : A}
+                    : A$1}
                       ${(wine.vivino_id && !wine.vivino_linked) || (this._vivinoUndo && this._vivinoUndo.wineId === wine.id)
-                    ? b `<a href="#" style="color:#c62828;text-decoration:underline"
+                    ? b$1 `<a href="#" style="color:#c62828;text-decoration:underline"
                             @click=${(e) => { e.preventDefault(); e.stopPropagation(); this._rejectVivinoMatch(); }}
                           >✕ ${this._t("ui.wineDetail.wrongWineBtn")}</a>`
-                    : A}
+                    : A$1}
                       ${wine.keep_photo
-                    ? b `<a href="#" style="color:#8e24aa;text-decoration:underline"
+                    ? b$1 `<a href="#" style="color:#8e24aa;text-decoration:underline"
                             @click=${(e) => { e.preventDefault(); e.stopPropagation(); this._setKeepPhoto(false); }}
                           >📷 ${this._t("ui.wineDetail.offerPhotoAgainBtn")}</a>`
-                    : A}
+                    : A$1}
                     </div>`
-                : A}
+                : A$1}
                 ${wine.vivino_checked_at || wine.ai_checked_at || wine.vivino_updated_at || wine.ai_updated_at
-                ? b `
+                ? b$1 `
                       <div style="text-align:center;font-size:0.68em;color:var(--wc-text-secondary);margin-top:-6px;padding-bottom:10px">
                         ${wine.vivino_checked_at || wine.vivino_updated_at
-                    ? b `${wine.vivino_id
-                        ? b `<a
+                    ? b$1 `${wine.vivino_id
+                        ? b$1 `<a
                                   href="https://www.vivino.com/w/${wine.vivino_id}"
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   style="color:inherit;text-decoration:underline"
                                   @click=${(e) => e.stopPropagation()}
                                 >Vivino</a>`
-                        : b `Vivino`}${this._t("ui.common.colonSep")}${this._renderSourceDates(wine.vivino_updated_at, wine.vivino_checked_at)}`
-                    : A}
+                        : b$1 `Vivino`}${this._t("ui.common.colonSep")}${this._renderSourceDates(wine.vivino_updated_at, wine.vivino_checked_at)}`
+                    : A$1}
                         ${(wine.vivino_checked_at || wine.vivino_updated_at) &&
                     (wine.ai_checked_at || wine.ai_updated_at)
                     ? " · "
-                    : A}
+                    : A$1}
                         ${wine.ai_checked_at || wine.ai_updated_at
-                    ? b `${this._t("ui.wineDetail.aiLabel")}${this._t("ui.common.colonSep")}${this._renderSourceDates(wine.ai_updated_at, wine.ai_checked_at)}`
-                    : A}
+                    ? b$1 `${this._t("ui.wineDetail.aiLabel")}${this._t("ui.common.colonSep")}${this._renderSourceDates(wine.ai_updated_at, wine.ai_checked_at)}`
+                    : A$1}
                       </div>
                     `
-                : A}
+                : A$1}
               `
-            : A}
+            : A$1}
 
           ${this._editingFields
             ? this._renderEditForm()
-            : b `
+            : b$1 `
                 <!-- Drink by banner for disposition wines -->
                 ${wine.disposition
-                ? b `
+                ? b$1 `
                       <div class="drink-by-banner ${wine.disposition === 'D' ? 'drink' : wine.disposition === 'H' ? 'hold' : wine.disposition === 'P' ? 'past' : ''} ${wine.disposition === 'D' && this._isInOrAfterPeakWindow(wine) ? 'peak' : ''}" title="${wine.peak_window ? this._t('ui.wineDetail.peakEstimateNote') : ''}">
                         ${wine.disposition === "D"
                     ? (wine.drink_window
@@ -7516,95 +8192,95 @@ let WineDetailDialog = class WineDetailDialog extends i {
                             : this._t("ui.wineDetail.pastPeakPlain"))}
                       </div>
                     `
-                : A}
+                : A$1}
 
                 ${this._renderChamberingBanner(wine)}
 
                 <!-- Description -->
                 ${wine.description
-                ? b `<div class="wine-description">${wine.description}</div>`
-                : A}
+                ? b$1 `<div class="wine-description">${wine.description}</div>`
+                : A$1}
 
                 <!-- Info chips (grape, food, alcohol, serving temp, etc.) -->
                 ${wine.food_pairings || wine.alcohol || wine.serving_temp || wine.grape_variety
-                ? b `
+                ? b$1 `
                       <div class="info-chips">
                         ${wine.grape_variety
-                    ? b `<span class="info-chip"><span class="info-chip-icon">🍇</span> ${wine.grape_variety}</span>`
-                    : A}
+                    ? b$1 `<span class="info-chip"><span class="info-chip-icon">🍇</span> ${wine.grape_variety}</span>`
+                    : A$1}
                         ${wine.alcohol
-                    ? b `<span class="info-chip"><span class="info-chip-icon">%</span> ${wine.alcohol}</span>`
-                    : A}
+                    ? b$1 `<span class="info-chip"><span class="info-chip-icon">%</span> ${wine.alcohol}</span>`
+                    : A$1}
                         ${wine.serving_temp
-                    ? b `<span class="info-chip"><span class="info-chip-icon">🌡️</span> ${wine.serving_temp}</span>`
-                    : A}
+                    ? b$1 `<span class="info-chip"><span class="info-chip-icon">🌡️</span> ${formatServingTemp(wine.serving_temp, this.hass)}</span>`
+                    : A$1}
                         ${wine.food_pairings
-                    ? this._splitPairings(wine.food_pairings).map((food) => b `<span class="info-chip">${food}</span>`)
-                    : A}
+                    ? this._splitPairings(wine.food_pairings).map((food) => b$1 `<span class="info-chip">${food}</span>`)
+                    : A$1}
                       </div>
                     `
-                : A}
+                : A$1}
 
                 <!-- AI Ratings -->
                 ${wine.ai_ratings && Object.keys(wine.ai_ratings).length > 0
-                ? b `
+                ? b$1 `
                       <div class="ai-ratings">
-                        ${wine.ai_ratings.rating_ws ? b `<span class="ai-rating-chip">${wine.ai_ratings.rating_ws} <span class="source">WS</span></span>` : A}
-                        ${wine.ai_ratings.rating_rp ? b `<span class="ai-rating-chip">${wine.ai_ratings.rating_rp} <span class="source">RP</span></span>` : A}
-                        ${wine.ai_ratings.rating_jd ? b `<span class="ai-rating-chip">${wine.ai_ratings.rating_jd} <span class="source">JD</span></span>` : A}
-                        ${wine.ai_ratings.rating_ag ? b `<span class="ai-rating-chip">${wine.ai_ratings.rating_ag} <span class="source">AG</span></span>` : A}
+                        ${wine.ai_ratings.rating_ws ? b$1 `<span class="ai-rating-chip">${wine.ai_ratings.rating_ws} <span class="source">WS</span></span>` : A$1}
+                        ${wine.ai_ratings.rating_rp ? b$1 `<span class="ai-rating-chip">${wine.ai_ratings.rating_rp} <span class="source">RP</span></span>` : A$1}
+                        ${wine.ai_ratings.rating_jd ? b$1 `<span class="ai-rating-chip">${wine.ai_ratings.rating_jd} <span class="source">JD</span></span>` : A$1}
+                        ${wine.ai_ratings.rating_ag ? b$1 `<span class="ai-rating-chip">${wine.ai_ratings.rating_ag} <span class="source">AG</span></span>` : A$1}
                       </div>
                     `
-                : A}
+                : A$1}
 
                 <!-- Drink window (shown when no disposition banner) -->
                 ${!(wine.disposition) && wine.drink_window
-                ? b `<div class="drink-window">${this._t("ui.wineDetail.drinkWindowPrefix", { window: wine.drink_window })}</div>`
-                : A}
+                ? b$1 `<div class="drink-window">${this._t("ui.wineDetail.drinkWindowPrefix", { window: wine.drink_window })}</div>`
+                : A$1}
 
                 <div class="details-grid">
                   ${wine.vintage
-                ? b `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.vintageLabel")}</span><span class="detail-value">${wine.vintage}</span></div>`
-                : A}
+                ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.vintageLabel")}</span><span class="detail-value">${wine.vintage}</span></div>`
+                : A$1}
                   ${wine.region
-                ? b `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.regionLabel")}</span><span class="detail-value">${wine.region}</span></div>`
-                : A}
+                ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.regionLabel")}</span><span class="detail-value">${wine.region}</span></div>`
+                : A$1}
                   ${wine.country
-                ? b `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.countryLabel")}</span><span class="detail-value">${wine.country}</span></div>`
-                : A}
+                ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.countryLabel")}</span><span class="detail-value">${wine.country}</span></div>`
+                : A$1}
                   ${wine.price
-                ? b `<div class="detail-item"><span class="detail-label">${this.mode === "winelist" ? this._t("ui.wineDetail.priceLabel") : this._t("ui.wineDetail.purchasePriceLabel")}</span><span class="detail-value">${this.currency} ${wine.price.toFixed(2)}</span></div>`
-                : A}
+                ? b$1 `<div class="detail-item"><span class="detail-label">${this.mode === "winelist" ? this._t("ui.wineDetail.priceLabel") : this._t("ui.wineDetail.purchasePriceLabel")}</span><span class="detail-value">${this.currency} ${wine.price.toFixed(2)}</span></div>`
+                : A$1}
                   ${wine.retail_price
-                ? b `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.currentValueLabel")}</span><span class="detail-value">${wine.retail_price_currency || this.currency} ${wine.retail_price.toFixed(2)}
+                ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.currentValueLabel")}</span><span class="detail-value">${wine.retail_price_currency || this.currency} ${wine.retail_price.toFixed(2)}
                         <label style="display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:0.8em;font-weight:normal;cursor:pointer" title="${this._t("ui.wineDetail.priceLockTitle")}">
                           <input type="checkbox" .checked=${!!wine.price_locked} @change=${this._togglePriceLock} />
                           🔒 ${this._t("ui.wineDetail.priceLockLabel")}
                         </label></span></div>`
-                : A}
+                : A$1}
                   ${wine.purchase_date && this.mode === "cellar"
-                ? b `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.purchasedLabel")}</span><span class="detail-value">${this._formatDate(wine.purchase_date)}</span></div>`
-                : A}
+                ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.purchasedLabel")}</span><span class="detail-value">${this._formatDate(wine.purchase_date)}</span></div>`
+                : A$1}
                   ${wine.drink_by && !wine.disposition
-                ? b `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.drinkByLabel")}</span><span class="detail-value">${wine.drink_by}</span></div>`
-                : A}
+                ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.drinkByLabel")}</span><span class="detail-value">${wine.drink_by}</span></div>`
+                : A$1}
                   ${wine.barcode && this.mode === "cellar"
-                ? b `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.barcodeLabel")}</span><span class="detail-value">${wine.barcode}</span></div>`
-                : A}
+                ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.barcodeLabel")}</span><span class="detail-value">${wine.barcode}</span></div>`
+                : A$1}
                 </div>
 
                 ${this._renderVivinoProfile(wine)}
 
                 ${wine.notes
-                ? b `
+                ? b$1 `
                       <div class="wine-notes">
                         <div class="detail-label" style="margin-bottom: 4px">${this._t("ui.wineDetail.notesLabel")}</div>
                         <div class="wine-notes-text">${wine.notes}</div>
                       </div>
                     `
-                : A}
+                : A$1}
 
-                ${this.mode !== "winelist" ? b `
+                ${this.mode !== "winelist" ? b$1 `
                 <div class="divider"></div>
 
                 <!-- Tasting Notes section -->
@@ -7613,7 +8289,7 @@ let WineDetailDialog = class WineDetailDialog extends i {
                     <span class="section-title">${this._t("ui.wineDetail.tastingNotesTitle")}</span>
                   </div>
                   ${this._editing
-                ? b `
+                ? b$1 `
                         <div class="tasting-grid">
                           <div class="tasting-field">
                             <label>${this._t("ui.wineDetail.aromaLabel")}</label>
@@ -7659,39 +8335,46 @@ let WineDetailDialog = class WineDetailDialog extends i {
                         </div>
                       `
                 : this._hasTastingNotes()
-                    ? b `
+                    ? b$1 `
                           <div class="tasting-grid">
                             ${this._tastingNotes.aroma
-                        ? b `<div class="tasting-field"><label>${this._t("ui.wineDetail.aromaLabel")}</label><div class="tasting-value">${this._tastingNotes.aroma}</div></div>`
-                        : A}
+                        ? b$1 `<div class="tasting-field"><label>${this._t("ui.wineDetail.aromaLabel")}</label><div class="tasting-value">${this._tastingNotes.aroma}</div></div>`
+                        : A$1}
                             ${this._tastingNotes.taste
-                        ? b `<div class="tasting-field"><label>${this._t("ui.wineDetail.tasteLabel")}</label><div class="tasting-value">${this._tastingNotes.taste}</div></div>`
-                        : A}
+                        ? b$1 `<div class="tasting-field"><label>${this._t("ui.wineDetail.tasteLabel")}</label><div class="tasting-value">${this._tastingNotes.taste}</div></div>`
+                        : A$1}
                             ${this._tastingNotes.finish
-                        ? b `<div class="tasting-field"><label>${this._t("ui.wineDetail.finishLabel")}</label><div class="tasting-value">${this._tastingNotes.finish}</div></div>`
-                        : A}
+                        ? b$1 `<div class="tasting-field"><label>${this._t("ui.wineDetail.finishLabel")}</label><div class="tasting-value">${this._tastingNotes.finish}</div></div>`
+                        : A$1}
                             ${this._tastingNotes.overall
-                        ? b `<div class="tasting-field full-width"><label>${this._t("ui.wineDetail.overallLabel")}</label><div class="tasting-value">${this._tastingNotes.overall}</div></div>`
-                        : A}
+                        ? b$1 `<div class="tasting-field full-width"><label>${this._t("ui.wineDetail.overallLabel")}</label><div class="tasting-value">${this._tastingNotes.overall}</div></div>`
+                        : A$1}
                           </div>
                         `
-                    : b `<div class="no-rating">${this._t("ui.wineDetail.noTastingNotes")}</div>`}
+                    : b$1 `<div class="no-rating">${this._t("ui.wineDetail.noTastingNotes")}</div>`}
                 </div>
-                ` : A}
+                ` : A$1}
 
               `}
-          ${this._showRemoveConfirm ? b `
+          ${this._showRemoveConfirm ? b$1 `
             <div style="position:absolute;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:10;border-radius:16px">
               <div style="background:var(--wc-bg);border-radius:12px;padding:24px;max-width:320px;width:90%;text-align:center" @click=${(e) => e.stopPropagation()}>
                 <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.wineDetail.removeWineTitle")}</h3>
                 <p style="margin:0 0 16px;font-size:0.85em;color:var(--wc-text-secondary)">${this._t("ui.wineDetail.removeWineQuestion")}</p>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
-                  ${getRemovalReasons(this.hass?.language).map(r => b `
+                  ${getRemovalReasons(this.hass?.language).map(r => b$1 `
                     <button
                       style="padding:8px 16px;border-radius:20px;border:1px solid var(--wc-border);background:transparent;color:var(--wc-text);cursor:pointer;font-size:0.85em;transition:all 0.15s"
                       @click=${() => this._confirmRemove(r.id)}
                     >${r.label}</button>
                   `)}
+                </div>
+                <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--wc-border)">
+                  <button
+                    style="padding:8px 16px;border-radius:20px;border:1px solid #c62828;background:${this._deleteArmed ? "#c62828" : "transparent"};color:${this._deleteArmed ? "#fff" : "#c62828"};cursor:pointer;font-size:0.85em"
+                    @click=${this._confirmDelete}
+                  >🗑 ${this._deleteArmed ? this._t("ui.wineDetail.deleteConfirmBtn") : this._t("ui.wineDetail.deleteBtn")}</button>
+                  <p style="margin:6px 0 0;font-size:0.75em;color:var(--wc-text-secondary)">${this._t("ui.wineDetail.deleteHint")}</p>
                 </div>
                 <button
                   style="margin-top:12px;padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.8em"
@@ -7699,8 +8382,42 @@ let WineDetailDialog = class WineDetailDialog extends i {
                 >${this._t("ui.common.cancel")}</button>
               </div>
             </div>
-          ` : A}
-          ${this._pendingVivinoImage ? b `
+          ` : A$1}
+          ${this._showDrinkDialog ? b$1 `
+            <div style="position:absolute;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:10;border-radius:16px">
+              <div style="background:var(--wc-bg);border-radius:12px;padding:24px;max-width:340px;width:90%;text-align:center" @click=${(e) => e.stopPropagation()}>
+                <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.wineDetail.drinkTitle")}</h3>
+                <p style="margin:0 0 12px;font-size:0.85em;color:var(--wc-text-secondary)">${this._t("ui.wineDetail.drinkIntro")}</p>
+                <div style="margin-bottom:10px">
+                  <star-rating
+                    .value=${this._drinkRating}
+                    @rating-change=${(e) => (this._drinkRating = e.detail.value)}
+                  ></star-rating>
+                </div>
+                <textarea
+                  rows="3"
+                  style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid var(--wc-border);background:var(--wc-field-bg);color:var(--wc-text);font:inherit;font-size:0.85em;resize:vertical"
+                  placeholder="${this._t("ui.wineDetail.drinkNotesPlaceholder")}"
+                  .value=${this._drinkNotes}
+                  @input=${(e) => (this._drinkNotes = e.target.value)}
+                ></textarea>
+                <label style="display:flex;align-items:center;gap:8px;margin:10px 0 16px;font-size:0.9em;color:var(--wc-text);cursor:pointer;text-align:left">
+                  <input type="checkbox" .checked=${this._drinkBuyAgain}
+                    @change=${(e) => (this._drinkBuyAgain = e.target.checked)} />
+                  <span>🛒 ${this._t("ui.wineDetail.buyAgainLabel")}
+                    <small style="display:block;color:var(--wc-text-secondary)">${this._t("ui.wineDetail.buyAgainHint")}</small></span>
+                </label>
+                <div style="display:flex;gap:8px;justify-content:center">
+                  <button class="btn btn-primary" style="background:#722F37" @click=${this._confirmDrink}>🍷 ${this._t("ui.wineDetail.drinkConfirmBtn")}</button>
+                  <button
+                    style="padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.8em"
+                    @click=${() => (this._showDrinkDialog = false)}
+                  >${this._t("ui.common.cancel")}</button>
+                </div>
+              </div>
+            </div>
+          ` : A$1}
+          ${this._pendingVivinoImage ? b$1 `
             <div style="position:absolute;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:10;border-radius:16px">
               <div style="background:var(--wc-bg);border-radius:12px;padding:24px;max-width:320px;width:90%;text-align:center" @click=${(e) => e.stopPropagation()}>
                 <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.wineDetail.vivinoPhotoAvailableTitle")}</h3>
@@ -7728,16 +8445,16 @@ let WineDetailDialog = class WineDetailDialog extends i {
                   ${this._t("ui.wineDetail.keepPhotoForWine")}
                 </label>
                 ${this._vivinoUndo && this._vivinoUndo.wineId === wine.id
-            ? b `<button
+            ? b$1 `<button
                       style="margin-top:12px;padding:6px 14px;border-radius:16px;border:1px solid #c62828;background:transparent;color:#c62828;cursor:pointer;font-size:0.8em"
                       ?disabled=${this._photoBusy}
                       @click=${this._rejectVivinoMatch}
                     >✕ ${this._t("ui.wineDetail.wrongWineBtn")}</button>`
-            : A}
+            : A$1}
               </div>
             </div>
-          ` : A}
-          ${this._showPhotoCamera ? b `
+          ` : A$1}
+          ${this._showPhotoCamera ? b$1 `
             <div
               style="position:absolute;inset:0;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;z-index:10;border-radius:16px;padding:16px"
               @click=${() => (this._showPhotoCamera = false)}
@@ -7752,8 +8469,8 @@ let WineDetailDialog = class WineDetailDialog extends i {
                 </div>
               </div>
             </div>
-          ` : A}
-          ${this._showLabelCamera ? b `
+          ` : A$1}
+          ${this._showLabelCamera ? b$1 `
             <div
               style="position:absolute;inset:0;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;z-index:10;border-radius:16px;padding:16px"
               @click=${() => (this._showLabelCamera = false)}
@@ -7768,18 +8485,18 @@ let WineDetailDialog = class WineDetailDialog extends i {
                 </div>
               </div>
             </div>
-          ` : A}
-          ${this._linkOpen ? b `
+          ` : A$1}
+          ${this._linkOpen ? b$1 `
             <div style="position:absolute;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:10;border-radius:16px">
               <div style="background:var(--wc-bg);border-radius:12px;padding:24px;max-width:340px;width:90%" @click=${(e) => e.stopPropagation()}>
                 <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.wineDetail.linkTitle")}</h3>
                 <p style="margin:0 0 12px;font-size:0.85em;color:var(--wc-text-secondary)">${this._t("ui.wineDetail.linkBody")}</p>
                 ${wine.vivino_id
-            ? b `<p style="margin:0 0 12px;font-size:0.82em;color:var(--wc-text)">${this._t("ui.wineDetail.linkCurrent")}${this._t("ui.common.colonSep")}<a
+            ? b$1 `<p style="margin:0 0 12px;font-size:0.82em;color:var(--wc-text)">${this._t("ui.wineDetail.linkCurrent")}${this._t("ui.common.colonSep")}<a
                       href="https://www.vivino.com/w/${wine.vivino_id}" target="_blank" rel="noopener noreferrer"
                       style="color:#8e24aa;text-decoration:underline"
                     >vivino.com/w/${wine.vivino_id}</a> (${wine.vivino_linked ? this._t("ui.wineDetail.linkCurrentManual") : this._t("ui.wineDetail.linkCurrentAuto")})</p>`
-            : A}
+            : A$1}
                 <input
                   type="url"
                   style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--wc-border);border-radius:8px;background:transparent;color:var(--wc-text);font-size:0.9em"
@@ -7789,15 +8506,15 @@ let WineDetailDialog = class WineDetailDialog extends i {
                   @keydown=${(e) => { if (e.key === "Enter")
             this._submitVivinoLink(); }}
                 />
-                ${this._linkError ? b `<div style="margin-top:8px;font-size:0.8em;color:#c62828">${this._linkError}</div>` : A}
+                ${this._linkError ? b$1 `<div style="margin-top:8px;font-size:0.8em;color:#c62828">${this._linkError}</div>` : A$1}
                 <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap">
                   ${wine.vivino_id && wine.vivino_linked
-            ? b `<button
+            ? b$1 `<button
                         style="margin-right:auto;padding:6px 12px;border-radius:16px;border:1px solid #c62828;background:transparent;color:#c62828;cursor:pointer;font-size:0.8em"
                         ?disabled=${this._unlinking}
                         @click=${() => this._unlinkVivino()}
                       >✕ ${this._t("ui.wineDetail.linkRemoveBtn")}</button>`
-            : A}
+            : A$1}
                   <button
                     style="padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.85em"
                     @click=${() => (this._linkOpen = false)}
@@ -7809,8 +8526,38 @@ let WineDetailDialog = class WineDetailDialog extends i {
                 </div>
               </div>
             </div>
-          ` : A}
-          ${this._aiFallbackReason ? b `
+          ` : A$1}
+          ${this._showLookupChooser ? b$1 `
+            <div style="position:absolute;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:10;border-radius:16px"
+              @click=${() => (this._showLookupChooser = false)}>
+              <div style="background:var(--wc-bg);border-radius:12px;padding:20px;max-width:320px;width:90%" @click=${(e) => e.stopPropagation()}>
+                <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.wineDetail.lookupChooserTitle")}</h3>
+                <p style="margin:0 0 12px;font-size:0.85em;color:var(--wc-text-secondary)">${this._t("ui.wineDetail.lookupChooserIntro")}</p>
+                <div class="lookup-options">
+                  <button class="lookup-option" style="background:#8e24aa" @click=${() => this._pickLookup("vivino")}>
+                    <span>🍇 Vivino</span>
+                    <small>${this._t("ui.wineDetail.lookupVivinoDesc")}</small>
+                  </button>
+                  <button class="lookup-option" style="background:#1565c0" @click=${() => this._pickLookup("ai")}>
+                    <span>🤖 ${this._t("ui.wineDetail.aiScanBtn")}</span>
+                    <small>${this._t("ui.wineDetail.lookupAiDesc")}</small>
+                  </button>
+                  <button class="lookup-option" style="background:#78909c"
+                    ?disabled=${this._resettingAiContent} @click=${() => this._pickLookup("reset")}>
+                    <span>♻️ ${this._t("ui.wineDetail.resetAiContentBtn")}</span>
+                    <small>${this._t("ui.wineDetail.resetAiContentTitle")}</small>
+                  </button>
+                </div>
+                <div style="text-align:center">
+                  <button
+                    style="padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.8em"
+                    @click=${() => (this._showLookupChooser = false)}
+                  >${this._t("ui.common.cancel")}</button>
+                </div>
+              </div>
+            </div>
+          ` : A$1}
+          ${this._aiFallbackReason ? b$1 `
             <div style="position:absolute;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:10;border-radius:16px">
               <div style="background:var(--wc-bg);border-radius:12px;padding:24px;max-width:320px;width:90%;text-align:center" @click=${(e) => e.stopPropagation()}>
                 <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._aiFallbackReason === "no_match" ? this._t("ui.wineDetail.noVivinoMatchTitle") : this._t("ui.wineDetail.noPriceFoundTitle")}</h3>
@@ -7819,8 +8566,8 @@ let WineDetailDialog = class WineDetailDialog extends i {
             : this._t("ui.wineDetail.vivinoNoPriceBody")}</p>
                 <div style="display:flex;flex-direction:column;gap:8px">
                   ${this._aiFallbackReason === "no_match"
-            ? b `<button class="btn btn-primary" style="background:#7b1fa2" @click=${() => this._openVivinoLink()}>🔗 ${this._t("ui.wineDetail.linkVivinoBtn")}</button>`
-            : A}
+            ? b$1 `<button class="btn btn-primary" style="background:#7b1fa2" @click=${() => this._openVivinoLink()}>🔗 ${this._t("ui.wineDetail.linkVivinoBtn")}</button>`
+            : A$1}
                   <button class="btn btn-primary" style="background:#1565c0" @click=${() => this._confirmAiFallback(false)}>${this._t("ui.wineDetail.useAiOnceBtn")}</button>
                   <button
                     style="padding:8px 16px;border-radius:20px;border:1px solid var(--wc-border);background:transparent;color:var(--wc-text);cursor:pointer;font-size:0.85em"
@@ -7833,7 +8580,7 @@ let WineDetailDialog = class WineDetailDialog extends i {
                 </div>
               </div>
             </div>
-          ` : A}
+          ` : A$1}
         </div>
       </div>
     `;
@@ -7841,34 +8588,16 @@ let WineDetailDialog = class WineDetailDialog extends i {
 };
 WineDetailDialog.styles = [
     sharedStyles,
-    i$3 `
+    i$4 `
       .dialog-top-bar {
         display: flex;
         justify-content: flex-end;
         align-items: center;
         gap: 4px;
-        padding: 8px 12px 0;
-      }
-
-      .icon-btn {
-        background: none;
-        border: none;
-        cursor: pointer;
-        font-size: 1.1em;
-        padding: 6px 8px;
-        border-radius: 6px;
-        color: var(--wc-text-secondary);
-        transition: background 0.2s;
-        line-height: 1;
-      }
-
-      .icon-btn:hover {
-        background: rgba(255, 255, 255, 0.1);
-      }
-
-      .icon-btn.close-btn {
-        font-size: 1.3em;
-        font-weight: 600;
+        /* Right padding leaves the corner to the shared ✕ (dialogClose),
+           which lines up with this bar: 12px down, 36px tall. */
+        min-height: 36px;
+        padding: 12px 56px 0 12px;
       }
 
       .wine-header {
@@ -7986,18 +8715,33 @@ WineDetailDialog.styles = [
 
       .wine-location {
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 3px;
-        width: 90px;
-        font-size: 0.68em;
-        line-height: 1.3;
+        gap: 1px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 5px 6px;
+        border-radius: 8px;
+        background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
+        line-height: 1.25;
         text-align: center;
         color: var(--wc-text-secondary, #888);
         cursor: pointer;
+        overflow-wrap: anywhere;
       }
 
-      .wine-location:hover {
+      .wine-location-rack {
+        font-size: 0.95em;
+        font-weight: 600;
+        color: var(--primary-text-color);
+      }
+
+      .wine-location-detail {
+        font-size: 0.8em;
+      }
+
+      .wine-location:hover .wine-location-rack {
         color: var(--wc-primary-text);
         text-decoration: underline;
       }
@@ -8245,7 +8989,7 @@ WineDetailDialog.styles = [
         border-radius: 8px;
         resize: vertical;
         min-height: 50px;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
       }
 
@@ -8304,7 +9048,6 @@ WineDetailDialog.styles = [
         display: flex;
         gap: 6px;
         padding: 0 16px 16px;
-        border-bottom: 1px solid var(--wc-border);
         justify-content: center;
         flex-wrap: wrap;
       }
@@ -8313,6 +9056,75 @@ WineDetailDialog.styles = [
         font-size: 0.8em;
         padding: 6px 10px;
         white-space: nowrap;
+      }
+
+      /* Bottle actions: two cards — look-up (Vivino/AI, label photo, edit)
+         and manage (copy/move/unassign/remove) — then a big Drink button in
+         its own card below them, so the everyday action isn't lost among
+         the rest. */
+      .actions.grouped {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .action-cards {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .action-card {
+        flex: 1 1 auto;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px;
+        border: 1px solid var(--wc-border);
+        border-radius: 12px;
+        background: var(--wc-hover);
+      }
+
+      .actions .btn.drink-btn {
+        flex: 1;
+        justify-content: center;
+        font-size: 1.05em;
+        font-weight: 600;
+        padding: 12px 16px;
+        border-radius: 12px;
+      }
+
+      .lookup-options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .lookup-option {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        color: #fff;
+        cursor: pointer;
+        text-align: left;
+        font-size: 0.9em;
+        font-weight: 500;
+      }
+
+      .lookup-option small {
+        font-size: 0.8em;
+        font-weight: 400;
+        opacity: 0.85;
+      }
+
+      .lookup-option:disabled {
+        opacity: 0.6;
+        cursor: default;
       }
 
       /* Edit form styles */
@@ -8342,7 +9154,7 @@ WineDetailDialog.styles = [
         border: 1px solid var(--wc-border);
         border-radius: 8px;
         font-size: 0.9em;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         box-sizing: border-box;
         font-family: inherit;
@@ -8383,6 +9195,28 @@ WineDetailDialog.styles = [
         }
         .edit-form .form-row {
           grid-template-columns: 1fr;
+        }
+        /* Photo column capped at the photo's own width (a photo that fails
+           to load would otherwise widen it to its alt text), and the header
+           padding trimmed, so the name/rating column keeps enough room for
+           the 5 stars on a 360px phone. */
+        .wine-header {
+          padding: 4px 16px 16px;
+          gap: 12px;
+        }
+        .wine-image-col {
+          max-width: 135px;
+        }
+      }
+
+      @media (max-width: 400px) {
+        .wine-image,
+        .wine-image-placeholder {
+          width: 100px;
+          height: 145px;
+        }
+        .wine-image-col {
+          max-width: 100px;
         }
       }
       .vivino-profile {
@@ -8437,133 +9271,2523 @@ WineDetailDialog.styles = [
         display: grid;
         gap: 4px;
       }
+
+      /* Touch: the photo dots stay small visually but get a finger-sized
+         invisible hit area; the location link gets a full-height row. */
+      @media (pointer: coarse) {
+        .photo-dots {
+          gap: 16px;
+        }
+        .photo-dot {
+          position: relative;
+          width: 10px;
+          height: 10px;
+        }
+        .photo-dot::after {
+          content: "";
+          position: absolute;
+          inset: -14px;
+        }
+        .wine-location {
+          min-height: 44px;
+        }
+      }
     `,
+    touchStyles,
 ];
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], WineDetailDialog.prototype, "wine", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], WineDetailDialog.prototype, "wines", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], WineDetailDialog.prototype, "hass", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], WineDetailDialog.prototype, "cabinets", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], WineDetailDialog.prototype, "open", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], WineDetailDialog.prototype, "mode", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_editing", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_editingFields", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_editData", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_editDrinkFrom", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_userRating", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_tastingNotes", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_saving", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_refreshing", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_analyzing", void 0);
 __decorate([
-    r()
+    r$1()
+], WineDetailDialog.prototype, "_showLookupChooser", void 0);
+__decorate([
+    r$1()
 ], WineDetailDialog.prototype, "_resettingAiContent", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_scanningLabel", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_showLabelCamera", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_showRemoveConfirm", void 0);
 __decorate([
-    r()
+    r$1()
+], WineDetailDialog.prototype, "_deleteArmed", void 0);
+__decorate([
+    r$1()
+], WineDetailDialog.prototype, "_showDrinkDialog", void 0);
+__decorate([
+    r$1()
+], WineDetailDialog.prototype, "_drinkRating", void 0);
+__decorate([
+    r$1()
+], WineDetailDialog.prototype, "_drinkNotes", void 0);
+__decorate([
+    r$1()
+], WineDetailDialog.prototype, "_drinkBuyAgain", void 0);
+__decorate([
+    r$1()
 ], WineDetailDialog.prototype, "_pendingVivinoImage", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_showPhotoCamera", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_photoBusy", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_photoSide", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_aiFallbackReason", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_linkOpen", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_vivinoUndo", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_keepPhotoForWine", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_unlinking", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_linkUrl", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_linkError", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineDetailDialog.prototype, "_linking", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], WineDetailDialog.prototype, "hasGemini", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], WineDetailDialog.prototype, "aiFallbackAlways", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], WineDetailDialog.prototype, "enableWhisky", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], WineDetailDialog.prototype, "enableCider", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], WineDetailDialog.prototype, "showVivinoAwards", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], WineDetailDialog.prototype, "currency", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], WineDetailDialog.prototype, "chamberingRoomSensor", void 0);
 __decorate([
-    n({ type: Number })
+    n$1({ type: Number })
 ], WineDetailDialog.prototype, "chamberingTimeConstantMinutes", void 0);
 __decorate([
-    n({ type: Number })
+    n$1({ type: Number })
 ], WineDetailDialog.prototype, "chamberingEquilibrationHours", void 0);
 WineDetailDialog = __decorate([
-    t$1("wine-detail-dialog")
+    t$2("wine-detail-dialog")
 ], WineDetailDialog);
 
-let BarcodeScanner = class BarcodeScanner extends i {
+//#region node_modules/.pnpm/zxing-wasm@3.1.3_@types+emscripten@1.41.5/node_modules/zxing-wasm/dist/es/share.js
+var e = [
+	[
+		"All",
+		"*",
+		"*",
+		"     ",
+		0,
+		"All"
+	],
+	[
+		"AllReadable",
+		"*",
+		"r",
+		"     ",
+		0,
+		"All Readable"
+	],
+	[
+		"AllCreatable",
+		"*",
+		"w",
+		"     ",
+		0,
+		"All Creatable"
+	],
+	[
+		"AllLinear",
+		"*",
+		"l",
+		"     ",
+		0,
+		"All Linear"
+	],
+	[
+		"AllMatrix",
+		"*",
+		"m",
+		"     ",
+		0,
+		"All Matrix"
+	],
+	[
+		"AllGS1",
+		"*",
+		"G",
+		"     ",
+		0,
+		"All GS1"
+	],
+	[
+		"AllRetail",
+		"*",
+		"R",
+		"     ",
+		0,
+		"All Retail"
+	],
+	[
+		"AllIndustrial",
+		"*",
+		"I",
+		"     ",
+		0,
+		"All Industrial"
+	],
+	[
+		"Codabar",
+		"F",
+		" ",
+		"lrw  ",
+		18,
+		"Codabar"
+	],
+	[
+		"Code39",
+		"A",
+		" ",
+		"lrw I",
+		8,
+		"Code 39"
+	],
+	[
+		"Code39Std",
+		"A",
+		"s",
+		"lrw I",
+		8,
+		"Code 39 Standard"
+	],
+	[
+		"Code39Ext",
+		"A",
+		"e",
+		"lr  I",
+		9,
+		"Code 39 Extended"
+	],
+	[
+		"Code32",
+		"A",
+		"2",
+		"lr  I",
+		129,
+		"Code 32"
+	],
+	[
+		"PZN",
+		"A",
+		"p",
+		"lr  I",
+		52,
+		"Pharmazentralnummer"
+	],
+	[
+		"Code93",
+		"G",
+		" ",
+		"lrw I",
+		25,
+		"Code 93"
+	],
+	[
+		"Code128",
+		"C",
+		" ",
+		"lrwGI",
+		20,
+		"Code 128"
+	],
+	[
+		"ITF",
+		"I",
+		" ",
+		"lrw I",
+		3,
+		"ITF"
+	],
+	[
+		"ITF14",
+		"I",
+		"4",
+		"lr  I",
+		89,
+		"ITF-14"
+	],
+	[
+		"DataBar",
+		"e",
+		" ",
+		"lr GR",
+		29,
+		"DataBar"
+	],
+	[
+		"DataBarOmni",
+		"e",
+		"o",
+		"lr GR",
+		29,
+		"DataBar Omni"
+	],
+	[
+		"DataBarStk",
+		"e",
+		"s",
+		"lr GR",
+		79,
+		"DataBar Stacked"
+	],
+	[
+		"DataBarStkOmni",
+		"e",
+		"O",
+		"lr GR",
+		80,
+		"DataBar Stacked Omni"
+	],
+	[
+		"DataBarLtd",
+		"e",
+		"l",
+		"lr GR",
+		30,
+		"DataBar Limited"
+	],
+	[
+		"DataBarExp",
+		"e",
+		"e",
+		"lr GR",
+		31,
+		"DataBar Expanded"
+	],
+	[
+		"DataBarExpStk",
+		"e",
+		"E",
+		"lr GR",
+		81,
+		"DataBar Expanded Stacked"
+	],
+	[
+		"EANUPC",
+		"E",
+		" ",
+		"lr  R",
+		15,
+		"EAN/UPC"
+	],
+	[
+		"EAN13",
+		"E",
+		"1",
+		"lrw R",
+		15,
+		"EAN-13"
+	],
+	[
+		"EAN8",
+		"E",
+		"8",
+		"lrw R",
+		10,
+		"EAN-8"
+	],
+	[
+		"EAN5",
+		"E",
+		"5",
+		"l   R",
+		12,
+		"EAN-5"
+	],
+	[
+		"EAN2",
+		"E",
+		"2",
+		"l   R",
+		11,
+		"EAN-2"
+	],
+	[
+		"ISBN",
+		"E",
+		"i",
+		"lr  R",
+		69,
+		"ISBN"
+	],
+	[
+		"UPCA",
+		"E",
+		"a",
+		"lrw R",
+		34,
+		"UPC-A"
+	],
+	[
+		"UPCE",
+		"E",
+		"e",
+		"lrw R",
+		37,
+		"UPC-E"
+	],
+	[
+		"Telepen",
+		"B",
+		" ",
+		"lr  I",
+		32,
+		"Telepen"
+	],
+	[
+		"TelepenAlpha",
+		"B",
+		"0",
+		"lr  I",
+		32,
+		"Telepen Alpha"
+	],
+	[
+		"TelepenNumeric",
+		"B",
+		"1",
+		"lr  I",
+		87,
+		"Telepen Numeric"
+	],
+	[
+		"OtherBarcode",
+		"X",
+		" ",
+		" r   ",
+		0,
+		"Other barcode"
+	],
+	[
+		"DXFilmEdge",
+		"X",
+		"x",
+		"lr   ",
+		147,
+		"DX Film Edge"
+	],
+	[
+		"PDF417",
+		"L",
+		" ",
+		"mrw  ",
+		55,
+		"PDF417"
+	],
+	[
+		"CompactPDF417",
+		"L",
+		"c",
+		"mr   ",
+		56,
+		"Compact PDF417"
+	],
+	[
+		"MicroPDF417",
+		"L",
+		"m",
+		"mr   ",
+		84,
+		"MicroPDF417"
+	],
+	[
+		"Aztec",
+		"z",
+		" ",
+		"mr G ",
+		92,
+		"Aztec"
+	],
+	[
+		"AztecCode",
+		"z",
+		"c",
+		"mrwG ",
+		92,
+		"Aztec Code"
+	],
+	[
+		"AztecRune",
+		"z",
+		"r",
+		"mr   ",
+		128,
+		"Aztec Rune"
+	],
+	[
+		"QRCode",
+		"Q",
+		" ",
+		"mrwG ",
+		58,
+		"QR Code"
+	],
+	[
+		"QRCodeModel1",
+		"Q",
+		"1",
+		"mr   ",
+		0,
+		"QR Code Model 1"
+	],
+	[
+		"QRCodeModel2",
+		"Q",
+		"2",
+		"mr   ",
+		58,
+		"QR Code Model 2"
+	],
+	[
+		"MicroQRCode",
+		"Q",
+		"m",
+		"mr   ",
+		97,
+		"Micro QR Code"
+	],
+	[
+		"RMQRCode",
+		"Q",
+		"r",
+		"mr G ",
+		145,
+		"rMQR Code"
+	],
+	[
+		"DataMatrix",
+		"d",
+		" ",
+		"mrwG ",
+		71,
+		"Data Matrix"
+	],
+	[
+		"MaxiCode",
+		"U",
+		" ",
+		"mr   ",
+		57,
+		"MaxiCode"
+	]
+], t = {
+	DataBarExpanded: "DataBarExp",
+	DataBarLimited: "DataBarLtd",
+	"Linear-Codes": "AllLinear",
+	"Matrix-Codes": "AllMatrix",
+	Any: "All",
+	rMQRCode: "RMQRCode"
+};
+e.map((e) => e[5]), e.filter((e) => e[1] === "*").map((e) => e[0]), e.filter((e) => e[1] !== "*").map((e) => e[0]), e.filter((e) => e[2] === " ").map((e) => e[0]), e.filter((e) => e[3][0] === "l").map((e) => e[0]), e.filter((e) => e[3][0] === "m").map((e) => e[0]), e.filter((e) => e[3][1] === "r").map((e) => e[0]), e.filter((e) => e[3][2] === "w" || e[4] !== 0).map((e) => e[0]), e.filter((e) => e[3][3] === "G").map((e) => e[0]), e.filter((e) => e[3][4] === "R").map((e) => e[0]), e.filter((e) => e[3][4] === "I").map((e) => e[0]);
+function n(e) {
+	var n;
+	return (n = t[e]) == null ? e : n;
+}
+function r(e) {
+	return e.map(n).join(",");
+}
+var i = [
+	"LocalAverage",
+	"GlobalHistogram",
+	"FixedThreshold",
+	"BoolCast"
+];
+function a(e) {
+	return i.indexOf(e);
+}
+var o = /* @__PURE__ */ "Unknown.ASCII.ISO8859_1.ISO8859_2.ISO8859_3.ISO8859_4.ISO8859_5.ISO8859_6.ISO8859_7.ISO8859_8.ISO8859_9.ISO8859_10.ISO8859_11.ISO8859_13.ISO8859_14.ISO8859_15.ISO8859_16.Cp437.Cp1250.Cp1251.Cp1252.Cp1256.Shift_JIS.Big5.GB2312.GB18030.EUC_JP.EUC_KR.UTF16BE.UTF8.UTF16LE.UTF32BE.UTF32LE.BINARY".split(".");
+function s(e) {
+	return e === "UnicodeBig" ? o.indexOf("UTF16BE") : o.indexOf(e);
+}
+var c = [
+	"Text",
+	"Binary",
+	"Mixed",
+	"GS1",
+	"ISO15434",
+	"UnknownECI"
+];
+function l(e) {
+	return c[e];
+}
+var u = [
+	"Ignore",
+	"Read",
+	"Require"
+];
+function d(e) {
+	return u.indexOf(e);
+}
+var f = [
+	"Plain",
+	"ECI",
+	"HRI",
+	"Escaped",
+	"Hex",
+	"HexECI"
+];
+function p(e) {
+	return f.indexOf(e);
+}
+var m = {
+	formats: [],
+	tryHarder: true,
+	tryRotate: true,
+	tryInvert: true,
+	tryDownscale: true,
+	tryDenoise: false,
+	binarizer: "LocalAverage",
+	isPure: false,
+	downscaleFactor: 3,
+	downscaleThreshold: 500,
+	minLineCount: 2,
+	maxNumberOfSymbols: 255,
+	validateOptionalChecksum: false,
+	returnErrors: false,
+	eanAddOnSymbol: "Ignore",
+	textMode: "HRI",
+	characterSet: "Unknown",
+	tryCode39ExtendedMode: true
+};
+function h(e) {
+	var t;
+	return {
+		...e,
+		formats: r(e.formats),
+		binarizer: a(e.binarizer),
+		eanAddOnSymbol: d(e.eanAddOnSymbol),
+		textMode: p(e.textMode),
+		characterSet: s(e.characterSet),
+		tryCode39ExtendedMode: (t = e.tryCode39ExtendedMode) == null || t
+	};
+}
+function g(e) {
+	return {
+		...e,
+		format: e.format,
+		symbology: e.symbology,
+		contentType: l(e.contentType)
+	};
+}
+var ne = { locateFile: (e, t) => {
+	let n = e.match(/_(.+?)\.wasm$/);
+	return n ? `https://fastly.jsdelivr.net/npm/zxing-wasm@3.1.3/dist/${n[1]}/${e}` : t + e;
+} }, v = /* @__PURE__ */ new WeakMap();
+function re(e, t) {
+	return Object.is(e, t) || Object.keys(e).length === Object.keys(t).length && Object.keys(e).every((n) => Object.hasOwn(t, n) && e[n] === t[n]);
+}
+function ie(e, { overrides: t, equalityFn: n = re, fireImmediately: r = false } = {}) {
+	var i, a;
+	let [o, s] = (i = v.get(e)) == null ? [ne] : i, c = t == null ? o : t, l;
+	if (r) {
+		if (s && (l = n(o, c))) return s;
+		let t = e({ ...c });
+		return v.set(e, [c, t]), t;
+	}
+	((a = l) == null ? n(o, c) : a) || v.set(e, [c]);
+}
+function y(e) {
+	let t = e.byteLength >> 2, n = new Uint8Array(t);
+	for (let r = 0; r < t; r++) {
+		let t = r << 2;
+		n[r] = 306 * e[t] + 601 * e[t + 1] + 117 * e[t + 2] + 512 >> 10;
+	}
+	return n;
+}
+async function oe(e, t, n = m) {
+	let r = {
+		...m,
+		...n
+	}, i = await ie(e, { fireImmediately: true }), a, o;
+	if ("width" in t && "height" in t && "data" in t) {
+		let { data: e, width: n, height: s } = t, c = y(e), l = c.byteLength;
+		if (o = i._malloc(l), !o) throw Error(`Failed to allocate ${l} bytes in WASM memory`);
+		try {
+			i.HEAPU8.set(c, o), a = i.readBarcodesFromPixmap(o, n, s, h(r));
+		} finally {
+			i._free(o);
+		}
+	} else {
+		let e, n;
+		if ("buffer" in t) [e, n] = [t.byteLength, t];
+		else if ("byteLength" in t) [e, n] = [t.byteLength, new Uint8Array(t)];
+		else if ("size" in t) [e, n] = [t.size, new Uint8Array(await t.arrayBuffer())];
+		else throw TypeError("Invalid input type");
+		if (o = i._malloc(e), !o) throw Error(`Failed to allocate ${e} bytes in WASM memory`);
+		try {
+			i.HEAPU8.set(n, o), a = i.readBarcodesFromImage(o, e, h(r));
+		} finally {
+			i._free(o);
+		}
+	}
+	let s = [];
+	for (let e = 0; e < a.size(); ++e) s.push(g(a.get(e)));
+	return s;
+}
+(({ ...m })), [...m.formats];
+//#endregion
+//#region node_modules/.pnpm/zxing-wasm@3.1.3_@types+emscripten@1.41.5/node_modules/zxing-wasm/dist/es/reader/index.js
+async function se(e = {}) {
+	var t, n, r, i = e, a = !!globalThis.window, o = typeof Bun < "u", s = !!globalThis.WorkerGlobalScope;
+	(n = globalThis.process) != null && (n = n.versions) != null && n.node && ((r = globalThis.process) == null || r.type);
+	var c = "./this.program", l, u = "";
+	function d(e) {
+		return i.locateFile ? i.locateFile(e, u) : u + e;
+	}
+	var f, p;
+	if (a || s || o) {
+		try {
+			u = new URL(".", l).href;
+		} catch {}
+		s && (p = (e) => {
+			var t = new XMLHttpRequest();
+			return t.open("GET", e, false), t.responseType = "arraybuffer", t.send(null), new Uint8Array(t.response);
+		}), f = async (e) => {
+			var t = await fetch(e, { credentials: "same-origin" });
+			if (t.ok) return t.arrayBuffer();
+			throw Error(t.status + " : " + t.url);
+		};
+	}
+	console.log.bind(console);
+	var m = console.error.bind(console), h, g = false, _, ee, te = false;
+	function ne() {
+		var e = Un.buffer;
+		S = new Int8Array(e), b = new Int16Array(e), i.HEAPU8 = T = new Uint8Array(e), C = new Uint16Array(e), x = new Int32Array(e), w = new Uint32Array(e), pe = new Float32Array(e), me = new Float64Array(e);
+	}
+	function v() {
+		if (i.preRun) for (typeof i.preRun == "function" && (i.preRun = [i.preRun]); i.preRun.length;) ye(i.preRun.shift());
+		he(ve);
+	}
+	function re() {
+		te = true, Nr.za();
+	}
+	function ie() {
+		if (i.postRun) for (typeof i.postRun == "function" && (i.postRun = [i.postRun]); i.postRun.length;) _e(i.postRun.shift());
+		he(ge);
+	}
+	function ae(e) {
+		var t, n;
+		(t = i.onAbort) == null || t.call(i, e), e = "Aborted(" + e + ")", m(e), g = true, e += ". Build with -sASSERTIONS for more info.";
+		var r = new WebAssembly.RuntimeError(e);
+		throw (n = ee) == null || n(r), r;
+	}
+	var y;
+	function oe() {
+		return d("zxing_reader.wasm");
+	}
+	function se(e) {
+		if (e == y && h) return new Uint8Array(h);
+		if (p) return p(e);
+		throw "both async and sync fetching of the wasm failed";
+	}
+	async function ce(e) {
+		if (!h) try {
+			var t = await f(e);
+			return new Uint8Array(t);
+		} catch {}
+		return se(e);
+	}
+	async function le(e, t) {
+		try {
+			var n = await ce(e);
+			return await WebAssembly.instantiate(n, t);
+		} catch (e) {
+			m(`failed to asynchronously prepare wasm: ${e}`), ae(e);
+		}
+	}
+	async function ue(e, t, n) {
+		if (!e && WebAssembly.instantiateStreaming) try {
+			var r = fetch(t, { credentials: "same-origin" });
+			return await WebAssembly.instantiateStreaming(r, n);
+		} catch (e) {
+			m(`wasm streaming compile failed: ${e}`), m("falling back to ArrayBuffer instantiation");
+		}
+		return le(t, n);
+	}
+	function de() {
+		return { a: Kn };
+	}
+	async function fe() {
+		function e(e, t) {
+			return Nr = e.exports, Gn(Nr), ne(), Nr;
+		}
+		function t(t) {
+			return e(t.instance);
+		}
+		var n = de();
+		return i.instantiateWasm ? new Promise((t, r) => {
+			i.instantiateWasm(n, (n, r) => {
+				t(e(n));
+			});
+		}) : (y != null || (y = oe()), t(await ue(h, y, n)));
+	}
+	var b, x, S, pe, me, C, w, T, he = (e) => {
+		for (; e.length > 0;) e.shift()(i);
+	}, ge = [], _e = (e) => ge.push(e), ve = [], ye = (e) => ve.push(e), E = (e) => Fn(e), D = () => In(), O = [], k = 0, be = (e) => {
+		var t = new Se(e);
+		return t.get_caught() || (t.set_caught(true), k--), t.set_rethrown(false), O.push(t), Nn(e);
+	}, A = 0, xe = () => {
+		$(0, 0);
+		var e = O.pop();
+		Ln(e.excPtr), A = 0;
+	};
+	class Se {
+		constructor(e) {
+			this.excPtr = e, this.ptr = e - 24;
+		}
+		set_type(e) {
+			w[this.ptr + 4 >> 2] = e;
+		}
+		get_type() {
+			return w[this.ptr + 4 >> 2];
+		}
+		set_destructor(e) {
+			w[this.ptr + 8 >> 2] = e;
+		}
+		get_destructor() {
+			return w[this.ptr + 8 >> 2];
+		}
+		set_caught(e) {
+			e = +!!e, S[this.ptr + 12] = e;
+		}
+		get_caught() {
+			return S[this.ptr + 12] != 0;
+		}
+		set_rethrown(e) {
+			e = +!!e, S[this.ptr + 13] = e;
+		}
+		get_rethrown() {
+			return S[this.ptr + 13] != 0;
+		}
+		init(e, t) {
+			this.set_adjusted_ptr(0), this.set_type(e), this.set_destructor(t);
+		}
+		set_adjusted_ptr(e) {
+			w[this.ptr + 16 >> 2] = e;
+		}
+		get_adjusted_ptr() {
+			return w[this.ptr + 16 >> 2];
+		}
+	}
+	var j = (e) => Pn(e), M = (e) => {
+		var t = A;
+		if (!t) return j(0), 0;
+		var n = new Se(t);
+		n.set_adjusted_ptr(t);
+		var r = n.get_type();
+		if (!r) return j(0), t;
+		for (var i of e) {
+			if (i === 0 || i === r) break;
+			var a = n.ptr + 16;
+			if (zn(i, r, a)) return j(i), t;
+		}
+		return j(r), t;
+	}, Ce = () => M([]), we = (e) => M([e]), Te = (e, t) => M([e, t]), Ee = () => {
+		var e = O.pop();
+		e || ae("no exception to throw");
+		var t = e.excPtr;
+		throw e.get_rethrown() || (O.push(e), e.set_rethrown(true), e.set_caught(false), k++), Rn(t), A = t, A;
+	}, De = (e, t, n) => {
+		throw new Se(e).init(t, n), Rn(e), A = e, k++, A;
+	}, Oe = () => k, ke = (e) => {
+		throw A || (A = e), A;
+	}, Ae = () => ae(""), N = {}, P = (e) => {
+		for (; e.length;) {
+			var t = e.pop();
+			e.pop()(t);
+		}
+	};
+	function F(e) {
+		return this.fromWireType(w[e >> 2]);
+	}
+	var I = {}, L = {}, je = {}, Me = class extends Error {
+		constructor(e) {
+			super(e), this.name = "InternalError";
+		}
+	}, R = (e) => {
+		throw new Me(e);
+	}, z = (e, t, n) => {
+		e.forEach((e) => je[e] = t);
+		function r(t) {
+			var r = n(t);
+			r.length !== e.length && R("Mismatched type converter count");
+			for (var i = 0; i < e.length; ++i) U(e[i], r[i]);
+		}
+		var i = Array(t.length), a = [], o = 0;
+		{
+			let e = t;
+			for (let t = 0; t < e.length; ++t) {
+				let n = e[t];
+				L.hasOwnProperty(n) ? i[t] = L[n] : (a.push(n), I.hasOwnProperty(n) || (I[n] = []), I[n].push(() => {
+					i[t] = L[n], ++o, o === a.length && r(i);
+				}));
+			}
+		}
+		a.length === 0 && r(i);
+	}, Ne = (e) => {
+		var t = N[e];
+		delete N[e];
+		var n = t.rawConstructor, r = t.rawDestructor, i = t.fields, a = i.map((e) => e.getterReturnType).concat(i.map((e) => e.setterArgumentType));
+		z([e], a, (e) => {
+			var a = {};
+			{
+				let t = i;
+				for (let n = 0; n < t.length; ++n) {
+					let r = t[n], o = e[n], s = r.getter, c = r.getterContext, l = e[n + i.length], u = r.setter, d = r.setterContext;
+					a[r.fieldName] = {
+						read: (e) => o.fromWireType(s(c, e)),
+						write: (e, t) => {
+							var n = [];
+							u(d, e, l.toWireType(n, t)), P(n);
+						},
+						optional: o.optional
+					};
+				}
+			}
+			return [{
+				name: t.name,
+				fromWireType: (e) => {
+					var t = {};
+					for (var n in a) t[n] = a[n].read(e);
+					return r(e), t;
+				},
+				toWireType: (e, t) => {
+					for (var i in a) if (!(i in t) && !a[i].optional) throw TypeError(`Missing field: "${i}"`);
+					var o = n();
+					for (i in a) a[i].write(o, t[i]);
+					return e !== null && e.push(r, o), o;
+				},
+				readValueFromPointer: F,
+				destructorFunction: r
+			}];
+		});
+	}, Pe = (e, t, n, r, i) => {}, B = (e) => {
+		for (var t = "";;) {
+			var n = T[e++];
+			if (!n) return t;
+			t += String.fromCharCode(n);
+		}
+	}, V = class extends Error {
+		constructor(e) {
+			super(e), this.name = "BindingError";
+		}
+	}, H = (e) => {
+		throw new V(e);
+	};
+	function Fe(e, t) {
+		let n = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : {};
+		var r = t.name;
+		if (e || H(`type "${r}" must have a positive integer typeid pointer`), L.hasOwnProperty(e)) {
+			if (n.ignoreDuplicateRegistrations) return;
+			H(`Cannot register type '${r}' twice`);
+		}
+		if (L[e] = t, delete je[e], I.hasOwnProperty(e)) {
+			var i = I[e];
+			delete I[e], i.forEach((e) => e());
+		}
+	}
+	function U(e, t) {
+		return Fe(e, t, arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : {});
+	}
+	var Ie = (e, t, n, r) => {
+		t = B(t), U(e, {
+			name: t,
+			fromWireType: function(e) {
+				return !!e;
+			},
+			toWireType: function(e, t) {
+				return t ? n : r;
+			},
+			readValueFromPointer: function(e) {
+				return this.fromWireType(T[e]);
+			},
+			destructorFunction: null
+		});
+	}, Le = (e) => ({
+		count: e.count,
+		deleteScheduled: e.deleteScheduled,
+		preservePointerOnDelete: e.preservePointerOnDelete,
+		ptr: e.ptr,
+		ptrType: e.ptrType,
+		smartPtr: e.smartPtr,
+		smartPtrType: e.smartPtrType
+	}), Re = (e) => {
+		function t(e) {
+			return e.$$.ptrType.registeredClass.name;
+		}
+		H(t(e) + " instance already deleted");
+	}, ze = false, Be = (e) => {}, Ve = (e) => {
+		e.smartPtr ? e.smartPtrType.rawDestructor(e.smartPtr) : e.ptrType.registeredClass.rawDestructor(e.ptr);
+	}, He = (e) => {
+		--e.count.value, e.count.value === 0 && Ve(e);
+	}, W = (e) => globalThis.FinalizationRegistry ? (ze = new FinalizationRegistry((e) => {
+		He(e.$$);
+	}), W = (e) => {
+		var t = e.$$;
+		if (t.smartPtr) {
+			var n = { $$: t };
+			ze.register(e, n, e);
+		}
+		return e;
+	}, Be = (e) => ze.unregister(e), W(e)) : (W = (e) => e, e), Ke = () => {
+		let e = qe.prototype;
+		Object.assign(e, {
+			isAliasOf(e) {
+				if (!(this instanceof qe) || !(e instanceof qe)) return false;
+				var t = this.$$.ptrType.registeredClass, n = this.$$.ptr;
+				e.$$ = e.$$;
+				for (var r = e.$$.ptrType.registeredClass, i = e.$$.ptr; t.baseClass;) n = t.upcast(n), t = t.baseClass;
+				for (; r.baseClass;) i = r.upcast(i), r = r.baseClass;
+				return t === r && n === i;
+			},
+			clone() {
+				if (this.$$.ptr || Re(this), this.$$.preservePointerOnDelete) return this.$$.count.value += 1, this;
+				var e = W(Object.create(Object.getPrototypeOf(this), { $$: { value: Le(this.$$) } }));
+				return e.$$.count.value += 1, e.$$.deleteScheduled = false, e;
+			},
+			delete() {
+				this.$$.ptr || Re(this), this.$$.deleteScheduled && !this.$$.preservePointerOnDelete && H("Object already scheduled for deletion"), Be(this), He(this.$$), this.$$.preservePointerOnDelete || (this.$$.smartPtr = void 0, this.$$.ptr = void 0);
+			},
+			isDeleted() {
+				return !this.$$.ptr;
+			},
+			deleteLater() {
+				return this.$$.ptr || Re(this), this.$$.deleteScheduled && !this.$$.preservePointerOnDelete && H("Object already scheduled for deletion"), this.$$.deleteScheduled = true, this;
+			}
+		});
+		let t = Symbol.dispose;
+		t && (e[t] = e.delete);
+	};
+	function qe() {}
+	var Je = (e, t) => Object.defineProperty(t, "name", { value: e }), Ye = {}, Xe = (e, t, n) => {
+		if (e[t].overloadTable === void 0) {
+			var r = e[t];
+			e[t] = function() {
+				var r = [...arguments];
+				return e[t].overloadTable.hasOwnProperty(r.length) || H(`Function '${n}' called with an invalid number of arguments (${r.length}) - expects one of (${e[t].overloadTable})!`), e[t].overloadTable[r.length].apply(this, r);
+			}, e[t].overloadTable = [], e[t].overloadTable[r.argCount] = r;
+		}
+	}, Ze = (e, t, n) => {
+		i.hasOwnProperty(e) ? ((n === void 0 || i[e].overloadTable !== void 0 && i[e].overloadTable[n] !== void 0) && H(`Cannot register public name '${e}' twice`), Xe(i, e, e), i[e].overloadTable.hasOwnProperty(n) && H(`Cannot register multiple overloads of a function with the same number of arguments (${n})!`), i[e].overloadTable[n] = t) : (i[e] = t, i[e].argCount = n);
+	}, Qe = 48, $e = 57, et = (e) => {
+		e = e.replace(/[^a-zA-Z0-9_]/g, "$");
+		var t = e.charCodeAt(0);
+		return t >= Qe && t <= $e ? `_${e}` : e;
+	};
+	function tt(e, t, n, r, i, a, o, s) {
+		this.name = e, this.constructor = t, this.instancePrototype = n, this.rawDestructor = r, this.baseClass = i, this.getActualType = a, this.upcast = o, this.downcast = s, this.pureVirtualFunctions = [];
+	}
+	var nt = (e, t, n) => {
+		for (; t !== n;) t.upcast || H(`Expected null or instance of ${n.name}, got an instance of ${t.name}`), e = t.upcast(e), t = t.baseClass;
+		return e;
+	}, rt = (e) => {
+		if (e === null) return "null";
+		var t = typeof e;
+		return t === "object" || t === "array" || t === "function" ? e.toString() : "" + e;
+	};
+	function it(e, t) {
+		if (t === null) return this.isReference && H(`null is not a valid ${this.name}`), 0;
+		t.$$ || H(`Cannot pass "${rt(t)}" as a ${this.name}`), t.$$.ptr || H(`Cannot pass deleted object as a pointer of type ${this.name}`);
+		var n = t.$$.ptrType.registeredClass;
+		return nt(t.$$.ptr, n, this.registeredClass);
+	}
+	function at(e, t) {
+		var n;
+		if (t === null) return this.isReference && H(`null is not a valid ${this.name}`), this.isSmartPointer ? (n = this.rawConstructor(), e !== null && e.push(this.rawDestructor, n), n) : 0;
+		(!t || !t.$$) && H(`Cannot pass "${rt(t)}" as a ${this.name}`), t.$$.ptr || H(`Cannot pass deleted object as a pointer of type ${this.name}`), !this.isConst && t.$$.ptrType.isConst && H(`Cannot convert argument of type ${t.$$.smartPtrType ? t.$$.smartPtrType.name : t.$$.ptrType.name} to parameter type ${this.name}`);
+		var r = t.$$.ptrType.registeredClass;
+		if (n = nt(t.$$.ptr, r, this.registeredClass), this.isSmartPointer) switch (t.$$.smartPtr === void 0 && H("Passing raw pointer to smart pointer is illegal"), this.sharingPolicy) {
+			case 0:
+				t.$$.smartPtrType === this ? n = t.$$.smartPtr : H(`Cannot convert argument of type ${t.$$.smartPtrType ? t.$$.smartPtrType.name : t.$$.ptrType.name} to parameter type ${this.name}`);
+				break;
+			case 1:
+				n = t.$$.smartPtr;
+				break;
+			case 2:
+				if (t.$$.smartPtrType === this) n = t.$$.smartPtr;
+				else {
+					var i = t.clone();
+					n = this.rawShare(n, Y.toHandle(() => i.delete())), e !== null && e.push(this.rawDestructor, n);
+				}
+				break;
+			default: H("Unsupported sharing policy");
+		}
+		return n;
+	}
+	function ot(e, t) {
+		if (t === null) return this.isReference && H(`null is not a valid ${this.name}`), 0;
+		t.$$ || H(`Cannot pass "${rt(t)}" as a ${this.name}`), t.$$.ptr || H(`Cannot pass deleted object as a pointer of type ${this.name}`), t.$$.ptrType.isConst && H(`Cannot convert argument of type ${t.$$.ptrType.name} to parameter type ${this.name}`);
+		var n = t.$$.ptrType.registeredClass;
+		return nt(t.$$.ptr, n, this.registeredClass);
+	}
+	var st = (e, t, n) => {
+		if (t === n) return e;
+		if (n.baseClass === void 0) return null;
+		var r = st(e, t, n.baseClass);
+		return r === null ? null : n.downcast(r);
+	}, ct = {}, lt = (e, t) => {
+		for (t === void 0 && H("ptr should not be undefined"); e.baseClass;) t = e.upcast(t), e = e.baseClass;
+		return t;
+	}, ut = (e, t) => (t = lt(e, t), ct[t]), dt = (e, t) => ((!t.ptrType || !t.ptr) && R("makeClassHandle requires ptr and ptrType"), !!t.smartPtrType != !!t.smartPtr && R("Both smartPtrType and smartPtr must be specified"), t.count = { value: 1 }, W(Object.create(e, { $$: {
+		value: t,
+		writable: true
+	} })));
+	function ft(e) {
+		var t = this.getPointee(e);
+		if (!t) return this.destructor(e), null;
+		var n = ut(this.registeredClass, t);
+		if (n !== void 0) {
+			if (n.$$.count.value === 0) return n.$$.ptr = t, n.$$.smartPtr = e, n.clone();
+			var r = n.clone();
+			return this.destructor(e), r;
+		}
+		function i() {
+			return this.isSmartPointer ? dt(this.registeredClass.instancePrototype, {
+				ptrType: this.pointeeType,
+				ptr: t,
+				smartPtrType: this,
+				smartPtr: e
+			}) : dt(this.registeredClass.instancePrototype, {
+				ptrType: this,
+				ptr: e
+			});
+		}
+		var a = Ye[this.registeredClass.getActualType(t)];
+		if (!a) return i.call(this);
+		var o = this.isConst ? a.constPointerType : a.pointerType, s = st(t, this.registeredClass, o.registeredClass);
+		return s === null ? i.call(this) : this.isSmartPointer ? dt(o.registeredClass.instancePrototype, {
+			ptrType: o,
+			ptr: s,
+			smartPtrType: this,
+			smartPtr: e
+		}) : dt(o.registeredClass.instancePrototype, {
+			ptrType: o,
+			ptr: s
+		});
+	}
+	var pt = () => {
+		Object.assign(mt.prototype, {
+			getPointee(e) {
+				return this.rawGetPointee && (e = this.rawGetPointee(e)), e;
+			},
+			destructor(e) {
+				var t;
+				(t = this.rawDestructor) == null || t.call(this, e);
+			},
+			readValueFromPointer: F,
+			fromWireType: ft
+		});
+	};
+	function mt(e, t, n, r, i, a, o, s, c, l, u) {
+		this.name = e, this.registeredClass = t, this.isReference = n, this.isConst = r, this.isSmartPointer = i, this.pointeeType = a, this.sharingPolicy = o, this.rawGetPointee = s, this.rawConstructor = c, this.rawShare = l, this.rawDestructor = u, !i && t.baseClass === void 0 ? r ? (this.toWireType = it, this.destructorFunction = null) : (this.toWireType = ot, this.destructorFunction = null) : this.toWireType = at;
+	}
+	var ht = (e, t, n) => {
+		i.hasOwnProperty(e) || R("Replacing nonexistent public symbol"), i[e].overloadTable !== void 0 && n !== void 0 ? i[e].overloadTable[n] = t : (i[e] = t, i[e].argCount = n);
+	}, G = {}, gt = (e, t, n) => {
+		e = e.replace(/p/g, "i");
+		var r = G[e];
+		return r(t, ...n);
+	}, _t = [], K = (e) => {
+		var t = _t[e];
+		return t || (_t[e] = t = Wn.get(e)), t;
+	}, vt = function(e, t) {
+		let n = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : [];
+		if (e.includes("j")) return gt(e, t, n);
+		var r = K(t)(...n);
+		function i(e) {
+			return e;
+		}
+		return i(r);
+	}, yt = function(e, t) {
+		let n = arguments.length > 2 && arguments[2] !== void 0 && arguments[2];
+		return function() {
+			return vt(e, t, [...arguments], n);
+		};
+	}, q = function(e, t) {
+		e = B(e);
+		function n() {
+			return e.includes("j") ? yt(e, t) : K(t);
+		}
+		var r = n();
+		return typeof r != "function" && H(`unknown function pointer with signature ${e}: ${t}`), r;
+	};
+	class bt extends Error {}
+	var xt = (e) => {
+		var t = jn(e), n = B(t);
+		return Q(t), n;
+	}, St = (e, t) => {
+		var n = [], r = {};
+		function i(e) {
+			if (!r[e] && !L[e]) {
+				if (je[e]) {
+					je[e].forEach(i);
+					return;
+				}
+				n.push(e), r[e] = true;
+			}
+		}
+		throw t.forEach(i), new bt(`${e}: ` + n.map(xt).join([", "]));
+	}, Ct = (e, t, n, r, i, a, o, s, c, l, u, d, f) => {
+		u = B(u), a = q(i, a), s && (s = q(o, s)), l && (l = q(c, l)), f = q(d, f);
+		var p = et(u);
+		Ze(p, function() {
+			St(`Cannot construct ${u} due to unbound types`, [r]);
+		}), z([
+			e,
+			t,
+			n
+		], r ? [r] : [], (t) => {
+			t = t[0];
+			var n, i;
+			r ? (n = t.registeredClass, i = n.instancePrototype) : i = qe.prototype;
+			var o = Je(u, function() {
+				if (Object.getPrototypeOf(this) !== c) throw new V(`Use 'new' to construct ${u}`);
+				if (d.constructor_body === void 0) throw new V(`${u} has no accessible constructor`);
+				var e = [...arguments], t = d.constructor_body[e.length];
+				if (t === void 0) throw new V(`Tried to invoke ctor of ${u} with invalid number of parameters (${e.length}) - expected (${Object.keys(d.constructor_body).toString()}) parameters instead!`);
+				return t.apply(this, e);
+			}), c = Object.create(i, { constructor: { value: o } });
+			o.prototype = c;
+			var d = new tt(u, o, c, f, n, a, s, l);
+			if (d.baseClass) {
+				var m;
+				(m = d.baseClass).__derivedClasses != null || (m.__derivedClasses = []), d.baseClass.__derivedClasses.push(d);
+			}
+			var h = new mt(u, d, true, false, false), g = new mt(u + "*", d, false, false, false), _ = new mt(u + " const*", d, false, true, false);
+			return Ye[e] = {
+				pointerType: g,
+				constPointerType: _
+			}, ht(p, o), [
+				h,
+				g,
+				_
+			];
+		});
+	}, wt = (e, t) => {
+		for (var n = [], r = 0; r < e; r++) n.push(w[t + r * 4 >> 2]);
+		return n;
+	};
+	function Tt(e) {
+		for (var t = 1; t < e.length; ++t) if (e[t] !== null && e[t].destructorFunction === void 0) return true;
+		return false;
+	}
+	function Et(e, t, n, r, i, a) {
+		var o = t.length;
+		o < 2 && H("argTypes array size mismatch! Must at least get return value and 'this' types!");
+		var s = t[1] !== null && n !== null, c = Tt(t), l = !t[0].isVoid, u = o - 2, d = Array(u), f = [], p = [];
+		return Je(e, function() {
+			p.length = 0;
+			var e;
+			f.length = s ? 2 : 1, f[0] = i, s && (e = t[1].toWireType(p, this), f[1] = e);
+			for (var n = 0; n < u; ++n) d[n] = t[n + 2].toWireType(p, n < 0 || arguments.length <= n ? void 0 : arguments[n]), f.push(d[n]);
+			var a = r(...f);
+			function o(n) {
+				if (c) P(p);
+				else for (var r = s ? 1 : 2; r < t.length; r++) {
+					var i = r === 1 ? e : d[r - 2];
+					t[r].destructorFunction !== null && t[r].destructorFunction(i);
+				}
+				if (l) return t[0].fromWireType(n);
+			}
+			return o(a);
+		});
+	}
+	var Dt = (e, t, n, r, i, a) => {
+		var o = wt(t, n);
+		i = q(r, i), z([], [e], (e) => {
+			e = e[0];
+			var n = `constructor ${e.name}`;
+			if (e.registeredClass.constructor_body === void 0 && (e.registeredClass.constructor_body = []), e.registeredClass.constructor_body[t - 1] !== void 0) throw new V(`Cannot register multiple constructors with identical number of parameters (${t - 1}) for class '${e.name}'! Overload resolution is currently only performed using the parameter count, not actual type info!`);
+			return e.registeredClass.constructor_body[t - 1] = () => {
+				St(`Cannot construct ${e.name} due to unbound types`, o);
+			}, z([], o, (r) => (r.splice(1, 0, null), e.registeredClass.constructor_body[t - 1] = Et(n, r, null, i, a), [])), [];
+		});
+	}, Ot = (e) => {
+		e = e.trim();
+		let t = e.indexOf("(");
+		return t === -1 ? e : e.slice(0, t);
+	}, kt = (e, t, n, r, i, a, o, s, c, l) => {
+		var u = wt(n, r);
+		t = B(t), t = Ot(t), a = q(i, a), z([], [e], (e) => {
+			e = e[0];
+			var r = `${e.name}.${t}`;
+			t.startsWith("@@") && (t = Symbol[t.substring(2)]), s && e.registeredClass.pureVirtualFunctions.push(t);
+			function i() {
+				St(`Cannot call ${r} due to unbound types`, u);
+			}
+			var l = e.registeredClass.instancePrototype, d = l[t];
+			return d === void 0 || d.overloadTable === void 0 && d.className !== e.name && d.argCount === n - 2 ? (i.argCount = n - 2, i.className = e.name, l[t] = i) : (Xe(l, t, r), l[t].overloadTable[n - 2] = i), z([], u, (i) => {
+				var s = Et(r, i, e, a, o);
+				return l[t].overloadTable === void 0 ? (s.argCount = n - 2, l[t] = s) : l[t].overloadTable[n - 2] = s, [];
+			}), [];
+		});
+	}, At = [], J = [
+		0,
+		1,
+		,
+		1,
+		null,
+		1,
+		true,
+		1,
+		false,
+		1
+	], jt = (e) => {
+		e > 9 && --J[e + 1] === 0 && (J[e] = void 0, At.push(e));
+	}, Y = {
+		toValue: (e) => (e || H(`Cannot use deleted val. handle = ${e}`), J[e]),
+		toHandle: (e) => {
+			switch (e) {
+				case void 0: return 2;
+				case null: return 4;
+				case true: return 6;
+				case false: return 8;
+				default: {
+					let t = At.pop() || J.length;
+					return J[t] = e, J[t + 1] = 1, t;
+				}
+			}
+		}
+	}, Mt = {
+		name: "emscripten::val",
+		fromWireType: (e) => {
+			var t = Y.toValue(e);
+			return jt(e), t;
+		},
+		toWireType: (e, t) => Y.toHandle(t),
+		readValueFromPointer: F,
+		destructorFunction: null
+	}, Nt = (e) => U(e, Mt), Pt = (e, t) => {
+		switch (t) {
+			case 4: return function(e) {
+				return this.fromWireType(pe[e >> 2]);
+			};
+			case 8: return function(e) {
+				return this.fromWireType(me[e >> 3]);
+			};
+			default: throw TypeError(`invalid float width (${t}): ${e}`);
+		}
+	}, Ft = (e, t, n) => {
+		t = B(t), U(e, {
+			name: t,
+			fromWireType: (e) => e,
+			toWireType: (e, t) => t,
+			readValueFromPointer: Pt(t, n),
+			destructorFunction: null
+		});
+	}, It = (e, t, n, r, i, a, o, s) => {
+		var c = wt(t, n);
+		e = B(e), e = Ot(e), i = q(r, i), Ze(e, function() {
+			St(`Cannot call ${e} due to unbound types`, c);
+		}, t - 1), z([], c, (n) => {
+			var r = [n[0], null].concat(n.slice(1));
+			return ht(e, Et(e, r, null, i, a), t - 1), [];
+		});
+	}, Lt = (e, t, n) => {
+		switch (t) {
+			case 1: return n ? (e) => S[e] : (e) => T[e];
+			case 2: return n ? (e) => b[e >> 1] : (e) => C[e >> 1];
+			case 4: return n ? (e) => x[e >> 2] : (e) => w[e >> 2];
+			default: throw TypeError(`invalid integer width (${t}): ${e}`);
+		}
+	}, Rt = (e, t, n, r, i) => {
+		t = B(t);
+		let a = r === 0, o = (e) => e;
+		if (a) {
+			var s = 32 - 8 * n;
+			o = (e) => e << s >>> s, i = o(i);
+		}
+		U(e, {
+			name: t,
+			fromWireType: o,
+			toWireType: (e, t) => t,
+			readValueFromPointer: Lt(t, n, r !== 0),
+			destructorFunction: null
+		});
+	}, zt = (e, t, n) => {
+		let r = (e, t) => {
+			let n = 0;
+			return {
+				next() {
+					if (n >= e) return { done: true };
+					let r = n;
+					return n++, {
+						value: t(r),
+						done: false
+					};
+				},
+				[Symbol.iterator]() {
+					return this;
+				}
+			};
+		};
+		e[Symbol.iterator] || (e[Symbol.iterator] = function() {
+			let e = this[t]();
+			return r(e, (e) => this[n](e));
+		});
+	}, Bt = (e, t, n, r) => {
+		n = B(n), r = B(r), z([], [e, t], (e) => {
+			let t = e[0];
+			return zt(t.registeredClass.instancePrototype, n, r), [];
+		});
+	}, Vt = (e, t, n) => {
+		var r = [
+			Int8Array,
+			Uint8Array,
+			Int16Array,
+			Uint16Array,
+			Int32Array,
+			Uint32Array,
+			Float32Array,
+			Float64Array
+		][t];
+		function i(e) {
+			var t = w[e >> 2], n = w[e + 4 >> 2];
+			return new r(S.buffer, n, t);
+		}
+		n = B(n), U(e, {
+			name: n,
+			fromWireType: i,
+			readValueFromPointer: i
+		}, { ignoreDuplicateRegistrations: true });
+	}, Ht = Object.assign({ optional: true }, Mt), Ut = (e, t) => {
+		U(e, Ht);
+	}, Wt = (e, t, n, r) => {
+		if (!(r > 0)) return 0;
+		for (var i = n, a = n + r - 1, o = 0; o < e.length; ++o) {
+			var s = e.codePointAt(o);
+			if (s <= 127) {
+				if (n >= a) break;
+				t[n++] = s;
+			} else if (s <= 2047) {
+				if (n + 1 >= a) break;
+				t[n++] = 192 | s >> 6, t[n++] = 128 | s & 63;
+			} else if (s <= 65535) {
+				if (n + 2 >= a) break;
+				t[n++] = 224 | s >> 12, t[n++] = 128 | s >> 6 & 63, t[n++] = 128 | s & 63;
+			} else {
+				if (n + 3 >= a) break;
+				t[n++] = 240 | s >> 18, t[n++] = 128 | s >> 12 & 63, t[n++] = 128 | s >> 6 & 63, t[n++] = 128 | s & 63, o++;
+			}
+		}
+		return t[n] = 0, n - i;
+	}, X = (e, t, n) => Wt(e, T, t, n), Gt = (e) => {
+		for (var t = 0, n = 0; n < e.length; ++n) {
+			var r = e.charCodeAt(n);
+			r <= 127 ? t++ : r <= 2047 ? t += 2 : r >= 55296 && r <= 57343 ? (t += 4, ++n) : t += 3;
+		}
+		return t;
+	}, Kt = globalThis.TextDecoder && new TextDecoder(), qt = (e, t, n, r) => {
+		var i = t + n;
+		if (r) return i;
+		for (; e[t] && !(t >= i);) ++t;
+		return t;
+	}, Jt = function(e) {
+		let t = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : 0, n = arguments.length > 2 ? arguments[2] : void 0, r = arguments.length > 3 ? arguments[3] : void 0;
+		var i = qt(e, t, n, r);
+		if (i - t > 16 && e.buffer && Kt) return Kt.decode(e.subarray(t, i));
+		for (var a = ""; t < i;) {
+			var o = e[t++];
+			if (!(o & 128)) {
+				a += String.fromCharCode(o);
+				continue;
+			}
+			var s = e[t++] & 63;
+			if ((o & 224) == 192) {
+				a += String.fromCharCode((o & 31) << 6 | s);
+				continue;
+			}
+			var c = e[t++] & 63;
+			if (o = (o & 240) == 224 ? (o & 15) << 12 | s << 6 | c : (o & 7) << 18 | s << 12 | c << 6 | e[t++] & 63, o < 65536) a += String.fromCharCode(o);
+			else {
+				var l = o - 65536;
+				a += String.fromCharCode(55296 | l >> 10, 56320 | l & 1023);
+			}
+		}
+		return a;
+	}, Yt = (e, t, n) => e ? Jt(T, e, t, n) : "", Xt = (e, t) => {
+		t = B(t);
+		U(e, {
+			name: t,
+			fromWireType(e) {
+				var t = w[e >> 2], r = e + 4, i;
+				i = Yt(r, t, true);
+				return Q(e), i;
+			},
+			toWireType(e, t) {
+				t instanceof ArrayBuffer && (t = new Uint8Array(t));
+				var r, i = typeof t == "string";
+				i || ArrayBuffer.isView(t) && t.BYTES_PER_ELEMENT == 1 || H("Cannot pass non-string to std::string"), r = i ? Gt(t) : t.length;
+				var a = Mn(4 + r + 1), o = a + 4;
+				if (w[a >> 2] = r, i) {
+					X(t, o, r + 1);
+				} else T.set(t, o);
+				return e !== null && e.push(Q, a), a;
+			},
+			readValueFromPointer: F,
+			destructorFunction(e) {
+				Q(e);
+			}
+		});
+	}, Zt = globalThis.TextDecoder ? new TextDecoder("utf-16le") : void 0, Qt = (e, t, n) => {
+		var r = e >> 1, i = qt(C, r, t / 2, n);
+		if (i - r > 16 && Zt) return Zt.decode(C.subarray(r, i));
+		for (var a = "", o = r; o < i; ++o) {
+			var s = C[o];
+			a += String.fromCharCode(s);
+		}
+		return a;
+	}, $t = (e, t, n) => {
+		if (n != null || (n = 2147483647), n < 2) return 0;
+		n -= 2;
+		for (var r = t, i = n < e.length * 2 ? n / 2 : e.length, a = 0; a < i; ++a) {
+			var o = e.charCodeAt(a);
+			b[t >> 1] = o, t += 2;
+		}
+		return b[t >> 1] = 0, t - r;
+	}, en = (e) => e.length * 2, tn = (e, t, n) => {
+		for (var r = "", i = e >> 2, a = 0; !(a >= t / 4); a++) {
+			var o = w[i + a];
+			if (!o && !n) break;
+			r += String.fromCodePoint(o);
+		}
+		return r;
+	}, nn = (e, t, n) => {
+		if (n != null || (n = 2147483647), n < 4) return 0;
+		for (var r = t, i = r + n - 4, a = 0; a < e.length; ++a) {
+			var o = e.codePointAt(a);
+			if (o > 65535 && a++, x[t >> 2] = o, t += 4, t + 4 > i) break;
+		}
+		return x[t >> 2] = 0, t - r;
+	}, rn = (e) => {
+		for (var t = 0, n = 0; n < e.length; ++n) e.codePointAt(n) > 65535 && n++, t += 4;
+		return t;
+	}, an = (e, t, n) => {
+		n = B(n);
+		var r, i, a;
+		t === 2 ? (r = Qt, i = $t, a = en) : (r = tn, i = nn, a = rn), U(e, {
+			name: n,
+			fromWireType: (e) => {
+				var n = w[e >> 2], i = r(e + 4, n * t, true);
+				return Q(e), i;
+			},
+			toWireType: (e, r) => {
+				typeof r != "string" && H(`Cannot pass non-string to C++ string type ${n}`);
+				var o = a(r), s = Mn(4 + o + t);
+				return w[s >> 2] = o / t, i(r, s + 4, o + t), e !== null && e.push(Q, s), s;
+			},
+			readValueFromPointer: F,
+			destructorFunction(e) {
+				Q(e);
+			}
+		});
+	}, on = (e, t, n, r, i, a) => {
+		N[e] = {
+			name: B(t),
+			rawConstructor: q(n, r),
+			rawDestructor: q(i, a),
+			fields: []
+		};
+	}, sn = (e, t, n, r, i, a, o, s, c, l) => {
+		N[e].fields.push({
+			fieldName: B(t),
+			getterReturnType: n,
+			getter: q(r, i),
+			getterContext: a,
+			setterArgumentType: o,
+			setter: q(s, c),
+			setterContext: l
+		});
+	}, cn = (e, t) => {
+		t = B(t), U(e, {
+			isVoid: true,
+			name: t,
+			fromWireType: () => void 0,
+			toWireType: (e, t) => void 0
+		});
+	}, ln = [], un = (e) => {
+		var t = ln.length;
+		return ln.push(e), t;
+	}, dn = (e, t) => {
+		var n = L[e];
+		return n === void 0 && H(`${t} has unknown type ${xt(e)}`), n;
+	}, fn = (e, t) => {
+		for (var n = Array(e), r = 0; r < e; ++r) n[r] = dn(w[t + r * 4 >> 2], `parameter ${r}`);
+		return n;
+	}, pn = (e, t, n) => {
+		var r = [], i = e(r, n);
+		return r.length && (w[t >> 2] = Y.toHandle(r)), i;
+	}, mn = {}, hn = (e) => {
+		var t = mn[e];
+		return t === void 0 ? B(e) : t;
+	}, gn = (e, t, n) => {
+		var [r, ...i] = fn(e, t), a = r.toWireType.bind(r), o = i.map((e) => e.readValueFromPointer.bind(e));
+		e--;
+		var s = Array(e);
+		return un(Je(`methodCaller<(${i.map((e) => e.name)}) => ${r.name}>`, (t, r, i, c) => {
+			for (var l = 0, u = 0; u < e; ++u) s[u] = o[u](c + l), l += 8;
+			var d;
+			switch (n) {
+				case 0:
+					d = Y.toValue(t).apply(null, s);
+					break;
+				case 2:
+					d = Reflect.construct(Y.toValue(t), s);
+					break;
+				case 3:
+					d = s[0];
+					break;
+				case 1: d = Y.toValue(t)[hn(r)](...s);
+			}
+			return pn(a, i, d);
+		}));
+	}, _n = (e) => e ? (e = hn(e), Y.toHandle(globalThis[e])) : Y.toHandle(globalThis), vn = (e) => {
+		e > 9 && (J[e + 1] += 1);
+	}, yn = (e, t, n, r, i) => ln[e](t, n, r, i), bn = (e) => {
+		P(Y.toValue(e)), jt(e);
+	}, xn = (e, t, n, r) => {
+		var i = (/* @__PURE__ */ new Date()).getFullYear(), a = new Date(i, 0, 1), o = new Date(i, 6, 1), s = a.getTimezoneOffset(), c = o.getTimezoneOffset(), l = Math.max(s, c);
+		w[e >> 2] = l * 60, x[t >> 2] = Number(s != c);
+		var u = (e) => {
+			var t = e >= 0 ? "-" : "+", n = Math.abs(e);
+			return `UTC${t}${String(Math.floor(n / 60)).padStart(2, "0")}${String(n % 60).padStart(2, "0")}`;
+		}, d = u(s), f = u(c);
+		c < s ? (X(d, n, 17), X(f, r, 17)) : (X(d, r, 17), X(f, n, 17));
+	}, Sn = () => 2147483648, Cn = (e, t) => Math.ceil(e / t) * t, wn = (e) => {
+		var t = (e - Un.buffer.byteLength + 65535) / 65536 | 0;
+		try {
+			return Un.grow(t), ne(), 1;
+		} catch {}
+	}, Tn = (e) => {
+		var t = T.length;
+		e >>>= 0;
+		var n = Sn();
+		if (e > n) return false;
+		for (var r = 1; r <= 4; r *= 2) {
+			var i = t * (1 + .2 / r);
+			if (i = Math.min(i, e + 100663296), wn(Math.min(n, Cn(Math.max(e, i), 65536)))) return true;
+		}
+		return false;
+	}, En = {}, Dn = () => c || "./this.program", Z = () => {
+		if (!Z.strings) {
+			var e, t, n = {
+				USER: "web_user",
+				LOGNAME: "web_user",
+				PATH: "/",
+				PWD: "/",
+				HOME: "/home/web_user",
+				LANG: ((e = (t = globalThis.navigator) == null ? void 0 : t.language) == null ? "C" : e).replace("-", "_") + ".UTF-8",
+				_: Dn()
+			};
+			for (var r in En) En[r] === void 0 ? delete n[r] : n[r] = En[r];
+			var i = [];
+			for (var r in n) i.push(`${r}=${n[r]}`);
+			Z.strings = i;
+		}
+		return Z.strings;
+	}, On = (e, t) => {
+		var n = 0, r = 0;
+		for (var i of Z()) {
+			var a = t + n;
+			w[e + r >> 2] = a, n += X(i, a, Infinity) + 1, r += 4;
+		}
+		return 0;
+	}, kn = (e, t) => {
+		var n = Z();
+		w[e >> 2] = n.length;
+		var r = 0;
+		for (var i of n) r += Gt(i) + 1;
+		return w[t >> 2] = r, 0;
+	}, An = (e) => e;
+	if (Ke(), pt(), i.noExitRuntime && i.noExitRuntime, i.print && i.print, i.printErr && (m = i.printErr), i.wasmBinary && (h = i.wasmBinary), i.arguments && i.arguments, i.thisProgram && (c = i.thisProgram), i.preInit) for (typeof i.preInit == "function" && (i.preInit = [i.preInit]); i.preInit.length > 0;) i.preInit.shift()();
+	var jn, Q, Mn, Nn, $, Pn, Fn, In, Ln, Rn, zn, Bn, Vn, Hn, Un, Wn;
+	function Gn(e) {
+		jn = e.Aa, Q = i._free = e.Ba, Mn = i._malloc = e.Da, Nn = e.Ea, $ = e.Fa, Pn = e.Ga, Fn = e.Ha, In = e.Ia, Ln = e.Ja, Rn = e.Ka, zn = e.La, G.viijii = e.Ma, Bn = G.viijjijjjjjj = e.Na, Vn = G.iiijj = e.Oa, Hn = G.jiiii = e.Pa, G.iiiiij = e.Qa, G.iiiiijj = e.Ra, G.iiiiiijj = e.Sa, Un = e.ya, Wn = e.Ca;
+	}
+	var Kn = {
+		q: be,
+		x: xe,
+		a: Ce,
+		i: we,
+		m: Te,
+		S: Ee,
+		p: De,
+		fa: Oe,
+		d: ke,
+		ba: Ae,
+		va: Ne,
+		aa: Pe,
+		pa: Ie,
+		ta: Ct,
+		sa: Dt,
+		H: kt,
+		na: Nt,
+		X: Ft,
+		Y: It,
+		A: Rt,
+		ra: Bt,
+		u: Vt,
+		ua: Ut,
+		oa: Xt,
+		T: an,
+		I: on,
+		wa: sn,
+		qa: cn,
+		O: gn,
+		xa: jt,
+		F: _n,
+		U: vn,
+		N: yn,
+		ia: bn,
+		ca: xn,
+		ga: Tn,
+		da: On,
+		ea: kn,
+		la: pr,
+		M: gr,
+		B: Sr,
+		P: er,
+		V: Tr,
+		s: Er,
+		b: Yn,
+		C: hr,
+		ja: br,
+		c: Zn,
+		Q: xr,
+		h: $n,
+		j: or,
+		r: sr,
+		R: mr,
+		t: lr,
+		G: ur,
+		D: dr,
+		K: Dr,
+		_: Ar,
+		Z: jr,
+		f: tr,
+		l: qn,
+		ha: Cr,
+		e: Xn,
+		W: _r,
+		g: Qn,
+		L: wr,
+		k: Jn,
+		ka: vr,
+		o: cr,
+		y: rr,
+		v: fr,
+		E: ar,
+		w: yr,
+		n: nr,
+		J: Or,
+		ma: ir,
+		$: kr,
+		z: An
+	};
+	function qn(e, t) {
+		var n = D();
+		try {
+			K(e)(t);
+		} catch (e) {
+			if (E(n), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function Jn(e, t, n, r, i) {
+		var a = D();
+		try {
+			K(e)(t, n, r, i);
+		} catch (e) {
+			if (E(a), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function Yn(e, t) {
+		var n = D();
+		try {
+			return K(e)(t);
+		} catch (e) {
+			if (E(n), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function Xn(e, t, n) {
+		var r = D();
+		try {
+			K(e)(t, n);
+		} catch (e) {
+			if (E(r), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function Zn(e, t, n) {
+		var r = D();
+		try {
+			return K(e)(t, n);
+		} catch (e) {
+			if (E(r), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function Qn(e, t, n, r) {
+		var i = D();
+		try {
+			K(e)(t, n, r);
+		} catch (e) {
+			if (E(i), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function $n(e, t, n, r) {
+		var i = D();
+		try {
+			return K(e)(t, n, r);
+		} catch (e) {
+			if (E(i), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function er(e, t, n, r, i, a) {
+		var o = D();
+		try {
+			return K(e)(t, n, r, i, a);
+		} catch (e) {
+			if (E(o), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function tr(e) {
+		var t = D();
+		try {
+			K(e)();
+		} catch (e) {
+			if (E(t), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function nr(e, t, n, r, i, a, o, s, c, l, u) {
+		var d = D();
+		try {
+			K(e)(t, n, r, i, a, o, s, c, l, u);
+		} catch (e) {
+			if (E(d), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function rr(e, t, n, r, i, a, o) {
+		var s = D();
+		try {
+			K(e)(t, n, r, i, a, o);
+		} catch (e) {
+			if (E(s), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function ir(e, t, n, r, i, a, o, s, c, l, u, d, f, p, m, h, g) {
+		var _ = D();
+		try {
+			K(e)(t, n, r, i, a, o, s, c, l, u, d, f, p, m, h, g);
+		} catch (e) {
+			if (E(_), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function ar(e, t, n, r, i, a, o, s, c) {
+		var l = D();
+		try {
+			K(e)(t, n, r, i, a, o, s, c);
+		} catch (e) {
+			if (E(l), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function or(e, t, n, r, i) {
+		var a = D();
+		try {
+			return K(e)(t, n, r, i);
+		} catch (e) {
+			if (E(a), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function sr(e, t, n, r, i, a) {
+		var o = D();
+		try {
+			return K(e)(t, n, r, i, a);
+		} catch (e) {
+			if (E(o), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function cr(e, t, n, r, i, a) {
+		var o = D();
+		try {
+			K(e)(t, n, r, i, a);
+		} catch (e) {
+			if (E(o), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function lr(e, t, n, r, i, a, o) {
+		var s = D();
+		try {
+			return K(e)(t, n, r, i, a, o);
+		} catch (e) {
+			if (E(s), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function ur(e, t, n, r, i, a, o, s) {
+		var c = D();
+		try {
+			return K(e)(t, n, r, i, a, o, s);
+		} catch (e) {
+			if (E(c), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function dr(e, t, n, r, i, a, o, s, c) {
+		var l = D();
+		try {
+			return K(e)(t, n, r, i, a, o, s, c);
+		} catch (e) {
+			if (E(l), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function fr(e, t, n, r, i, a, o, s) {
+		var c = D();
+		try {
+			K(e)(t, n, r, i, a, o, s);
+		} catch (e) {
+			if (E(c), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function pr(e, t, n) {
+		var r = D();
+		try {
+			return K(e)(t, n);
+		} catch (e) {
+			if (E(r), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function mr(e, t, n, r, i, a, o) {
+		var s = D();
+		try {
+			return K(e)(t, n, r, i, a, o);
+		} catch (e) {
+			if (E(s), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function hr(e, t, n, r) {
+		var i = D();
+		try {
+			return K(e)(t, n, r);
+		} catch (e) {
+			if (E(i), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function gr(e, t, n, r) {
+		var i = D();
+		try {
+			return K(e)(t, n, r);
+		} catch (e) {
+			if (E(i), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function _r(e, t, n, r, i, a, o, s, c) {
+		var l = D();
+		try {
+			K(e)(t, n, r, i, a, o, s, c);
+		} catch (e) {
+			if (E(l), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function vr(e, t, n, r, i, a, o, s) {
+		var c = D();
+		try {
+			K(e)(t, n, r, i, a, o, s);
+		} catch (e) {
+			if (E(c), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function yr(e, t, n, r, i, a, o, s, c, l) {
+		var u = D();
+		try {
+			K(e)(t, n, r, i, a, o, s, c, l);
+		} catch (e) {
+			if (E(u), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function br(e, t, n) {
+		var r = D();
+		try {
+			return K(e)(t, n);
+		} catch (e) {
+			if (E(r), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function xr(e, t, n, r, i) {
+		var a = D();
+		try {
+			return K(e)(t, n, r, i);
+		} catch (e) {
+			if (E(a), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function Sr(e, t, n, r, i, a) {
+		var o = D();
+		try {
+			return K(e)(t, n, r, i, a);
+		} catch (e) {
+			if (E(o), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function Cr(e, t, n) {
+		var r = D();
+		try {
+			K(e)(t, n);
+		} catch (e) {
+			if (E(r), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function wr(e, t, n, r, i, a, o) {
+		var s = D();
+		try {
+			K(e)(t, n, r, i, a, o);
+		} catch (e) {
+			if (E(s), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function Tr(e, t, n, r) {
+		var i = D();
+		try {
+			return K(e)(t, n, r);
+		} catch (e) {
+			if (E(i), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function Er(e) {
+		var t = D();
+		try {
+			return K(e)();
+		} catch (e) {
+			if (E(t), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function Dr(e, t, n, r, i, a, o, s, c, l, u, d) {
+		var f = D();
+		try {
+			return K(e)(t, n, r, i, a, o, s, c, l, u, d);
+		} catch (e) {
+			if (E(f), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function Or(e, t, n, r, i, a, o, s, c, l, u, d, f, p, m, h) {
+		var g = D();
+		try {
+			K(e)(t, n, r, i, a, o, s, c, l, u, d, f, p, m, h);
+		} catch (e) {
+			if (E(g), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function kr(e, t, n, r, i, a, o, s, c, l, u, d, f, p, m, h, g, _, ee, te) {
+		var ne = D();
+		try {
+			Bn(e, t, n, r, i, a, o, s, c, l, u, d, f, p, m, h, g, _, ee, te);
+		} catch (e) {
+			if (E(ne), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function Ar(e, t, n, r, i, a, o) {
+		var s = D();
+		try {
+			return Vn(e, t, n, r, i, a, o);
+		} catch (e) {
+			if (E(s), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function jr(e, t, n, r, i) {
+		var a = D();
+		try {
+			return Hn(e, t, n, r, i);
+		} catch (e) {
+			if (E(a), e !== e + 0) throw e;
+			$(1, 0);
+		}
+	}
+	function Mr() {
+		v();
+		function e() {
+			var e, t;
+			i.calledRun = true, !g && (re(), (e = _) == null || e(i), (t = i.onRuntimeInitialized) == null || t.call(i), ie());
+		}
+		i.setStatus ? (i.setStatus("Running..."), setTimeout(() => {
+			setTimeout(() => i.setStatus(""), 1), e();
+		}, 1)) : e();
+	}
+	var Nr = await fe();
+	return Mr(), t = te ? i : new Promise((e, t) => {
+		_ = e, ee = t;
+	}), t;
+}
+function ce(e) {
+	return ie(se, e);
+}
+async function de(e, t) {
+	return oe(se, e, t);
+}
+var b = [
+	["aztec", "Aztec"],
+	["aztec_code", "AztecCode"],
+	["aztec_rune", "AztecRune"],
+	["code_128", "Code128"],
+	["code_39", "Code39"],
+	["code_39_standard", "Code39Std"],
+	["code_39_extended", "Code39Ext"],
+	["code_32", "Code32"],
+	["pzn", "PZN"],
+	["code_93", "Code93"],
+	["codabar", "Codabar"],
+	["databar", "DataBar"],
+	["databar_omni", "DataBarOmni"],
+	["databar_stacked", "DataBarStk"],
+	["databar_stacked_omni", "DataBarStkOmni"],
+	["databar_expanded", "DataBarExp"],
+	["databar_expanded_stacked", "DataBarExpStk"],
+	["databar_limited", "DataBarLtd"],
+	["data_matrix", "DataMatrix"],
+	["dx_film_edge", "DXFilmEdge"],
+	["ean_13", "EAN13"],
+	["ean_upc", "EANUPC"],
+	["isbn", "ISBN"],
+	["ean_8", "EAN8"],
+	["itf", "ITF"],
+	["itf_14", "ITF14"],
+	["maxi_code", "MaxiCode"],
+	["micro_qr_code", "MicroQRCode"],
+	["pdf417", "PDF417"],
+	["compact_pdf417", "CompactPDF417"],
+	["micro_pdf417", "MicroPDF417"],
+	["qr_code", "QRCode"],
+	["qr_code_model_1", "QRCodeModel1"],
+	["qr_code_model_2", "QRCodeModel2"],
+	["rm_qr_code", "RMQRCode"],
+	["upc_a", "UPCA"],
+	["upc_e", "UPCE"],
+	["telepen", "Telepen"],
+	["telepen_alpha", "TelepenAlpha"],
+	["telepen_numeric", "TelepenNumeric"],
+	["other_barcode", "OtherBarcode"],
+	["linear_codes", "AllLinear"],
+	["matrix_codes", "AllMatrix"],
+	["gs1_codes", "AllGS1"],
+	["retail_codes", "AllRetail"],
+	["industrial_codes", "AllIndustrial"],
+	["any", "All"]
+], x = [...b, ["unknown"]].map((e) => e[0]), S = new Map(b);
+function pe(e) {
+	for (let [t, n] of S) if (e === n) return t;
+	return "unknown";
+}
+function me(e) {
+	if (C(e)) return {
+		width: e.naturalWidth,
+		height: e.naturalHeight
+	};
+	if (w(e)) return {
+		width: e.width.baseVal.value,
+		height: e.height.baseVal.value
+	};
+	if (T(e)) return {
+		width: e.videoWidth,
+		height: e.videoHeight
+	};
+	if (ge(e)) return {
+		width: e.width,
+		height: e.height
+	};
+	if (ve(e)) return {
+		width: e.displayWidth,
+		height: e.displayHeight
+	};
+	if (he(e) || _e(e)) return {
+		width: e.width,
+		height: e.height
+	};
+	throw TypeError("The provided value is not of type '(Blob or HTMLCanvasElement or HTMLImageElement or HTMLVideoElement or ImageBitmap or ImageData or OffscreenCanvas or SVGImageElement or VideoFrame)'.");
+}
+function C(e) {
+	try {
+		var t;
+		return e instanceof (e == null || (t = e.ownerDocument) == null || (t = t.defaultView) == null ? void 0 : t.HTMLImageElement);
+	} catch {
+		return false;
+	}
+}
+function w(e) {
+	try {
+		var t;
+		return e instanceof (e == null || (t = e.ownerDocument) == null || (t = t.defaultView) == null ? void 0 : t.SVGImageElement);
+	} catch {
+		return false;
+	}
+}
+function T(e) {
+	try {
+		var t;
+		return e instanceof (e == null || (t = e.ownerDocument) == null || (t = t.defaultView) == null ? void 0 : t.HTMLVideoElement);
+	} catch {
+		return false;
+	}
+}
+function he(e) {
+	try {
+		var t;
+		return e instanceof (e == null || (t = e.ownerDocument) == null || (t = t.defaultView) == null ? void 0 : t.HTMLCanvasElement);
+	} catch {
+		return false;
+	}
+}
+function ge(e) {
+	try {
+		return e instanceof ImageBitmap || Object.prototype.toString.call(e) === "[object ImageBitmap]";
+	} catch {
+		return false;
+	}
+}
+function _e(e) {
+	try {
+		return e instanceof OffscreenCanvas || Object.prototype.toString.call(e) === "[object OffscreenCanvas]";
+	} catch {
+		return false;
+	}
+}
+function ve(e) {
+	try {
+		return e instanceof VideoFrame || Object.prototype.toString.call(e) === "[object VideoFrame]";
+	} catch {
+		return false;
+	}
+}
+function ye(e) {
+	try {
+		return e instanceof Blob || Object.prototype.toString.call(e) === "[object Blob]";
+	} catch {
+		return false;
+	}
+}
+function E(e) {
+	try {
+		return e instanceof ImageData || Object.prototype.toString.call(e) === "[object ImageData]";
+	} catch {
+		return false;
+	}
+}
+function D(e, t) {
+	try {
+		let n = new OffscreenCanvas(e, t);
+		if (n.getContext("2d") instanceof OffscreenCanvasRenderingContext2D) return n;
+		throw void 0;
+	} catch {
+		let n = document.createElement("canvas");
+		return n.width = e, n.height = t, n;
+	}
+}
+async function O(e) {
+	if (C(e) && !await xe(e)) throw new DOMException("Failed to load or decode HTMLImageElement.", "InvalidStateError");
+	if (w(e) && !await Se(e)) throw new DOMException("Failed to load or decode SVGImageElement.", "InvalidStateError");
+	if (ve(e) && j(e)) throw new DOMException("VideoFrame is closed.", "InvalidStateError");
+	if (T(e) && (e.readyState === 0 || e.readyState === 1)) throw new DOMException("Invalid element or state.", "InvalidStateError");
+	if (ge(e) && Ce(e)) throw new DOMException("The image source is detached.", "InvalidStateError");
+	let { width: t, height: n } = me(e);
+	if (t === 0 || n === 0) return null;
+	let r = D(t, n).getContext("2d");
+	r.drawImage(e, 0, 0);
+	try {
+		return r.getImageData(0, 0, t, n);
+	} catch {
+		throw new DOMException("Source would taint origin.", "SecurityError");
+	}
+}
+async function k(e) {
+	let t;
+	try {
+		t = await createImageBitmap(e);
+	} catch {
+		try {
+			if (globalThis.Image) {
+				t = new Image();
+				let n = "";
+				try {
+					n = URL.createObjectURL(e), t.src = n, await t.decode();
+				} finally {
+					URL.revokeObjectURL(n);
+				}
+			} else return e;
+		} catch {
+			throw new DOMException("Failed to load or decode Blob.", "InvalidStateError");
+		}
+	}
+	return await O(t);
+}
+function be(e) {
+	let { width: t, height: n } = e;
+	if (t === 0 || n === 0) return null;
+	let r = e.getContext("2d");
+	try {
+		return r.getImageData(0, 0, t, n);
+	} catch {
+		throw new DOMException("Source would taint origin.", "SecurityError");
+	}
+}
+async function A(e) {
+	if (ye(e)) return await k(e);
+	if (E(e)) {
+		if (M(e)) throw new DOMException("The image data has been detached.", "InvalidStateError");
+		return e;
+	}
+	return he(e) || _e(e) ? be(e) : await O(e);
+}
+async function xe(e) {
+	try {
+		return await e.decode(), !0;
+	} catch {
+		return false;
+	}
+}
+async function Se(e) {
+	try {
+		var t;
+		return await ((t = e.decode) == null ? void 0 : t.call(e)), !0;
+	} catch {
+		return false;
+	}
+}
+function j(e) {
+	return e.format === null;
+}
+function M(e) {
+	return e.data.buffer.byteLength === 0;
+}
+function Ce(e) {
+	return e.width === 0 && e.height === 0;
+}
+function we(e, t) {
+	return Te(e) ? new DOMException(`${t}: ${e.message}`, e.name) : Ee(e) ? new e.constructor(`${t}: ${e.message}`) : /* @__PURE__ */ Error(`${t}: ${e}`);
+}
+function Te(e) {
+	return e instanceof DOMException || Object.prototype.toString.call(e) === "[object DOMException]";
+}
+function Ee(e) {
+	return e instanceof Error || Object.prototype.toString.call(e) === "[object Error]";
+}
+//#endregion
+//#region \0@oxc-project+runtime@0.144.0/helpers/esm/checkPrivateRedeclaration.js
+function De(e, t) {
+	if (t.has(e)) throw TypeError("Cannot initialize the same private elements twice on an object");
+}
+//#endregion
+//#region \0@oxc-project+runtime@0.144.0/helpers/esm/classPrivateFieldInitSpec.js
+function Oe(e, t, n) {
+	De(e, t), t.set(e, n);
+}
+//#endregion
+//#region \0@oxc-project+runtime@0.144.0/helpers/esm/assertClassBrand.js
+function ke(e, t, n) {
+	if (typeof e == "function" ? e === t : e.has(t)) return arguments.length < 3 ? t : n;
+	throw TypeError("Private element is not present on this object");
+}
+//#endregion
+//#region \0@oxc-project+runtime@0.144.0/helpers/esm/classPrivateFieldSet2.js
+function Ae(e, t, n) {
+	return e.set(ke(e, t), n), n;
+}
+//#endregion
+//#region \0@oxc-project+runtime@0.144.0/helpers/esm/classPrivateFieldGet2.js
+function N(e, t) {
+	return e.get(ke(e, t));
+}
+//#endregion
+//#region src/core.ts
+var P = /* @__PURE__ */ new WeakMap(), F = class {
+	constructor(e = {}) {
+		Oe(this, P, void 0);
+		try {
+			var t;
+			let n = e == null || (t = e.formats) == null ? void 0 : t.filter((e) => e !== "unknown");
+			if ((n == null ? void 0 : n.length) === 0) throw TypeError("Hint option provided, but is empty.");
+			for (let e of n == null ? [] : n) if (!S.has(e)) throw TypeError(`Failed to read the 'formats' property from 'BarcodeDetectorOptions': The provided value '${e}' is not a valid enum value of type BarcodeFormat.`);
+			Ae(P, this, n == null ? [] : n), ce({ fireImmediately: !0 }).catch(() => {});
+		} catch (e) {
+			throw we(e, "Failed to construct 'BarcodeDetector'");
+		}
+	}
+	static async getSupportedFormats() {
+		return x.filter((e) => e !== "unknown");
+	}
+	async detect(e) {
+		try {
+			let t = await A(e);
+			if (t === null) return [];
+			let n, r = {
+				textMode: "Plain",
+				formats: N(P, this).map((e) => S.get(e))
+			};
+			try {
+				n = await de(t, r);
+			} catch (e) {
+				throw console.error(e), new DOMException("Barcode detection service unavailable.", "NotSupportedError");
+			}
+			return n.map((e) => {
+				let { topLeft: { x: t, y: n }, topRight: { x: r, y: i }, bottomLeft: { x: a, y: o }, bottomRight: { x: s, y: c } } = e.position, l = Math.min(t, r, a, s), u = Math.min(n, i, o, c), d = Math.max(t, r, a, s), f = Math.max(n, i, o, c);
+				return {
+					boundingBox: new DOMRectReadOnly(l, u, d - l, f - u),
+					rawValue: e.text,
+					format: pe(e.format),
+					cornerPoints: [
+						{
+							x: t,
+							y: n
+						},
+						{
+							x: r,
+							y: i
+						},
+						{
+							x: s,
+							y: c
+						},
+						{
+							x: a,
+							y: o
+						}
+					]
+				};
+			});
+		} catch (e) {
+			throw we(e, "Failed to execute 'detect' on 'BarcodeDetector'");
+		}
+	}
+};
+
+const BARCODE_FORMATS = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"];
+// Served by the integration next to the card bundle (see __init__.py). Not the
+// library's default jsDelivr URL, so scanning works without internet access.
+const ZXING_WASM_URL = "/wine_cellar/zxing_reader.wasm";
+// WebKit has no BarcodeDetector at all — every iOS browser, the HA Companion
+// app included, https or not — so fall back to a zxing WASM decoder there.
+async function createBarcodeDetector() {
+    if ("BarcodeDetector" in window) {
+        return new window.BarcodeDetector({ formats: BARCODE_FORMATS });
+    }
+    // Awaited so a failed WASM download surfaces here, not as every frame's
+    // detect() rejecting silently.
+    await ce({
+        overrides: {
+            locateFile: (path, prefix) => path.endsWith(".wasm") ? ZXING_WASM_URL : prefix + path,
+        },
+        fireImmediately: true,
+    });
+    return new F({ formats: [...BARCODE_FORMATS] });
+}
+let BarcodeScanner = class BarcodeScanner extends i$1 {
     constructor() {
         super(...arguments);
         this.active = false;
@@ -8575,7 +11799,7 @@ let BarcodeScanner = class BarcodeScanner extends i {
     }
     // Shorthand for t(key, this.hass?.language, params) — see wine-cellar-card.ts.
     _t(key, params) {
-        return t(key, this.hass?.language, params);
+        return t$1(key, this.hass?.language, params);
     }
     updated(changedProps) {
         if (changedProps.has("active")) {
@@ -8595,16 +11819,6 @@ let BarcodeScanner = class BarcodeScanner extends i {
         if (this._scanning)
             return;
         this._error = "";
-        // Check for BarcodeDetector support
-        if (!("BarcodeDetector" in window)) {
-            this._error = this._t("ui.barcode.notSupported");
-            this.dispatchEvent(new CustomEvent("scanner-error", {
-                detail: { error: this._error },
-                bubbles: true,
-                composed: true,
-            }));
-            return;
-        }
         const blocked = cameraBlockedReason(this.hass?.language);
         if (blocked) {
             this._error = `${blocked} ${this._t("ui.barcode.enterManually")}`;
@@ -8613,6 +11827,25 @@ let BarcodeScanner = class BarcodeScanner extends i {
                 bubbles: true,
                 composed: true,
             }));
+            return;
+        }
+        try {
+            this._detector = await createBarcodeDetector();
+        }
+        catch (err) {
+            console.error("Barcode decoder failed to load", err);
+            this._error = this._t("ui.barcode.notSupported");
+            this.dispatchEvent(new CustomEvent("scanner-error", {
+                detail: { error: this._error },
+                bubbles: true,
+                composed: true,
+            }));
+            return;
+        }
+        // The first WASM load can take a moment; don't open the camera if the
+        // scanner was closed meanwhile.
+        if (!this.active) {
+            this._detector = null;
             return;
         }
         try {
@@ -8626,9 +11859,6 @@ let BarcodeScanner = class BarcodeScanner extends i {
                 video.srcObject = this._stream;
                 await video.play();
             }
-            this._detector = new window.BarcodeDetector({
-                formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"],
-            });
             this._scanning = true;
             this._scanFrame();
         }
@@ -8683,11 +11913,11 @@ let BarcodeScanner = class BarcodeScanner extends i {
     }
     render() {
         if (!this.active)
-            return A;
-        return b `
+            return A$1;
+        return b$1 `
       ${this._error
-            ? b `<div class="error-message">${this._error}</div>`
-            : b `
+            ? b$1 `<div class="error-message">${this._error}</div>`
+            : b$1 `
             <div class="scanner-container">
               <video autoplay playsinline muted></video>
               <div class="scan-overlay">
@@ -8702,7 +11932,7 @@ let BarcodeScanner = class BarcodeScanner extends i {
 };
 BarcodeScanner.styles = [
     sharedStyles,
-    i$3 `
+    i$4 `
       :host {
         display: block;
       }
@@ -8781,24 +12011,25 @@ BarcodeScanner.styles = [
         font-style: italic;
       }
     `,
+    touchStyles,
 ];
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], BarcodeScanner.prototype, "hass", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], BarcodeScanner.prototype, "active", void 0);
 __decorate([
-    r()
+    r$1()
 ], BarcodeScanner.prototype, "_error", void 0);
 __decorate([
-    r()
+    r$1()
 ], BarcodeScanner.prototype, "_scanning", void 0);
 BarcodeScanner = __decorate([
-    t$1("barcode-scanner")
+    t$2("barcode-scanner")
 ], BarcodeScanner);
 
-let AddWineDialog = class AddWineDialog extends i {
+let AddWineDialog = class AddWineDialog extends i$1 {
     constructor() {
         super(...arguments);
         this.open = false;
@@ -8906,6 +12137,11 @@ let AddWineDialog = class AddWineDialog extends i {
         this._scanMode = "idle";
         this.open = false;
         this.dispatchEvent(new CustomEvent("close"));
+    }
+    /** Hand off to the wine-list scanner: the card closes this dialog and opens that one. */
+    _openScanList() {
+        this._close();
+        this.dispatchEvent(new CustomEvent("scan-list"));
     }
     async _lookupBarcode() {
         if (!this._barcode.trim())
@@ -9125,7 +12361,7 @@ let AddWineDialog = class AddWineDialog extends i {
     }
     // Shorthand for t(key, this.hass?.language, params) — see wine-cellar-card.ts.
     _t(key, params) {
-        return t(key, this.hass?.language, params);
+        return t$1(key, this.hass?.language, params);
     }
     _goToStep(step) {
         this._step = step;
@@ -9281,9 +12517,9 @@ let AddWineDialog = class AddWineDialog extends i {
     }
     _renderStepIndicator() {
         const currentIdx = this._steps.indexOf(this._step);
-        return b `
+        return b$1 `
       <div class="step-indicator">
-        ${this._steps.map((s, i) => b `
+        ${this._steps.map((s, i) => b$1 `
             <div
               class="step-dot ${i === currentIdx ? "active" : ""} ${i < currentIdx ? "done" : ""}"
             ></div>
@@ -9294,7 +12530,7 @@ let AddWineDialog = class AddWineDialog extends i {
     _renderScanStep() {
         // Barcode camera mode
         if (this._scanMode === "barcode") {
-            return b `
+            return b$1 `
         <div class="scan-section">
           <barcode-scanner
             .hass=${this.hass}
@@ -9303,9 +12539,9 @@ let AddWineDialog = class AddWineDialog extends i {
             @scanner-error=${(e) => { this._error = e.detail.error; this._scanMode = "idle"; }}
           ></barcode-scanner>
           ${this._loading
-                ? b `<div class="label-loading"><span class="loading-spinner"></span><div style="margin-top: 8px">${this._t("ui.addWine.lookingUpBarcode")}</div></div>`
-                : A}
-          ${this._error ? b `<div class="error-msg">${this._error}</div>` : A}
+                ? b$1 `<div class="label-loading"><span class="loading-spinner"></span><div style="margin-top: 8px">${this._t("ui.addWine.lookingUpBarcode")}</div></div>`
+                : A$1}
+          ${this._error ? b$1 `<div class="error-msg">${this._error}</div>` : A$1}
           <div class="camera-actions">
             <button class="btn btn-outline" @click=${() => { this._scanMode = "idle"; this._error = ""; }}>${this._t("ui.addWine.cancelScan")}</button>
           </div>
@@ -9317,17 +12553,17 @@ let AddWineDialog = class AddWineDialog extends i {
         }
         // Label camera mode
         if (this._scanMode === "label") {
-            return b `
+            return b$1 `
         <div class="scan-section">
           ${this._labelLoading
-                ? b `
+                ? b$1 `
                 <div class="label-loading">
                   <span class="loading-spinner"></span>
                   <div style="margin-top: 8px">${this._vivinoLabelScan ? this._t("ui.addWine.recognizingLabelVivino") : this._t("ui.addWine.analyzingLabel")}</div>
                 </div>
               `
                 : this._showBackPrompt
-                    ? b `
+                    ? b$1 `
                   <div style="text-align:center;padding:24px 12px">
                     <div style="font-size:2em;margin-bottom:8px">✅</div>
                     <div style="margin-bottom:12px;font-weight:500">${this._t("ui.addWine.frontLabelCaptured")}</div>
@@ -9340,17 +12576,17 @@ let AddWineDialog = class AddWineDialog extends i {
                     </div>
                   </div>
                 `
-                    : b `
+                    : b$1 `
                   ${this._captureStage === "back"
-                        ? b `<div class="hint" style="text-align:center;margin-bottom:6px">${this._t("ui.addWine.photographBackLabel")}</div>`
-                        : A}
+                        ? b$1 `<div class="hint" style="text-align:center;margin-bottom:6px">${this._t("ui.addWine.photographBackLabel")}</div>`
+                        : A$1}
                   <label-camera
                     .hass=${this.hass}
                     .active=${true}
                     @photo-captured=${this._onLabelPhotoCaptured}
                   ></label-camera>
                 `}
-          ${this._error ? b `<div class="error-msg">${this._error}</div>` : A}
+          ${this._error ? b$1 `<div class="error-msg">${this._error}</div>` : A$1}
           <div class="camera-actions">
             <button class="btn btn-outline" @click=${() => {
                 this._scanMode = "idle";
@@ -9368,7 +12604,7 @@ let AddWineDialog = class AddWineDialog extends i {
       `;
         }
         // Idle mode - show options
-        return b `
+        return b$1 `
       <div class="scan-section">
         <div class="scan-options">
           <button class="scan-option" @click=${() => { this._scanMode = "barcode"; this._error = ""; }}>
@@ -9394,6 +12630,22 @@ let AddWineDialog = class AddWineDialog extends i {
               </div>
             </div>
           </button>
+
+          <button
+            class="scan-option ${this._hasGemini ? "" : "disabled"}"
+            @click=${() => this._hasGemini && this._openScanList()}
+            title=${this._hasGemini ? "" : this._t("ui.addWine.configureGeminiTitle")}
+          >
+            <span class="scan-option-icon">🍽️</span>
+            <div class="scan-option-text">
+              <div class="scan-option-title">${this._t("ui.addWine.scanListTitle")}</div>
+              <div class="scan-option-desc">
+                ${this._hasGemini
+            ? this._t("ui.addWine.scanListDesc")
+            : this._t("ui.addWine.requiresGeminiKey")}
+              </div>
+            </div>
+          </button>
         </div>
 
         <div class="or-divider">${this._t("ui.addWine.orEnterManually")}</div>
@@ -9408,13 +12660,13 @@ let AddWineDialog = class AddWineDialog extends i {
           />
           <button class="btn btn-primary" @click=${this._lookupBarcode}>
             ${this._loading
-            ? b `<span class="loading-spinner"></span>`
+            ? b$1 `<span class="loading-spinner"></span>`
             : this._t("ui.addWine.lookUpBtn")}
           </button>
         </div>
 
         ${this._lookupResult
-            ? b `
+            ? b$1 `
               <div class="lookup-result">
                 <div class="result-name">${this._lookupResult.name}</div>
                 <div class="result-detail">
@@ -9425,7 +12677,7 @@ let AddWineDialog = class AddWineDialog extends i {
                 </div>
               </div>
             `
-            : A}
+            : A$1}
 
         <div class="or-divider">${this._t("ui.addWine.orSearchByName")}</div>
 
@@ -9438,25 +12690,25 @@ let AddWineDialog = class AddWineDialog extends i {
           />
           <button class="btn btn-outline" @click=${this._searchWine}>
             ${this._loading
-            ? b `<span class="loading-spinner"></span>`
+            ? b$1 `<span class="loading-spinner"></span>`
             : this._t("ui.addWine.searchBtn")}
           </button>
         </div>
 
         ${this._searchResults.length > 0
-            ? b `
+            ? b$1 `
               <div class="search-results">
                 <div class="search-results-label">
                   ${this._t("ui.addWine.resultsCount", { n: this._searchResults.length, plural: this._searchResults.length > 1 ? "s" : "" })}
                 </div>
-                ${this._searchResults.map((item) => b `
+                ${this._searchResults.map((item) => b$1 `
                     <button
                       class="search-result-item"
                       @click=${() => this._selectSearchResult(item)}
                     >
                       ${item.image_url
-                ? b `<img class="search-result-thumb" src="${item.image_url}" alt="" />`
-                : b `<div class="search-result-thumb" style="display:flex;align-items:center;justify-content:center;font-size:1.2em;">🍷</div>`}
+                ? b$1 `<img class="search-result-thumb" src="${item.image_url}" alt="" />`
+                : b$1 `<div class="search-result-thumb" style="display:flex;align-items:center;justify-content:center;font-size:1.2em;">🍷</div>`}
                       <div class="search-result-info">
                         <div class="search-result-name">${item.name || this._t("ui.addWine.unknownName")}</div>
                         <div class="search-result-meta">
@@ -9464,17 +12716,17 @@ let AddWineDialog = class AddWineDialog extends i {
                         </div>
                       </div>
                       ${item.rating
-                ? b `<span class="search-result-rating">★ ${item.rating.toFixed(1)}</span>`
-                : A}
+                ? b$1 `<span class="search-result-rating">★ ${item.rating.toFixed(1)}</span>`
+                : A$1}
                     </button>
                   `)}
               </div>
             `
-            : A}
+            : A$1}
 
         ${this._error
-            ? b `<div class="error-msg">${this._error}</div>`
-            : A}
+            ? b$1 `<div class="error-msg">${this._error}</div>`
+            : A$1}
       </div>
 
       <div class="dialog-footer">
@@ -9489,7 +12741,7 @@ let AddWineDialog = class AddWineDialog extends i {
     `;
     }
     _renderDetailsStep() {
-        return b `
+        return b$1 `
       <div class="dialog-body">
         <div class="form-group">
           <label>${this._t("ui.addWine.wineNameLabel")}</label>
@@ -9525,7 +12777,7 @@ let AddWineDialog = class AddWineDialog extends i {
             <select
               @change=${(e) => this._updateField("type", e.target.value)}
             >
-              ${getSelectableWineTypes(this.enableWhisky, this.enableCider, this.hass?.language).map(([value, label]) => b `<option value=${value} ?selected=${(this._wineData.type || "red") === value}>${label}</option>`)}
+              ${getSelectableWineTypes(this.enableWhisky, this.enableCider, this.hass?.language).map(([value, label]) => b$1 `<option value=${value} ?selected=${(this._wineData.type || "red") === value}>${label}</option>`)}
             </select>
           </div>
           <div class="form-group">
@@ -9660,7 +12912,7 @@ let AddWineDialog = class AddWineDialog extends i {
           ${this._t("ui.addWine.back")}
         </button>
         ${!this.buyListMode
-            ? b `
+            ? b$1 `
               <button
                 class="btn btn-primary"
                 style="background: #e65100;"
@@ -9668,10 +12920,10 @@ let AddWineDialog = class AddWineDialog extends i {
                 ?disabled=${!this._wineData.name || this._loading}
                 title="${this._t('ui.addWine.buyListBtnTitle')}"
               >
-                ${this._loading ? b `<span class="loading-spinner"></span>` : this._t("ui.addWine.buyListBtn")}
+                ${this._loading ? b$1 `<span class="loading-spinner"></span>` : this._t("ui.addWine.buyListBtn")}
               </button>
             `
-            : A}
+            : A$1}
         <button
           class="btn btn-primary"
           @click=${() => this._goToStep(this.buyListMode ? "confirm" : "location")}
@@ -9688,7 +12940,7 @@ let AddWineDialog = class AddWineDialog extends i {
     _renderSuggestions() {
         const suggestions = suggestDestinations(this._wineData, this.wines, this.cabinets, 3, this.hass?.language);
         if (!suggestions.length)
-            return A;
+            return A$1;
         const current = containerOf(this._wineData);
         // The same-type fallback only appears alone, so one tier says it all.
         const byType = suggestions[0].tier === "same-type";
@@ -9699,14 +12951,14 @@ let AddWineDialog = class AddWineDialog extends i {
                 return this._t("ui.addWine.room");
             return s.usage.free === 1 ? this._t("ui.addWine.oneFree") : this._t("ui.addWine.nFree", { n: s.usage.free });
         };
-        return b `
+        return b$1 `
       <div class="suggest-strip">
         <div class="suggest-title">
           ${byType ? this._t("ui.addWine.suggestedTitleByType") : this._t("ui.addWine.suggestedTitle")}
         </div>
         ${suggestions.map((s) => {
             const selected = !!current && sameContainer(current, s.container);
-            return b `
+            return b$1 `
             <button
               class="suggest-item ${s.usage.full ? "full" : ""} ${selected ? "selected" : ""}"
               ?disabled=${s.usage.full}
@@ -9719,7 +12971,7 @@ let AddWineDialog = class AddWineDialog extends i {
               </span>
             </button>
             ${s.alternative
-                ? b `
+                ? b$1 `
                   <div class="suggest-alt">
                     ${byType ? this._t("ui.addWine.noRoomPutIn") : this._t("ui.addWine.noRoomSplit")}
                     <button @click=${() => this._applyContainer(s.alternative.container)}>
@@ -9728,7 +12980,7 @@ let AddWineDialog = class AddWineDialog extends i {
                     (${s.alternative.free === 1 ? this._t("ui.addWine.oneFree") : this._t("ui.addWine.nFree", { n: s.alternative.free })})${this._t("ui.addWine.orFreeSlotFirst")}
                   </div>
                 `
-                : A}
+                : A$1}
           `;
         })}
       </div>
@@ -9738,7 +12990,8 @@ let AddWineDialog = class AddWineDialog extends i {
         const selectedCabinet = this.cabinets.find((c) => c.id === this._wineData.cabinet_id);
         const zones = selectedCabinet?.storage_rows || [];
         const hasZone = !!this._wineData.zone;
-        return b `
+        const nextSlot = selectedCabinet && !hasZone ? nextOpenSlot(selectedCabinet, this.wines) : null;
+        return b$1 `
       <div class="dialog-body">
         <div style="font-weight: 500; margin-bottom: 8px">${this._t("ui.addWine.chooseLocation")}</div>
         <div style="font-size: 0.85em; color: var(--wc-text-secondary); margin-bottom: 12px">
@@ -9748,7 +13001,7 @@ let AddWineDialog = class AddWineDialog extends i {
         ${this._renderSuggestions()}
 
         <div class="location-grid">
-          ${this.cabinets.map((cab) => b `
+          ${this.cabinets.map((cab) => b$1 `
               <div
                 class="location-cabinet ${this._wineData.cabinet_id === cab.id ? "selected" : ""}"
                 @click=${() => {
@@ -9763,7 +13016,7 @@ let AddWineDialog = class AddWineDialog extends i {
             `)}
         </div>
 
-        ${selectedCabinet && zones.length > 0 ? b `
+        ${selectedCabinet && zones.length > 0 ? b$1 `
           <div style="margin-top:12px">
             <label style="display:block;font-size:0.8em;color:var(--wc-text-secondary);margin-bottom:6px">${this._t("ui.addWine.bulkBoxZone")}</label>
             <div style="display:flex;flex-wrap:wrap;gap:6px">
@@ -9775,7 +13028,7 @@ let AddWineDialog = class AddWineDialog extends i {
               ${zones.map((sr) => {
             const usage = this._zoneUsage(sr);
             const selected = this._wineData.zone === `storage-${sr.row}`;
-            return b `
+            return b$1 `
                   <button
                     class="btn ${selected ? "btn-primary" : "btn-outline"}"
                     style="font-size:0.8em;padding:6px 10px${usage.full ? ";opacity:0.5" : ""}"
@@ -9789,18 +13042,19 @@ let AddWineDialog = class AddWineDialog extends i {
         })}
             </div>
           </div>
-        ` : A}
+        ` : A$1}
 
         ${this._wineData.cabinet_id && !hasZone
-            ? b `
+            ? b$1 `
               <div class="pos-inputs">
                 <div class="form-group">
                   <label>${this._t("ui.addWine.rowLabel")}</label>
                   <input
                     type="number"
                     min="1"
-                    .value=${this._wineData.row != null ? (this._wineData.row + 1).toString() : ""}
-                    @input=${(e) => this._updateField("row", parseInt(e.target.value) - 1)}
+                    placeholder=${nextSlot ? (nextSlot.row + 1).toString() : ""}
+                    .value=${this._wineData.row != null && !isNaN(this._wineData.row) ? (this._wineData.row + 1).toString() : ""}
+                    @input=${(e) => this._updateField("row", this._parsePos(e.target.value))}
                   />
                 </div>
                 <div class="form-group">
@@ -9808,14 +13062,20 @@ let AddWineDialog = class AddWineDialog extends i {
                   <input
                     type="number"
                     min="1"
-                    .value=${this._wineData.col != null ? (this._wineData.col + 1).toString() : ""}
-                    @input=${(e) => this._updateField("col", parseInt(e.target.value) - 1)}
+                    placeholder=${nextSlot ? (nextSlot.col + 1).toString() : ""}
+                    .value=${this._wineData.col != null && !isNaN(this._wineData.col) ? (this._wineData.col + 1).toString() : ""}
+                    @input=${(e) => this._updateField("col", this._parsePos(e.target.value))}
                   />
                 </div>
               </div>
+              <div style="font-size:0.8em;color:var(--wc-text-secondary);margin-top:4px">
+                ${nextSlot
+                ? this._t("ui.addWine.nextOpenSlotHint", { row: nextSlot.row + 1, col: nextSlot.col + 1 })
+                : this._t("ui.addWine.gridFull")}
+              </div>
             `
-            : A}
-        ${this._error ? b `<div class="error-msg">${this._error}</div>` : A}
+            : A$1}
+        ${this._error ? b$1 `<div class="error-msg">${this._error}</div>` : A$1}
       </div>
 
       <div class="dialog-footer">
@@ -9828,16 +13088,33 @@ let AddWineDialog = class AddWineDialog extends i {
       </div>
     `;
     }
+    // A cleared input is null, not NaN, so "blank" means one thing.
+    _parsePos(value) {
+        const n = parseInt(value);
+        return isNaN(n) ? null : n - 1;
+    }
     _onLocationNext() {
-        const d = this._wineData;
+        let d = this._wineData;
+        const cabinet = this.cabinets.find((c) => c.id === d.cabinet_id);
+        const blank = (v) => v == null || isNaN(v);
+        // Rack picked but no position given: take the next open grid slot,
+        // since the user has no way to see from here which ones are free.
+        if (cabinet && !d.zone && blank(d.row) && blank(d.col)) {
+            const slot = nextOpenSlot(cabinet, this.wines);
+            if (!slot) {
+                this._error = this._t("ui.addWine.gridFull");
+                return;
+            }
+            d = { ...d, row: slot.row, col: slot.col };
+            this._wineData = d;
+        }
         // A cabinet with no zone and no complete row/col is a wine with no
         // findable position — it silently vanishes (assigned to the cabinet,
         // but rendered nowhere). Catch that here instead of at save time.
-        if (d.cabinet_id && !d.zone && (d.row == null || d.col == null || isNaN(d.row) || isNaN(d.col))) {
+        if (d.cabinet_id && !d.zone && (blank(d.row) || blank(d.col))) {
             this._error = this._t("ui.addWine.pickZoneOrRowCol");
             return;
         }
-        const cabinet = this.cabinets.find((c) => c.id === d.cabinet_id);
         if (cabinet && !d.zone && d.row != null && d.col != null) {
             if (d.row < 0 || d.row >= cabinet.rows || d.col < 0 || d.col >= rowSlotCount(cabinet, d.row)) {
                 this._error = d.row >= 0 && d.row < cabinet.rows && rowSlotCount(cabinet, d.row) < cabinet.cols
@@ -9874,7 +13151,7 @@ let AddWineDialog = class AddWineDialog extends i {
         const destination = this._wineData.cabinet_id
             ? this._planSlots(this._quantity)
             : null;
-        return b `
+        return b$1 `
       <div class="qty-row">
         <span class="qty-label">${this._t("ui.addWine.bottlesLabel")}</span>
         <div class="qty-stepper">
@@ -9903,7 +13180,7 @@ let AddWineDialog = class AddWineDialog extends i {
             ? this._t("ui.addWine.identicalUnassigned")
             : available === 0
                 ? this._t("ui.addWine.destinationFull")
-                : b `${this._t("ui.addWine.slotsFreeHere", { n: available, plural: available > 1 ? "s" : "" })}
+                : b$1 `${this._t("ui.addWine.slotsFreeHere", { n: available, plural: available > 1 ? "s" : "" })}
               ${destination && destination.length > 1
                     ? this._t("ui.addWine.consecutiveSlots", { n: destination.length })
                     : ""}`}
@@ -9922,7 +13199,7 @@ let AddWineDialog = class AddWineDialog extends i {
             : this._wineData.row != null && this._wineData.col != null
                 ? this._t("ui.addWine.posRowCol", { row: (this._wineData.row ?? 0) + 1, col: (this._wineData.col ?? 0) + 1 })
                 : this._t("ui.addWine.notSpecified");
-        return b `
+        return b$1 `
       <div class="dialog-body">
         <div style="font-weight: 500; margin-bottom: 12px">${this._t("ui.addWine.confirmAndAdd")}</div>
 
@@ -9932,21 +13209,21 @@ let AddWineDialog = class AddWineDialog extends i {
             <span class="summary-value">${this._wineData.name}</span>
           </div>
           ${this._wineData.winery
-            ? b `
+            ? b$1 `
                 <div class="summary-row">
                   <span class="summary-label">${producerLabel(this._wineData.type, this.hass?.language)}</span>
                   <span class="summary-value">${this._wineData.winery}</span>
                 </div>
               `
-            : A}
+            : A$1}
           ${this._wineData.vintage
-            ? b `
+            ? b$1 `
                 <div class="summary-row">
                   <span class="summary-label">${this._t("ui.addWine.vintageLabel")}</span>
                   <span class="summary-value">${this._wineData.vintage}</span>
                 </div>
               `
-            : A}
+            : A$1}
           <div class="summary-row">
             <span class="summary-label">${this._t("ui.addWine.typeLabel")}</span>
             <span class="summary-value">
@@ -9954,8 +13231,8 @@ let AddWineDialog = class AddWineDialog extends i {
             </span>
           </div>
           ${this.buyListMode
-            ? A
-            : b `
+            ? A$1
+            : b$1 `
                 <div class="summary-row">
                   <span class="summary-label">${this._t("ui.addWine.cabinetLabel")}</span>
                   <span class="summary-value">${cabinetName}</span>
@@ -9966,20 +13243,20 @@ let AddWineDialog = class AddWineDialog extends i {
                 </div>
               `}
           ${this._wineData.user_rating
-            ? b `
+            ? b$1 `
                 <div class="summary-row">
                   <span class="summary-label">${this._t("ui.addWine.myRatingLabel")}</span>
                   <span class="summary-value">${this._wineData.user_rating}/5</span>
                 </div>
               `
-            : A}
+            : A$1}
         </div>
 
-        ${this.buyListMode ? A : this._renderQuantityPicker()}
+        ${this.buyListMode ? A$1 : this._renderQuantityPicker()}
 
         ${this._error
-            ? b `<div class="error-msg">${this._error}</div>`
-            : A}
+            ? b$1 `<div class="error-msg">${this._error}</div>`
+            : A$1}
       </div>
 
       <div class="dialog-footer">
@@ -9988,9 +13265,9 @@ let AddWineDialog = class AddWineDialog extends i {
         </button>
         <button class="btn btn-primary" @click=${this._addWine}>
           ${this._loading
-            ? b `<span class="loading-spinner"></span>${this._addProgress && this._quantity > 1
-                ? b ` ${this._addProgress}/${this._quantity}`
-                : A}`
+            ? b$1 `<span class="loading-spinner"></span>${this._addProgress && this._quantity > 1
+                ? b$1 ` ${this._addProgress}/${this._quantity}`
+                : A$1}`
             : this.buyListMode
                 ? this._t("ui.addWine.titleBuyList")
                 : this._quantity > 1
@@ -10002,16 +13279,17 @@ let AddWineDialog = class AddWineDialog extends i {
     }
     render() {
         if (!this.open)
-            return A;
-        return b `
+            return A$1;
+        return b$1 `
       <div class="dialog-overlay" @click=${this._close}>
         <div class="dialog" @click=${(e) => e.stopPropagation()}>
+          ${dialogClose(this._close, this._t('ui.common.close'))}
           <div class="dialog-header">${this.buyListMode ? this._t("ui.addWine.titleBuyList") : this._t("ui.addWine.title")}</div>
           ${this._renderStepIndicator()}
-          ${this._step === "scan" ? this._renderScanStep() : A}
-          ${this._step === "details" ? this._renderDetailsStep() : A}
-          ${this._step === "location" ? this._renderLocationStep() : A}
-          ${this._step === "confirm" ? this._renderConfirmStep() : A}
+          ${this._step === "scan" ? this._renderScanStep() : A$1}
+          ${this._step === "details" ? this._renderDetailsStep() : A$1}
+          ${this._step === "location" ? this._renderLocationStep() : A$1}
+          ${this._step === "confirm" ? this._renderConfirmStep() : A$1}
         </div>
       </div>
     `;
@@ -10019,7 +13297,7 @@ let AddWineDialog = class AddWineDialog extends i {
 };
 AddWineDialog.styles = [
     sharedStyles,
-    i$3 `
+    i$4 `
       .step-indicator {
         display: flex;
         justify-content: center;
@@ -10115,7 +13393,7 @@ AddWineDialog.styles = [
         font-size: 1em;
         text-align: center;
         letter-spacing: 2px;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         box-sizing: border-box;
       }
@@ -10149,7 +13427,7 @@ AddWineDialog.styles = [
         border-radius: 10px;
         font-size: 1em;
         box-sizing: border-box;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
       }
 
@@ -10213,7 +13491,7 @@ AddWineDialog.styles = [
         color: inherit;
         border: 1px solid var(--wc-border);
         border-radius: 8px;
-        background: var(--wc-card-bg, transparent);
+        background: var(--wc-field-bg);
         padding: 8px 10px;
         cursor: pointer;
         transition: all 0.15s;
@@ -10361,7 +13639,7 @@ AddWineDialog.styles = [
         height: 32px;
         border: 1px solid var(--wc-border);
         border-radius: 8px;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         font-size: 1.1em;
         line-height: 1;
@@ -10384,7 +13662,7 @@ AddWineDialog.styles = [
         text-align: center;
         border: 1px solid var(--wc-border);
         border-radius: 8px;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         font-size: 1em;
         font-weight: 600;
@@ -10520,102 +13798,103 @@ AddWineDialog.styles = [
         flex-shrink: 0;
       }
     `,
+    touchStyles,
 ];
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], AddWineDialog.prototype, "open", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], AddWineDialog.prototype, "hass", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], AddWineDialog.prototype, "cabinets", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], AddWineDialog.prototype, "wines", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], AddWineDialog.prototype, "preselectedCabinet", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], AddWineDialog.prototype, "preselectedRow", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], AddWineDialog.prototype, "preselectedCol", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], AddWineDialog.prototype, "preselectedZone", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], AddWineDialog.prototype, "preselectedDepth", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], AddWineDialog.prototype, "buyListMode", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], AddWineDialog.prototype, "enableWhisky", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], AddWineDialog.prototype, "enableCider", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], AddWineDialog.prototype, "defaultWineType", void 0);
 __decorate([
-    r()
+    r$1()
 ], AddWineDialog.prototype, "_step", void 0);
 __decorate([
-    r()
+    r$1()
 ], AddWineDialog.prototype, "_scanMode", void 0);
 __decorate([
-    r()
+    r$1()
 ], AddWineDialog.prototype, "_barcode", void 0);
 __decorate([
-    r()
+    r$1()
 ], AddWineDialog.prototype, "_loading", void 0);
 __decorate([
-    r()
+    r$1()
 ], AddWineDialog.prototype, "_quantity", void 0);
 __decorate([
-    r()
+    r$1()
 ], AddWineDialog.prototype, "_addProgress", void 0);
 __decorate([
-    r()
+    r$1()
 ], AddWineDialog.prototype, "_lookupResult", void 0);
 __decorate([
-    r()
+    r$1()
 ], AddWineDialog.prototype, "_wineData", void 0);
 __decorate([
-    r()
+    r$1()
 ], AddWineDialog.prototype, "_error", void 0);
 __decorate([
-    r()
+    r$1()
 ], AddWineDialog.prototype, "_hasGemini", void 0);
 __decorate([
-    r()
+    r$1()
 ], AddWineDialog.prototype, "_hasLabelScan", void 0);
 __decorate([
-    r()
+    r$1()
 ], AddWineDialog.prototype, "_vivinoLabelScan", void 0);
 __decorate([
-    r()
+    r$1()
 ], AddWineDialog.prototype, "_labelLoading", void 0);
 __decorate([
-    r()
+    r$1()
 ], AddWineDialog.prototype, "_captureStage", void 0);
 __decorate([
-    r()
+    r$1()
 ], AddWineDialog.prototype, "_frontImageRaw", void 0);
 __decorate([
-    r()
+    r$1()
 ], AddWineDialog.prototype, "_showBackPrompt", void 0);
 __decorate([
-    r()
+    r$1()
 ], AddWineDialog.prototype, "_searchResults", void 0);
 AddWineDialog = __decorate([
-    t$1("add-wine-dialog")
+    t$2("add-wine-dialog")
 ], AddWineDialog);
 
-let WineSearchBar = class WineSearchBar extends i {
+let WineSearchBar = class WineSearchBar extends i$1 {
     constructor() {
         super(...arguments);
         this.value = "";
@@ -10627,7 +13906,7 @@ let WineSearchBar = class WineSearchBar extends i {
     }
     // Shorthand for t(key, this.hass?.language, params) — see wine-cellar-card.ts.
     _t(key, params) {
-        return t(key, this.hass?.language, params);
+        return t$1(key, this.hass?.language, params);
     }
     _onInput(e) {
         const value = e.target.value;
@@ -10681,7 +13960,7 @@ let WineSearchBar = class WineSearchBar extends i {
             ...(this.enableWhisky ? [{ id: "whisky", label: this._t("wineType.whisky") }] : []),
             ...(this.enableCider ? [{ id: "cider", label: this._t("wineType.cider") }] : []),
         ];
-        return b `
+        return b$1 `
       <div class="search-container">
         <div class="search-input-wrapper">
           <span class="search-icon">🔍</span>
@@ -10697,17 +13976,18 @@ let WineSearchBar = class WineSearchBar extends i {
             @input=${this._onInput}
           />
           ${this.value
-            ? b `
+            ? b$1 `
                 <button class="search-clear" title="${this._t('ui.common.clearSearch')}" aria-label="${this._t('ui.common.clearSearch')}" @click=${this._clear}>
                   ✕
                 </button>
               `
-            : A}
+            : A$1}
         </div>
         <div class="filter-chips">
-          ${filters.map((f) => b `
+          ${filters.map((f) => b$1 `
               <button
-                class="chip ${this.filter === f.id ? "active" : ""}"
+                class="type-chip ${f.id === "all" ? "all" : ""} ${this.filter === f.id ? "active" : ""}"
+                style=${typeChipStyle(f.id)}
                 @click=${() => this._onFilterChange(f.id)}
               >
                 ${f.label}
@@ -10719,7 +13999,7 @@ let WineSearchBar = class WineSearchBar extends i {
             { id: "D", key: "drinkNow", color: "#2e7d32" },
             { id: "H", key: "hold", color: "#1565c0" },
             { id: "P", key: "pastPeak", color: "#c62828" },
-        ].map((f) => b `
+        ].map((f) => b$1 `
               <button
                 class="chip ${this.drinkFilter === f.id ? "active" : ""}"
                 @click=${() => this._onDrinkFilterChange(f.id)}
@@ -10734,7 +14014,8 @@ let WineSearchBar = class WineSearchBar extends i {
 };
 WineSearchBar.styles = [
     sharedStyles,
-    i$3 `
+    typeChipStyles,
+    i$4 `
       :host {
         display: block;
       }
@@ -10773,14 +14054,16 @@ WineSearchBar.styles = [
         border: 1px solid var(--wc-border);
         border-radius: 20px;
         font-size: 0.9em;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
+        box-shadow: var(--wc-sheen);
         color: var(--wc-text);
         box-sizing: border-box;
-        transition: border-color 0.2s;
+        transition: border-color 0.2s, box-shadow 0.2s;
       }
 
       input:focus {
-        border-color: var(--wc-primary);
+        border-color: var(--wc-primary-text);
+        box-shadow: 0 0 0 3px rgba(154, 74, 84, 0.2);
         outline: none;
       }
 
@@ -10831,19 +14114,7 @@ WineSearchBar.styles = [
       .filter-chips {
         display: flex;
         flex-wrap: wrap;
-        gap: 4px;
-      }
-
-      .chip {
-        padding: 4px 10px;
-        border-radius: 14px;
-        border: 1px solid var(--wc-border);
-        background: transparent;
-        color: var(--wc-text-secondary);
-        cursor: pointer;
-        font-size: 0.75em;
-        transition: all 0.2s;
-        white-space: nowrap;
+        gap: 6px;
       }
 
       .drink-chips {
@@ -10859,41 +14130,42 @@ WineSearchBar.styles = [
         vertical-align: middle;
       }
 
-      .chip:hover {
-        background: rgba(114, 47, 55, 0.08);
-      }
-
-      .chip.active {
-        background: var(--wc-primary);
-        color: #fff;
-        border-color: var(--wc-primary);
+      /* Touch: room for the 44px clear button inside the field. */
+      @media (pointer: coarse) {
+        input {
+          padding-right: 52px;
+        }
+        .search-clear {
+          right: 0;
+        }
       }
     `,
+    touchStyles,
 ];
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], WineSearchBar.prototype, "hass", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], WineSearchBar.prototype, "value", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], WineSearchBar.prototype, "filter", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], WineSearchBar.prototype, "drinkFilter", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], WineSearchBar.prototype, "enableWhisky", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], WineSearchBar.prototype, "enableCider", void 0);
 WineSearchBar = __decorate([
-    t$1("wine-search-bar")
+    t$2("wine-search-bar")
 ], WineSearchBar);
 
 var RackSettingsDialog_1;
-let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends i {
+let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends i$1 {
     constructor() {
         super(...arguments);
         this.open = false;
@@ -10931,7 +14203,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
     }
     // Shorthand for t(key, this.hass?.language, params) — see wine-cellar-card.ts.
     _t(key, params) {
-        return t(key, this.hass?.language, params);
+        return t$1(key, this.hass?.language, params);
     }
     updated(changedProps) {
         if (changedProps.has("open") && this.open) {
@@ -10994,7 +14266,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
             .filter((x) => !!x)
             .sort()
             .reverse()[0];
-        return b `
+        return b$1 `
       <div class="sensor-picker-row">
         <div class="sensor-picker-wrap">
           <span>🌡️</span>
@@ -11007,10 +14279,10 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
           >
             <option value="" ?selected=${!tempValue}>${this._t("ui.rack.sensorNone")}</option>
             <option value=${MANUAL_SENSOR} ?selected=${tempValue === MANUAL_SENSOR}>✍️ ${this._t("ui.rack.sensorManual")}</option>
-            ${tempIds.map((id) => b `<option value=${id} ?selected=${tempValue === id}>${friendlyName(id)}</option>`)}
+            ${tempIds.map((id) => b$1 `<option value=${id} ?selected=${tempValue === id}>${friendlyName(id)}</option>`)}
           </select>
           ${tempValue === MANUAL_SENSOR
-            ? b `<input
+            ? b$1 `<input
                   class="sensor-manual-input"
                   type="number"
                   step="0.5"
@@ -11019,8 +14291,8 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
                 ...this._editCabinet,
                 temp_manual_value: toNumber(e.target.value),
             })}
-                />°C`
-            : A}
+                />${usesFahrenheit(this.hass) ? "°F" : "°C"}`
+            : A$1}
         </div>
         <div class="sensor-picker-wrap">
           <span>💧</span>
@@ -11033,10 +14305,10 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
           >
             <option value="" ?selected=${!humidityValue}>${this._t("ui.rack.sensorNone")}</option>
             <option value=${MANUAL_SENSOR} ?selected=${humidityValue === MANUAL_SENSOR}>✍️ ${this._t("ui.rack.sensorManual")}</option>
-            ${humidityIds.map((id) => b `<option value=${id} ?selected=${humidityValue === id}>${friendlyName(id)}</option>`)}
+            ${humidityIds.map((id) => b$1 `<option value=${id} ?selected=${humidityValue === id}>${friendlyName(id)}</option>`)}
           </select>
           ${humidityValue === MANUAL_SENSOR
-            ? b `<input
+            ? b$1 `<input
                   class="sensor-manual-input"
                   type="number"
                   step="1"
@@ -11046,11 +14318,11 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
                 humidity_manual_value: toNumber(e.target.value),
             })}
                 />%`
-            : A}
+            : A$1}
         </div>
       </div>
       ${lastEntry
-            ? b `<div class="sensor-manual-note">
+            ? b$1 `<div class="sensor-manual-note">
             ${this._t("ui.rack.manualLastEntry", {
                 date: new Date(lastEntry).toLocaleString(this.hass?.language, {
                     dateStyle: "medium",
@@ -11058,7 +14330,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
                 }),
             })}
           </div>`
-            : A}
+            : A$1}
     `;
     }
     _styleFor(slot) {
@@ -11716,7 +14988,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
     }
     _renderList() {
         const sorted = [...this.cabinets].sort((a, b) => a.order - b.order);
-        return b `
+        return b$1 `
       <div class="dialog-body">
         <div class="rack-list">
           ${sorted.map((cab, idx) => {
@@ -11725,14 +14997,14 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
             const typeCounts = new Map();
             for (const sr of storageRows)
                 typeCounts.set(sr.type, (typeCounts.get(sr.type) || 0) + 1);
-            return b `
+            return b$1 `
                 <div class="rack-item">
                   <div class="rack-info">
                     <div class="rack-name">${cab.name}</div>
                     <div class="rack-meta">
-                      ${hasGridRows ? b `${isStaggered(cab)
+                      ${hasGridRows ? b$1 `${isStaggered(cab)
                 ? this._t("ui.rack.staggeredRows", { rows: cab.rows, pattern: this._rowPattern(cab) })
-                : this._t("ui.rack.gridDimensions", { rows: cab.rows, cols: cab.cols })}${(cab.depth || 1) > 1 ? this._t("ui.rack.gridDeepSuffix", { depth: cab.depth }) : ""}` : A}
+                : this._t("ui.rack.gridDimensions", { rows: cab.rows, cols: cab.cols })}${(cab.depth || 1) > 1 ? this._t("ui.rack.gridDeepSuffix", { depth: cab.depth }) : ""}` : A$1}
                       ${this._t("ui.rack.bottlesCountSuffix", { n: this._winesInCabinet(cab.id), plural: this._winesInCabinet(cab.id) === 1 ? "" : "s" })}
                       ${[...typeCounts.entries()].map(([type, count]) => type === "shelf"
                 ? this._t(count === 1 ? "ui.rack.shelfCountSuffixOne" : "ui.rack.shelfCountSuffixMany", { n: count })
@@ -11786,7 +15058,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
                 // A secondary grid block has no row count of its own control on the
                 // cabinet — cols/depth are shared with the cabinet's one grid
                 // section (see _finalCols/_finalDepth), so just its row count.
-                return b `
+                return b$1 `
           <div class="stepper-row">
             <div class="stepper-wrap">
               <div class="stepper-label">${this._t("ui.rack.rowsLabel")}</div>
@@ -11801,7 +15073,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         `;
             }
             const numRows = this._editCabinet.rows || 1;
-            return b `
+            return b$1 `
         <div class="grid-editor-title">${this._t("ui.rack.gridLayoutTitle")}</div>
         <div class="stepper-row">
           <div class="stepper-wrap">
@@ -11843,22 +15115,22 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
                 const slots = this._primarySlots(row);
                 // A short row is centred: half a missing cell on each side.
                 const indent = ((Math.min(numCols, 15) - Math.min(slots, 15)) * 23) / 2;
-                return b `
+                return b$1 `
               <div class="grid-preview-row">
                 <span class="grid-preview-label">R${row + 1}</span>
-                ${indent ? b `<span style="width:${indent}px;flex-shrink:0"></span>` : A}
-                ${Array.from({ length: Math.min(slots, 15) }, () => b `<div class="grid-preview-cell"></div>`)}
+                ${indent ? b$1 `<span style="width:${indent}px;flex-shrink:0"></span>` : A$1}
+                ${Array.from({ length: Math.min(slots, 15) }, () => b$1 `<div class="grid-preview-cell"></div>`)}
                 ${slots > 15
-                    ? b `<span style="font-size:0.65em;color:var(--wc-text-secondary)">+${slots - 15}</span>`
-                    : A}
+                    ? b$1 `<span style="font-size:0.65em;color:var(--wc-text-secondary)">+${slots - 15}</span>`
+                    : A$1}
                 ${this._primaryStaggered()
-                    ? b `
+                    ? b$1 `
                       <div class="row-cap-stepper" style="margin-left:${indent + 8}px">
                         <button class="stepper-btn-sm" ?disabled=${slots <= 1} @click=${() => this._setRowSlots(row, slots - 1)}>−</button>
                         <span class="stepper-val-sm">${slots}</span>
                         <button class="stepper-btn-sm" ?disabled=${slots >= numCols} @click=${() => this._setRowSlots(row, slots + 1)}>+</button>
                       </div>`
-                    : A}
+                    : A$1}
               </div>
             `;
             })}
@@ -11868,7 +15140,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         if (style === "shelf") {
             const shared = this._sharedShelfFrontBack(slot);
             const shelves = this._shelfRows(slot);
-            return b `
+            return b$1 `
         <div class="stepper-row">
           <div class="stepper-wrap">
             <div class="stepper-label">${this._t("ui.rack.shelfCountLabel")}</div>
@@ -11902,7 +15174,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         <div class="row-list">
           ${shelves.map((sr, i) => {
                 const levelCount = sr.shelf_levels?.length || 1;
-                return b `
+                return b$1 `
               <div class="row-entry storage">
                 <span class="row-num">${i + 1}</span>
                 <input
@@ -11928,7 +15200,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         }
         if (style === "bulk") {
             const capacity = this._bulkRow(slot)?.capacity || 20;
-            return b `
+            return b$1 `
         <div class="stepper-row">
           <div class="stepper-wrap">
             <div class="stepper-label">${this._t("ui.rack.bulkCapacityLabel")}</div>
@@ -11944,7 +15216,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         if (style === "stepped") {
             const shared = this._sharedSteppedFirstRow(slot);
             const steppedUnits = this._steppedRows(slot);
-            return b `
+            return b$1 `
         <div class="stepper-row">
           <div class="stepper-wrap">
             <div class="stepper-label">${this._t("ui.rack.steppedCountLabel")}</div>
@@ -11970,7 +15242,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         <div class="row-list">
           ${steppedUnits.map((sr, i) => {
                 const rowCount = sr.stepped_levels?.length || 1;
-                return b `
+                return b$1 `
               <div class="row-entry storage">
                 <span class="row-num">${i + 1}</span>
                 <input
@@ -11997,7 +15269,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         // "box"
         const boxRow = this._boxRow(slot);
         const boxes = boxRow?.boxes || [12];
-        return b `
+        return b$1 `
       <div class="stepper-row">
         <div class="stepper-wrap">
           <div class="stepper-label">${this._t("ui.rack.boxCountLabel")}</div>
@@ -12009,12 +15281,12 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px">
-        ${boxes.map((boxSize, bi) => b `
+        ${boxes.map((boxSize, bi) => b$1 `
           <select
             class="row-cap-select"
             @change=${(e) => this._updateBoxSize(slot, bi, parseInt(e.target.value, 10))}
           >
-            ${BOX_SIZES.map((s) => b `<option value=${s} ?selected=${boxSize === s}>${this._t('ui.rack.boxSizeOption', { s })}</option>`)}
+            ${BOX_SIZES.map((s) => b$1 `<option value=${s} ?selected=${boxSize === s}>${this._t('ui.rack.boxSizeOption', { s })}</option>`)}
           </select>
         `)}
         <span style="font-size:0.7em;color:var(--wc-text-secondary);">= ${boxRow?.capacity || 12}</span>
@@ -12028,7 +15300,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         const typeLabels = getStorageRowTypeLabels(this.hass?.language);
         const styles = ["grid", "stepped", "shelf", "bulk", "box"];
         const styleLabel = (s) => (s === "grid" ? this._t("ui.rack.styleGrid") : typeLabels[s]);
-        return b `
+        return b$1 `
       <div class="dialog-body">
         <div class="form-group">
           <label>${this._t("ui.rack.rackNameLabel")}</label>
@@ -12053,7 +15325,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         <div class="form-group">
           <label>${this._t("ui.rack.styleLabel")}</label>
           <div class="style-toggle">
-            ${styles.map((s) => b `
+            ${styles.map((s) => b$1 `
               <button
                 class="style-toggle-btn ${this._primaryStyle === s ? "active" : ""}"
                 @click=${() => this._setPrimaryStyle(s)}
@@ -12073,7 +15345,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
               class="style-toggle-btn ${this._secondaryStyle === "none" ? "active" : ""}"
               @click=${() => this._setSecondaryStyle("none")}
             >${this._t("ui.rack.secondaryNone")}</button>
-            ${styles.map((s) => b `
+            ${styles.map((s) => b$1 `
               <button
                 class="style-toggle-btn ${this._secondaryStyle === s ? "active" : ""}"
                 @click=${() => this._setSecondaryStyle(s)}
@@ -12084,7 +15356,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         </div>
 
         ${this._secondaryStyle !== "none"
-            ? b `
+            ? b$1 `
               <div class="form-group">
                 <label>${this._t("ui.rack.secondaryPositionLabel")}</label>
                 <div class="style-toggle">
@@ -12100,10 +15372,10 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
               </div>
               <div class="grid-editor">${this._renderSlotForm("secondary")}</div>
             `
-            : A}
+            : A$1}
 
         ${displaced.length > 0
-            ? b `
+            ? b$1 `
               <div class="warning-msg">
                 ${displaced.length > 1
                 ? this._t("ui.rack.warningBeforeMany", { n: displaced.length })
@@ -12113,18 +15385,18 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
                 ? this._t("ui.rack.warningAfterMany")
                 : this._t("ui.rack.warningAfterOne")}
                 <div class="warning-list">
-                  ${displaced.slice(0, 6).map((w) => b `<div>${w.name || this._t("ui.rack.unnamedWine")}</div>`)}
+                  ${displaced.slice(0, 6).map((w) => b$1 `<div>${w.name || this._t("ui.rack.unnamedWine")}</div>`)}
                   ${displaced.length > 6
-                ? b `<div>${this._t("ui.rack.andNMore", { n: displaced.length - 6 })}</div>`
-                : A}
+                ? b$1 `<div>${this._t("ui.rack.andNMore", { n: displaced.length - 6 })}</div>`
+                : A$1}
                 </div>
               </div>
             `
-            : A}
+            : A$1}
 
         ${this._error
-            ? b `<div class="error-msg" style="color:#ef5350;margin-top:8px">${this._error}</div>`
-            : A}
+            ? b$1 `<div class="error-msg" style="color:#ef5350;margin-top:8px">${this._error}</div>`
+            : A$1}
       </div>
 
       <div class="dialog-footer">
@@ -12143,21 +15415,21 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
     }
     _renderDeleteConfirm() {
         if (!this._deleteCabinet)
-            return A;
+            return A$1;
         const count = this._winesInCabinet(this._deleteCabinet.id);
-        return b `
+        return b$1 `
       <div class="dialog-body">
         <div class="delete-info">
           ${this._t("ui.rack.deleteConfirmQuestion", { name: this._deleteCabinet.name })}
           ${count > 0
-            ? b `<br /><span class="delete-count"
+            ? b$1 `<br /><span class="delete-count"
                 >${count > 1 ? this._t("ui.rack.deleteWinesUnassignedMany", { count }) : this._t("ui.rack.deleteWinesUnassignedOne")}</span
               >`
-            : A}
+            : A$1}
         </div>
         ${this._error
-            ? b `<div style="color:#ef5350;font-size:0.85em">${this._error}</div>`
-            : A}
+            ? b$1 `<div style="color:#ef5350;font-size:0.85em">${this._error}</div>`
+            : A$1}
       </div>
       <div class="dialog-footer">
         <button class="btn btn-outline" @click=${() => (this._mode = "list")}>
@@ -12176,24 +15448,25 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
     }
     render() {
         if (!this.open)
-            return A;
+            return A$1;
         const titles = {
             list: this._t("ui.rack.dialogTitleManage"),
             add: this._t("ui.rack.dialogTitleAdd"),
             edit: this._t("ui.rack.dialogTitleEdit"),
             "delete-confirm": this._t("ui.rack.dialogTitleDeleteConfirm"),
         };
-        return b `
+        return b$1 `
       <div class="dialog-overlay" @click=${this._close}>
         <div class="dialog" @click=${(e) => e.stopPropagation()}>
+          ${dialogClose(this._close, this._t('ui.common.close'))}
           <div class="dialog-header">${titles[this._mode]}</div>
-          ${this._mode === "list" ? this._renderList() : A}
+          ${this._mode === "list" ? this._renderList() : A$1}
           ${this._mode === "add" || this._mode === "edit"
             ? this._renderForm()
-            : A}
+            : A$1}
           ${this._mode === "delete-confirm"
             ? this._renderDeleteConfirm()
-            : A}
+            : A$1}
         </div>
       </div>
     `;
@@ -12201,7 +15474,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
 };
 RackSettingsDialog.styles = [
     sharedStyles,
-    i$3 `
+    i$4 `
       .rack-list {
         display: flex;
         flex-direction: column;
@@ -12536,7 +15809,7 @@ RackSettingsDialog.styles = [
         border: 1px solid var(--wc-border);
         border-radius: 4px;
         font-size: 0.8em;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         cursor: pointer;
       }
@@ -12547,7 +15820,7 @@ RackSettingsDialog.styles = [
         border: 1px solid var(--wc-border);
         border-radius: 4px;
         font-size: 0.8em;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         flex-shrink: 1;
         min-width: 60px;
@@ -12558,7 +15831,7 @@ RackSettingsDialog.styles = [
         border: 1px solid var(--wc-border);
         border-radius: 4px;
         font-size: 0.8em;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         cursor: pointer;
       }
@@ -12601,7 +15874,7 @@ RackSettingsDialog.styles = [
         border: 1px solid var(--wc-border);
         border-radius: 4px;
         font-size: 0.85em;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         cursor: pointer;
       }
@@ -12612,7 +15885,7 @@ RackSettingsDialog.styles = [
         border: 1px solid var(--wc-border);
         border-radius: 4px;
         font-size: 0.8em;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         text-align: center;
       }
@@ -12628,7 +15901,7 @@ RackSettingsDialog.styles = [
         height: 20px;
         border: 1px solid var(--wc-border);
         border-radius: 4px;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         cursor: pointer;
         font-size: 0.8em;
@@ -12661,7 +15934,7 @@ RackSettingsDialog.styles = [
         border: 1px solid var(--wc-border);
         border-radius: 4px;
         font-size: 0.85em;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
       }
 
@@ -12703,61 +15976,80 @@ RackSettingsDialog.styles = [
         color: #c62828;
         background: rgba(198, 40, 40, 0.05);
       }
+
+      /* Rows / Columns / Depth side by side need ~360px at full size; on a
+         small phone they ran past the sheet's edge. Slimmer buttons and a
+         narrower value cell keep all three on one line. */
+      @media (max-width: 400px) {
+        .stepper-row {
+          gap: 8px;
+        }
+        .stepper-wrap {
+          min-width: 0;
+        }
+        .stepper-btn {
+          width: 30px;
+        }
+        .stepper-value {
+          min-width: 26px;
+        }
+      }
     `,
+    touchStyles,
 ];
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], RackSettingsDialog.prototype, "open", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], RackSettingsDialog.prototype, "hass", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], RackSettingsDialog.prototype, "cabinets", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], RackSettingsDialog.prototype, "wines", void 0);
 __decorate([
-    r()
+    r$1()
 ], RackSettingsDialog.prototype, "_mode", void 0);
 __decorate([
-    r()
+    r$1()
 ], RackSettingsDialog.prototype, "_editCabinet", void 0);
 __decorate([
-    r()
+    r$1()
 ], RackSettingsDialog.prototype, "_primaryStorageRows", void 0);
 __decorate([
-    r()
+    r$1()
 ], RackSettingsDialog.prototype, "_secondaryStorageRows", void 0);
 __decorate([
-    r()
+    r$1()
 ], RackSettingsDialog.prototype, "_primaryStyle", void 0);
 __decorate([
-    r()
+    r$1()
 ], RackSettingsDialog.prototype, "_secondaryStyle", void 0);
 __decorate([
-    r()
+    r$1()
 ], RackSettingsDialog.prototype, "_secondaryPosition", void 0);
 __decorate([
-    r()
+    r$1()
 ], RackSettingsDialog.prototype, "_secondaryGridRows", void 0);
 __decorate([
-    r()
+    r$1()
 ], RackSettingsDialog.prototype, "_rowCols", void 0);
 __decorate([
-    r()
+    r$1()
 ], RackSettingsDialog.prototype, "_deleteCabinet", void 0);
 __decorate([
-    r()
+    r$1()
 ], RackSettingsDialog.prototype, "_loading", void 0);
 __decorate([
-    r()
+    r$1()
 ], RackSettingsDialog.prototype, "_error", void 0);
 RackSettingsDialog = RackSettingsDialog_1 = __decorate([
-    t$1("rack-settings-dialog")
+    t$2("rack-settings-dialog")
 ], RackSettingsDialog);
 
-let WineListDialog = class WineListDialog extends i {
+let WineListDialog = class WineListDialog extends i$1 {
     constructor() {
         super(...arguments);
         this.open = false;
@@ -12779,7 +16071,7 @@ let WineListDialog = class WineListDialog extends i {
     }
     // Shorthand for t(key, this.hass?.language, params) — see wine-cellar-card.ts.
     _t(key, params) {
-        return t(key, this.hass?.language, params);
+        return t$1(key, this.hass?.language, params);
     }
     updated(changedProps) {
         if (changedProps.has("open") && this.open) {
@@ -13042,19 +16334,19 @@ let WineListDialog = class WineListDialog extends i {
         const markup = this._calcMarkup(wine.list_price, marketPrice);
         const valueBadge = this._getValueBadge(wine);
         const cellarMatch = this._findCellarMatch(wine);
-        return b `
+        return b$1 `
       <div
         class="wine-list-item ${expanded ? "expanded" : ""}"
         @click=${() => this._showWineDetail(wine)}
       >
         <div class="wl-type-dot" style="background: ${typeColor}"></div>
         ${wine.vivino_image_url
-            ? b `<img class="wl-thumb" src="${wine.vivino_image_url}" alt="" />`
-            : A}
+            ? b$1 `<img class="wl-thumb" src="${wine.vivino_image_url}" alt="" />`
+            : A$1}
         <div class="wl-info">
           <div class="wl-name">
             ${wine.winery ? `${wine.winery} ` : ""}${wine.name}
-            ${cellarMatch ? b `<span class="wl-cellar-badge">${this._t("ui.wineList.inCellarBadge")}</span>` : A}
+            ${cellarMatch ? b$1 `<span class="wl-cellar-badge">${this._t("ui.wineList.inCellarBadge")}</span>` : A$1}
           </div>
           <div class="wl-meta">
             ${wine.vintage || "NV"} ${wine.region ? `\u2022 ${wine.region}` : ""}
@@ -13064,56 +16356,56 @@ let WineListDialog = class WineListDialog extends i {
           <!-- Prices + Scores combined row -->
           <div class="wl-price-row">
             ${wine.list_price !== null
-            ? b `<span class="wl-list-price">${this._formatPrice(wine.list_price, this._currency)}</span>`
-            : A}
+            ? b$1 `<span class="wl-list-price">${this._formatPrice(wine.list_price, this._currency)}</span>`
+            : A$1}
             ${marketPrice
-            ? b `<span class="wl-market-price">${this._formatPrice(marketPrice, "USD")}</span>`
-            : A}
+            ? b$1 `<span class="wl-market-price">${this._formatPrice(marketPrice, "USD")}</span>`
+            : A$1}
             ${markup
-            ? b `<span class="wl-markup-badge" style="background:${markup.color}">${markup.text}</span>`
-            : A}
+            ? b$1 `<span class="wl-markup-badge" style="background:${markup.color}">${markup.text}</span>`
+            : A$1}
             ${valueBadge
-            ? b `<span class="wl-value-badge" style="background:${valueBadge.color}">${valueBadge.label}</span>`
-            : A}
+            ? b$1 `<span class="wl-value-badge" style="background:${valueBadge.color}">${valueBadge.label}</span>`
+            : A$1}
             ${wine.vivino_status === "loading"
-            ? b `<span class="wl-loading-dot"></span>`
+            ? b$1 `<span class="wl-loading-dot"></span>`
             : wine.vivino_rating
-                ? b `<span class="wl-vivino-rating">\u2605 ${wine.vivino_rating.toFixed(1)}</span>`
-                : A}
+                ? b$1 `<span class="wl-vivino-rating">\u2605 ${wine.vivino_rating.toFixed(1)}</span>`
+                : A$1}
             ${wine.ai_status === "loading"
-            ? b `<span class="wl-loading-dot"></span>`
-            : A}
+            ? b$1 `<span class="wl-loading-dot"></span>`
+            : A$1}
             ${cellarMatch?.user_rating
-            ? b `<span class="wl-user-score">\uD83C\uDF77 ${cellarMatch.user_rating}/100</span>`
-            : A}
-            ${wine.ai_ratings?.rating_ws ? b `<span class="wl-ai-chip">WS ${wine.ai_ratings.rating_ws}</span>` : A}
-            ${wine.ai_ratings?.rating_rp ? b `<span class="wl-ai-chip">RP ${wine.ai_ratings.rating_rp}</span>` : A}
-            ${wine.ai_ratings?.rating_jd ? b `<span class="wl-ai-chip">JD ${wine.ai_ratings.rating_jd}</span>` : A}
-            ${wine.ai_ratings?.rating_ag ? b `<span class="wl-ai-chip">AG ${wine.ai_ratings.rating_ag}</span>` : A}
+            ? b$1 `<span class="wl-user-score">\uD83C\uDF77 ${cellarMatch.user_rating}/100</span>`
+            : A$1}
+            ${wine.ai_ratings?.rating_ws ? b$1 `<span class="wl-ai-chip">WS ${wine.ai_ratings.rating_ws}</span>` : A$1}
+            ${wine.ai_ratings?.rating_rp ? b$1 `<span class="wl-ai-chip">RP ${wine.ai_ratings.rating_rp}</span>` : A$1}
+            ${wine.ai_ratings?.rating_jd ? b$1 `<span class="wl-ai-chip">JD ${wine.ai_ratings.rating_jd}</span>` : A$1}
+            ${wine.ai_ratings?.rating_ag ? b$1 `<span class="wl-ai-chip">AG ${wine.ai_ratings.rating_ag}</span>` : A$1}
           </div>
 
           <!-- Expanded details -->
           ${expanded
-            ? b `
+            ? b$1 `
                 <div class="wl-expanded-detail">
                   ${wine.ai_description
-                ? b `<div class="wl-detail-row" style="font-style:italic">${wine.ai_description}</div>`
-                : A}
+                ? b$1 `<div class="wl-detail-row" style="font-style:italic">${wine.ai_description}</div>`
+                : A$1}
                   ${wine.ai_drink_window
-                ? b `<div class="wl-detail-row"><span class="wl-detail-label">${this._t("ui.wineList.drinkWindowLabel")}</span>${wine.ai_drink_window}</div>`
-                : A}
+                ? b$1 `<div class="wl-detail-row"><span class="wl-detail-label">${this._t("ui.wineList.drinkWindowLabel")}</span>${wine.ai_drink_window}</div>`
+                : A$1}
                   ${wine.glass_price
-                ? b `<div class="wl-detail-row"><span class="wl-detail-label">${this._t("ui.wineList.byTheGlassLabel")}</span>${this._formatPrice(wine.glass_price, this._currency)}</div>`
-                : A}
+                ? b$1 `<div class="wl-detail-row"><span class="wl-detail-label">${this._t("ui.wineList.byTheGlassLabel")}</span>${this._formatPrice(wine.glass_price, this._currency)}</div>`
+                : A$1}
                   ${wine.bottle_size && wine.bottle_size !== "750ml"
-                ? b `<div class="wl-detail-row"><span class="wl-detail-label">${this._t("ui.wineList.sizeLabel")}</span>${wine.bottle_size}</div>`
-                : A}
+                ? b$1 `<div class="wl-detail-row"><span class="wl-detail-label">${this._t("ui.wineList.sizeLabel")}</span>${wine.bottle_size}</div>`
+                : A$1}
                   ${wine.vivino_rating
-                ? b `<div class="wl-detail-row"><span class="wl-detail-label">${this._t("ui.wineList.vivinoLabel")}</span>${wine.vivino_rating.toFixed(1)}${wine.vivino_ratings_count ? this._t("ui.wineDetail.ratingsCountSuffix", { count: wine.vivino_ratings_count.toLocaleString() }) : ""}</div>`
-                : A}
+                ? b$1 `<div class="wl-detail-row"><span class="wl-detail-label">${this._t("ui.wineList.vivinoLabel")}</span>${wine.vivino_rating.toFixed(1)}${wine.vivino_ratings_count ? this._t("ui.wineDetail.ratingsCountSuffix", { count: wine.vivino_ratings_count.toLocaleString() }) : ""}</div>`
+                : A$1}
                 </div>
               `
-            : A}
+            : A$1}
         </div>
 
         <div class="wl-actions" @click=${(e) => e.stopPropagation()}>
@@ -13137,12 +16429,13 @@ let WineListDialog = class WineListDialog extends i {
     }
     render() {
         if (!this.open)
-            return A;
+            return A$1;
         const vivinoDone = this._wines.filter((w) => w.vivino_status === "done" || w.vivino_status === "error").length;
         const total = this._wines.length;
-        return b `
+        return b$1 `
       <div class="dialog-overlay" @click=${this._close}>
         <div class="dialog" style="max-width:600px" @click=${(e) => e.stopPropagation()}>
+          ${dialogClose(this._close, this._t('ui.common.close'))}
           <div class="header">
             <span class="header-title">
               ${this._phase === "capture"
@@ -13151,36 +16444,35 @@ let WineListDialog = class WineListDialog extends i {
                 ? `\uD83C\uDF7D\uFE0F ${this._restaurantName}`
                 : this._t("ui.wineList.scannedListTitle")}
             </span>
-            <button class="close-btn" @click=${this._close}>\u2715</button>
           </div>
 
           ${this._phase === "capture"
-            ? b `
+            ? b$1 `
                 ${this._error
-                ? b `<div class="error-msg">${this._error}</div>`
-                : A}
+                ? b$1 `<div class="error-msg">${this._error}</div>`
+                : A$1}
                 ${this._wines.length > 0
-                ? b `<div class="header-subtitle">${this._wines.length > 1
+                ? b$1 `<div class="header-subtitle">${this._wines.length > 1
                     ? this._t("ui.wineList.alreadyScannedHintMany", { n: this._wines.length })
                     : this._t("ui.wineList.alreadyScannedHintOne", { n: this._wines.length })}</div>`
-                : b `<div class="header-subtitle">${this._t("ui.wineList.captureSubtitle")}</div>`}
+                : b$1 `<div class="header-subtitle">${this._t("ui.wineList.captureSubtitle")}</div>`}
                 <div style="padding: 0 16px 16px">
                   <label-camera .hass=${this.hass} .hint=${this._t("ui.wineList.pointAtList")} .active=${this._phase === "capture"} @photo-captured=${this._onPhotoCaptured}></label-camera>
                 </div>
                 ${this._wines.length > 0
-                ? b `
+                ? b$1 `
                       <div class="footer-actions">
                         <button class="btn btn-primary" @click=${() => (this._phase = "results")}>
                           ${this._t("ui.wineList.backToResults", { n: this._wines.length })}
                         </button>
                       </div>
                     `
-                : A}
+                : A$1}
               `
-            : A}
+            : A$1}
 
           ${this._phase === "extracting"
-            ? b `
+            ? b$1 `
                 <div class="extracting">
                   <div class="spinner"></div>
                   <div>${this._t("ui.wineList.analyzingList")}</div>
@@ -13188,10 +16480,10 @@ let WineListDialog = class WineListDialog extends i {
                   <div style="font-size:0.78em; color: var(--secondary-text-color); margin-top: 8px;">${this._t("ui.wineList.longListsHint")}</div>
                 </div>
               `
-            : A}
+            : A$1}
 
           ${this._phase === "results"
-            ? b `
+            ? b$1 `
                 <div class="header-subtitle">
                   ${total === 1
                 ? this._t("ui.wineList.winesFoundOne", { n: total })
@@ -13201,7 +16493,7 @@ let WineListDialog = class WineListDialog extends i {
 
                 <!-- Vivino enrichment progress -->
                 ${this._enriching
-                ? b `
+                ? b$1 `
                       <div class="enrichment-bar">
                         <span>\uD83C\uDF47 Vivino ${vivinoDone}/${total}</span>
                         <div class="progress-track">
@@ -13212,7 +16504,7 @@ let WineListDialog = class WineListDialog extends i {
                         </div>
                       </div>
                     `
-                : A}
+                : A$1}
 
                 <div class="wine-list-results">
                   ${this._wines.map((w) => this._renderWineItem(w))}
@@ -13220,7 +16512,7 @@ let WineListDialog = class WineListDialog extends i {
 
                 <div class="footer-actions">
                   ${!this._enriching && this._wines.some((w) => w.vivino_status === "pending")
-                ? b `
+                ? b$1 `
                         <button
                           class="btn btn-primary"
                           style="background:#8e24aa"
@@ -13229,7 +16521,7 @@ let WineListDialog = class WineListDialog extends i {
                           ${this._t("ui.wineList.getVivinoScoresBtn")}
                         </button>
                       `
-                : A}
+                : A$1}
                   <button
                     class="btn btn-primary"
                     style="background:#00695c"
@@ -13239,7 +16531,7 @@ let WineListDialog = class WineListDialog extends i {
                   </button>
                 </div>
               `
-            : A}
+            : A$1}
         </div>
       </div>
 
@@ -13258,12 +16550,13 @@ let WineListDialog = class WineListDialog extends i {
 };
 WineListDialog.styles = [
     sharedStyles,
-    i$3 `
+    i$4 `
       .header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 16px 20px 8px;
+        min-height: 36px;
+        padding: 12px 60px 8px 20px;
       }
 
       .header-title {
@@ -13278,20 +16571,7 @@ WineListDialog.styles = [
         padding: 0 20px 12px;
       }
 
-      .close-btn {
-        background: none;
-        border: none;
-        font-size: 1.3em;
-        cursor: pointer;
-        color: var(--wc-text-secondary);
-        padding: 4px 8px;
-        border-radius: 6px;
-        line-height: 1;
-      }
 
-      .close-btn:hover {
-        background: rgba(255, 255, 255, 0.1);
-      }
 
       .extracting {
         display: flex;
@@ -13577,214 +16857,143 @@ WineListDialog.styles = [
         }
       }
     `,
+    touchStyles,
 ];
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], WineListDialog.prototype, "open", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], WineListDialog.prototype, "hass", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], WineListDialog.prototype, "cellarWines", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineListDialog.prototype, "_phase", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineListDialog.prototype, "_wines", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineListDialog.prototype, "_restaurantName", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineListDialog.prototype, "_currency", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineListDialog.prototype, "_error", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineListDialog.prototype, "_enriching", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineListDialog.prototype, "_expandedIndex", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineListDialog.prototype, "_addedIndices", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineListDialog.prototype, "_cancelEnrichment", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineListDialog.prototype, "_buyListIndices", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineListDialog.prototype, "_detailWine", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineListDialog.prototype, "_showDetail", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], WineListDialog.prototype, "hasGemini", void 0);
 WineListDialog = __decorate([
-    t$1("wine-list-dialog")
+    t$2("wine-list-dialog")
 ], WineListDialog);
 
-const OTHER_LABEL = "Autres accords";
+const OTHER_FOOD_CATEGORY = "other";
+// Ids every category label is keyed by, in display order.
+const FOOD_CATEGORY_IDS = [];
 const FOOD_CATEGORIES = [
     {
-        label: "Apéritif & tapas",
-        keywords: ["aperitif", "tapas", "gougere", "amuse-bouche", "amuse bouche"],
+        id: "aperitif",
+        keywords: ["aperitif", "tapas", "gougere", "amuse-bouche", "amuse bouche", "appetizer", "appetiser", "canape", "nibbles", "snack", "finger food"],
     },
     {
-        label: "Foie gras",
+        id: "foie_gras",
         keywords: ["foie gras"],
     },
     {
-        label: "Charcuterie",
-        keywords: ["charcuterie", "rillette", "saucisson", "jambon", "pate", "terrine", "salami", "chorizo"],
+        id: "charcuterie",
+        keywords: ["charcuterie", "rillette", "saucisson", "jambon", "pate", "terrine", "salami", "chorizo", "ham", "sausage", "prosciutto", "cold cuts", "cured meat"],
     },
     {
-        label: "Fromages",
-        keywords: ["fromage", "roquefort", "comte", "chevre", "brie", "camembert", "munster", "reblochon", "morbier", "parmesan"],
+        id: "cheese",
+        keywords: ["fromage", "roquefort", "comte", "chevre", "brie", "camembert", "munster", "reblochon", "morbier", "parmesan", "cheese", "cheddar", "gouda", "gruyere", "manchego"],
     },
     {
-        label: "Fruits de mer",
-        keywords: ["fruits de mer", "huitre", "crevette", "homard", "crustace", "coquille", "moule", "langouste", "crabe", "sushi", "sashimi"],
+        id: "seafood",
+        keywords: ["fruits de mer", "huitre", "crevette", "homard", "crustace", "coquille", "moule", "langouste", "crabe", "sushi", "sashimi", "seafood", "shellfish", "oyster", "shrimp", "prawn", "lobster", "crab", "mussel", "clam", "scallop", "calamari"],
     },
     {
-        label: "Poissons",
-        keywords: ["poisson", "saumon", "cabillaud", "sole", "brochet", "truite", "papillote", "thon", "dorade", "morue", "bar"],
+        id: "fish",
+        keywords: ["poisson", "saumon", "cabillaud", "sole", "brochet", "truite", "papillote", "thon", "dorade", "morue", "bar", "fish", "salmon", "cod", "trout", "tuna", "bream", "bass", "halibut", "monkfish"],
     },
     {
-        label: "Canard",
-        keywords: ["canard", "magret"],
+        id: "duck",
+        keywords: ["canard", "magret", "duck"],
     },
     {
-        label: "Volaille",
-        keywords: ["volaille", "poulet", "poularde", "dinde", "pintade", "chapon"],
+        id: "poultry",
+        keywords: ["volaille", "poulet", "poularde", "dinde", "pintade", "chapon", "poultry", "chicken", "turkey", "capon", "quail", "guinea fowl"],
     },
     {
-        label: "Agneau",
-        keywords: ["agneau", "gigot"],
+        id: "lamb",
+        keywords: ["agneau", "gigot", "lamb", "mutton"],
     },
     {
-        label: "Gibier",
-        keywords: ["gibier", "cerf", "chevreuil", "sanglier", "biche", "faisan", "perdrix", "lievre"],
+        id: "game",
+        keywords: ["gibier", "cerf", "chevreuil", "sanglier", "biche", "faisan", "perdrix", "lievre", "game", "venison", "deer", "boar", "pheasant", "partridge", "hare", "rabbit"],
     },
     {
-        label: "Bœuf & viandes rouges",
-        keywords: ["boeuf", "entrecote", "steak", "tournedos", "viande rouge", "viandes rouges", "cote de boeuf"],
+        id: "pork",
+        keywords: ["pork", "veal", "porc", "veau"],
     },
     {
-        label: "Plats mijotés & en sauce",
-        keywords: ["daube", "bourguignon", "carbonnade", "civet", "cassoulet", "mijote", "en sauce", "ragout", "pot-au-feu", "blanquette", "estouffade"],
+        id: "beef",
+        keywords: ["boeuf", "entrecote", "steak", "tournedos", "viande rouge", "viandes rouges", "cote de boeuf", "beef", "ribeye", "sirloin", "burger", "hamburger", "red meat"],
     },
     {
-        label: "Grillades & barbecue",
-        keywords: ["grillade", "grille", "barbecue", "brochette"],
+        id: "stew",
+        keywords: ["daube", "bourguignon", "carbonnade", "civet", "cassoulet", "mijote", "en sauce", "ragout", "pot-au-feu", "blanquette", "estouffade", "stew", "braised", "casserole", "goulash", "in sauce", "pot roast", "braise"],
     },
     {
-        label: "Cuisine épicée & du monde",
-        keywords: ["curry", "epice", "asiatique", "wok", "tex-mex", "mexicain", "indien", "thai", "szechuan"],
+        id: "grill",
+        keywords: ["grillade", "grille", "barbecue", "brochette", "grill", "grilled", "bbq", "kebab", "skewer", "roast", "roasted"],
     },
     {
-        label: "Cuisine méditerranéenne",
-        keywords: ["~mediterran", "~provenc", "ratatouille", "tajine"],
+        id: "spicy",
+        keywords: ["curry", "epice", "asiatique", "wok", "tex-mex", "mexicain", "indien", "thai", "szechuan", "curries", "spicy", "spiced", "asian", "mexican", "indian", "chinese"],
     },
     {
-        label: "Salades",
-        keywords: ["salade"],
-    },
-    {
-        label: "Plats végétariens",
-        keywords: ["risotto", "legume", "~vegetarien", "asperge", "champignon", "quiche"],
-    },
-    {
-        label: "Desserts",
-        keywords: ["dessert", "chocolat", "tarte", "patisserie", "gateau", "glace", "sorbet", "fruit"],
-    },
-];
-const ENGLISH_CATEGORIES = [
-    {
-        label: "Aperitif & snacks",
-        keywords: ["aperitif", "appetizer", "appetiser", "tapas", "canape", "nibbles"],
-    },
-    {
-        label: "Foie gras",
-        keywords: ["foie gras"],
-    },
-    {
-        label: "Charcuterie",
-        keywords: ["charcuterie", "ham", "salami", "chorizo", "sausage", "prosciutto", "pate", "terrine", "rillette", "cold cuts", "cured meat"],
-    },
-    {
-        label: "Cheese",
-        keywords: ["cheese", "roquefort", "comte", "brie", "camembert", "parmesan", "cheddar", "gouda", "gruyere", "manchego"],
-    },
-    {
-        label: "Seafood",
-        keywords: ["seafood", "shellfish", "oyster", "shrimp", "prawn", "lobster", "crab", "mussel", "clam", "scallop", "sushi", "sashimi", "calamari"],
-    },
-    {
-        label: "Fish",
-        keywords: ["fish", "salmon", "cod", "sole", "trout", "tuna", "bream", "bass", "halibut", "monkfish"],
-    },
-    {
-        label: "Duck",
-        keywords: ["duck"],
-    },
-    {
-        label: "Poultry",
-        keywords: ["poultry", "chicken", "turkey", "capon", "quail", "guinea fowl"],
-    },
-    {
-        label: "Lamb",
-        keywords: ["lamb", "mutton"],
-    },
-    {
-        label: "Game",
-        keywords: ["game", "venison", "deer", "boar", "pheasant", "partridge", "hare", "rabbit"],
-    },
-    {
-        label: "Pork & veal",
-        keywords: ["pork", "veal"],
-    },
-    {
-        label: "Beef & red meat",
-        keywords: ["beef", "steak", "entrecote", "ribeye", "sirloin", "burger", "hamburger", "red meat"],
-    },
-    {
-        label: "Stews & braised dishes",
-        keywords: ["stew", "braised", "casserole", "ragout", "daube", "bourguignon", "cassoulet", "goulash", "in sauce", "pot roast"],
-    },
-    {
-        label: "Grills & barbecue",
-        keywords: ["grill", "grilled", "barbecue", "bbq", "kebab", "skewer", "roast", "roasted"],
-    },
-    {
-        label: "Spicy & world cuisine",
-        keywords: ["curry", "curries", "spicy", "spiced", "asian", "wok", "tex-mex", "mexican", "indian", "thai", "szechuan", "chinese"],
-    },
-    {
-        label: "Pasta & pizza",
+        id: "pasta",
         keywords: ["pasta", "pizza", "lasagna", "lasagne", "spaghetti", "gnocchi"],
     },
     {
-        label: "Mediterranean cuisine",
-        keywords: ["~mediterran", "~provenc", "ratatouille", "tagine", "tajine"],
+        id: "mediterranean",
+        keywords: ["~mediterran", "~provenc", "ratatouille", "tajine", "tagine"],
     },
     {
-        label: "Salads",
-        keywords: ["salad"],
+        id: "salad",
+        keywords: ["salade", "salad"],
     },
     {
-        label: "Vegetarian dishes",
-        keywords: ["risotto", "vegetable", "~vegetarian", "asparagus", "mushroom", "quiche"],
+        id: "vegetarian",
+        keywords: ["risotto", "legume", "~vegetarien", "asperge", "champignon", "quiche", "vegetable", "~vegetarian", "asparagus", "mushroom", "vegan"],
     },
     {
-        label: "Desserts",
-        keywords: ["dessert", "chocolate", "tart", "pastry", "pastries", "cake", "cheesecake", "fruit", "berry", "berries", "strawberry", "strawberries", "raspberry", "raspberries", "sorbet", "ice cream"],
+        id: "dessert",
+        keywords: ["dessert", "chocolat", "tarte", "patisserie", "gateau", "glace", "sorbet", "fruit", "chocolate", "tart", "pastry", "pastries", "cake", "cheesecake", "berry", "berries", "strawberry", "strawberries", "raspberry", "raspberries", "ice cream", "fruity"],
     },
 ];
 // Two matching modes per keyword:
@@ -13807,31 +17016,57 @@ function matchesKeyword(haystack, keyword) {
     }
     return new RegExp(`\\b${keyword}(?:e?s?)\\b`).test(haystack);
 }
-const CATEGORY_SETS = {
-    fr: { categories: FOOD_CATEGORIES, other: OTHER_LABEL },
-    en: { categories: ENGLISH_CATEGORIES, other: "Other pairings" },
-};
-// Maps one split pairing ("daube de bœuf") to its generic category label
-// ("Plats mijotés & en sauce"). Falls back to a shared "other" bucket when
-// nothing matches, rather than showing the raw specific text — keeping the
-// filter list short is the whole point of this function.
+for (const category of FOOD_CATEGORIES)
+    FOOD_CATEGORY_IDS.push(category.id);
+const GROUPED_LANGUAGES = ["fr", "en"];
+// Maps one split pairing ("daube de bœuf", "Beef") to its category id
+// ("stew", "beef"), or OTHER_FOOD_CATEGORY when nothing matches — keeping the
+// list short is the whole point. In a language we have no keywords for, the
+// pairing comes back as written (capitalised); isFoodCategoryId() tells the
+// two apart.
 function categorizeFoodPairing(pairing, language) {
-    const set = CATEGORY_SETS[language];
-    if (!set) {
+    if (!GROUPED_LANGUAGES.includes(language)) {
         const text = pairing.trim();
         return text.charAt(0).toUpperCase() + text.slice(1);
     }
     const haystack = normalizeText(pairing);
     if (!haystack)
-        return set.other;
-    for (const category of set.categories) {
+        return OTHER_FOOD_CATEGORY;
+    for (const category of FOOD_CATEGORIES) {
         if (category.keywords.some((kw) => matchesKeyword(haystack, kw))) {
-            return category.label;
+            return category.id;
         }
     }
-    return set.other;
+    return OTHER_FOOD_CATEGORY;
+}
+function isFoodCategoryId(value) {
+    return value === OTHER_FOOD_CATEGORY || FOOD_CATEGORY_IDS.includes(value);
 }
 
+// One icon per food category, for the Pairings chooser.
+const FOOD_ICONS = {
+    aperitif: "🫒",
+    foie_gras: "🍞",
+    charcuterie: "🥓",
+    cheese: "🧀",
+    seafood: "🦪",
+    fish: "🐟",
+    duck: "🦆",
+    poultry: "🍗",
+    lamb: "🐑",
+    game: "🦌",
+    beef: "🥩",
+    pork: "🐖",
+    pasta: "🍝",
+    stew: "🍲",
+    grill: "🔥",
+    spicy: "🌶️",
+    mediterranean: "🍅",
+    salad: "🥗",
+    vegetarian: "🥦",
+    dessert: "🍰",
+    other: "🍽️",
+};
 // Persisted so the inventory reopens the way it was left; the search query is
 // deliberately excluded — a stale query silently hiding the cellar is far more
 // confusing than a stale sort order.
@@ -13849,7 +17084,7 @@ const DEFAULT_FILTERS = {
     vintageMax: null,
     preset: "all",
 };
-let InventoryDialog = class InventoryDialog extends i {
+let InventoryDialog = class InventoryDialog extends i$1 {
     constructor() {
         super(...arguments);
         this.open = false;
@@ -13865,6 +17100,14 @@ let InventoryDialog = class InventoryDialog extends i {
         this.chamberingRoomSensor = "";
         this.chamberingTimeConstantMinutes = 75;
         this.chamberingEquilibrationHours = 24;
+        // Batch AI / Vivino scans run in the card (they outlive this dialog); these
+        // only mirror their progress so the review button can show it.
+        this.analyzing = false;
+        this.batchVivino = false;
+        // Opened from the card's "Pairings" button: start on the food chooser,
+        // then show the inventory filtered to what goes with the pick.
+        this.pairingMode = false;
+        this._showPairingPicker = false;
         this._searchQuery = "";
         this._typeFilter = DEFAULT_FILTERS.typeFilter;
         this._dispositionFilter = DEFAULT_FILTERS.dispositionFilter;
@@ -13902,9 +17145,17 @@ let InventoryDialog = class InventoryDialog extends i {
         this._enriching = "";
         this._confirmEnrich = "";
         this._confirmEnrichRetry = false;
+        this._showReview = false;
         this._viewMode = "inventory";
         this._historyItems = [];
+        this._deleteArmedHistoryId = "";
         this._historyLoading = false;
+        this._buyAgainOnly = false;
+        this._editingHistoryId = "";
+        this._editRating = 0;
+        this._editNotes = "";
+        this._editBuyAgain = false;
+        this._historySaving = false;
     }
     // HA websocket errors can arrive as a plain string, an Error, or a
     // {code, message} object depending on where they're thrown from — a bare
@@ -13936,7 +17187,7 @@ let InventoryDialog = class InventoryDialog extends i {
     }
     // Shorthand for t(key, this.hass?.language, params) — see wine-cellar-card.ts.
     _t(key, params) {
-        return t(key, this.hass?.language, params);
+        return t$1(key, this.hass?.language, params);
     }
     updated(changedProps) {
         if (changedProps.has("open") && this.open) {
@@ -13956,6 +17207,15 @@ let InventoryDialog = class InventoryDialog extends i {
             this._restoreData = null;
             this._viewMode = "inventory";
             this._historyItems = [];
+            this._buyAgainOnly = false;
+            this._editingHistoryId = "";
+            this._showPairingPicker = this.pairingMode;
+        }
+        // A Pairings visit is a one-off lookup: leaving it (✕, backdrop, or
+        // jumping to a bottle) must not leave its food filter saved for the
+        // next plain Inventory open.
+        if (changedProps.has("open") && !this.open && this.pairingMode) {
+            this._clearFilters();
         }
     }
     _close() {
@@ -13985,8 +17245,11 @@ let InventoryDialog = class InventoryDialog extends i {
                 this._countryFilter = p.countryFilter;
             if (p.grapeFilter)
                 this._grapeFilter = p.grapeFilter;
-            if (p.foodFilter)
+            // Older builds saved the French category label itself; only a known
+            // category id is a valid filter now.
+            if (p.foodFilter && (p.foodFilter === "all" || FOOD_CATEGORY_IDS.includes(p.foodFilter))) {
                 this._foodFilter = p.foodFilter;
+            }
             if (p.cabinetFilter)
                 this._cabinetFilter = p.cabinetFilter;
             if (typeof p.minRating === "number")
@@ -14082,8 +17345,60 @@ let InventoryDialog = class InventoryDialog extends i {
     // balloon this dropdown into dozens of near-synonyms. Each split pairing
     // is mapped to a generic category (see foodCategories.ts) so the filter
     // stays short — the wine detail view still shows the original AI text.
+    // Options are category ids, sorted by their translated label.
     _foodOptions() {
-        return collectFacet(this.wines, (w) => splitMulti(w.food_pairings).map((p) => categorizeFoodPairing(p, this.metadataLanguage)));
+        return collectFacet(this.wines, (w) => splitMulti(w.food_pairings).map((p) => categorizeFoodPairing(p, this.metadataLanguage))).sort((a, b) => this._foodLabel(a).localeCompare(this._foodLabel(b)));
+    }
+    _foodLabel(id) {
+        return isFoodCategoryId(id) ? this._t(`foodCategory.${id}`) : id;
+    }
+    // Picking a food clears every other filter first: a leftover saved type
+    // or rating filter would otherwise hide wines that pair, with nothing on
+    // screen saying why.
+    _pickPairing(id) {
+        this._clearFilters();
+        this._foodFilter = id;
+        this._savePrefs();
+        this._showPairingPicker = false;
+    }
+    _renderPairingPicker() {
+        if (!this._showPairingPicker)
+            return A$1;
+        const counts = new Map();
+        for (const w of this.wines) {
+            for (const id of new Set(splitMulti(w.food_pairings).map((p) => categorizeFoodPairing(p, this.metadataLanguage)))) {
+                counts.set(id, (counts.get(id) ?? 0) + 1);
+            }
+        }
+        const options = this._foodOptions();
+        const missing = this._winesWithoutPairings();
+        return b$1 `
+      <div class="inv-confirm-overlay" @click=${() => (this._showPairingPicker = false)}>
+        <div class="inv-confirm-box inv-pairing-box" @click=${(e) => e.stopPropagation()}>
+          <h3>${this._t("ui.inventory.pairingTitle")}</h3>
+          <p>${options.length ? this._t("ui.inventory.pairingIntro") : this._t("ui.inventory.pairingEmpty")}</p>
+          <div class="inv-pairing-grid">
+            ${options.map((id) => b$1 `
+                <button class="inv-pairing-option" @click=${() => this._pickPairing(id)}>
+                  <span class="inv-pairing-icon">${FOOD_ICONS[id] ?? "🍽️"}</span>
+                  <span class="inv-pairing-label">${this._foodLabel(id)}</span>
+                  <small>${counts.get(id) ?? 0}</small>
+                </button>
+              `)}
+          </div>
+          ${missing
+            ? b$1 `<small class="inv-pairing-missing">${missing > 1
+                ? this._t("ui.inventory.missingPairingsHintMany", { n: missing })
+                : this._t("ui.inventory.missingPairingsHintOne", { n: missing })}</small>`
+            : A$1}
+          <div class="inv-confirm-btns">
+            <button class="inv-confirm-cancel" @click=${() => (this._showPairingPicker = false)}>
+              ${this._t("ui.common.cancel")}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
     }
     _winesWithoutPairings() {
         return this.wines.filter((w) => !splitMulti(w.food_pairings).length).length;
@@ -14337,6 +17652,87 @@ let InventoryDialog = class InventoryDialog extends i {
             this._statusMsg = this._t("ui.inventory.restoreWineFailed");
         }
     }
+    /** Permanently delete one history entry. The first tap arms it, the second deletes. */
+    async _deleteFromHistory(historyId) {
+        if (this._deleteArmedHistoryId !== historyId) {
+            this._deleteArmedHistoryId = historyId;
+            return;
+        }
+        this._deleteArmedHistoryId = "";
+        try {
+            await this.hass.callWS({ type: "wine_cellar/delete_history_entry", history_id: historyId });
+            this._historyItems = this._historyItems.filter((i) => i.id !== historyId);
+            this._loadStorageInfo();
+            this._statusMsg = this._t("ui.inventory.historyEntryDeleted");
+        }
+        catch (err) {
+            console.error("Failed to delete history entry", err);
+            this._statusMsg = this._t("ui.inventory.deleteHistoryEntryFailed");
+        }
+    }
+    _startEditHistory(item) {
+        if (this._editingHistoryId === item.id) {
+            this._editingHistoryId = "";
+            return;
+        }
+        this._editingHistoryId = item.id;
+        this._editRating = item.personal_rating ?? 0;
+        this._editNotes = item.drink_notes || "";
+        this._editBuyAgain = !!item.buy_again;
+    }
+    async _saveHistoryEntry(historyId) {
+        this._historySaving = true;
+        try {
+            const result = await this.hass.callWS({
+                type: "wine_cellar/update_history_entry",
+                history_id: historyId,
+                personal_rating: this._editRating || null,
+                drink_notes: this._editNotes.trim(),
+                buy_again: this._editBuyAgain,
+            });
+            this._historyItems = this._historyItems.map((i) => (i.id === historyId ? result.entry : i));
+            this._editingHistoryId = "";
+            this._statusMsg = this._t("ui.inventory.historySaved");
+            // Buy again changes the Buy List the card shows.
+            this.dispatchEvent(new CustomEvent("wine-updated", { bubbles: true, composed: true }));
+        }
+        catch (err) {
+            console.error("Failed to save history entry", err);
+            this._statusMsg = this._t("ui.inventory.historySaveFailed");
+        }
+        this._historySaving = false;
+    }
+    _renderHistoryEditor(item) {
+        return b$1 `
+      <div class="inv-history-editor">
+        <div style="display:flex;align-items:center;gap:8px;font-size:0.85em;color:var(--wc-text-secondary)">
+          ${this._t("ui.inventory.myRatingLabel")}
+          <star-rating
+            .value=${this._editRating}
+            .size=${22}
+            @rating-change=${(e) => (this._editRating = e.detail.value)}
+          ></star-rating>
+        </div>
+        <textarea
+          rows="3"
+          placeholder="${this._t("ui.inventory.drinkNotesPlaceholder")}"
+          .value=${this._editNotes}
+          @input=${(e) => (this._editNotes = e.target.value)}
+        ></textarea>
+        <label>
+          <input type="checkbox" .checked=${this._editBuyAgain}
+            @change=${(e) => (this._editBuyAgain = e.target.checked)} />
+          <span>🛒 ${this._t("ui.inventory.buyAgainLabel")}
+            <small style="color:var(--wc-text-secondary)"> — ${this._t("ui.inventory.buyAgainHint")}</small></span>
+        </label>
+        <div class="inv-editor-btns">
+          <button class="inv-btn" @click=${() => (this._editingHistoryId = "")}>${this._t("ui.common.cancel")}</button>
+          <button class="inv-btn active" ?disabled=${this._historySaving}
+            @click=${() => this._saveHistoryEntry(item.id)}>${this._t("ui.common.save")}</button>
+        </div>
+      </div>
+    `;
+    }
     _formatReason(reason) {
         const labels = getRemovalReasons(this.hass?.language);
         return labels.find((r) => r.id === reason)?.label || reason;
@@ -14353,10 +17749,10 @@ let InventoryDialog = class InventoryDialog extends i {
     }
     _renderHistory() {
         if (this._historyLoading) {
-            return b `<div class="inv-empty">${this._t("ui.inventory.loadingHistory")}</div>`;
+            return b$1 `<div class="inv-empty">${this._t("ui.inventory.loadingHistory")}</div>`;
         }
         if (this._historyItems.length === 0) {
-            return b `
+            return b$1 `
         ${this._renderStorageInfo()}
         <div class="inv-empty">${this._t("ui.inventory.noHistory")}</div>
         <div class="inv-footer">
@@ -14364,34 +17760,66 @@ let InventoryDialog = class InventoryDialog extends i {
         </div>
       `;
         }
-        return b `
+        const buyAgainCount = this._historyItems.filter((i) => i.buy_again).length;
+        const items = this._buyAgainOnly ? this._historyItems.filter((i) => i.buy_again) : this._historyItems;
+        return b$1 `
       ${this._renderStorageInfo()}
+      <div class="inv-history-filter">
+        <button class="inv-btn ${this._buyAgainOnly ? "active" : ""}"
+          @click=${() => (this._buyAgainOnly = !this._buyAgainOnly)}
+        >${this._t("ui.inventory.buyAgainOnly")} (${buyAgainCount})</button>
+      </div>
       <div class="inv-list">
-        ${this._historyItems.map(item => b `
+        ${items.length === 0
+            ? b$1 `<div class="inv-empty">${this._t("ui.inventory.noBuyAgain")}</div>`
+            : A$1}
+        ${items.map(item => b$1 `
           <div class="inv-history-item">
             ${item.image_url
-            ? b `<img class="inv-thumb" src="${item.image_url}" alt="" loading="lazy" />`
-            : b `<div class="inv-dot" style="background:${WINE_TYPE_COLORS[item.type] || "#999"}"></div>`}
+            ? b$1 `<img class="inv-thumb" src="${item.image_url}" alt="" loading="lazy" />`
+            : b$1 `<div class="inv-dot" style="background:${WINE_TYPE_COLORS[item.type] || "#999"}"></div>`}
             <div class="inv-info">
-              <div class="inv-name">${item.name}</div>
+              <div class="inv-name">
+                ${item.buy_again
+            ? b$1 `<span class="inv-buy-again" title="${this._t("ui.inventory.buyAgainTitle")}">🛒</span>`
+            : A$1}${item.name}
+              </div>
               <div class="inv-meta">
                 ${item.winery}${item.vintage ? ` · ${item.vintage}` : ""}
                 · <span class="inv-reason-badge">${this._formatReason(item.reason)}</span>
               </div>
+              ${item.personal_rating
+            ? b$1 `<star-rating .value=${item.personal_rating} .size=${14} readonly></star-rating>`
+            : A$1}
+              ${item.drink_notes ? b$1 `<div class="inv-drink-notes">${item.drink_notes}</div>` : A$1}
             </div>
             <div class="inv-right">
-              ${item.price ? b `<div class="inv-price">${this.currency} ${item.price.toFixed(0)}</div>` : A}
+              ${item.price ? b$1 `<div class="inv-price">${this.currency} ${item.price.toFixed(0)}</div>` : A$1}
               <div class="inv-location">${this._formatDate(item.removed_at)}</div>
-              <button class="inv-btn" style="margin-top:4px" @click=${() => this._restoreFromHistory(item.id)}>${this._t("ui.inventory.restoreBtn")}</button>
+              <div style="display:flex;flex-direction:column;gap:4px;margin-top:4px;align-items:flex-end">
+                <button class="inv-btn" @click=${() => this._startEditHistory(item)}>
+                  ${item.drink_notes || item.personal_rating
+            ? this._t("ui.inventory.editNotesBtn")
+            : this._t("ui.inventory.addNotesBtn")}
+                </button>
+                <button class="inv-btn" @click=${() => this._restoreFromHistory(item.id)}>${this._t("ui.inventory.restoreBtn")}</button>
+                <button class="inv-btn"
+                  style="color:${this._deleteArmedHistoryId === item.id ? "#fff" : "#c62828"};${this._deleteArmedHistoryId === item.id ? "background:#c62828;border-color:#c62828" : ""}"
+                  @click=${() => this._deleteFromHistory(item.id)}
+                >🗑 ${this._deleteArmedHistoryId === item.id
+            ? this._t("ui.inventory.deleteConfirmBtn")
+            : this._t("ui.inventory.deleteBtn")}</button>
+              </div>
             </div>
+            ${this._editingHistoryId === item.id ? this._renderHistoryEditor(item) : A$1}
           </div>
         `)}
       </div>
       <div class="inv-footer">
         <span class="inv-count">${this._t("ui.inventory.winesRemoved", { n: this._historyItems.length })}</span>
         ${this._statusMsg
-            ? b `<div class="inv-status">${this._statusMsg}</div>`
-            : A}
+            ? b$1 `<div class="inv-status">${this._statusMsg}</div>`
+            : A$1}
         <div class="inv-footer-btns">
           <button class="inv-btn" @click=${this._clearHistory}>${this._t("ui.inventory.clearHistoryBtn")}</button>
         </div>
@@ -14403,11 +17831,11 @@ let InventoryDialog = class InventoryDialog extends i {
     // supplies, so nobody runs AI hoping for food pairings.
     _renderEnrichRow(source, wines, retry, text, label) {
         if (!wines.length)
-            return A;
+            return A$1;
         if (source === "ai" && !this.hasGemini)
-            return A;
+            return A$1;
         const busy = !!this._enriching;
-        return b `
+        return b$1 `
       <div class="inv-enrich-row ${retry ? "retry" : ""}">
         <span class="inv-enrich-text">${text}</span>
         <button
@@ -14429,20 +17857,53 @@ let InventoryDialog = class InventoryDialog extends i {
         const missVivino = this._winesVivinoNotFound();
         const missAI = this._winesAINotFound();
         if (!needVivino.length && !needAI.length && !missVivino.length && !missAI.length) {
-            return A;
+            return A$1;
         }
-        return b `
+        return b$1 `
       <div class="inv-enrich">
-        ${this._renderEnrichRow("vivino", needVivino, false, b `<strong>${needVivino.length}</strong> ${this._t("ui.inventory.enrichMissingVivino")}`, this._t("ui.inventory.fillFromVivino"))}
-        ${this._renderEnrichRow("ai", needAI, false, b `<strong>${needAI.length}</strong> ${this._t("ui.inventory.enrichMissingAI")}`, this._t("ui.inventory.analyzeWithAi"))}
-        ${this._renderEnrichRow("vivino", missVivino, true, b `<strong>${missVivino.length}</strong> ${this._t("ui.inventory.enrichRetryVivino")}`, this._t("ui.inventory.retryVivino"))}
-        ${this._renderEnrichRow("ai", missAI, true, b `<strong>${missAI.length}</strong> ${this._t("ui.inventory.enrichRetryAI")}`, this._t("ui.inventory.retryAI"))}
+        ${this._renderEnrichRow("vivino", needVivino, false, b$1 `<strong>${needVivino.length}</strong> ${this._t("ui.inventory.enrichMissingVivino")}`, this._t("ui.inventory.fillFromVivino"))}
+        ${this._renderEnrichRow("ai", needAI, false, b$1 `<strong>${needAI.length}</strong> ${this._t("ui.inventory.enrichMissingAI")}`, this._t("ui.inventory.analyzeWithAi"))}
+        ${this._renderEnrichRow("vivino", missVivino, true, b$1 `<strong>${missVivino.length}</strong> ${this._t("ui.inventory.enrichRetryVivino")}`, this._t("ui.inventory.retryVivino"))}
+        ${this._renderEnrichRow("ai", missAI, true, b$1 `<strong>${missAI.length}</strong> ${this._t("ui.inventory.enrichRetryAI")}`, this._t("ui.inventory.retryAI"))}
+      </div>
+    `;
+    }
+    _startReview(kind) {
+        this._showReview = false;
+        this.dispatchEvent(new CustomEvent(kind === "ai" ? "batch-ai-scan" : "batch-vivino-scan"));
+    }
+    _renderReviewChooser() {
+        if (!this._showReview)
+            return A$1;
+        return b$1 `
+      <div class="inv-confirm-overlay" @click=${() => (this._showReview = false)}>
+        <div class="inv-confirm-box" @click=${(e) => e.stopPropagation()}>
+          <h3>${this._t("ui.inventory.reviewTitle")}</h3>
+          <p>${this._t("ui.inventory.reviewIntro")}</p>
+          <div class="inv-review-options">
+            ${this.hasGemini ? b$1 `
+              <button class="inv-review-option" style="background:#1565c0" @click=${() => this._startReview("ai")}>
+                <span>${this._t("ui.card.aiBatchScanBtn")}</span>
+                <small>${this._t("ui.card.fullAiAnalysisTitle")}</small>
+              </button>
+            ` : A$1}
+            <button class="inv-review-option" style="background:#8e24aa" @click=${() => this._startReview("vivino")}>
+              <span>${this._t("ui.card.vivinoBatchScanBtn")}</span>
+              <small>${this._t("ui.card.refreshVivinoTitle")}</small>
+            </button>
+          </div>
+          <div class="inv-confirm-btns">
+            <button class="inv-confirm-cancel" @click=${() => (this._showReview = false)}>
+              ${this._t("ui.common.cancel")}
+            </button>
+          </div>
+        </div>
       </div>
     `;
     }
     _renderEnrichConfirm() {
         if (!this._confirmEnrich)
-            return A;
+            return A$1;
         const source = this._confirmEnrich;
         const retry = this._confirmEnrichRetry;
         const count = retry
@@ -14452,7 +17913,7 @@ let InventoryDialog = class InventoryDialog extends i {
             : source === "vivino"
                 ? this._winesNeedingVivino().length
                 : this._winesNeedingAI().length;
-        return b `
+        return b$1 `
       <div class="inv-confirm-overlay" @click=${() => (this._confirmEnrich = "")}>
         <div class="inv-confirm-box" @click=${(e) => e.stopPropagation()}>
           <h3>
@@ -14494,17 +17955,17 @@ let InventoryDialog = class InventoryDialog extends i {
     _renderStorageInfo() {
         const info = this._storageInfo;
         if (!info)
-            return A;
+            return A$1;
         const share = info.total_bytes
             ? Math.round((info.history_bytes / info.total_bytes) * 100)
             : 0;
         const heavy = info.history_bytes > 512 * 1024;
-        return b `
+        return b$1 `
       <div class="inv-storage-info ${heavy ? "heavy" : ""}">
         ${this._t("ui.inventory.dbSize", { total: this._formatBytes(info.total_bytes), history: this._formatBytes(info.history_bytes), share, wines: info.wines_count, archived: info.history_count })}
         ${heavy
-            ? b `<br /><small>${this._t("ui.inventory.heavyHistoryHint")}</small>`
-            : A}
+            ? b$1 `<br /><small>${this._t("ui.inventory.heavyHistoryHint")}</small>`
+            : A$1}
       </div>
     `;
     }
@@ -14963,7 +18424,7 @@ let InventoryDialog = class InventoryDialog extends i {
         const foodOptions = this._foodOptions();
         const countryOptions = this._countryOptions();
         const grapeOptions = this._grapeOptions();
-        return b `
+        return b$1 `
       <div class="inv-filter-panel">
         <label class="inv-filter-field">
           <span>${this._t("ui.inventory.readyToDrink")}</span>
@@ -14992,13 +18453,13 @@ let InventoryDialog = class InventoryDialog extends i {
         }}
           >
             <option value="all" ?selected=${this._foodFilter === "all"}>${this._t("ui.inventory.anyFood")}</option>
-            ${foodOptions.map((f) => b `<option value=${f} ?selected=${this._foodFilter === f}>${f}</option>`)}
+            ${foodOptions.map((f) => b$1 `<option value=${f} ?selected=${this._foodFilter === f}>${this._foodLabel(f)}</option>`)}
           </select>
           ${missingPairings
-            ? b `<small class="inv-filter-hint"
+            ? b$1 `<small class="inv-filter-hint"
                 >${missingPairings > 1 ? this._t("ui.inventory.missingPairingsHintMany", { n: missingPairings }) : this._t("ui.inventory.missingPairingsHintOne", { n: missingPairings })}</small
               >`
-            : A}
+            : A$1}
         </label>
 
         <label class="inv-filter-field">
@@ -15010,7 +18471,7 @@ let InventoryDialog = class InventoryDialog extends i {
         }}
           >
             <option value="all" ?selected=${this._countryFilter === "all"}>${this._t("ui.common.any")}</option>
-            ${countryOptions.map((c) => b `<option value=${c} ?selected=${this._countryFilter === c}>${c}</option>`)}
+            ${countryOptions.map((c) => b$1 `<option value=${c} ?selected=${this._countryFilter === c}>${c}</option>`)}
           </select>
         </label>
 
@@ -15023,7 +18484,7 @@ let InventoryDialog = class InventoryDialog extends i {
         }}
           >
             <option value="all" ?selected=${this._grapeFilter === "all"}>${this._t("ui.common.any")}</option>
-            ${grapeOptions.map((g) => b `<option value=${g} ?selected=${this._grapeFilter === g}>${g}</option>`)}
+            ${grapeOptions.map((g) => b$1 `<option value=${g} ?selected=${this._grapeFilter === g}>${g}</option>`)}
           </select>
         </label>
 
@@ -15036,7 +18497,7 @@ let InventoryDialog = class InventoryDialog extends i {
         }}
           >
             <option value="all" ?selected=${this._cabinetFilter === "all"}>${this._t("ui.common.any")}</option>
-            ${this.cabinets.map((c) => b `<option value=${c.id} ?selected=${this._cabinetFilter === c.id}>
+            ${this.cabinets.map((c) => b$1 `<option value=${c.id} ?selected=${this._cabinetFilter === c.id}>
                   ${c.name}
                 </option>`)}
             <option value="unassigned" ?selected=${this._cabinetFilter === "unassigned"}>
@@ -15053,7 +18514,7 @@ let InventoryDialog = class InventoryDialog extends i {
             this._savePrefs();
         }}
           >
-            ${[0, 3, 3.5, 4, 4.5].map((r) => b `<option value=${r} ?selected=${this._minRating === r}>
+            ${[0, 3, 3.5, 4, 4.5].map((r) => b$1 `<option value=${r} ?selected=${this._minRating === r}>
                   ${r === 0 ? this._t("ui.common.any") : `★ ${r}+`}
                 </option>`)}
           </select>
@@ -15110,18 +18571,18 @@ let InventoryDialog = class InventoryDialog extends i {
         // that instead of the globally selected one, or a stale price ends up
         // mislabeled as if it were in the new currency.
         const displayCurrency = wine.retail_price ? (wine.retail_price_currency || this.currency) : this.currency;
-        return b `
+        return b$1 `
       <div class="inv-item" @click=${() => this._showWineDetail(wine)}>
         ${wine.image_url
-            ? b `<img class="inv-thumb" src="${wine.image_url}" alt="" loading="lazy" />`
-            : b `<div class="inv-dot" style="background: ${typeColor}"></div>`}
+            ? b$1 `<img class="inv-thumb" src="${wine.image_url}" alt="" loading="lazy" />`
+            : b$1 `<div class="inv-dot" style="background: ${typeColor}"></div>`}
         <div class="inv-info">
           <div class="inv-name">${wine.name}</div>
           <div class="inv-meta">
             ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}${wine.rating
             ? ` · ★${wine.rating.toFixed(1)}`
             : ""}${wine.disposition
-            ? b ` ·
+            ? b$1 ` ·
                   <span
                     style="color: ${wine.disposition === "D"
                 ? "#2e7d32"
@@ -15138,13 +18599,13 @@ let InventoryDialog = class InventoryDialog extends i {
                         ? this._t("ui.disposition.pastPeak")
                         : ""}</span
                   >`
-            : A}${drinkBy
-            ? b ` · <span class="inv-drink-by">${this._t("ui.inventory.byYear", { year: drinkBy })}</span>`
-            : A}
+            : A$1}${drinkBy
+            ? b$1 ` · <span class="inv-drink-by">${this._t("ui.inventory.byYear", { year: drinkBy })}</span>`
+            : A$1}
           </div>
         </div>
         <div class="inv-right">
-          ${displayPrice ? b `<div class="inv-price">${displayCurrency} ${displayPrice.toFixed(0)}</div>` : A}
+          ${displayPrice ? b$1 `<div class="inv-price">${displayCurrency} ${displayPrice.toFixed(0)}</div>` : A$1}
           <div class="inv-location">${location}</div>
         </div>
       </div>
@@ -15152,7 +18613,7 @@ let InventoryDialog = class InventoryDialog extends i {
     }
     render() {
         if (!this.open)
-            return A;
+            return A$1;
         const filteredWines = this._getFilteredAndSortedWines();
         const activeFilters = this._activeFilterCount();
         const narrowed = activeFilters > 0 || !!this._searchQuery;
@@ -15201,13 +18662,26 @@ let InventoryDialog = class InventoryDialog extends i {
             ...(this.enableCider ? [{ id: "cider", label: this._t("wineType.cider") }] : []),
         ];
         const busy = this._importing || this._restoring || this._backingUp || this._serverBackingUp || this._serverRestoring;
-        return b `
+        return b$1 `
       <div class="dialog-overlay" @click=${this._close}>
         <div class="dialog" style="max-width:800px;position:relative" @click=${(e) => e.stopPropagation()}>
+          ${dialogClose(this._close, this._t('ui.common.close'))}
           <!-- Header -->
           <div class="inv-header">
             <span class="inv-header-title">${this._t("ui.inventory.title")}</span>
-            <button class="inv-close" @click=${this._close}>✕</button>
+            <div class="inv-header-actions">
+              <button
+                class="inv-review-btn"
+                @click=${() => (this._showReview = true)}
+                ?disabled=${this.analyzing || this.batchVivino}
+              >
+                ${this.analyzing
+            ? this._t("ui.card.aiScanning")
+            : this.batchVivino
+                ? this._t("ui.card.vivinoScanning")
+                : this._t("ui.inventory.reviewBtn")}
+              </button>
+            </div>
           </div>
 
           <!-- Inventory / History Toggle -->
@@ -15222,7 +18696,7 @@ let InventoryDialog = class InventoryDialog extends i {
             >${this._t("ui.inventory.tabHistory")}</button>
           </div>
 
-          ${this._viewMode === "history" ? this._renderHistory() : b `
+          ${this._viewMode === "history" ? this._renderHistory() : b$1 `
           <!-- Summary Stats -->
           <div class="inv-stats">
             <div class="stat">
@@ -15230,7 +18704,7 @@ let InventoryDialog = class InventoryDialog extends i {
               ${narrowed ? this._t("ui.inventory.ofNBottles", { n: this.wines.length }) : this._t("ui.card.statBottles")}
             </div>
             ${allStats.totalValue
-            ? b `
+            ? b$1 `
                   <div class="stat">
                     <span class="stat-value"
                       >${this.currency} ${allStats.totalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span
@@ -15238,8 +18712,8 @@ let InventoryDialog = class InventoryDialog extends i {
                     ${this._t("ui.inventory.estValue")}
                   </div>
                 `
-            : A}
-            ${Object.entries(allStats.byType).map(([type, count]) => b `
+            : A$1}
+            ${Object.entries(allStats.byType).map(([type, count]) => b$1 `
                 <div class="stat">
                   <span
                     class="inv-type-dot-sm"
@@ -15271,7 +18745,7 @@ let InventoryDialog = class InventoryDialog extends i {
             this._savePrefs();
         }}
               >
-                ${sortOptions.map((o) => b `<option value=${o.value} ?selected=${this._sortField === o.value}>
+                ${sortOptions.map((o) => b$1 `<option value=${o.value} ?selected=${this._sortField === o.value}>
                       ${o.label}
                     </option>`)}
               </select>
@@ -15293,15 +18767,15 @@ let InventoryDialog = class InventoryDialog extends i {
                 title="${this._t('ui.inventory.moreFiltersTitle')}"
               >
                 ${this._t('ui.inventory.filtersBtn')}${activeFilters
-            ? b `<span class="inv-filter-badge">${activeFilters}</span>`
-            : A}
+            ? b$1 `<span class="inv-filter-badge">${activeFilters}</span>`
+            : A$1}
               </button>
             </div>
           </div>
 
           <!-- Quick views -->
           <div class="inv-chips">
-            ${presets.map((p) => b `
+            ${presets.map((p) => b$1 `
                 <button
                   class="inv-chip preset ${this._preset === p.id ? "active" : ""}"
                   title=${p.hint}
@@ -15317,9 +18791,10 @@ let InventoryDialog = class InventoryDialog extends i {
 
           <!-- Type Filter Chips -->
           <div class="inv-chips">
-            ${filters.map((f) => b `
+            ${filters.map((f) => b$1 `
                 <button
-                  class="inv-chip ${this._typeFilter === f.id ? "active" : ""}"
+                  class="type-chip ${f.id === "all" ? "all" : ""} ${this._typeFilter === f.id ? "active" : ""}"
+                  style=${typeChipStyle(f.id)}
                   @click=${() => {
             this._typeFilter = f.id;
             this._savePrefs();
@@ -15330,10 +18805,21 @@ let InventoryDialog = class InventoryDialog extends i {
               `)}
           </div>
 
-          ${this._showFilters ? this._renderFilterPanel(missingPairings) : A}
+          ${this._showFilters ? this._renderFilterPanel(missingPairings) : A$1}
+
+          ${this.pairingMode && this._foodFilter !== "all"
+            ? b$1 `
+                <div class="inv-pairing-banner">
+                  <span>${FOOD_ICONS[this._foodFilter] ?? "🍽️"} ${this._t("ui.inventory.pairingBanner", { food: this._foodLabel(this._foodFilter) })}</span>
+                  <button class="inv-clear-filters" @click=${() => (this._showPairingPicker = true)}>
+                    ${this._t("ui.inventory.pairingChange")}
+                  </button>
+                </div>
+              `
+            : A$1}
 
           ${narrowed
-            ? b `
+            ? b$1 `
                 <div class="inv-active-filters">
                   <span
                     >${this._t("ui.inventory.winesShown", { shown: filteredWines.length, total: this.wines.length })}${activeFilters
@@ -15345,14 +18831,14 @@ let InventoryDialog = class InventoryDialog extends i {
                   </button>
                 </div>
               `
-            : A}
+            : A$1}
 
           ${this._renderEnrichBar()}
 
           <!-- Wine List -->
           <div class="inv-list">
             ${filteredWines.length === 0
-            ? b `<div class="inv-empty">${this._t("ui.card.noSearchResults")}</div>`
+            ? b$1 `<div class="inv-empty">${this._t("ui.card.noSearchResults")}</div>`
             : filteredWines.map((w) => this._renderWineItem(w))}
           </div>
 
@@ -15364,8 +18850,8 @@ let InventoryDialog = class InventoryDialog extends i {
             : this._t("ui.inventory.footerCountFiltered", { shown: filteredWines.length, total: this.wines.length })}
             </span>
             ${this._statusMsg
-            ? b `<div class="inv-status">${this._statusMsg}</div>`
-            : A}
+            ? b$1 `<div class="inv-status">${this._statusMsg}</div>`
+            : A$1}
             <div class="inv-footer-btns">
               <button
                 class="inv-btn"
@@ -15438,7 +18924,7 @@ let InventoryDialog = class InventoryDialog extends i {
 
           <!-- Server Restore Picker Overlay -->
           ${this._showServerRestore
-            ? b `
+            ? b$1 `
                 <div class="inv-confirm-overlay" @click=${() => (this._showServerRestore = false)}>
                   <div class="inv-confirm-box" style="max-width:420px" @click=${(e) => e.stopPropagation()}>
                     <h3>${this._t("ui.inventory.serverBackupsTitle")}</h3>
@@ -15447,36 +18933,36 @@ let InventoryDialog = class InventoryDialog extends i {
                       <select
                         @change=${(e) => this._setBackupKeep(Number(e.target.value))}
                       >
-                        ${this._backupKeepChoices.map((n) => b `<option value=${n} ?selected=${this._backupKeep === n}>
+                        ${this._backupKeepChoices.map((n) => b$1 `<option value=${n} ?selected=${this._backupKeep === n}>
                             ${n === 0 ? this._t("ui.inventory.allNeverDelete") : this._t("ui.inventory.nBackups", { n })}
                           </option>`)}
                       </select>
                     </label>
                     ${this._serverBackups.length === 0
-                ? b `<p>${this._t("ui.inventory.noServerBackups")}</p>`
-                : b `
+                ? b$1 `<p>${this._t("ui.inventory.noServerBackups")}</p>`
+                : b$1 `
                         <p>
                           ${this._t("ui.inventory.selectBackupToRestore1")} <strong>${this._t("ui.common.replace")}</strong>
                           ${this._t("ui.inventory.selectBackupToRestore2", { n: this._serverBackups.length, size: this._formatBytes(this._serverBackups.reduce((t, b) => t + (b.size || 0), 0)) })}
                         </p>
                         <div class="inv-backup-list">
-                          ${this._serverBackups.map((b$1) => b `
+                          ${this._serverBackups.map((b) => b$1 `
                               <div class="inv-backup-row">
                                 <button
                                   class="inv-btn inv-backup-pick"
-                                  @click=${() => this._serverBackupRestore(b$1.filename)}
+                                  @click=${() => this._serverBackupRestore(b.filename)}
                                 >
-                                  <div>${b$1.timestamp ? new Date(b$1.timestamp).toLocaleString() : b$1.filename}</div>
+                                  <div>${b.timestamp ? new Date(b.timestamp).toLocaleString() : b.filename}</div>
                                   <div class="inv-backup-meta">
-                                    ${b$1.error
+                                    ${b.error
                     ? this._t("ui.inventory.unreadableFile")
-                    : this._t("ui.inventory.backupMeta", { wines: b$1.wines, cabinets: b$1.cabinets, size: this._formatBytes(b$1.size || 0) })}
+                    : this._t("ui.inventory.backupMeta", { wines: b.wines, cabinets: b.cabinets, size: this._formatBytes(b.size || 0) })}
                                   </div>
                                 </button>
                                 <button
                                   class="inv-backup-del"
                                   title="${this._t('ui.inventory.deleteThisBackup')}"
-                                  @click=${() => this._serverBackupDelete(b$1.filename)}
+                                  @click=${() => this._serverBackupDelete(b.filename)}
                                 >
                                   🗑
                                 </button>
@@ -15492,13 +18978,15 @@ let InventoryDialog = class InventoryDialog extends i {
                   </div>
                 </div>
               `
-            : A}
+            : A$1}
 
           ${this._renderEnrichConfirm()}
+          ${this._renderReviewChooser()}
+          ${this._renderPairingPicker()}
 
           <!-- CSV Import Mode Overlay -->
           ${this._confirmImport && this._pendingImport
-            ? b `
+            ? b$1 `
                 <div class="inv-confirm-overlay" @click=${() => (this._confirmImport = false)}>
                   <div class="inv-confirm-box" @click=${(e) => e.stopPropagation()}>
                     <h3>${this._t("ui.inventory.updateExistingQ")}</h3>
@@ -15530,11 +19018,11 @@ let InventoryDialog = class InventoryDialog extends i {
                   </div>
                 </div>
               `
-            : A}
+            : A$1}
 
           <!-- Restore Confirmation Overlay -->
           ${this._confirmRestore && this._restoreData
-            ? b `
+            ? b$1 `
                 <div class="inv-confirm-overlay" @click=${() => (this._confirmRestore = false)}>
                   <div class="inv-confirm-box" @click=${(e) => e.stopPropagation()}>
                     <h3>${this._t("ui.inventory.restoreBackupQ")}</h3>
@@ -15547,8 +19035,8 @@ let InventoryDialog = class InventoryDialog extends i {
                       <strong>${this._restoreData.cabinets?.length || 0}</strong> ${this._t("ui.inventory.racksWord")} ·
                       <strong>${this._restoreData.buy_list?.length || 0}</strong> ${this._t("ui.inventory.buyListItemsWord")}
                       ${this._restoreData.timestamp
-                ? b `<br /><small>${this._t("ui.inventory.createdLabel", { date: new Date(this._restoreData.timestamp).toLocaleString() })}</small>`
-                : A}
+                ? b$1 `<br /><small>${this._t("ui.inventory.createdLabel", { date: new Date(this._restoreData.timestamp).toLocaleString() })}</small>`
+                : A$1}
                     </div>
                     <div class="inv-confirm-btns">
                       <button class="inv-confirm-cancel" @click=${() => (this._confirmRestore = false)}>
@@ -15561,7 +19049,7 @@ let InventoryDialog = class InventoryDialog extends i {
                   </div>
                 </div>
               `
-            : A}
+            : A$1}
         </div>
       </div>
 
@@ -15607,12 +19095,14 @@ let InventoryDialog = class InventoryDialog extends i {
 };
 InventoryDialog.styles = [
     sharedStyles,
-    i$3 `
+    typeChipStyles,
+    i$4 `
       .inv-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 16px 20px 8px;
+        min-height: 36px;
+        padding: 12px 60px 8px 20px;
       }
 
       .inv-header-title {
@@ -15621,18 +19111,119 @@ InventoryDialog.styles = [
         color: var(--wc-text);
       }
 
-      .inv-close {
-        background: none;
+
+
+      .inv-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .inv-review-btn {
+        background: #37474f;
+        color: #fff;
         border: none;
-        font-size: 1.3em;
+        border-radius: 16px;
+        padding: 5px 12px;
+        font-size: 0.8em;
         cursor: pointer;
-        padding: 4px 8px;
-        border-radius: 8px;
+      }
+
+      .inv-review-btn:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+
+      .inv-review-options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .inv-review-option {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        color: #fff;
+        cursor: pointer;
+        text-align: left;
+        font-size: 0.9em;
+        font-weight: 500;
+      }
+
+      .inv-pairing-box {
+        max-width: 520px;
+        max-height: 85%;
+        overflow-y: auto;
+      }
+
+      .inv-pairing-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .inv-pairing-option {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 10px 6px;
+        border: 1px solid var(--wc-border);
+        border-radius: 10px;
+        background: var(--wc-hover);
+        color: var(--wc-text);
+        cursor: pointer;
+        font-size: 0.8em;
+      }
+
+      .inv-pairing-option:hover {
+        border-color: var(--wc-accent, #722f37);
+      }
+
+      .inv-pairing-icon {
+        font-size: 1.8em;
+        line-height: 1.2;
+      }
+
+      .inv-pairing-label {
+        font-weight: 500;
+        text-align: center;
+      }
+
+      .inv-pairing-option small {
         color: var(--wc-text-secondary);
       }
 
-      .inv-close:hover {
+      .inv-pairing-missing {
+        display: block;
+        margin-bottom: 12px;
+        color: var(--wc-text-secondary);
+      }
+
+      .inv-pairing-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0 16px 8px;
+        padding: 8px 12px;
+        border-radius: 10px;
         background: var(--wc-hover);
+        font-size: 0.9em;
+        font-weight: 500;
+        color: var(--wc-text);
+      }
+
+      .inv-review-option small {
+        font-size: 0.8em;
+        font-weight: 400;
+        opacity: 0.85;
       }
 
       .inv-stats {
@@ -15683,7 +19274,7 @@ InventoryDialog.styles = [
         border: 1px solid var(--wc-border);
         border-radius: 20px;
         font-size: 0.88em;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         box-sizing: border-box;
       }
@@ -15702,17 +19293,33 @@ InventoryDialog.styles = [
         pointer-events: none;
       }
 
+      /* Sort, direction and Filters stay on the right, also when the row
+         wraps under the search box. */
       .inv-sort {
         display: flex;
         gap: 4px;
         align-items: center;
+        margin-left: auto;
+      }
+
+      /* One height for the whole sort row. The select drops its native
+         appearance because Safari otherwise ignores height on it. */
+      .inv-sort select,
+      .inv-sort-dir,
+      .inv-filter-toggle {
+        box-sizing: border-box;
+        height: 32px;
       }
 
       .inv-sort select {
-        padding: 6px 10px;
+        -webkit-appearance: none;
+        appearance: none;
+        padding: 0 26px 0 12px;
         border: 1px solid var(--wc-border);
         border-radius: 14px;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+          no-repeat right 10px center;
         color: var(--wc-text);
         font-size: 0.8em;
         cursor: pointer;
@@ -15722,7 +19329,7 @@ InventoryDialog.styles = [
         background: none;
         border: 1px solid var(--wc-border);
         border-radius: 14px;
-        padding: 5px 9px;
+        padding: 0 9px;
         cursor: pointer;
         font-size: 0.8em;
         color: var(--wc-text-secondary);
@@ -15737,7 +19344,7 @@ InventoryDialog.styles = [
         background: none;
         border: 1px solid var(--wc-border);
         border-radius: 14px;
-        padding: 5px 10px;
+        padding: 0 10px;
         cursor: pointer;
         font-size: 0.8em;
         color: var(--wc-text-secondary);
@@ -15774,7 +19381,7 @@ InventoryDialog.styles = [
         margin: 0 16px 10px;
         border: 1px solid var(--wc-border);
         border-radius: 10px;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
       }
 
       .inv-filter-field {
@@ -15790,7 +19397,7 @@ InventoryDialog.styles = [
         padding: 6px 8px;
         border: 1px solid var(--wc-border);
         border-radius: 8px;
-        background: var(--wc-card-bg, var(--wc-bg));
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         font-size: 1.05em;
         width: 100%;
@@ -15890,7 +19497,7 @@ InventoryDialog.styles = [
         margin: 0 16px 8px;
         padding: 6px 10px;
         border-radius: 8px;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         border: 1px solid var(--wc-border);
         font-size: 0.75em;
         color: var(--wc-text-secondary);
@@ -15915,7 +19522,7 @@ InventoryDialog.styles = [
         padding: 5px 8px;
         border: 1px solid var(--wc-border);
         border-radius: 8px;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         font-size: 1em;
         cursor: pointer;
@@ -15962,7 +19569,8 @@ InventoryDialog.styles = [
 
       .inv-chips {
         display: flex;
-        gap: 4px;
+        justify-content: flex-end;
+        gap: 6px;
         padding: 0 16px 10px;
         flex-wrap: wrap;
       }
@@ -15976,7 +19584,8 @@ InventoryDialog.styles = [
         padding: 4px 10px;
         border-radius: 14px;
         border: 1px solid var(--wc-border);
-        background: transparent;
+        background: var(--wc-field-bg);
+        box-shadow: var(--wc-sheen);
         color: var(--wc-text-secondary);
         cursor: pointer;
         font-size: 0.75em;
@@ -15985,13 +19594,15 @@ InventoryDialog.styles = [
       }
 
       .inv-chip:hover {
-        background: rgba(114, 47, 55, 0.08);
+        background: var(--wc-hover);
+        color: var(--wc-text);
       }
 
       .inv-chip.active {
-        background: var(--wc-primary);
+        background: var(--wc-primary-grad);
         color: #fff;
-        border-color: var(--wc-primary);
+        border-color: transparent;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 3px 10px rgba(114, 47, 55, 0.3);
       }
 
       .inv-list {
@@ -16237,6 +19848,75 @@ InventoryDialog.styles = [
         border-bottom: none;
       }
 
+      .inv-history-item {
+        flex-wrap: wrap;
+      }
+
+      .inv-buy-again {
+        margin-right: 4px;
+        cursor: help;
+      }
+
+      .inv-drink-notes {
+        font-size: 0.78em;
+        font-style: italic;
+        color: var(--wc-text-secondary);
+        margin-top: 3px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        white-space: pre-line;
+      }
+
+      .inv-history-editor {
+        flex-basis: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 0 2px;
+      }
+
+      .inv-history-editor textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid var(--wc-border);
+        background: transparent;
+        color: var(--wc-text);
+        font: inherit;
+        font-size: 0.85em;
+        resize: vertical;
+      }
+
+      .inv-history-editor label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85em;
+        color: var(--wc-text);
+        cursor: pointer;
+      }
+
+      .inv-history-editor .inv-editor-btns {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+
+      .inv-history-filter {
+        display: flex;
+        justify-content: flex-end;
+        padding: 8px 12px 0;
+      }
+
+      .inv-btn.active {
+        background: var(--wc-primary);
+        border-color: var(--wc-primary);
+        color: #fff;
+      }
+
       .inv-reason-badge {
         display: inline-block;
         padding: 2px 8px;
@@ -16255,6 +19935,9 @@ InventoryDialog.styles = [
         .inv-search-wrapper {
           width: 100%;
         }
+        .inv-sort {
+          align-self: flex-end;
+        }
         .inv-stats {
           gap: 8px;
           font-size: 0.78em;
@@ -16271,174 +19954,211 @@ InventoryDialog.styles = [
         }
       }
     `,
+    touchStyles,
 ];
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], InventoryDialog.prototype, "open", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], InventoryDialog.prototype, "hass", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], InventoryDialog.prototype, "wines", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], InventoryDialog.prototype, "cabinets", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], InventoryDialog.prototype, "hasGemini", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], InventoryDialog.prototype, "enableWhisky", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], InventoryDialog.prototype, "enableCider", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], InventoryDialog.prototype, "showVivinoAwards", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], InventoryDialog.prototype, "aiFallbackAlways", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], InventoryDialog.prototype, "currency", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], InventoryDialog.prototype, "metadataLanguage", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], InventoryDialog.prototype, "chamberingRoomSensor", void 0);
 __decorate([
-    n({ type: Number })
+    n$1({ type: Number })
 ], InventoryDialog.prototype, "chamberingTimeConstantMinutes", void 0);
 __decorate([
-    n({ type: Number })
+    n$1({ type: Number })
 ], InventoryDialog.prototype, "chamberingEquilibrationHours", void 0);
 __decorate([
-    r()
+    n$1({ type: Boolean })
+], InventoryDialog.prototype, "analyzing", void 0);
+__decorate([
+    n$1({ type: Boolean })
+], InventoryDialog.prototype, "batchVivino", void 0);
+__decorate([
+    n$1({ type: Boolean })
+], InventoryDialog.prototype, "pairingMode", void 0);
+__decorate([
+    r$1()
+], InventoryDialog.prototype, "_showPairingPicker", void 0);
+__decorate([
+    r$1()
 ], InventoryDialog.prototype, "_searchQuery", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_typeFilter", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_dispositionFilter", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_countryFilter", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_grapeFilter", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_foodFilter", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_cabinetFilter", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_minRating", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_maxPrice", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_vintageMin", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_vintageMax", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_preset", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_showFilters", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_sortField", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_sortDir", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_detailWine", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_showDetail", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_backingUp", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_importing", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_restoring", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_confirmRestore", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_restoreData", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_confirmImport", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_pendingImport", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_importMatches", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_statusMsg", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_serverBackingUp", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_serverBackupLabel", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_showServerRestore", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_serverBackups", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_serverRestoring", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_backupKeep", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_backupKeepChoices", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_storageInfo", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_enriching", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_confirmEnrich", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_confirmEnrichRetry", void 0);
 __decorate([
-    r()
+    r$1()
+], InventoryDialog.prototype, "_showReview", void 0);
+__decorate([
+    r$1()
 ], InventoryDialog.prototype, "_viewMode", void 0);
 __decorate([
-    r()
+    r$1()
 ], InventoryDialog.prototype, "_historyItems", void 0);
 __decorate([
-    r()
+    r$1()
+], InventoryDialog.prototype, "_deleteArmedHistoryId", void 0);
+__decorate([
+    r$1()
 ], InventoryDialog.prototype, "_historyLoading", void 0);
+__decorate([
+    r$1()
+], InventoryDialog.prototype, "_buyAgainOnly", void 0);
+__decorate([
+    r$1()
+], InventoryDialog.prototype, "_editingHistoryId", void 0);
+__decorate([
+    r$1()
+], InventoryDialog.prototype, "_editRating", void 0);
+__decorate([
+    r$1()
+], InventoryDialog.prototype, "_editNotes", void 0);
+__decorate([
+    r$1()
+], InventoryDialog.prototype, "_editBuyAgain", void 0);
+__decorate([
+    r$1()
+], InventoryDialog.prototype, "_historySaving", void 0);
 InventoryDialog = __decorate([
-    t$1("inventory-dialog")
+    t$2("inventory-dialog")
 ], InventoryDialog);
 
-let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i {
+let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i$1 {
     constructor() {
         super(...arguments);
         this.open = false;
@@ -16456,10 +20176,11 @@ let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i {
         this.metadataCurrency = "";
         this.haCurrency = "EUR";
         this.supportedCurrencies = ["USD", "EUR", "GBP", "CHF"];
+        this.cardBackground = null;
     }
     // Shorthand for t(key, this.hass?.language, params) — see wine-cellar-card.ts.
     _t(key, params) {
-        return t(key, this.hass?.language, params);
+        return t$1(key, this.hass?.language, params);
     }
     _close() {
         this.dispatchEvent(new CustomEvent("close"));
@@ -16485,6 +20206,19 @@ let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i {
     _setLanguage(lang) {
         this.dispatchEvent(new CustomEvent("set-metadata-language", { detail: { value: lang } }));
     }
+    // Hands the picked file over as a data URL; the card resizes and uploads it.
+    _onBackgroundPicked(e) {
+        const input = e.target;
+        const file = input.files?.[0];
+        input.value = "";
+        if (!file)
+            return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            this.dispatchEvent(new CustomEvent("set-card-background", { detail: { value: reader.result } }));
+        };
+        reader.readAsDataURL(file);
+    }
     _setCurrency(currency) {
         this.dispatchEvent(new CustomEvent("set-metadata-currency", { detail: { value: currency } }));
     }
@@ -16504,26 +20238,25 @@ let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i {
         const options = codes
             .map((code) => ({ code, text: label(code) }))
             .sort((a, b) => a.text.localeCompare(b.text, this.hass?.language || "en"));
-        return b `
+        return b$1 `
       <select
         class="settings-select"
         @change=${(e) => onChange(e.target.value)}
       >
         <option value="" ?selected=${!value}>${this._t("ui.vivinoAiSettings.followHa", { value: label(haValue) })}</option>
-        ${options.map((o) => b `<option value=${o.code} ?selected=${o.code === value}>${o.text}</option>`)}
+        ${options.map((o) => b$1 `<option value=${o.code} ?selected=${o.code === value}>${o.text}</option>`)}
       </select>
     `;
     }
     render() {
         if (!this.open)
-            return A;
-        return b `
+            return A$1;
+        return b$1 `
       <div class="dialog-overlay" @click=${this._close}>
-        <div class="dialog" style="max-width:420px;padding:20px 24px" @click=${(e) => e.stopPropagation()}>
-          <div class="dialog-top-bar" style="justify-content:space-between;padding:0 0 8px">
-            <span style="font-weight:600;color:var(--wc-text)">${this._t("ui.vivinoAiSettings.title")}</span>
-            <button class="icon-btn close-btn" title="${this._t('ui.common.close')}" @click=${this._close}>✕</button>
-          </div>
+        <div class="dialog" style="max-width:420px" @click=${(e) => e.stopPropagation()}>
+          ${dialogClose(this._close, this._t('ui.common.close'))}
+          <div class="dialog-header" style="border-bottom:none;padding-bottom:4px">${this._t("ui.vivinoAiSettings.title")}</div>
+          <div style="padding:0 24px 20px">
 
           <div class="settings-row">
             <label class="fallback-label">
@@ -16569,7 +20302,7 @@ let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i {
               .value=${this.defaultWineType}
               @change=${(e) => this._setDefaultWineType(e.target.value)}
             >
-              ${getSelectableWineTypes(this.enableWhisky, this.enableCider, this.hass?.language).map(([value, label]) => b `
+              ${getSelectableWineTypes(this.enableWhisky, this.enableCider, this.hass?.language).map(([value, label]) => b$1 `
                 <option value=${value} ?selected=${value === this.defaultWineType}>${label}</option>
               `)}
             </select>
@@ -16590,6 +20323,24 @@ let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i {
                 class="pill ${this.dispositionDisplay === "off" ? "active" : ""}"
                 @click=${() => this._setDispositionDisplay("off")}
               >${this._t("ui.vivinoAiSettings.dispositionDisplayOff")}</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <span class="settings-label">${this._t("ui.vivinoAiSettings.cardBackgroundLabel")}</span>
+            <div class="pill-group" style="align-items:center">
+              ${this.cardBackground
+            ? b$1 `<span class="bg-thumb" style="background-image:url('${this.cardBackground}')"></span>`
+            : b$1 `<span style="color:var(--wc-text-secondary);font-size:0.9em">${this._t("ui.vivinoAiSettings.cardBackgroundTheme")}</span>`}
+              <label class="pill" style="display:inline-flex;align-items:center">
+                ${this.cardBackground ? this._t("ui.vivinoAiSettings.cardBackgroundChange") : this._t("ui.vivinoAiSettings.cardBackgroundUpload")}
+                <input type="file" accept="image/*" hidden @change=${this._onBackgroundPicked} />
+              </label>
+              ${this.cardBackground
+            ? b$1 `<button class="pill" @click=${() => this.dispatchEvent(new CustomEvent("set-card-background", { detail: { value: null } }))}>
+                    ${this._t("ui.vivinoAiSettings.cardBackgroundRemove")}
+                  </button>`
+            : A$1}
             </div>
           </div>
 
@@ -16660,6 +20411,7 @@ let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i {
               ${this._t("ui.vivinoAiSettings.infoNote")}
             </p>
           </div>
+          </div>
         </div>
       </div>
     `;
@@ -16667,7 +20419,7 @@ let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i {
 };
 VivinoAiSettingsDialog.styles = [
     sharedStyles,
-    i$3 `
+    i$4 `
       .settings-row {
         display: flex;
         align-items: center;
@@ -16701,17 +20453,27 @@ VivinoAiSettingsDialog.styles = [
         font-size: 0.9em;
       }
 
+      /* Same selected look as the tabs and type chips. */
       .pill.active {
-        background: var(--wc-primary-text);
+        background: var(--wc-primary-grad);
         color: #fff;
-        border-color: var(--wc-primary-text);
+        border-color: transparent;
+      }
+
+      .bg-thumb {
+        width: 44px;
+        height: 30px;
+        border-radius: 6px;
+        border: 1px solid var(--wc-border);
+        background: var(--wc-field-bg) center / cover no-repeat;
+        flex-shrink: 0;
       }
 
       .settings-select {
         padding: 3px 8px;
         border-radius: 8px;
         border: 1px solid var(--wc-border);
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         font-size: 0.9em;
       }
@@ -16761,55 +20523,65 @@ VivinoAiSettingsDialog.styles = [
         color: var(--wc-text-secondary);
         font-style: italic;
       }
+
+      @media (pointer: coarse) {
+        .fallback-label {
+          min-height: 44px;
+        }
+      }
     `,
+    touchStyles,
 ];
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], VivinoAiSettingsDialog.prototype, "hass", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], VivinoAiSettingsDialog.prototype, "open", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], VivinoAiSettingsDialog.prototype, "aiFallbackAlways", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], VivinoAiSettingsDialog.prototype, "vivinoKeepPhoto", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], VivinoAiSettingsDialog.prototype, "enableWhisky", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], VivinoAiSettingsDialog.prototype, "enableCider", void 0);
 __decorate([
-    n({ type: Boolean })
+    n$1({ type: Boolean })
 ], VivinoAiSettingsDialog.prototype, "showVivinoAwards", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], VivinoAiSettingsDialog.prototype, "defaultWineType", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], VivinoAiSettingsDialog.prototype, "dispositionDisplay", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], VivinoAiSettingsDialog.prototype, "metadataLanguage", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], VivinoAiSettingsDialog.prototype, "haLanguage", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], VivinoAiSettingsDialog.prototype, "supportedLanguages", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], VivinoAiSettingsDialog.prototype, "metadataCurrency", void 0);
 __decorate([
-    n({ type: String })
+    n$1({ type: String })
 ], VivinoAiSettingsDialog.prototype, "haCurrency", void 0);
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], VivinoAiSettingsDialog.prototype, "supportedCurrencies", void 0);
+__decorate([
+    n$1({ type: String })
+], VivinoAiSettingsDialog.prototype, "cardBackground", void 0);
 VivinoAiSettingsDialog = __decorate([
-    t$1("vivino-ai-settings-dialog")
+    t$2("vivino-ai-settings-dialog")
 ], VivinoAiSettingsDialog);
 
 function findSection(cabinets, section) {
@@ -16819,7 +20591,7 @@ function findSection(cabinets, section) {
     return (cabinets.find((c) => c.id === section) ||
         cabinets.find((c) => (c.name || "").trim().toLowerCase() === wanted));
 }
-let WineCellarSectionCard = class WineCellarSectionCard extends i {
+let WineCellarSectionCard = class WineCellarSectionCard extends i$1 {
     constructor() {
         super(...arguments);
         this._config = { type: "" };
@@ -16951,7 +20723,7 @@ let WineCellarSectionCard = class WineCellarSectionCard extends i {
         }
     }
     _t(key, params) {
-        return t(key, this.hass?.language, params);
+        return t$1(key, this.hass?.language, params);
     }
     _toast(text) {
         this._notice = text;
@@ -17052,20 +20824,20 @@ let WineCellarSectionCard = class WineCellarSectionCard extends i {
         const cab = this._cabinet;
         const header = this._config.show_header !== false;
         if (this._error) {
-            return b `<ha-card><div class="message">${this._error}</div></ha-card>`;
+            return b$1 `<ha-card><div class="message">${this._error}</div></ha-card>`;
         }
         if (!this._loaded) {
-            return b `<ha-card><div class="message">${this._t("ui.sectionCard.loading")}</div></ha-card>`;
+            return b$1 `<ha-card><div class="message">${this._t("ui.sectionCard.loading")}</div></ha-card>`;
         }
         if (!cab) {
             const names = this._cabinets.map((c) => c.name).join(", ");
-            return b `
+            return b$1 `
         <ha-card>
           <div class="message">
             ${this._config.section
                 ? this._t("ui.sectionCard.noSectionNamed", { name: this._config.section })
                 : this._t("ui.sectionCard.chooseSection")}
-            ${names ? b `<br />${this._t("ui.sectionCard.sectionsList", { names })}` : A}
+            ${names ? b$1 `<br />${this._t("ui.sectionCard.sectionsList", { names })}` : A$1}
           </div>
         </ha-card>
       `;
@@ -17074,21 +20846,21 @@ let WineCellarSectionCard = class WineCellarSectionCard extends i {
         // Grid slots × depth plus every bin, box and shelf (the bottom zone has
         // no limit and is left out), using the shared capacity rules.
         const capacity = containersOf(cab).reduce((sum, c) => sum + containerCapacity(c, cab), 0);
-        return b `
+        return b$1 `
       <ha-card>
         ${header
-            ? b `
+            ? b$1 `
               <div class="header">
                 <!-- The grid already shows the rack's name; only a custom
                      title is worth a line of its own. -->
                 <span class="title">${this._config.title || ""}</span>
                 <span class="counts">
                   ${this._t(wines.length === 1 ? "ui.sectionCard.bottlesOne" : "ui.sectionCard.bottlesMany", { n: wines.length })}
-                  ${capacity ? b ` · ${this._t("ui.sectionCard.free", { n: Math.max(0, capacity - wines.length) })}` : A}
+                  ${capacity ? b$1 ` · ${this._t("ui.sectionCard.free", { n: Math.max(0, capacity - wines.length) })}` : A$1}
                 </span>
               </div>
             `
-            : A}
+            : A$1}
         <div class="grid-wrap">
           <cabinet-grid
             .hass=${this.hass}
@@ -17101,10 +20873,10 @@ let WineCellarSectionCard = class WineCellarSectionCard extends i {
             @cabinet-updated=${() => this._load()}
           ></cabinet-grid>
         </div>
-        ${this._notice ? b `<div class="notice">${this._notice}</div>` : A}
+        ${this._notice ? b$1 `<div class="notice">${this._notice}</div>` : A$1}
       </ha-card>
 
-      ${this._picker ? this._renderPicker(this._picker) : A}
+      ${this._picker ? this._renderPicker(this._picker) : A$1}
 
       <wine-detail-dialog
         .wine=${this._selectedWine}
@@ -17150,23 +20922,23 @@ let WineCellarSectionCard = class WineCellarSectionCard extends i {
     `;
     }
     _renderPicker(p) {
-        return b `
+        return b$1 `
       <div class="picker-backdrop" @click=${() => (this._picker = null)}>
         <div class="picker" @click=${(e) => e.stopPropagation()}>
           <h3>${p.title}</h3>
           ${p.wines.length
-            ? p.wines.map((w, i) => b `
+            ? p.wines.map((w, i) => b$1 `
                   <button class="picker-item" @click=${() => this._openWine(w)}>
                     <span>${w.winery ? `${w.winery} — ` : ""}${w.name}${w.vintage ? ` ${w.vintage}` : ""}</span>
                     <small>${i + 1}</small>
                   </button>
                 `)
-            : b `<div class="message">${this._t("ui.common.empty")}</div>`}
+            : b$1 `<div class="message">${this._t("ui.common.empty")}</div>`}
           <div class="picker-actions">
             <button @click=${() => (this._picker = null)}>${this._t("ui.common.close")}</button>
             ${p.add
-            ? b `<button class="primary" @click=${() => this._openAdd(p.add)}>${this._t("ui.sectionCard.addHere")}</button>`
-            : A}
+            ? b$1 `<button class="primary" @click=${() => this._openAdd(p.add)}>${this._t("ui.sectionCard.addHere")}</button>`
+            : A$1}
           </div>
         </div>
       </div>
@@ -17175,7 +20947,7 @@ let WineCellarSectionCard = class WineCellarSectionCard extends i {
 };
 WineCellarSectionCard.styles = [
     sharedStyles,
-    i$3 `
+    i$4 `
       ha-card {
         overflow: hidden;
       }
@@ -17277,79 +21049,79 @@ WineCellarSectionCard.styles = [
     `,
 ];
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], WineCellarSectionCard.prototype, "hass", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_config", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_cabinets", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_wines", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_loaded", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_error", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_hasGemini", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_aiFallbackAlways", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_currency", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_enableWhisky", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_enableCider", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_showVivinoAwards", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_defaultWineType", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_dispositionDisplay", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_chamberingRoomSensor", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_chamberingTimeConstantMinutes", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_chamberingEquilibrationHours", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_selectedWine", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_showDetail", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_picker", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_showAdd", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_addAt", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCard.prototype, "_notice", void 0);
 WineCellarSectionCard = __decorate([
-    t$1("wine-cellar-section-card")
+    t$2("wine-cellar-section-card")
 ], WineCellarSectionCard);
 // Visual editor: pick the section from the cellar's racks.
-let WineCellarSectionCardEditor = class WineCellarSectionCardEditor extends i {
+let WineCellarSectionCardEditor = class WineCellarSectionCardEditor extends i$1 {
     constructor() {
         super(...arguments);
         this._config = { type: "" };
@@ -17357,7 +21129,7 @@ let WineCellarSectionCardEditor = class WineCellarSectionCardEditor extends i {
         this._fetched = false;
         this._label = (s) => {
             const key = { section: "section", title: "title", show_header: "showHeader" }[s.name];
-            return key ? t(`ui.sectionCard.editor.${key}`, this.hass?.language) : s.name;
+            return key ? t$1(`ui.sectionCard.editor.${key}`, this.hass?.language) : s.name;
         };
     }
     setConfig(config) {
@@ -17392,8 +21164,8 @@ let WineCellarSectionCardEditor = class WineCellarSectionCardEditor extends i {
     }
     render() {
         if (!this.hass)
-            return A;
-        return b `
+            return A$1;
+        return b$1 `
       <ha-form
         .hass=${this.hass}
         .data=${{ show_header: true, ...this._config }}
@@ -17410,16 +21182,16 @@ let WineCellarSectionCardEditor = class WineCellarSectionCardEditor extends i {
     }
 };
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], WineCellarSectionCardEditor.prototype, "hass", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCardEditor.prototype, "_config", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarSectionCardEditor.prototype, "_cabinets", void 0);
 WineCellarSectionCardEditor = __decorate([
-    t$1("wine-cellar-section-card-editor")
+    t$2("wine-cellar-section-card-editor")
 ], WineCellarSectionCardEditor);
 window.customCards = window.customCards || [];
 window.customCards.push({
@@ -17433,7 +21205,7 @@ window.customCards.push({
 // on how often it may do so at all.
 const REFRESH_DEBOUNCE_MS = 400;
 const REFRESH_MIN_INTERVAL_MS = 3000;
-let WineCellarCard = class WineCellarCard extends i {
+let WineCellarCard = class WineCellarCard extends i$1 {
     constructor() {
         super(...arguments);
         // HA's frontend can reject an in-flight unsubscribe with this specific
@@ -17504,12 +21276,14 @@ let WineCellarCard = class WineCellarCard extends i {
         this._dispositionDisplay = "letter";
         // Main view filter on the drinking status: "" (any), "D", "H" or "P".
         this._drinkFilter = "";
+        this._cardBackground = null;
         this._chamberingRoomSensor = "";
         this._chamberingTimeConstantMinutes = 75;
         this._chamberingEquilibrationHours = 24;
         this._showVivinoAiSettings = false;
         this._showWineList = false;
         this._showInventory = false;
+        this._inventoryPairing = false;
         this._findingsCache = null;
         this._unsubscribe = null;
         this._subscribing = false;
@@ -17559,6 +21333,37 @@ let WineCellarCard = class WineCellarCard extends i {
         this._highlightWineId = null;
         this._confirmZoneSort = false;
         this._zoneSorting = false;
+        // True while the URL already sits on pairings_hash and we've opened the
+        // picker for it, so closing the picker doesn't immediately reopen it on the
+        // next location event; cleared once the hash moves away (e.g. the pop-up
+        // closes), so the next visit opens it again.
+        this._pairingsHashHandled = false;
+        this._onLocationChanged = () => {
+            const raw = this._config?.pairings_hash?.trim();
+            if (!raw)
+                return;
+            const target = raw.startsWith("#") ? raw : `#${raw}`;
+            // Bubble Card and HA both run their own location handlers on the same
+            // event; read the hash after they have, not mid-dispatch.
+            requestAnimationFrame(() => {
+                if (window.location.hash === target) {
+                    if (!this._pairingsHashHandled) {
+                        this._pairingsHashHandled = true;
+                        this._inventoryPairing = true;
+                        this._showInventory = true;
+                    }
+                }
+                else {
+                    this._pairingsHashHandled = false;
+                }
+            });
+        };
+        // The glass surfaces (see --wc-glass-* in styles) need to know whether the
+        // theme is light or dark. The theme's own text colour is the honest answer:
+        // hass.themes.darkMode is false for a dark-only custom theme, and a light
+        // pane under light text is exactly the unreadable pop-up this replaces.
+        // Rechecked only when the theme object changes, not on every state update.
+        this._themesSeen = {};
     }
     setConfig(config) {
         this._config = config;
@@ -17572,12 +21377,45 @@ let WineCellarCard = class WineCellarCard extends i {
     connectedCallback() {
         super.connectedCallback();
         window.addEventListener("unhandledrejection", this._onUnhandledRejection);
+        // HA's own navigate() uses history.pushState and announces it with a
+        // "location-changed" event (no "hashchange" fires); back/forward fire
+        // "popstate"; a plain link or typed URL fires "hashchange". Listen to all
+        // three so the pairings deep link works however the hash is reached.
+        window.addEventListener("location-changed", this._onLocationChanged);
+        window.addEventListener("popstate", this._onLocationChanged);
+        window.addEventListener("hashchange", this._onLocationChanged);
         this._loadData();
         this._subscribeToUpdates();
+        this._onLocationChanged();
+    }
+    updated(changed) {
+        super.updated?.(changed);
+        if (changed.has("hass") && this.hass?.themes !== this._themesSeen) {
+            this._themesSeen = this.hass?.themes;
+            requestAnimationFrame(() => this._syncGlassMode());
+        }
+    }
+    _syncGlassMode() {
+        let dark = !!this.hass?.themes?.darkMode;
+        const text = getComputedStyle(this).getPropertyValue("--primary-text-color").trim();
+        const ctx = text ? document.createElement("canvas").getContext("2d") : null;
+        if (ctx) {
+            ctx.fillStyle = "#010203";
+            ctx.fillStyle = text;
+            const m = String(ctx.fillStyle).match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+            if (m && ctx.fillStyle !== "#010203") {
+                const [r, g, b] = m.slice(1).map((h) => parseInt(h, 16));
+                dark = 0.299 * r + 0.587 * g + 0.114 * b > 140;
+            }
+        }
+        this.toggleAttribute("glass-dark", dark);
     }
     disconnectedCallback() {
         super.disconnectedCallback();
         window.removeEventListener("unhandledrejection", this._onUnhandledRejection);
+        window.removeEventListener("location-changed", this._onLocationChanged);
+        window.removeEventListener("popstate", this._onLocationChanged);
+        window.removeEventListener("hashchange", this._onLocationChanged);
         // Invalidates any subscription still being set up.
         this._connectionGeneration++;
         this._unsubscribe?.();
@@ -17689,6 +21527,7 @@ let WineCellarCard = class WineCellarCard extends i {
             this._showVivinoAwards = capResult?.show_vivino_awards || false;
             this._defaultWineType = capResult?.default_wine_type || "red";
             this._dispositionDisplay = capResult?.disposition_display || "letter";
+            this._cardBackground = capResult?.card_background || null;
             this._chamberingRoomSensor = capResult?.chambering_room_sensor || "";
             this._chamberingTimeConstantMinutes = capResult?.chambering_time_constant_minutes ?? 75;
             this._chamberingEquilibrationHours = capResult?.chambering_equilibration_hours ?? 24;
@@ -17748,16 +21587,16 @@ let WineCellarCard = class WineCellarCard extends i {
     // this file needs the current display language, so this saves repeating
     // `this.hass?.language` at every t() call.
     _t(key, params) {
-        return t(key, this.hass?.language, params);
+        return t$1(key, this.hass?.language, params);
     }
     // The disposition badge for the card's own side panels (rack/shelf/zone
     // panels) — same letter-vs-dot choice as cabinet-grid.ts's own helper,
     // reading the same _dispositionDisplay state so both stay in sync.
     _dispositionBadge(dispClass, disp) {
         if (!dispClass || this._dispositionDisplay === "off")
-            return A;
+            return A$1;
         const isDot = this._dispositionDisplay === "dot";
-        return b `<span class="depth-slot-disposition ${dispClass}${isDot ? " dot-style" : ""}">${isDot ? "" : disp}</span>`;
+        return b$1 `<span class="depth-slot-disposition ${dispClass}${isDot ? " dot-style" : ""}">${isDot ? "" : disp}</span>`;
     }
     _showToast(message) {
         this._toast = message;
@@ -19260,6 +23099,27 @@ let WineCellarCard = class WineCellarCard extends i {
             this._showToast(this._t("toast.changeDispositionDisplayFailed"));
         }
     }
+    // Uploads value (a data URL straight from the file picker) or clears the
+    // background when value is null. Shrunk first: a phone photo is several MB
+    // and a card background never needs more than a screen's worth of pixels.
+    async _setCardBackground(value) {
+        try {
+            let image = null;
+            if (value) {
+                image = await resizeImageForStorage(value.split(",", 2)[1] || "", 1920, 0.82);
+                if (!image)
+                    throw new Error("unreadable image");
+            }
+            const result = await this.hass.callWS({
+                type: "wine_cellar/set_card_background",
+                ...(image ? { image } : {}),
+            });
+            this._cardBackground = result?.card_background || null;
+        }
+        catch (err) {
+            this._showToast(this._t("toast.changeCardBackgroundFailed"));
+        }
+    }
     // --- Batch Vivino Refresh ---
     _batchRefreshVivino() {
         this._batchAiFallback = this._aiFallbackAlways;
@@ -19497,15 +23357,23 @@ let WineCellarCard = class WineCellarCard extends i {
     }
     async _onRemoveWine(e) {
         try {
-            await this.hass.callWS({
-                type: "wine_cellar/remove_wine",
-                wine_id: e.detail.wine_id,
-                reason: e.detail.reason || "other",
-            });
+            const { wine_id, reason, name, personal_rating, drink_notes, buy_again, archive } = e.detail;
+            const msg = { type: "wine_cellar/remove_wine", wine_id, reason: reason || "other" };
+            // Only the Drink button sends a tasting log.
+            if (buy_again !== undefined)
+                Object.assign(msg, { personal_rating, drink_notes, buy_again });
+            if (archive === false)
+                msg.archive = false;
+            await this.hass.callWS(msg);
             await this._loadData();
+            if (reason === "drank" && name)
+                this._showToast(this._t("toast.wineDrunk", { name }));
+            if (archive === false && name)
+                this._showToast(this._t("toast.wineDeleted", { name }));
         }
         catch (err) {
             console.error("Failed to remove wine", err);
+            this._showToast(this._t("toast.removeWineFailed"));
         }
     }
     async _onWineAdded() {
@@ -19525,7 +23393,7 @@ let WineCellarCard = class WineCellarCard extends i {
     }
     render() {
         if (this._loading) {
-            return b `
+            return b$1 `
         <ha-card>
           <div class="loading">${this._t("ui.card.loading")}</div>
         </ha-card>
@@ -19538,8 +23406,12 @@ let WineCellarCard = class WineCellarCard extends i {
         const showGrid = !isSearching && this._activeTab !== "buy-list" && this._activeTab !== "unassigned" && (this._activeTab === "all" || this._cabinets.some((c) => c.id === this._activeTab));
         const showBuyList = this._activeTab === "buy-list" && !isSearching;
         const showUnassigned = this._activeTab === "unassigned" && !isSearching;
-        return b `
-      <ha-card>
+        return b$1 `
+      <ha-card class=${this._copiedWine || this._movingWine || this._movingBuyListItem ? "mode-armed" : ""}>
+        <div
+          class="card-bg ${this._cardBackground ? "custom" : ""}"
+          style=${this._cardBackground ? `--wc-card-bg-image:url("${this._cardBackground}")` : ""}
+        ></div>
         <div class="header-row">
           <div class="title">
             <span class="title-icon">🍷</span>
@@ -19548,28 +23420,54 @@ let WineCellarCard = class WineCellarCard extends i {
               <div class="title-credit">${this._t("ui.card.titleCredit")}</div>
             </div>
           </div>
+          <!-- Stats bar -->
+          ${this._stats
+            ? b$1 `
+                <div class="stats-bar">
+                  <div class="stat">
+                    <span class="stat-value">${this._stats.total_bottles}</span>
+                    ${this._t("ui.card.statBottles")}
+                  </div>
+                  <div class="stat">
+                    <span class="stat-value">${this._stats.total_capacity}</span>
+                    ${this._t("ui.card.statCapacity")}
+                  </div>
+                  ${this._stats.unplaced_bottles > 0
+                ? b$1 `
+                        <div class="stat" title="${this._t("ui.card.unplacedTitle")}">
+                          <span class="stat-value" style="color:#e65100">${this._stats.unplaced_bottles}</span>
+                          ${this._t("ui.card.statUnplaced")}
+                        </div>
+                      `
+                : A$1}
+                  ${this._arrangementFindings.length
+                ? b$1 `
+                        <div
+                          class="stat stat-action"
+                          title="${this._t("ui.card.suggestionsTitle")}"
+                          @click=${() => (this._showArrangement = true)}
+                        >
+                          <span class="stat-value">🧹 ${this._arrangementFindings.length}</span>
+                          ${this._arrangementFindings.length === 1 ? this._t("ui.card.tidyUp") : this._t("ui.card.tidyUps")}
+                        </div>
+                      `
+                : A$1}
+                  ${this._stats.total_value
+                ? b$1 `
+                        <div class="stat">
+                          <span class="stat-value">${this._metadataCurrency} ${this._stats.total_value.toLocaleString()}</span>
+                          ${this._t("ui.card.statValue")}
+                          ${this._stats.total_cost
+                    ? b$1 `<span style="font-size:0.75em;color:${this._stats.total_value - this._stats.total_cost >= 0 ? '#2e7d32' : '#c62828'}">${this._stats.total_value - this._stats.total_cost >= 0 ? '+' : ''}${this._metadataCurrency} ${(this._stats.total_value - this._stats.total_cost).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>`
+                    : A$1}
+                        </div>
+                      `
+                : A$1}
+                </div>
+              `
+            : A$1}
           <div class="header-actions">
-            ${this._hasGemini ? b `
-              <button
-                class="btn btn-primary"
-                style="font-size: 0.8em; padding: 5px 10px; background: #1565c0;"
-                @click=${this._batchAnalyzeWines}
-                title="${this._t("ui.card.fullAiAnalysisTitle")}"
-                ?disabled=${this._analyzing || this._batchVivino}
-              >
-                ${this._analyzing ? this._t("ui.card.aiScanning") : this._t("ui.card.aiBatchScanBtn")}
-              </button>
-            ` : A}
-            <button
-              class="btn btn-primary"
-              style="font-size: 0.8em; padding: 5px 10px; background: #8e24aa;"
-              @click=${this._batchRefreshVivino}
-              title="${this._t("ui.card.refreshVivinoTitle")}"
-              ?disabled=${this._batchVivino || this._analyzing}
-            >
-              ${this._batchVivino ? this._t("ui.card.vivinoScanning") : this._t("ui.card.vivinoBatchScanBtn")}
-            </button>
-            ${this._hasVivinoAccount ? b `
+            ${this._hasVivinoAccount ? b$1 `
               <button
                 class="btn btn-primary"
                 style="font-size: 0.8em; padding: 5px 10px; background: #b71c1c;"
@@ -19581,24 +23479,28 @@ let WineCellarCard = class WineCellarCard extends i {
             ? (this._vivinoSyncMode ? this._t("ui.card.vivinoSyncing") : this._t("ui.card.vivinoImporting"))
             : (this._vivinoSyncMode ? this._t("ui.card.vivinoSyncBtn") : this._t("ui.card.vivinoImportBtn"))}
               </button>
-            ` : A}
-            ${this._hasGemini ? b `
-              <button
-                class="btn btn-primary"
-                style="font-size: 0.8em; padding: 5px 10px; background: #00695c;"
-                @click=${() => (this._showWineList = true)}
-                title="${this._t("ui.card.scanListTitle")}"
-              >
-                ${this._t("ui.card.scanListBtn")}
-              </button>
-            ` : A}
+            ` : A$1}
             <button
               class="btn btn-primary"
               style="font-size: 0.8em; padding: 5px 10px; background: #37474f;"
-              @click=${() => (this._showInventory = true)}
+              @click=${() => {
+            this._inventoryPairing = false;
+            this._showInventory = true;
+        }}
               title="${this._t("ui.card.inventoryTitle")}"
             >
               ${this._t("ui.card.inventoryBtn")}
+            </button>
+            <button
+              class="btn btn-primary"
+              style="font-size: 0.8em; padding: 5px 10px; background: #5e3557;"
+              @click=${() => {
+            this._inventoryPairing = true;
+            this._showInventory = true;
+        }}
+              title="${this._t("ui.card.pairingsTitle")}"
+            >
+              ${this._t("ui.card.pairingsBtn")}
             </button>
             <button
               class="btn btn-primary"
@@ -19606,7 +23508,11 @@ let WineCellarCard = class WineCellarCard extends i {
             this._addPreselect = { cabinet: "", row: null, col: null, zone: "", depth: 0 };
             this._showAddDialog = true;
         }}
+              style="display: inline-flex; align-items: center; gap: 4px;"
             >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+                <path d="M10 2h4v1h-.5v4.2c0 .9.5 1.7 1.2 2.2A4.5 4.5 0 0 1 16.5 13v8a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-8a4.5 4.5 0 0 1 1.8-3.6c.7-.5 1.2-1.3 1.2-2.2V3H10V2zm-1 12v4h6v-4H9z" />
+              </svg>
               ${this._t("ui.card.addWineBtn")}
             </button>
           </div>
@@ -19614,84 +23520,33 @@ let WineCellarCard = class WineCellarCard extends i {
 
         <!-- Copy mode banner -->
         ${this._copiedWine
-            ? b `
+            ? b$1 `
               <div class="copy-banner">
                 <span>📋 ${this._t("ui.card.copyBannerText", { name: this._copiedWine.name })}</span>
                 <button @click=${() => (this._copiedWine = null)}>✕ ${this._t("ui.card.doneBtn")}</button>
               </div>
             `
-            : A}
+            : A$1}
 
         <!-- Move mode banner -->
         ${this._movingWine
-            ? b `
+            ? b$1 `
               <div class="copy-banner">
                 <span>📦 ${this._t("ui.card.moveBannerText", { name: this._movingWine.name })}</span>
                 <button @click=${() => (this._movingWine = null)}>✕ ${this._t("ui.common.cancel")}</button>
               </div>
             `
-            : A}
+            : A$1}
 
         <!-- Buy list move mode banner -->
         ${this._movingBuyListItem
-            ? b `
+            ? b$1 `
               <div class="buy-list-banner">
                 <span>🛒 ${this._t("ui.card.buyListMoveBannerText", { name: this._movingBuyListItem.name })}</span>
                 <button @click=${() => (this._movingBuyListItem = null)}>✕ ${this._t("ui.common.cancel")}</button>
               </div>
             `
-            : A}
-
-        <!-- Stats bar -->
-        ${this._stats
-            ? b `
-              <div class="stats-bar">
-                <div class="stat">
-                  <span class="stat-value">${this._stats.total_bottles}</span>
-                  ${this._t("ui.card.statBottles")}
-                </div>
-                <div class="stat">
-                  <span class="stat-value">${this._stats.total_capacity}</span>
-                  ${this._t("ui.card.statCapacity")}
-                </div>
-                <div class="stat">
-                  <span class="stat-value">${this._stats.available_slots}</span>
-                  ${this._t("ui.card.statAvailable")}
-                </div>
-                ${this._stats.unplaced_bottles > 0
-                ? b `
-                      <div class="stat" title="${this._t("ui.card.unplacedTitle")}">
-                        <span class="stat-value" style="color:#e65100">${this._stats.unplaced_bottles}</span>
-                        ${this._t("ui.card.statUnplaced")}
-                      </div>
-                    `
-                : A}
-                ${this._arrangementFindings.length
-                ? b `
-                      <div
-                        class="stat stat-action"
-                        title="${this._t("ui.card.suggestionsTitle")}"
-                        @click=${() => (this._showArrangement = true)}
-                      >
-                        <span class="stat-value">🧹 ${this._arrangementFindings.length}</span>
-                        ${this._arrangementFindings.length === 1 ? this._t("ui.card.tidyUp") : this._t("ui.card.tidyUps")}
-                      </div>
-                    `
-                : A}
-                ${this._stats.total_value
-                ? b `
-                      <div class="stat">
-                        <span class="stat-value">${this._metadataCurrency} ${this._stats.total_value.toLocaleString()}</span>
-                        ${this._t("ui.card.statValue")}
-                        ${this._stats.total_cost
-                    ? b `<span style="font-size:0.75em;color:${this._stats.total_value - this._stats.total_cost >= 0 ? '#2e7d32' : '#c62828'}">${this._stats.total_value - this._stats.total_cost >= 0 ? '+' : ''}${this._metadataCurrency} ${(this._stats.total_value - this._stats.total_cost).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>`
-                    : A}
-                      </div>
-                    `
-                : A}
-              </div>
-            `
-            : A}
+            : A$1}
 
         <!-- Tab bar -->
         <div class="tab-bar">
@@ -19701,7 +23556,7 @@ let WineCellarCard = class WineCellarCard extends i {
           >
             ${this._t("ui.card.allSections")}
           </button>
-          ${this._cabinets.map((cab) => b `
+          ${this._cabinets.map((cab) => b$1 `
               <button
                 class="tab ${this._activeTab === cab.id ? "active" : ""}"
                 @click=${() => (this._activeTab = cab.id)}
@@ -19711,7 +23566,7 @@ let WineCellarCard = class WineCellarCard extends i {
               </button>
             `)}
           ${unassignedWines.length > 0
-            ? b `
+            ? b$1 `
                 <button
                   class="tab ${this._activeTab === "unassigned" ? "active" : ""}"
                   @click=${() => (this._activeTab = "unassigned")}
@@ -19720,7 +23575,7 @@ let WineCellarCard = class WineCellarCard extends i {
                   ${this._t("ui.card.unassignedTab", { n: unassignedWines.length })}
                 </button>
               `
-            : A}
+            : A$1}
           <button
             class="tab ${this._activeTab === "buy-list" ? "active" : ""}"
             @click=${() => (this._activeTab = "buy-list")}
@@ -19754,11 +23609,11 @@ let WineCellarCard = class WineCellarCard extends i {
         ></wine-search-bar>
 
         <!-- Cabinet grids -->
-        ${Object.keys(this._pendingRemovals).length > 0 || this._vivinoConflicts.length > 0 ? b `
+        ${Object.keys(this._pendingRemovals).length > 0 || this._vivinoConflicts.length > 0 ? b$1 `
           <div class="removal-panel">
-            ${Object.keys(this._pendingRemovals).length > 0 ? b `
+            ${Object.keys(this._pendingRemovals).length > 0 ? b$1 `
               <div class="removal-panel-title">${this._t("ui.card.removalPanelTitle")}</div>
-              ${Object.entries(this._pendingRemovals).map(([vid, entry]) => b `
+              ${Object.entries(this._pendingRemovals).map(([vid, entry]) => b$1 `
                 <div
                   class="removal-entry ${this._removalFocusVid === vid ? "active" : ""}"
                   @click=${() => {
@@ -19771,17 +23626,17 @@ let WineCellarCard = class WineCellarCard extends i {
                   <span class="removal-count">${this._t("ui.card.removalChooseCount", { n: entry.count })}</span>
                 </div>
               `)}
-              ${this._removalFocusVid ? b `
+              ${this._removalFocusVid ? b$1 `
                 <div class="removal-hint">${this._t("ui.card.removalHint")}</div>
-              ` : A}
-            ` : A}
-            ${this._vivinoConflicts.length > 0 ? b `
+              ` : A$1}
+            ` : A$1}
+            ${this._vivinoConflicts.length > 0 ? b$1 `
               <div class="removal-panel-title conflict-title">${this._t("ui.card.conflictPanelTitle")}</div>
               ${this._vivinoConflicts.map((c) => {
             const vid = String(c.vintage_id);
             const cdNow = this._removalCandidates(vid).length;
             const active = this._conflictFocusVid === vid;
-            return b `
+            return b$1 `
                   <div
                     class="removal-entry conflict ${active ? "active" : ""}"
                     @click=${() => {
@@ -19793,7 +23648,7 @@ let WineCellarCard = class WineCellarCard extends i {
                     <span>${this._conflictLabel(vid)}</span>
                     <span class="removal-count">${this._t("ui.card.conflictCounts", { vivino: c.vivino, here: cdNow })}</span>
                   </div>
-                  ${active ? b `
+                  ${active ? b$1 `
                     <div class="removal-hint">${this._t("ui.card.conflictHint")}</div>
                     <button
                       class="btn btn-primary conflict-confirm"
@@ -19805,17 +23660,17 @@ let WineCellarCard = class WineCellarCard extends i {
                     >${this._conflictResolving === vid
                 ? this._t("ui.card.conflictSyncing")
                 : this._t("ui.card.conflictConfirmBtn", { n: cdNow })}</button>
-                  ` : A}
+                  ` : A$1}
                 `;
         })}
-            ` : A}
+            ` : A$1}
           </div>
-        ` : A}
+        ` : A$1}
         ${showGrid
-            ? b `
+            ? b$1 `
               <div class="cabinets-row">
                 ${this._activeTab === "all"
-                ? this._cabinets.map((cab) => b `
+                ? this._cabinets.map((cab) => b$1 `
                         <cabinet-grid
                           .hass=${this.hass}
                           .cabinet=${cab}
@@ -19838,7 +23693,7 @@ let WineCellarCard = class WineCellarCard extends i {
                       `)
                 : this._cabinets
                     .filter((c) => c.id === this._activeTab)
-                    .map((cab) => b `
+                    .map((cab) => b$1 `
                           <cabinet-grid
                             .hass=${this.hass}
                             .cabinet=${cab}
@@ -19862,7 +23717,7 @@ let WineCellarCard = class WineCellarCard extends i {
                         `)}
               </div>
               ${this._activeTab === "all" && unassignedWines.length > 0
-                ? b `
+                ? b$1 `
                     <div style="padding: 8px 16px 2px">
                       <div style="font-size: 0.9em; font-weight: 600; color: var(--wc-text-secondary); margin-bottom: 4px">
                         ${this._t("ui.card.unassignedSectionHeader", { n: unassignedWines.length })}
@@ -19871,7 +23726,7 @@ let WineCellarCard = class WineCellarCard extends i {
                     <div class="wine-list" style="border-top: 1px solid var(--wc-border)">
                       ${unassignedWines.map((wine) => {
                     const typeColor = WINE_TYPE_COLORS[wine.type] || WINE_TYPE_COLORS.red;
-                    return b `
+                    return b$1 `
                             <div
                               class="wine-list-item"
                               draggable="true"
@@ -19883,8 +23738,8 @@ let WineCellarCard = class WineCellarCard extends i {
                     }}
                             >
                               ${wine.image_url
-                        ? b `<img class="wine-list-thumb" src="${wine.image_url}" alt="" />`
-                        : b `<div class="wine-list-dot" style="background: ${typeColor}"></div>`}
+                        ? b$1 `<img class="wine-list-thumb" src="${wine.image_url}" alt="" />`
+                        : b$1 `<div class="wine-list-dot" style="background: ${typeColor}"></div>`}
                               <div class="wine-list-info">
                                 <div class="wine-list-name">${wine.name}</div>
                                 <div class="wine-list-meta">
@@ -19898,16 +23753,16 @@ let WineCellarCard = class WineCellarCard extends i {
                 })}
                     </div>
                   `
-                : A}
+                : A$1}
             `
-            : A}
+            : A$1}
 
         <!-- Buy List view -->
         ${showBuyList
-            ? b `
+            ? b$1 `
               <div class="buy-list-view">
                 ${this._buyList.length === 0
-                ? b `
+                ? b$1 `
                       <div class="empty-state">
                         <div class="empty-state-icon">🛒</div>
                         <div style="font-weight: 500; margin-bottom: 4px">
@@ -19920,11 +23775,11 @@ let WineCellarCard = class WineCellarCard extends i {
                     `
                 : this._buyList.map((item) => {
                     const typeColor = WINE_TYPE_COLORS[item.type] || WINE_TYPE_COLORS.red;
-                    return b `
+                    return b$1 `
                         <div class="buy-list-card" @click=${() => this._showBuyListDetail(item)} style="cursor:pointer">
                           ${item.image_url
-                        ? b `<img class="wine-list-thumb" src="${item.image_url}" alt="" />`
-                        : b `<div class="wine-list-dot" style="background: ${typeColor}"></div>`}
+                        ? b$1 `<img class="wine-list-thumb" src="${item.image_url}" alt="" />`
+                        : b$1 `<div class="wine-list-dot" style="background: ${typeColor}"></div>`}
                           <div class="bl-info">
                             <div class="bl-name">${item.name}</div>
                             <div class="bl-meta">
@@ -19954,18 +23809,18 @@ let WineCellarCard = class WineCellarCard extends i {
                 })}
               </div>
             `
-            : A}
+            : A$1}
 
         <!-- Unassigned wines view -->
         ${showUnassigned
-            ? b `
+            ? b$1 `
               <div class="wine-list">
                 <div style="padding: 12px 16px 4px; font-size: 0.85em; color: var(--wc-text-secondary)">
                   ${this._t("ui.card.unassignedHint")}
                 </div>
                 ${unassignedWines.map((wine) => {
                 const typeColor = WINE_TYPE_COLORS[wine.type] || WINE_TYPE_COLORS.red;
-                return b `
+                return b$1 `
                       <div
                         class="wine-list-item"
                         draggable="true"
@@ -19979,20 +23834,20 @@ let WineCellarCard = class WineCellarCard extends i {
                 }}
                       >
                         ${wine.image_url
-                    ? b `<img class="wine-list-thumb" src="${wine.image_url}" alt="" />`
-                    : b `<div class="wine-list-dot" style="background: ${typeColor}"></div>`}
+                    ? b$1 `<img class="wine-list-thumb" src="${wine.image_url}" alt="" />`
+                    : b$1 `<div class="wine-list-dot" style="background: ${typeColor}"></div>`}
                         <div class="wine-list-info">
                           <div class="wine-list-name">${wine.name}</div>
                           <div class="wine-list-meta">
                             ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}
                             ${wine.rating ? ` · ★${wine.rating}` : ""}
                             ${wine.disposition
-                    ? b ` · <span style="color: ${wine.disposition === "D" ? "#2e7d32" :
+                    ? b$1 ` · <span style="color: ${wine.disposition === "D" ? "#2e7d32" :
                         wine.disposition === "H" ? "#1565c0" :
                             wine.disposition === "P" ? "#c62828" : "inherit"}">${wine.disposition === "D" ? this._t("ui.disposition.drink") :
                         wine.disposition === "H" ? this._t("ui.disposition.hold") :
                             wine.disposition === "P" ? this._t("ui.disposition.pastPeak") : ""}</span>`
-                    : A}
+                    : A$1}
                           </div>
                         </div>
                         <div class="wine-list-location">${this._t("wineLocation.unassigned")}</div>
@@ -20001,14 +23856,14 @@ let WineCellarCard = class WineCellarCard extends i {
             })}
               </div>
             `
-            : A}
+            : A$1}
 
         <!-- Filtered wine list (shown when searching or filtering) -->
         ${isSearching
-            ? b `
+            ? b$1 `
               <div class="wine-list">
                 ${filteredWines.length === 0
-                ? b `
+                ? b$1 `
                       <div class="empty-state">
                         <div>${this._t("ui.card.noSearchResults")}</div>
                       </div>
@@ -20016,7 +23871,7 @@ let WineCellarCard = class WineCellarCard extends i {
                 : filteredWines.map((wine) => {
                     const cabinetName = this._cabinets.find((c) => c.id === wine.cabinet_id)
                         ?.name || "Unassigned";
-                    return b `
+                    return b$1 `
                         <div
                           class="wine-list-item"
                           @click=${() => {
@@ -20026,8 +23881,8 @@ let WineCellarCard = class WineCellarCard extends i {
                     }}
                         >
                           ${wine.image_url
-                        ? b `<img class="wine-list-thumb" src="${wine.image_url}" alt="" />`
-                        : b `<div
+                        ? b$1 `<img class="wine-list-thumb" src="${wine.image_url}" alt="" />`
+                        : b$1 `<div
                                 class="wine-list-dot"
                                 style="background: ${WINE_TYPE_COLORS[wine.type] || WINE_TYPE_COLORS.red}"
                               ></div>`}
@@ -20036,13 +23891,14 @@ let WineCellarCard = class WineCellarCard extends i {
                             <div class="wine-list-meta">
                               ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}
                               ${wine.rating ? ` · ★${wine.rating}` : ""}
+                              ${wine.price ? b$1 ` · ${this._metadataCurrency} ${wine.price}` : A$1}
                               ${wine.disposition
-                        ? b ` · <span style="color: ${wine.disposition === "D" ? "#2e7d32" :
+                        ? b$1 ` · <span style="color: ${wine.disposition === "D" ? "#2e7d32" :
                             wine.disposition === "H" ? "#1565c0" :
                                 wine.disposition === "P" ? "#c62828" : "inherit"}">${wine.disposition === "D" ? this._t("ui.disposition.drink") :
                             wine.disposition === "H" ? this._t("ui.disposition.hold") :
                                 wine.disposition === "P" ? this._t("ui.disposition.pastPeak") : ""}</span>`
-                        : A}
+                        : A$1}
                             </div>
                           </div>
                           <div class="wine-list-location">${cabinetName}</div>
@@ -20051,11 +23907,11 @@ let WineCellarCard = class WineCellarCard extends i {
                 })}
               </div>
             `
-            : A}
+            : A$1}
 
         <!-- Empty state -->
         ${this._wines.length === 0
-            ? b `
+            ? b$1 `
               <div class="empty-state">
                 <div class="empty-state-icon">🍾</div>
                 <div style="font-weight: 500; margin-bottom: 4px">
@@ -20066,10 +23922,17 @@ let WineCellarCard = class WineCellarCard extends i {
                 </div>
               </div>
             `
-            : A}
+            : A$1}
 
+      </ha-card>
+
+      <!-- Everything below floats over the page, so it lives outside
+           the ha-card: a glass theme gives the card a backdrop-filter, which
+           turns it into the containing block for position: fixed children —
+           with its overflow: hidden, pop-ups were trapped and clipped inside
+           the card instead of covering the screen. -->
         <!-- Batch Vivino Photo Mode Confirm -->
-        ${this._removalConfirmWine ? b `
+        ${this._removalConfirmWine ? b$1 `
           <div class="dialog-overlay" @click=${() => (this._removalConfirmWine = null)}>
             <div class="dialog" style="max-width:340px;padding:24px;text-align:center" @click=${(e) => e.stopPropagation()}>
               <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.card.removeThisBottleTitle")}</h3>
@@ -20090,8 +23953,8 @@ let WineCellarCard = class WineCellarCard extends i {
               </div>
             </div>
           </div>
-        ` : A}
-        ${this._conflictConfirmVid ? b `
+        ` : A$1}
+        ${this._conflictConfirmVid ? b$1 `
           <div class="dialog-overlay" @click=${() => (this._conflictConfirmVid = null)}>
             <div class="dialog" style="max-width:360px;padding:24px;text-align:center" @click=${(e) => e.stopPropagation()}>
               <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.card.syncCountConfirmTitle")}</h3>
@@ -20114,67 +23977,7 @@ let WineCellarCard = class WineCellarCard extends i {
               </div>
             </div>
           </div>
-        ` : A}
-        ${this._showBatchVivinoConfirm ? b `
-          <div class="dialog-overlay" @click=${() => (this._showBatchVivinoConfirm = false)}>
-            <div class="dialog" style="max-width:340px;padding:24px;text-align:center" @click=${(e) => e.stopPropagation()}>
-              <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.card.vivinoBatchScanTitle")}</h3>
-              <p style="margin:0 0 16px;font-size:0.85em;color:var(--wc-text-secondary)">
-                ${this._t("ui.card.somePhotosQuestion")}
-              </p>
-              ${this._hasGemini ? b `
-                <label style="display:flex;align-items:center;gap:6px;justify-content:center;font-size:0.8em;color:var(--wc-text-secondary);margin-bottom:16px;cursor:pointer">
-                  <input
-                    type="checkbox"
-                    .checked=${this._batchAiFallback}
-                    @change=${(e) => (this._batchAiFallback = e.target.checked)}
-                  />
-                  ${this._t("ui.card.tryAiNoMatch")}
-                </label>
-              ` : A}
-              <div style="display:flex;flex-direction:column;gap:8px">
-                <button class="btn btn-primary" style="background:#8e24aa" @click=${() => this._runBatchVivino("keep")}>
-                  ${this._t("ui.card.keepExistingPhotos")}
-                </button>
-                <button
-                  style="padding:8px 16px;border-radius:20px;border:1px solid var(--wc-border);background:transparent;color:var(--wc-text);cursor:pointer;font-size:0.85em"
-                  @click=${() => this._runBatchVivino("replace")}
-                >${this._t("ui.card.replaceWithVivinoPhotos")}</button>
-                <button
-                  style="margin-top:4px;padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.8em"
-                  @click=${() => (this._showBatchVivinoConfirm = false)}
-                >${this._t("ui.common.cancel")}</button>
-              </div>
-            </div>
-          </div>
-        ` : A}
-
-        <!-- Batch AI Analysis Confirm -->
-        ${this._showBatchAiConfirm ? b `
-          <div class="dialog-overlay" @click=${() => (this._showBatchAiConfirm = false)}>
-            <div class="dialog" style="max-width:340px;padding:24px;text-align:center" @click=${(e) => e.stopPropagation()}>
-              <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.card.runAiBatchTitle")}</h3>
-              <p style="margin:0 0 16px;font-size:0.85em;color:var(--wc-text-secondary)">
-                ${this._t("ui.card.runAiBatchBody", {
-            n: this._wines.length,
-            m: new Set(this._wines.map((w) => `${w.name}|${w.winery}|${w.vintage ?? ""}`)).size,
-        })}
-              </p>
-              <p style="margin:0 0 16px;font-size:0.8em;color:var(--wc-text-secondary)">
-                🔒 ${this._t("ui.card.priceLockNote", { n: this._wines.filter((w) => w.price_locked).length })}
-              </p>
-              <div style="display:flex;flex-direction:column;gap:8px">
-                <button class="btn btn-primary" style="background:#1565c0" @click=${this._runBatchAnalyzeWines}>
-                  ${this._t("ui.card.runOnNWines", { n: this._wines.length })}
-                </button>
-                <button
-                  style="margin-top:4px;padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.8em"
-                  @click=${() => (this._showBatchAiConfirm = false)}
-                >${this._t("ui.common.cancel")}</button>
-              </div>
-            </div>
-          </div>
-        ` : A}
+        ` : A$1}
 
         <!-- Wine Detail Dialog -->
         <wine-detail-dialog
@@ -20232,6 +24035,7 @@ let WineCellarCard = class WineCellarCard extends i {
           .enableCider=${this._enableCider}
           .defaultWineType=${this._defaultWineType}
           @close=${() => { this._showAddDialog = false; this._addToBuyListMode = false; }}
+          @scan-list=${() => (this._showWineList = true)}
           @wine-added=${this._onWineAdded}
           @buy-list-updated=${() => this._loadData()}
         ></add-wine-dialog>
@@ -20276,6 +24080,9 @@ let WineCellarCard = class WineCellarCard extends i {
           .chamberingEquilibrationHours=${this._chamberingEquilibrationHours}
           .aiFallbackAlways=${this._aiFallbackAlways}
           @set-ai-fallback-always=${(e) => this._setAiFallbackAlways(e.detail.value)}
+          .analyzing=${this._analyzing}
+          .batchVivino=${this._batchVivino}
+          .pairingMode=${this._inventoryPairing}
           @close=${() => (this._showInventory = false)}
           @wine-updated=${() => this._loadData()}
           @locate-wine=${(e) => {
@@ -20297,7 +24104,71 @@ let WineCellarCard = class WineCellarCard extends i {
             this._showToast(this._t("toast.tapToMove", { name: e.detail.wine.name }));
         }}
           @remove-wine=${this._onRemoveWine}
+          @batch-ai-scan=${this._batchAnalyzeWines}
+          @batch-vivino-scan=${this._batchRefreshVivino}
         ></inventory-dialog>
+
+        <!-- Batch scan confirms: after the inventory dialog, which launches them, so they stack above it -->
+        ${this._showBatchVivinoConfirm ? b$1 `
+          <div class="dialog-overlay" @click=${() => (this._showBatchVivinoConfirm = false)}>
+            <div class="dialog" style="max-width:340px;padding:24px;text-align:center" @click=${(e) => e.stopPropagation()}>
+              <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.card.vivinoBatchScanTitle")}</h3>
+              <p style="margin:0 0 16px;font-size:0.85em;color:var(--wc-text-secondary)">
+                ${this._t("ui.card.somePhotosQuestion")}
+              </p>
+              ${this._hasGemini ? b$1 `
+                <label style="display:flex;align-items:center;gap:6px;justify-content:center;font-size:0.8em;color:var(--wc-text-secondary);margin-bottom:16px;cursor:pointer">
+                  <input
+                    type="checkbox"
+                    .checked=${this._batchAiFallback}
+                    @change=${(e) => (this._batchAiFallback = e.target.checked)}
+                  />
+                  ${this._t("ui.card.tryAiNoMatch")}
+                </label>
+              ` : A$1}
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <button class="btn btn-primary" style="background:#8e24aa" @click=${() => this._runBatchVivino("keep")}>
+                  ${this._t("ui.card.keepExistingPhotos")}
+                </button>
+                <button
+                  style="padding:8px 16px;border-radius:20px;border:1px solid var(--wc-border);background:transparent;color:var(--wc-text);cursor:pointer;font-size:0.85em"
+                  @click=${() => this._runBatchVivino("replace")}
+                >${this._t("ui.card.replaceWithVivinoPhotos")}</button>
+                <button
+                  style="margin-top:4px;padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.8em"
+                  @click=${() => (this._showBatchVivinoConfirm = false)}
+                >${this._t("ui.common.cancel")}</button>
+              </div>
+            </div>
+          </div>
+        ` : A$1}
+
+        <!-- Batch AI Analysis Confirm -->
+        ${this._showBatchAiConfirm ? b$1 `
+          <div class="dialog-overlay" @click=${() => (this._showBatchAiConfirm = false)}>
+            <div class="dialog" style="max-width:340px;padding:24px;text-align:center" @click=${(e) => e.stopPropagation()}>
+              <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.card.runAiBatchTitle")}</h3>
+              <p style="margin:0 0 16px;font-size:0.85em;color:var(--wc-text-secondary)">
+                ${this._t("ui.card.runAiBatchBody", {
+            n: this._wines.length,
+            m: new Set(this._wines.map((w) => `${w.name}|${w.winery}|${w.vintage ?? ""}`)).size,
+        })}
+              </p>
+              <p style="margin:0 0 16px;font-size:0.8em;color:var(--wc-text-secondary)">
+                🔒 ${this._t("ui.card.priceLockNote", { n: this._wines.filter((w) => w.price_locked).length })}
+              </p>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <button class="btn btn-primary" style="background:#1565c0" @click=${this._runBatchAnalyzeWines}>
+                  ${this._t("ui.card.runOnNWines", { n: this._wines.length })}
+                </button>
+                <button
+                  style="margin-top:4px;padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.8em"
+                  @click=${() => (this._showBatchAiConfirm = false)}
+                >${this._t("ui.common.cancel")}</button>
+              </div>
+            </div>
+          </div>
+        ` : A$1}
 
         <!-- Rack Settings Dialog -->
         <rack-settings-dialog
@@ -20325,7 +24196,9 @@ let WineCellarCard = class WineCellarCard extends i {
           .metadataCurrency=${this._metadataCurrencySetting}
           .haCurrency=${this._haCurrency}
           .supportedCurrencies=${this._supportedCurrencies}
+          .cardBackground=${this._cardBackground}
           @close=${() => (this._showVivinoAiSettings = false)}
+          @set-card-background=${(e) => this._setCardBackground(e.detail.value)}
           @set-ai-fallback-always=${(e) => this._setAiFallbackAlways(e.detail.value)}
           @set-vivino-keep-photo=${(e) => this._setVivinoKeepPhoto(e.detail.value)}
           @set-enable-whisky=${(e) => this._setEnableWhisky(e.detail.value)}
@@ -20339,7 +24212,7 @@ let WineCellarCard = class WineCellarCard extends i {
 
         <!-- Depth Side Panel -->
         ${this._depthPanelOpen
-            ? b `
+            ? b$1 `
               <div class="depth-panel-backdrop" @click=${this._closeDepthPanel}></div>
               <div class="depth-panel open">
                 <div class="depth-panel-header">
@@ -20349,7 +24222,7 @@ let WineCellarCard = class WineCellarCard extends i {
                       ${this._t("ui.card.depthPanelDeepCount", { n: this._depthPanelWines.length, max: this._depthPanelMaxDepth })}
                     </span>
                   </span>
-                  <button class="depth-panel-close" @click=${this._closeDepthPanel}>✕</button>
+                  <button class="depth-panel-close" title="${this._t("ui.common.close")}" aria-label="${this._t("ui.common.close")}" @click=${this._closeDepthPanel}>${closeIcon}</button>
                 </div>
                 <div class="depth-panel-slots">
                   ${Array.from({ length: this._depthPanelMaxDepth }, (_, i) => {
@@ -20357,32 +24230,32 @@ let WineCellarCard = class WineCellarCard extends i {
                 const typeColor = wine ? WINE_TYPE_COLORS[wine.type] || WINE_TYPE_COLORS.red : "";
                 const disp = wine?.disposition || "";
                 const dispClass = disp === "D" ? "drink" : disp === "H" ? "hold" : disp === "P" ? "past" : "";
-                return b `
+                return b$1 `
                       <div
                         class="depth-slot ${wine ? "filled" : "empty"}"
                         @click=${() => this._onDepthSlotClick(i, wine)}
                       >
                         <div class="depth-slot-label">${this._getDepthLabel(i)}</div>
                         ${wine
-                    ? b `
+                    ? b$1 `
                               <div class="depth-slot-wine" style="border-left: 4px solid ${typeColor}">
                                 <div class="depth-slot-avatar">
                                   ${wine.image_url
-                        ? b `<img class="depth-slot-thumb" src="${wine.image_url}" alt="" />`
-                        : b `<div class="depth-slot-dot" style="background: ${typeColor}"></div>`}
+                        ? b$1 `<img class="depth-slot-thumb" src="${wine.image_url}" alt="" />`
+                        : b$1 `<div class="depth-slot-dot" style="background: ${typeColor}"></div>`}
                                   ${this._dispositionBadge(dispClass, disp)}
                                 </div>
                                 <div class="depth-slot-info">
                                   <div class="depth-slot-name">${wine.name}</div>
                                   <div class="depth-slot-meta">
                                     ${wine.vintage || "NV"}
-                                    ${wine.rating ? b ` · ★${wine.rating}` : A}
-                                    ${wine.price ? b ` · ${this._metadataCurrency} ${wine.price}` : A}
+                                    ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
+                                    ${wine.price ? b$1 ` · ${this._metadataCurrency} ${wine.price}` : A$1}
                                   </div>
                                 </div>
                               </div>
                             `
-                    : b `
+                    : b$1 `
                               <div class="depth-slot-empty">
                                 <span class="depth-slot-plus">+</span>
                                 <span>${this._t("ui.common.empty")}</span>
@@ -20394,18 +24267,18 @@ let WineCellarCard = class WineCellarCard extends i {
                 </div>
               </div>
             `
-            : A}
+            : A$1}
 
         <!-- Zone Side Panel (Boxes, Bulk Bins) -->
         ${this._zonePanelOpen
-            ? b `
+            ? b$1 `
               <div class="depth-panel-backdrop ${this._zonePanelDragWineId ? "drag-through" : ""}" @click=${this._closeZonePanel}></div>
               <div class="depth-panel open">
                 <div class="depth-panel-header">
                   <span class="depth-panel-title">
                     ${this._zonePanelCabinet
-                ? b `<span class="depth-panel-rack">${this._zonePanelCabinet.name}</span>`
-                : A}
+                ? b$1 `<span class="depth-panel-rack">${this._zonePanelCabinet.name}</span>`
+                : A$1}
                     ${this._zonePanelName}
                     <span class="depth-panel-subtitle">
                       ${this._zonePanelWines.length}/${this._zonePanelCapacity}
@@ -20414,7 +24287,7 @@ let WineCellarCard = class WineCellarCard extends i {
                   </span>
                   <span class="depth-panel-actions">
                     ${this._zonePanelWines.length > 1
-                ? b `<button
+                ? b$1 `<button
                           class="depth-panel-sort"
                           ?disabled=${this._zoneSorting}
                           title="${this._t("ui.card.renumberTitle")}"
@@ -20422,12 +24295,12 @@ let WineCellarCard = class WineCellarCard extends i {
                         >
                           ${this._zoneSorting ? "Sorting…" : "↕ Sort by date"}
                         </button>`
-                : A}
-                    <button class="depth-panel-close" @click=${this._closeZonePanel}>✕</button>
+                : A$1}
+                    <button class="depth-panel-close" title="${this._t("ui.common.close")}" aria-label="${this._t("ui.common.close")}" @click=${this._closeZonePanel}>${closeIcon}</button>
                   </span>
                 </div>
                 ${this._confirmZoneSort
-                ? b `
+                ? b$1 `
                       <div class="depth-panel-confirm">
                         <strong>${this._t("ui.card.reorderByDateTitle")}</strong>
                         <span>
@@ -20451,10 +24324,10 @@ let WineCellarCard = class WineCellarCard extends i {
                         </span>
                       </div>
                     `
-                : A}
+                : A$1}
                 <div class="depth-panel-slots">
                   ${this._zonePanelType === "bulk"
-                ? b `
+                ? b$1 `
                         <!-- Bulk mode: numbered slots, harmonized with Box mode -->
                         ${Array.from({ length: this._zonePanelCapacity }, (_, slotIdx) => {
                     const wine = this._zonePanelWines[slotIdx];
@@ -20463,14 +24336,14 @@ let WineCellarCard = class WineCellarCard extends i {
                     const dispClass = disp === "D" ? "drink" : disp === "H" ? "hold" : disp === "P" ? "past" : "";
                     const dragKey = `bulk-${slotIdx}`;
                     const highlighted = wine?.id === this._highlightWineId;
-                    return b `
+                    return b$1 `
                             <div
-                              id=${highlighted ? "highlight-slot" : A}
+                              id=${highlighted ? "highlight-slot" : A$1}
                               class="depth-slot ${wine ? "filled" : "empty"} ${this._zonePanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
                               draggable=${wine ? "true" : "false"}
                               @click=${() => this._onZonePanelSlotClick(slotIdx, wine)}
-                              @dragstart=${wine ? (e) => this._onZonePanelDragStart(e, wine) : A}
-                              @dragend=${wine ? () => this._onZonePanelDragEnd() : A}
+                              @dragstart=${wine ? (e) => this._onZonePanelDragStart(e, wine) : A$1}
+                              @dragend=${wine ? () => this._onZonePanelDragEnd() : A$1}
                               @dragover=${(e) => this._onZonePanelDragOver(e, dragKey)}
                               @dragleave=${() => (this._zonePanelDragOverKey = null)}
                               @drop=${(e) => this._onZonePanelBulkReorder(e, slotIdx)}
@@ -20482,25 +24355,25 @@ let WineCellarCard = class WineCellarCard extends i {
                               >✕</span>
                               <div class="depth-slot-label">${this._t("ui.card.slot", { n: slotIdx + 1 })}</div>
                               ${wine
-                        ? b `
+                        ? b$1 `
                                     <div class="depth-slot-wine" style="border-left: 4px solid ${typeColor}">
                                       <div class="depth-slot-avatar">
                                         ${wine.image_url
-                            ? b `<img class="depth-slot-thumb" src="${wine.image_url}" alt="" />`
-                            : b `<div class="depth-slot-dot" style="background: ${typeColor}"></div>`}
+                            ? b$1 `<img class="depth-slot-thumb" src="${wine.image_url}" alt="" />`
+                            : b$1 `<div class="depth-slot-dot" style="background: ${typeColor}"></div>`}
                                         ${this._dispositionBadge(dispClass, disp)}
                                       </div>
                                       <div class="depth-slot-info">
                                         <div class="depth-slot-name">${wine.name}</div>
                                         <div class="depth-slot-meta">
                                           ${wine.vintage || "NV"}
-                                          ${wine.rating ? b ` · ★${wine.rating}` : A}
-                                          ${wine.price ? b ` · ${this._metadataCurrency} ${wine.price}` : A}
+                                          ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
+                                          ${wine.price ? b$1 ` · ${this._metadataCurrency} ${wine.price}` : A$1}
                                         </div>
                                       </div>
                                     </div>
                                   `
-                        : b `
+                        : b$1 `
                                     <div class="depth-slot-empty">
                                       <span class="depth-slot-plus">+</span>
                                       <span>${this._t("ui.common.empty")}</span>
@@ -20514,9 +24387,9 @@ let WineCellarCard = class WineCellarCard extends i {
                         </div>
                       `
                 : this._zonePanelType === "shelf"
-                    ? b `
+                    ? b$1 `
                         <!-- Shelf mode: slots grouped by (level, lane) — front/back per board -->
-                        ${getShelfSlotGroups(this._zonePanelStorageRow?.shelf_levels).map((group) => b `
+                        ${getShelfSlotGroups(this._zonePanelStorageRow?.shelf_levels).map((group) => b$1 `
                           <div style="font-size:0.75em;font-weight:600;color:var(--wc-text-secondary);padding:8px 0 2px;${(group.level > 0 || group.lane === "back") ? "border-top:1px solid var(--wc-border);margin-top:4px;" : ""}">
                             ${this._t("ui.card.shelfGroupHeader", {
                         n: group.level + 1,
@@ -20531,14 +24404,14 @@ let WineCellarCard = class WineCellarCard extends i {
                         const dispClass = disp === "D" ? "drink" : disp === "H" ? "hold" : disp === "P" ? "past" : "";
                         const dragKey = `shelf-${depthIdx}`;
                         const highlighted = wine?.id === this._highlightWineId;
-                        return b `
+                        return b$1 `
                               <div
-                                id=${highlighted ? "highlight-slot" : A}
+                                id=${highlighted ? "highlight-slot" : A$1}
                                 class="depth-slot ${wine ? "filled" : "empty"} ${this._zonePanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
                                 draggable=${wine ? "true" : "false"}
                                 @click=${() => this._onZonePanelSlotClick(depthIdx, wine)}
-                                @dragstart=${wine ? (e) => this._onZonePanelDragStart(e, wine) : A}
-                                @dragend=${wine ? () => this._onZonePanelDragEnd() : A}
+                                @dragstart=${wine ? (e) => this._onZonePanelDragStart(e, wine) : A$1}
+                                @dragend=${wine ? () => this._onZonePanelDragEnd() : A$1}
                                 @dragover=${(e) => this._onZonePanelDragOver(e, dragKey)}
                                 @dragleave=${() => (this._zonePanelDragOverKey = null)}
                                 @drop=${(e) => this._onZonePanelBoxReorder(e, depthIdx, wine)}
@@ -20550,25 +24423,25 @@ let WineCellarCard = class WineCellarCard extends i {
                                 >✕</span>
                                 <div class="depth-slot-label">${this._t("ui.card.slot", { n: slotInGroup + 1 })}</div>
                                 ${wine
-                            ? b `
+                            ? b$1 `
                                       <div class="depth-slot-wine" style="border-left: 4px solid ${typeColor}">
                                         <div class="depth-slot-avatar">
                                           ${wine.image_url
-                                ? b `<img class="depth-slot-thumb" src="${wine.image_url}" alt="" />`
-                                : b `<div class="depth-slot-dot" style="background: ${typeColor}"></div>`}
+                                ? b$1 `<img class="depth-slot-thumb" src="${wine.image_url}" alt="" />`
+                                : b$1 `<div class="depth-slot-dot" style="background: ${typeColor}"></div>`}
                                           ${this._dispositionBadge(dispClass, disp)}
                                         </div>
                                         <div class="depth-slot-info">
                                           <div class="depth-slot-name">${wine.name}</div>
                                           <div class="depth-slot-meta">
                                             ${wine.vintage || "NV"}
-                                            ${wine.rating ? b ` · ★${wine.rating}` : A}
-                                            ${wine.price ? b ` · ${this._metadataCurrency} ${wine.price}` : A}
+                                            ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
+                                            ${wine.price ? b$1 ` · ${this._metadataCurrency} ${wine.price}` : A$1}
                                           </div>
                                         </div>
                                       </div>
                                     `
-                            : b `
+                            : b$1 `
                                       <div class="depth-slot-empty">
                                         <span class="depth-slot-plus">+</span>
                                         <span>${this._t("ui.common.empty")}</span>
@@ -20580,9 +24453,9 @@ let WineCellarCard = class WineCellarCard extends i {
                         `)}
                       `
                     : this._zonePanelType === "stepped"
-                        ? b `
+                        ? b$1 `
                         <!-- Compressor-shelf mode: slots grouped by row, bottom to top -->
-                        ${getSteppedSlotGroups(this._zonePanelStorageRow?.stepped_levels).map((group) => b `
+                        ${getSteppedSlotGroups(this._zonePanelStorageRow?.stepped_levels).map((group) => b$1 `
                           <div style="font-size:0.75em;font-weight:600;color:var(--wc-text-secondary);padding:8px 0 2px;${group.level > 0 ? "border-top:1px solid var(--wc-border);margin-top:4px;" : ""}">
                             ${this._t("ui.card.steppedGroupHeader", { n: group.level + 1 })}
                           </div>
@@ -20594,14 +24467,14 @@ let WineCellarCard = class WineCellarCard extends i {
                             const dispClass = disp === "D" ? "drink" : disp === "H" ? "hold" : disp === "P" ? "past" : "";
                             const dragKey = `stepped-${depthIdx}`;
                             const highlighted = wine?.id === this._highlightWineId;
-                            return b `
+                            return b$1 `
                               <div
-                                id=${highlighted ? "highlight-slot" : A}
+                                id=${highlighted ? "highlight-slot" : A$1}
                                 class="depth-slot ${wine ? "filled" : "empty"} ${this._zonePanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
                                 draggable=${wine ? "true" : "false"}
                                 @click=${() => this._onZonePanelSlotClick(depthIdx, wine)}
-                                @dragstart=${wine ? (e) => this._onZonePanelDragStart(e, wine) : A}
-                                @dragend=${wine ? () => this._onZonePanelDragEnd() : A}
+                                @dragstart=${wine ? (e) => this._onZonePanelDragStart(e, wine) : A$1}
+                                @dragend=${wine ? () => this._onZonePanelDragEnd() : A$1}
                                 @dragover=${(e) => this._onZonePanelDragOver(e, dragKey)}
                                 @dragleave=${() => (this._zonePanelDragOverKey = null)}
                                 @drop=${(e) => this._onZonePanelBoxReorder(e, depthIdx, wine)}
@@ -20613,25 +24486,25 @@ let WineCellarCard = class WineCellarCard extends i {
                                 >✕</span>
                                 <div class="depth-slot-label">${this._t("ui.card.slot", { n: slotInGroup + 1 })}</div>
                                 ${wine
-                                ? b `
+                                ? b$1 `
                                       <div class="depth-slot-wine" style="border-left: 4px solid ${typeColor}">
                                         <div class="depth-slot-avatar">
                                           ${wine.image_url
-                                    ? b `<img class="depth-slot-thumb" src="${wine.image_url}" alt="" />`
-                                    : b `<div class="depth-slot-dot" style="background: ${typeColor}"></div>`}
+                                    ? b$1 `<img class="depth-slot-thumb" src="${wine.image_url}" alt="" />`
+                                    : b$1 `<div class="depth-slot-dot" style="background: ${typeColor}"></div>`}
                                           ${this._dispositionBadge(dispClass, disp)}
                                         </div>
                                         <div class="depth-slot-info">
                                           <div class="depth-slot-name">${wine.name}</div>
                                           <div class="depth-slot-meta">
                                             ${wine.vintage || "NV"}
-                                            ${wine.rating ? b ` · ★${wine.rating}` : A}
-                                            ${wine.price ? b ` · ${this._metadataCurrency} ${wine.price}` : A}
+                                            ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
+                                            ${wine.price ? b$1 ` · ${this._metadataCurrency} ${wine.price}` : A$1}
                                           </div>
                                         </div>
                                       </div>
                                     `
-                                : b `
+                                : b$1 `
                                       <div class="depth-slot-empty">
                                         <span class="depth-slot-plus">+</span>
                                         <span>${this._t("ui.common.empty")}</span>
@@ -20642,7 +24515,7 @@ let WineCellarCard = class WineCellarCard extends i {
                         })}
                         `)}
                       `
-                        : b `
+                        : b$1 `
                         <!-- Box mode: slots grouped by box -->
                         ${(() => {
                             const boxes = this._zonePanelStorageRow?.boxes || [this._zonePanelCapacity];
@@ -20650,12 +24523,12 @@ let WineCellarCard = class WineCellarCard extends i {
                             return boxes.map((boxSize, bi) => {
                                 const start = offset;
                                 offset += boxSize;
-                                return b `
+                                return b$1 `
                               ${boxes.length > 1
-                                    ? b `<div style="font-size:0.75em;font-weight:600;color:var(--wc-text-secondary);padding:8px 0 2px;${bi > 0 ? "border-top:1px solid var(--wc-border);margin-top:4px;" : ""}">
+                                    ? b$1 `<div style="font-size:0.75em;font-weight:600;color:var(--wc-text-secondary);padding:8px 0 2px;${bi > 0 ? "border-top:1px solid var(--wc-border);margin-top:4px;" : ""}">
                                     ${this._t("ui.card.boxHeader", { n: bi + 1, size: boxSize })}
                                   </div>`
-                                    : A}
+                                    : A$1}
                               ${Array.from({ length: boxSize }, (_, slotInBox) => {
                                     const depthIdx = start + slotInBox;
                                     const wine = this._zonePanelWines.find((w) => (w.depth || 0) === depthIdx);
@@ -20664,14 +24537,14 @@ let WineCellarCard = class WineCellarCard extends i {
                                     const dispClass = disp === "D" ? "drink" : disp === "H" ? "hold" : disp === "P" ? "past" : "";
                                     const dragKey = `box-${depthIdx}`;
                                     const highlighted = wine?.id === this._highlightWineId;
-                                    return b `
+                                    return b$1 `
                                   <div
-                                    id=${highlighted ? "highlight-slot" : A}
+                                    id=${highlighted ? "highlight-slot" : A$1}
                                     class="depth-slot ${wine ? "filled" : "empty"} ${this._zonePanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
                                     draggable=${wine ? "true" : "false"}
                                     @click=${() => this._onZonePanelSlotClick(depthIdx, wine)}
-                                    @dragstart=${wine ? (e) => this._onZonePanelDragStart(e, wine) : A}
-                                    @dragend=${wine ? () => this._onZonePanelDragEnd() : A}
+                                    @dragstart=${wine ? (e) => this._onZonePanelDragStart(e, wine) : A$1}
+                                    @dragend=${wine ? () => this._onZonePanelDragEnd() : A$1}
                                     @dragover=${(e) => this._onZonePanelDragOver(e, dragKey)}
                                     @dragleave=${() => (this._zonePanelDragOverKey = null)}
                                     @drop=${(e) => this._onZonePanelBoxReorder(e, depthIdx, wine)}
@@ -20683,25 +24556,25 @@ let WineCellarCard = class WineCellarCard extends i {
                                     >✕</span>
                                     <div class="depth-slot-label">${this._t("ui.card.slot", { n: slotInBox + 1 })}</div>
                                     ${wine
-                                        ? b `
+                                        ? b$1 `
                                           <div class="depth-slot-wine" style="border-left: 4px solid ${typeColor}">
                                             <div class="depth-slot-avatar">
                                               ${wine.image_url
-                                            ? b `<img class="depth-slot-thumb" src="${wine.image_url}" alt="" />`
-                                            : b `<div class="depth-slot-dot" style="background: ${typeColor}"></div>`}
+                                            ? b$1 `<img class="depth-slot-thumb" src="${wine.image_url}" alt="" />`
+                                            : b$1 `<div class="depth-slot-dot" style="background: ${typeColor}"></div>`}
                                               ${this._dispositionBadge(dispClass, disp)}
                                             </div>
                                             <div class="depth-slot-info">
                                               <div class="depth-slot-name">${wine.name}</div>
                                               <div class="depth-slot-meta">
                                                 ${wine.vintage || "NV"}
-                                                ${wine.rating ? b ` · ★${wine.rating}` : A}
-                                                ${wine.price ? b ` · ${this._metadataCurrency} ${wine.price}` : A}
+                                                ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
+                                                ${wine.price ? b$1 ` · ${this._metadataCurrency} ${wine.price}` : A$1}
                                               </div>
                                             </div>
                                           </div>
                                         `
-                                        : b `
+                                        : b$1 `
                                           <div class="depth-slot-empty">
                                             <span class="depth-slot-plus">+</span>
                                             <span>${this._t("ui.common.empty")}</span>
@@ -20718,7 +24591,7 @@ let WineCellarCard = class WineCellarCard extends i {
                             .value=${String(this._zonePanelNewBoxSize)}
                             @change=${(e) => (this._zonePanelNewBoxSize = parseInt(e.target.value, 10))}
                           >
-                            ${BOX_SIZES.map((s) => b `<option value=${s} ?selected=${s === this._zonePanelNewBoxSize}>${s}-pk</option>`)}
+                            ${BOX_SIZES.map((s) => b$1 `<option value=${s} ?selected=${s === this._zonePanelNewBoxSize}>${s}-pk</option>`)}
                           </select>
                           <div class="depth-panel-grow" @click=${this._addBoxSlot}>
                             <span class="depth-slot-plus">+</span> ${this._t("ui.card.addBox")}
@@ -20728,11 +24601,11 @@ let WineCellarCard = class WineCellarCard extends i {
                 </div>
               </div>
             `
-            : A}
+            : A$1}
 
         <!-- Rack Panel (grid-slot cabinets: list + reorder), harmonized with Bulk/Box -->
         ${this._rackPanelOpen
-            ? b `
+            ? b$1 `
               <div class="depth-panel-backdrop ${this._rackPanelDragWineId ? "drag-through" : ""}" @click=${this._closeRackPanel}></div>
               <div class="depth-panel open">
                 <div class="depth-panel-header">
@@ -20742,7 +24615,7 @@ let WineCellarCard = class WineCellarCard extends i {
                       ${this._t("ui.card.rackPanelBottlesCount", { n: this._rackPanelWines.length, max: this._getRackSlots().length })}
                     </span>
                   </span>
-                  <button class="depth-panel-close" @click=${this._closeRackPanel}>✕</button>
+                  <button class="depth-panel-close" title="${this._t("ui.common.close")}" aria-label="${this._t("ui.common.close")}" @click=${this._closeRackPanel}>${closeIcon}</button>
                 </div>
                 <div class="depth-panel-slots">
                   ${this._getRackSlots().map(({ row, col }, slotIdx) => {
@@ -20753,48 +24626,48 @@ let WineCellarCard = class WineCellarCard extends i {
                 const dispClass = disp === "D" ? "drink" : disp === "H" ? "hold" : disp === "P" ? "past" : "";
                 const dragKey = `rack-${row}-${col}`;
                 const highlighted = wines.some((w) => w.id === this._highlightWineId);
-                return b `
+                return b$1 `
                       <div
-                        id=${highlighted ? "highlight-slot" : A}
+                        id=${highlighted ? "highlight-slot" : A$1}
                         class="depth-slot ${wine ? "filled" : "empty"} ${this._rackPanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
                         draggable=${wine ? "true" : "false"}
                         @click=${() => this._onRackPanelSlotClick(row, col, wine)}
-                        @dragstart=${wine ? (e) => this._onRackPanelDragStart(e, wine) : A}
-                        @dragend=${wine ? () => this._onRackPanelDragEnd() : A}
+                        @dragstart=${wine ? (e) => this._onRackPanelDragStart(e, wine) : A$1}
+                        @dragend=${wine ? () => this._onRackPanelDragEnd() : A$1}
                         @dragover=${(e) => this._onRackPanelDragOver(e, dragKey)}
                         @dragleave=${() => (this._rackPanelDragOverKey = null)}
                         @drop=${(e) => this._onRackPanelReorder(e, row, col, wine)}
                       >
                         ${this._isLastRackSlot(row, col)
-                    ? b `
+                    ? b$1 `
                               <span
                                 class="depth-slot-delete"
                                 title="${this._t("ui.card.deleteThisSlot")}"
                                 @click=${(e) => { e.stopPropagation(); this._deleteRackSlot(row, col); }}
                               >✕</span>
                             `
-                    : A}
+                    : A$1}
                         <div class="depth-slot-label">${this._t("ui.card.slot", { n: slotIdx + 1 })}</div>
                         ${wine
-                    ? b `
+                    ? b$1 `
                               <div class="depth-slot-wine" style="border-left: 4px solid ${typeColor}">
                                 <div class="depth-slot-avatar">
                                   ${wine.image_url
-                        ? b `<img class="depth-slot-thumb" src="${wine.image_url}" alt="" />`
-                        : b `<div class="depth-slot-dot" style="background: ${typeColor}"></div>`}
+                        ? b$1 `<img class="depth-slot-thumb" src="${wine.image_url}" alt="" />`
+                        : b$1 `<div class="depth-slot-dot" style="background: ${typeColor}"></div>`}
                                   ${this._dispositionBadge(dispClass, disp)}
                                 </div>
                                 <div class="depth-slot-info">
                                   <div class="depth-slot-name">${wine.name}</div>
                                   <div class="depth-slot-meta">
                                     ${wine.vintage || "NV"}
-                                    ${wine.rating ? b ` · ★${wine.rating}` : A}
-                                    ${wines.length > 1 ? b ` · ${this._t("ui.card.deepSuffix", { n: wines.length })}` : A}
+                                    ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
+                                    ${wines.length > 1 ? b$1 ` · ${this._t("ui.card.deepSuffix", { n: wines.length })}` : A$1}
                                   </div>
                                 </div>
                               </div>
                             `
-                    : b `
+                    : b$1 `
                               <div class="depth-slot-empty">
                                 <span class="depth-slot-plus">+</span>
                                 <span>${this._t("ui.common.empty")}</span>
@@ -20809,11 +24682,11 @@ let WineCellarCard = class WineCellarCard extends i {
                 </div>
               </div>
             `
-            : A}
+            : A$1}
 
         <!-- Shelf Panel (shelf-style cabinets: every board/lane, list + reorder) -->
         ${this._shelfPanelOpen
-            ? b `
+            ? b$1 `
               <div class="depth-panel-backdrop ${this._shelfPanelDragWineId ? "drag-through" : ""}" @click=${this._closeShelfPanel}></div>
               <div class="depth-panel open">
                 <div class="depth-panel-header">
@@ -20826,19 +24699,19 @@ let WineCellarCard = class WineCellarCard extends i {
             })}
                     </span>
                   </span>
-                  <button class="depth-panel-close" @click=${this._closeShelfPanel}>✕</button>
+                  <button class="depth-panel-close" title="${this._t("ui.common.close")}" aria-label="${this._t("ui.common.close")}" @click=${this._closeShelfPanel}>${closeIcon}</button>
                 </div>
                 <div class="depth-panel-slots">
                   ${this._getShelfPanelRows().map((sr) => {
                 const zone = `storage-${sr.row}`;
                 const groups = getShelfSlotGroups(sr.shelf_levels);
-                return b `
+                return b$1 `
                       ${this._getShelfPanelRows().length > 1
-                    ? b `<div style="font-size:0.8em;font-weight:700;color:var(--wc-text-secondary);padding:8px 0 2px;">
+                    ? b$1 `<div style="font-size:0.8em;font-weight:700;color:var(--wc-text-secondary);padding:8px 0 2px;">
                             ${sr.name || this._t("wineLocation.storage")}
                           </div>`
-                    : A}
-                      ${groups.map((group) => b `
+                    : A$1}
+                      ${groups.map((group) => b$1 `
                         <div style="font-size:0.75em;font-weight:600;color:var(--wc-text-secondary);padding:8px 0 2px;${(group.level > 0 || group.lane === "back") ? "border-top:1px solid var(--wc-border);margin-top:4px;" : ""}">
                           ${this._t("ui.card.shelfGroupHeader", {
                     n: group.level + 1,
@@ -20853,39 +24726,39 @@ let WineCellarCard = class WineCellarCard extends i {
                     const dispClass = disp === "D" ? "drink" : disp === "H" ? "hold" : disp === "P" ? "past" : "";
                     const dragKey = `${zone}-${depthIdx}`;
                     const highlighted = wine?.id === this._highlightWineId;
-                    return b `
+                    return b$1 `
                             <div
-                              id=${highlighted ? "highlight-slot" : A}
+                              id=${highlighted ? "highlight-slot" : A$1}
                               class="depth-slot ${wine ? "filled" : "empty"} ${this._shelfPanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
                               draggable=${wine ? "true" : "false"}
                               @click=${() => this._onShelfPanelSlotClick(zone, depthIdx, wine)}
-                              @dragstart=${wine ? (e) => this._onShelfPanelDragStart(e, wine) : A}
-                              @dragend=${wine ? () => this._onShelfPanelDragEnd() : A}
+                              @dragstart=${wine ? (e) => this._onShelfPanelDragStart(e, wine) : A$1}
+                              @dragend=${wine ? () => this._onShelfPanelDragEnd() : A$1}
                               @dragover=${(e) => this._onShelfPanelDragOver(e, dragKey)}
                               @dragleave=${() => (this._shelfPanelDragOverKey = null)}
                               @drop=${(e) => this._onShelfPanelDrop(e, zone, depthIdx, wine)}
                             >
                               <div class="depth-slot-label">${this._t("ui.card.slot", { n: slotInGroup + 1 })}</div>
                               ${wine
-                        ? b `
+                        ? b$1 `
                                     <div class="depth-slot-wine" style="border-left: 4px solid ${typeColor}">
                                       <div class="depth-slot-avatar">
                                         ${wine.image_url
-                            ? b `<img class="depth-slot-thumb" src="${wine.image_url}" alt="" />`
-                            : b `<div class="depth-slot-dot" style="background: ${typeColor}"></div>`}
+                            ? b$1 `<img class="depth-slot-thumb" src="${wine.image_url}" alt="" />`
+                            : b$1 `<div class="depth-slot-dot" style="background: ${typeColor}"></div>`}
                                         ${this._dispositionBadge(dispClass, disp)}
                                       </div>
                                       <div class="depth-slot-info">
                                         <div class="depth-slot-name">${wine.name}</div>
                                         <div class="depth-slot-meta">
                                           ${wine.vintage || "NV"}
-                                          ${wine.rating ? b ` · ★${wine.rating}` : A}
-                                          ${wine.price ? b ` · ${this._metadataCurrency} ${wine.price}` : A}
+                                          ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
+                                          ${wine.price ? b$1 ` · ${this._metadataCurrency} ${wine.price}` : A$1}
                                         </div>
                                       </div>
                                     </div>
                                   `
-                        : b `
+                        : b$1 `
                                     <div class="depth-slot-empty">
                                       <span class="depth-slot-plus">+</span>
                                       <span>${this._t("ui.common.empty")}</span>
@@ -20900,11 +24773,12 @@ let WineCellarCard = class WineCellarCard extends i {
                 </div>
               </div>
             `
-            : A}
+            : A$1}
 
         <!-- Toast -->
-        ${this._toast ? b `<div class="toast">${this._toast}</div>` : A}
-      </ha-card>
+        ${this._toast
+            ? b$1 `<div class="toast ${this._copiedWine || this._movingWine || this._movingBuyListItem ? "above-banner" : ""}">${this._toast}</div>`
+            : A$1}
     `;
     }
     getCardSize() {
@@ -20913,13 +24787,80 @@ let WineCellarCard = class WineCellarCard extends i {
 };
 WineCellarCard.styles = [
     sharedStyles,
-    i$3 `
+    i$4 `
+      /* Glass palette, declared here only (not in sharedStyles) so every
+         dialog inherits it from the card instead of resetting it.
+         glass-dark is set by _syncGlassMode() from the theme's text colour. */
       :host {
         display: block;
+        --wc-glass-scrim: linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3));
+        --wc-glass-surface: rgba(250, 248, 247, 0.84);
+        --wc-glass-solid: #faf8f7;
+        --wc-glass-field: rgba(255, 255, 255, 0.6);
+        --wc-glass-line: rgba(0, 0, 0, 0.1);
+        --wc-glass-edge: rgba(255, 255, 255, 0.7);
+        --wc-glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.75);
       }
 
+      :host([glass-dark]) {
+        --wc-glass-scrim: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35));
+        --wc-glass-surface: rgba(32, 28, 32, 0.82);
+        --wc-glass-solid: #201c20;
+        --wc-glass-field: rgba(0, 0, 0, 0.28);
+        --wc-glass-line: rgba(255, 255, 255, 0.12);
+        --wc-glass-edge: rgba(255, 255, 255, 0.14);
+        --wc-glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+
+      /* clip, not hidden: hidden would make the card a scroll container and
+         pin .card-bg's sticky positioning to the card instead of the page. */
       ha-card {
+        overflow: clip;
+        isolation: isolate;
+      }
+
+      /* Room for the floating copy/move banner, so it never sits on top of
+         the last row of cells. */
+      ha-card.mode-armed {
+        padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+      }
+
+      /* The card paints its own background, one screen tall, sticking to
+         the viewport while the card scrolls past. A glass theme otherwise
+         shows the dashboard wallpaper through a transparent card, and how
+         that wallpaper lands depends on how tall the card is — so All
+         Sections (tall) and a single rack (short) looked different.
+         Default: the theme's own wallpaper, blurred like the theme's frosted
+         cards; with no wallpaper this is empty and nothing changes. A
+         background uploaded in Settings replaces it (.custom). */
+      .card-bg {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        margin-bottom: -100vh;
+        z-index: -1;
+        pointer-events: none;
         overflow: hidden;
+        border-radius: inherit;
+      }
+
+      .card-bg::before {
+        content: "";
+        position: absolute;
+        inset: -24px;
+        background: var(--lovelace-background, var(--background-image, none));
+        background-size: cover;
+        background-position: center;
+        /* The theme's "fixed" would size the picture to the viewport on some
+           browsers and to the whole page on others (iOS ignores fixed). */
+        background-attachment: scroll;
+        filter: blur(8px) saturate(1.25);
+      }
+
+      .card-bg.custom::before {
+        inset: 0;
+        background: var(--wc-glass-scrim), var(--wc-card-bg-image) center / cover no-repeat;
+        filter: none;
       }
 
       /* Pending Vivino removals: pick-a-bottle panel */
@@ -20996,8 +24937,19 @@ WineCellarCard.styles = [
       .header-row {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px 16px;
         padding: 16px 16px 8px;
+      }
+
+      /* Cellar stats sit right beside the title, taking the free space so
+         the action buttons stay pushed to the right edge. */
+      .header-row .stats-bar {
+        flex: 1 1 auto;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        padding: 0;
+        min-width: 0;
       }
 
       .title {
@@ -21027,6 +24979,7 @@ WineCellarCard.styles = [
 
       .header-actions {
         display: flex;
+        margin-left: auto;
         gap: 4px;
         align-items: center;
         flex-wrap: wrap;
@@ -21114,25 +25067,70 @@ WineCellarCard.styles = [
         color: var(--wc-text-secondary);
       }
 
-      .copy-banner {
-        background: rgba(46, 125, 50, 0.1);
-        border: 1px solid rgba(46, 125, 50, 0.3);
-        color: #2e7d32;
-        font-size: 0.85em;
-        padding: 6px 16px;
+      /* Copy/move/place modes float at the bottom of the screen: they stay
+         armed while you scroll the cellar, so the way out has to stay in view
+         too (an inline banner at the top was easy to scroll past on mobile).
+         Below the dialogs (999), above the grid. */
+      .copy-banner,
+      .buy-list-banner {
+        position: fixed;
+        left: 50%;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        transform: translateX(-50%);
+        z-index: 900;
+        box-sizing: border-box;
+        width: max-content;
+        max-width: calc(100vw - 32px);
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 8px 8px 16px;
+        border-radius: 999px;
+        font-size: 0.9em;
+        color: #fff;
+        background: rgba(46, 125, 50, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        -webkit-backdrop-filter: var(--wc-blur);
+        backdrop-filter: var(--wc-blur);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        animation: fadeIn 0.2s ease;
       }
 
-      .copy-banner button {
-        background: transparent;
-        border: 1px solid rgba(46, 125, 50, 0.4);
+      .copy-banner span,
+      .buy-list-banner span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+
+      .copy-banner button,
+      .buy-list-banner button {
+        flex-shrink: 0;
+        background: #fff;
+        border: none;
         color: #2e7d32;
-        border-radius: 6px;
-        padding: 2px 10px;
+        border-radius: 999px;
+        padding: 6px 14px;
         cursor: pointer;
         font-size: 0.9em;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .buy-list-banner {
+        background: rgba(230, 81, 0, 0.92);
+      }
+
+      .buy-list-banner button {
+        color: #e65100;
+      }
+
+      /* Keep toasts clear of a floating mode banner. */
+      .toast.above-banner {
+        bottom: calc(80px + env(safe-area-inset-bottom, 0px));
       }
 
       .toast {
@@ -21140,10 +25138,14 @@ WineCellarCard.styles = [
         bottom: 20px;
         left: 50%;
         transform: translateX(-50%);
-        background: #333;
+        background: rgba(30, 26, 30, 0.82);
+        -webkit-backdrop-filter: var(--wc-blur);
+        backdrop-filter: var(--wc-blur);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
         color: #fff;
         padding: 10px 20px;
-        border-radius: 8px;
+        border-radius: 999px;
         font-size: 0.9em;
         z-index: 1000;
         animation: fadeIn 0.2s;
@@ -21221,27 +25223,6 @@ WineCellarCard.styles = [
 
       .bl-remove-btn:hover { background: #b71c1c; }
 
-      .buy-list-banner {
-        background: rgba(230, 81, 0, 0.1);
-        border: 1px solid rgba(230, 81, 0, 0.3);
-        color: #e65100;
-        font-size: 0.85em;
-        padding: 6px 16px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      .buy-list-banner button {
-        background: transparent;
-        border: 1px solid rgba(230, 81, 0, 0.4);
-        color: #e65100;
-        border-radius: 6px;
-        padding: 2px 10px;
-        cursor: pointer;
-        font-size: 0.9em;
-      }
-
       /* The arrangement count is the only stat you can act on, and it is only
          there at all when the cellar has something to say. */
       .stat-action {
@@ -21262,14 +25243,35 @@ WineCellarCard.styles = [
       @media (max-width: 599px) {
         .header-row {
           padding: 12px 12px 6px;
+          flex-wrap: wrap;
+          gap: 8px;
         }
         .title {
           font-size: 1.1em;
         }
-        .stats-bar {
-          flex-wrap: wrap;
-          gap: 8px;
-          padding: 6px 12px;
+        /* The header buttons get their own row under the title, sharing it
+           equally, instead of wrapping into a stack beside it. The
+           !important beats the buttons' inline padding/font-size. */
+        .header-actions {
+          flex: 1 1 100%;
+          flex-wrap: nowrap;
+        }
+        .header-actions .btn {
+          flex: 1 1 0;
+          min-width: 0;
+          padding: 6px 4px !important;
+          font-size: 0.8em !important;
+          justify-content: center;
+          text-align: center;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        /* Phone: title, then the stats on their own row, then the buttons. */
+        .header-row .stats-bar {
+          flex: 1 1 100%;
+          gap: 4px 12px;
+          padding: 0;
           font-size: 0.8em;
         }
         .cabinets-row {
@@ -21302,283 +25304,313 @@ WineCellarCard.styles = [
           gap: 16px;
         }
       }
+
+      /* Touch: finger-sized header and list controls. Rack sizing is left
+         to the width queries above — forcing wider cabinets here made every
+         bottle far too large on a tablet. */
+      @media (pointer: coarse) {
+        .stat-action {
+          display: inline-flex;
+          align-items: center;
+          min-height: 44px;
+          padding: 0 12px;
+          margin: 0;
+        }
+        .stats-bar {
+          align-items: center;
+        }
+        .header-actions {
+          gap: 8px;
+        }
+        .wine-list-item,
+        .removal-entry {
+          min-height: 52px;
+        }
+      }
     `,
+    touchStyles,
 ];
 __decorate([
-    n({ attribute: false })
+    n$1({ attribute: false })
 ], WineCellarCard.prototype, "hass", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_config", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_wines", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_cabinets", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_stats", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_activeTab", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_searchQuery", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_searchFilter", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_selectedWine", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_showDetail", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_detailMode", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_showAddDialog", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_addPreselect", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_loading", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_showRackSettings", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_copiedWine", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_movingWine", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_analyzing", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_batchVivino", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_showBatchVivinoConfirm", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_showBatchAiConfirm", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_batchAiFallback", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_vivinoSyncing", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_toast", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_hasGemini", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_hasVivinoAccount", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_vivinoMode", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_pendingRemovals", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_removalFocusVid", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_removalConfirmWine", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_vivinoConflicts", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_conflictFocusVid", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_conflictConfirmVid", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_conflictResolving", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_metadataLanguage", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_metadataLanguageSetting", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_haLanguage", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_metadataCurrencySetting", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_haCurrency", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_supportedLanguages", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_metadataCurrency", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_supportedCurrencies", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_aiFallbackAlways", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_vivinoKeepPhoto", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_enableWhisky", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_enableCider", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_showVivinoAwards", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_defaultWineType", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_dispositionDisplay", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_drinkFilter", void 0);
 __decorate([
-    r()
+    r$1()
+], WineCellarCard.prototype, "_cardBackground", void 0);
+__decorate([
+    r$1()
 ], WineCellarCard.prototype, "_chamberingRoomSensor", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_chamberingTimeConstantMinutes", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_chamberingEquilibrationHours", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_showVivinoAiSettings", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_showWineList", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_showInventory", void 0);
 __decorate([
-    r()
+    r$1()
+], WineCellarCard.prototype, "_inventoryPairing", void 0);
+__decorate([
+    r$1()
 ], WineCellarCard.prototype, "_showArrangement", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_dismissedArrangements", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_buyList", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_addToBuyListMode", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_movingBuyListItem", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_depthPanelOpen", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_depthPanelCabinet", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_depthPanelRow", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_depthPanelCol", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_depthPanelWines", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_depthPanelMaxDepth", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_zonePanelOpen", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_zonePanelCabinet", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_zonePanelZone", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_zonePanelType", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_zonePanelCapacity", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_zonePanelName", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_zonePanelWines", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_zonePanelStorageRow", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_zonePanelDragWineId", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_zonePanelDragOverKey", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_zonePanelNewBoxSize", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_rackPanelOpen", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_rackPanelCabinet", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_rackPanelWines", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_rackPanelDragWineId", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_rackPanelDragOverKey", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_shelfPanelOpen", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_shelfPanelCabinet", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_shelfPanelWines", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_shelfPanelDragWineId", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_shelfPanelDragOverKey", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_highlightWineId", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_confirmZoneSort", void 0);
 __decorate([
-    r()
+    r$1()
 ], WineCellarCard.prototype, "_zoneSorting", void 0);
 WineCellarCard = __decorate([
-    t$1("wine-cellar-card")
+    t$2("wine-cellar-card")
 ], WineCellarCard);
 window.customCards = window.customCards || [];
 window.customCards.push({
