@@ -1896,7 +1896,7 @@ export class InventoryDialog extends LitElement {
       "ID",
       "Name", "Winery", "Vintage", "Type", "Region", "Country",
       "Grape Variety", "Rating", "Ratings Count", "Purchase Price",
-      "Retail Price", "Purchase Date", "Drink By", "Drink Window",
+      "Retail Price", "Purchase Date", "Gift", "Drink By", "Drink Window",
       "Disposition", "Notes", "Description", "Food Pairings",
       "Alcohol", "Cabinet", "Row", "Col", "Zone", "Depth",
       "User Rating", "Added At",
@@ -1916,7 +1916,7 @@ export class InventoryDialog extends LitElement {
         w.id,
         w.name, w.winery, w.vintage, w.type, w.region, w.country,
         w.grape_variety, w.rating, w.ratings_count, w.price,
-        w.retail_price, w.purchase_date, w.drink_by, w.drink_window,
+        w.retail_price, w.purchase_date, w.gift ? "yes" : "no", w.drink_by, w.drink_window,
         w.disposition, w.notes, w.description, w.food_pairings,
         w.alcohol,
         this.cabinets.find((c) => c.id === w.cabinet_id)?.name || "",
@@ -2060,6 +2060,8 @@ export class InventoryDialog extends LitElement {
       retail_price: "retail_price",
       "purchase date": "purchase_date",
       purchase_date: "purchase_date",
+      gift: "gift",
+      cadeau: "gift",
       "drink by": "drink_by",
       drink_by: "drink_by",
       "drink window": "drink_window",
@@ -2103,6 +2105,15 @@ export class InventoryDialog extends LitElement {
         if (numericFields.has(field)) {
           const num = parseFloat(val);
           if (!isNaN(num)) val = num;
+          else continue;
+        }
+
+        // "yes"/"no" as exported; a few spreadsheet spellings too. Anything
+        // else leaves the stored value alone, like a blank cell.
+        if (field === "gift") {
+          const v = val.toLowerCase();
+          if (["yes", "y", "true", "1", "x", "oui", "o"].includes(v)) val = true;
+          else if (["no", "n", "false", "0", "non"].includes(v)) val = false;
           else continue;
         }
 

@@ -373,10 +373,13 @@ export class VivinoAiSettingsDialog extends LitElement {
               <ul>
                 <li>${this._t("ui.vivinoAiSettings.vivinoBottlePhoto")}</li>
                 <li>${this._t("ui.vivinoAiSettings.vivinoCommunityRating")}</li>
-                <li>${this._t("ui.vivinoAiSettings.vivinoMarketPrice")}</li>
+                <li>${this._t("ui.vivinoAiSettings.vivinoDescription")}</li>
                 <li>${this._t("ui.vivinoAiSettings.vivinoFoodPairings")}</li>
                 <li>${this._t("ui.vivinoAiSettings.vivinoAlcohol")}</li>
                 <li>${this._t("ui.vivinoAiSettings.vivinoGrapeInfo")}</li>
+                <li>${this._t("ui.vivinoAiSettings.vivinoDrinkingWindow")}</li>
+                <li>${this._t("ui.vivinoAiSettings.vivinoProfile")}</li>
+                <li>${this._t("ui.vivinoAiSettings.vivinoMarketPrice")}</li>
               </ul>
             </div>
 
@@ -385,6 +388,7 @@ export class VivinoAiSettingsDialog extends LitElement {
               <ul>
                 <li>${this._t("ui.vivinoAiSettings.aiEstimatedPrice")}</li>
                 <li>${this._t("ui.vivinoAiSettings.aiTastingDescription")}</li>
+                <li>${this._t("ui.vivinoAiSettings.aiFoodPairings")}</li>
                 <li>${this._t("ui.vivinoAiSettings.aiCriticScores")}</li>
                 <li>${this._t("ui.vivinoAiSettings.aiDispositionInfo", {
                   drinkNow: this._t("ui.disposition.drinkNow"),

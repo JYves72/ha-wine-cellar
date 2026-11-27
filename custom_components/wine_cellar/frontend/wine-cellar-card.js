@@ -1181,7 +1181,7 @@ var ui$1 = {
 		pairingsTitle: "Find a wine to go with what you're eating",
 		addWineBtn: "+ Add Wine",
 		fullAiAnalysisTitle: "Full AI analysis on all wines (disposition, ratings, price, description)",
-		refreshVivinoTitle: "Refresh all wines from Vivino (ratings, price, description)",
+		refreshVivinoTitle: "Refresh all wines from Vivino (ratings, description, drinking window, profile)",
 		importVivinoTitle: "Import your Vivino cellar and wishlist into Cork Dork (never writes to Vivino)",
 		syncVivinoTitle: "Two-way sync: import from Vivino and push your Cork Dork changes back",
 		vivinoImporting: "Vivino Importing...",
@@ -1810,19 +1810,23 @@ var ui$1 = {
 		infoTitle: "Vivino vs AI — What Each Provides",
 		vivinoProvidesTitle: "Vivino provides:",
 		vivinoBottlePhoto: "Bottle photo",
-		vivinoCommunityRating: "Community rating (★) and number of ratings",
-		vivinoMarketPrice: "Market price",
+		vivinoCommunityRating: "Community rating (★) and number of ratings, the vintage's own when Vivino has it",
+		vivinoMarketPrice: "Market price (rarely available)",
+		vivinoDescription: "Wine description (when Vivino has one)",
+		vivinoDrinkingWindow: "The vintage's drinking window",
+		vivinoProfile: "Vivino profile: wine style, structure (body, sweetness, tannin, acidity, fizziness), main flavours, critic reviews and, when the option is ticked, competition medals",
 		vivinoFoodPairings: "Food pairings",
 		vivinoAlcohol: "Alcohol %",
 		vivinoGrapeInfo: "Grape variety, region, country, type (when found)",
 		aiProvidesTitle: "AI provides:",
 		aiEstimatedPrice: "Estimated price (only fills in when Vivino has none)",
 		aiTastingDescription: "Tasting description",
+		aiFoodPairings: "Food pairings (when the wine has none yet)",
 		aiCriticScores: "Critic scores (Wine Spectator, Robert Parker, Jeb Dunnuck, Antonio Galloni)",
 		aiDispositionInfo: "{drinkNow} / {hold} / {pastPeak} + {window}",
-		drinkingWindow: "drinking window",
+		drinkingWindow: "peak window (and drinking window when Vivino gives none)",
 		aiGrapeInfo: "Grape variety, region, country, type — only when scanning a label photo, not on a refresh",
-		infoNote: "AI never provides a photo, a Vivino community rating, or food pairings — when Vivino can't find a confident match, AI fills in what it can (mainly price, description, and critic scores), not everything Vivino would have.",
+		infoNote: "AI never provides a photo, a Vivino community rating or a Vivino profile — when Vivino finds no confident match, AI fills in what it can (mostly price, description, pairings and critic scores), not everything Vivino would have provided.",
 		cardBackgroundLabel: "Card background",
 		cardBackgroundTheme: "Theme default",
 		cardBackgroundUpload: "Upload photo",
@@ -2144,7 +2148,7 @@ var ui = {
 		pairingsTitle: "Trouver un vin pour accompagner votre plat",
 		addWineBtn: "+ Ajouter un vin",
 		fullAiAnalysisTitle: "Analyse IA complète sur tous les vins (disposition, notes, prix, description)",
-		refreshVivinoTitle: "Rafraîchir tous les vins depuis Vivino (notes, prix, description)",
+		refreshVivinoTitle: "Rafraîchir tous les vins depuis Vivino (notes, description, fenêtre de garde, profil)",
 		importVivinoTitle: "Importer votre cave et la liste des souhaits Vivino dans Cork Dork (n'écrit jamais dans Vivino)",
 		syncVivinoTitle: "Synchronisation bidirectionnelle : importe depuis Vivino et renvoie vos changements Cork Dork",
 		vivinoImporting: "Import Vivino en cours...",
@@ -2773,19 +2777,23 @@ var ui = {
 		infoTitle: "Vivino vs IA — Ce que chacun fournit",
 		vivinoProvidesTitle: "Vivino fournit :",
 		vivinoBottlePhoto: "Photo de la bouteille",
-		vivinoCommunityRating: "Note de la communauté (★) et nombre d'avis",
-		vivinoMarketPrice: "Prix du marché",
+		vivinoCommunityRating: "Note de la communauté (★) et nombre d'avis, celle du millésime quand Vivino la donne",
+		vivinoMarketPrice: "Prix du marché (rarement disponible)",
+		vivinoDescription: "Description du vin (quand Vivino en a une)",
+		vivinoDrinkingWindow: "Fenêtre de garde du millésime",
+		vivinoProfile: "Profil Vivino : style du vin, structure (corps, sucrosité, tanins, acidité, effervescence), arômes principaux, avis de critiques et, si l'option est cochée, médailles de concours",
 		vivinoFoodPairings: "Accords mets-vins",
 		vivinoAlcohol: "Taux d'alcool",
 		vivinoGrapeInfo: "Cépage, région, pays, type (si trouvés)",
 		aiProvidesTitle: "L'IA fournit :",
 		aiEstimatedPrice: "Prix estimé (uniquement si Vivino n'en a pas)",
 		aiTastingDescription: "Description de dégustation",
+		aiFoodPairings: "Accords mets-vins (si le vin n'en a pas encore)",
 		aiCriticScores: "Notes des critiques (Wine Spectator, Robert Parker, Jeb Dunnuck, Antonio Galloni)",
 		aiDispositionInfo: "{drinkNow} / {hold} / {pastPeak} + {window}",
-		drinkingWindow: "fenêtre de dégustation",
+		drinkingWindow: "apogée (et fenêtre de garde quand Vivino n'en donne pas)",
 		aiGrapeInfo: "Cépage, région, pays, type — uniquement lors du scan d'une photo d'étiquette, pas lors d'une actualisation",
-		infoNote: "L'IA ne fournit jamais de photo, de note de la communauté Vivino, ni d'accords mets-vins — quand Vivino ne trouve pas de correspondance fiable, l'IA complète ce qu'elle peut (surtout le prix, la description et les notes des critiques), pas tout ce que Vivino aurait fourni.",
+		infoNote: "L'IA ne fournit jamais de photo, de note de la communauté Vivino ni de profil Vivino — quand Vivino ne trouve pas de correspondance fiable, l'IA complète ce qu'elle peut (surtout le prix, la description, les accords et les notes des critiques), pas tout ce que Vivino aurait fourni.",
 		cardBackgroundLabel: "Arrière-plan de la carte",
 		cardBackgroundTheme: "Thème par défaut",
 		cardBackgroundUpload: "Importer une photo",
@@ -18046,7 +18054,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
             "ID",
             "Name", "Winery", "Vintage", "Type", "Region", "Country",
             "Grape Variety", "Rating", "Ratings Count", "Purchase Price",
-            "Retail Price", "Purchase Date", "Drink By", "Drink Window",
+            "Retail Price", "Purchase Date", "Gift", "Drink By", "Drink Window",
             "Disposition", "Notes", "Description", "Food Pairings",
             "Alcohol", "Cabinet", "Row", "Col", "Zone", "Depth",
             "User Rating", "Added At",
@@ -18064,7 +18072,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
             w.id,
             w.name, w.winery, w.vintage, w.type, w.region, w.country,
             w.grape_variety, w.rating, w.ratings_count, w.price,
-            w.retail_price, w.purchase_date, w.drink_by, w.drink_window,
+            w.retail_price, w.purchase_date, w.gift ? "yes" : "no", w.drink_by, w.drink_window,
             w.disposition, w.notes, w.description, w.food_pairings,
             w.alcohol,
             this.cabinets.find((c) => c.id === w.cabinet_id)?.name || "",
@@ -18186,6 +18194,8 @@ let InventoryDialog = class InventoryDialog extends i$1 {
             retail_price: "retail_price",
             "purchase date": "purchase_date",
             purchase_date: "purchase_date",
+            gift: "gift",
+            cadeau: "gift",
             "drink by": "drink_by",
             drink_by: "drink_by",
             "drink window": "drink_window",
@@ -18229,6 +18239,17 @@ let InventoryDialog = class InventoryDialog extends i$1 {
                     const num = parseFloat(val);
                     if (!isNaN(num))
                         val = num;
+                    else
+                        continue;
+                }
+                // "yes"/"no" as exported; a few spreadsheet spellings too. Anything
+                // else leaves the stored value alone, like a blank cell.
+                if (field === "gift") {
+                    const v = val.toLowerCase();
+                    if (["yes", "y", "true", "1", "x", "oui", "o"].includes(v))
+                        val = true;
+                    else if (["no", "n", "false", "0", "non"].includes(v))
+                        val = false;
                     else
                         continue;
                 }
@@ -20454,10 +20475,13 @@ let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i$1 {
               <ul>
                 <li>${this._t("ui.vivinoAiSettings.vivinoBottlePhoto")}</li>
                 <li>${this._t("ui.vivinoAiSettings.vivinoCommunityRating")}</li>
-                <li>${this._t("ui.vivinoAiSettings.vivinoMarketPrice")}</li>
+                <li>${this._t("ui.vivinoAiSettings.vivinoDescription")}</li>
                 <li>${this._t("ui.vivinoAiSettings.vivinoFoodPairings")}</li>
                 <li>${this._t("ui.vivinoAiSettings.vivinoAlcohol")}</li>
                 <li>${this._t("ui.vivinoAiSettings.vivinoGrapeInfo")}</li>
+                <li>${this._t("ui.vivinoAiSettings.vivinoDrinkingWindow")}</li>
+                <li>${this._t("ui.vivinoAiSettings.vivinoProfile")}</li>
+                <li>${this._t("ui.vivinoAiSettings.vivinoMarketPrice")}</li>
               </ul>
             </div>
 
@@ -20466,6 +20490,7 @@ let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i$1 {
               <ul>
                 <li>${this._t("ui.vivinoAiSettings.aiEstimatedPrice")}</li>
                 <li>${this._t("ui.vivinoAiSettings.aiTastingDescription")}</li>
+                <li>${this._t("ui.vivinoAiSettings.aiFoodPairings")}</li>
                 <li>${this._t("ui.vivinoAiSettings.aiCriticScores")}</li>
                 <li>${this._t("ui.vivinoAiSettings.aiDispositionInfo", {
             drinkNow: this._t("ui.disposition.drinkNow"),
