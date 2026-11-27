@@ -14,7 +14,7 @@ export class VivinoAiSettingsDialog extends LitElement {
   @property({ type: Boolean }) enableCider = false;
   @property({ type: Boolean }) showVivinoAwards = false;
   @property({ type: String }) defaultWineType: WineType = "red";
-  @property({ type: String }) dispositionDisplay: "letter" | "dot" | "off" = "letter";
+  @property({ type: String }) dispositionDisplay: "letter" | "label" | "dot" | "off" = "letter";
   // The stored choices: "" follows Home Assistant.
   @property({ type: String }) metadataLanguage = "";
   @property({ type: String }) haLanguage = "en";
@@ -35,6 +35,19 @@ export class VivinoAiSettingsDialog extends LitElement {
         padding: 10px 0;
         border-bottom: 1px solid var(--wc-border);
         font-size: 0.85em;
+      }
+
+      /* A long title: the choices go on the line below it. */
+      .settings-row.stacked {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .settings-row.stacked .settings-label {
+        align-self: stretch;
+      }
+      .settings-row.stacked .pill-group {
+        flex-wrap: wrap;
       }
 
       .settings-row:last-of-type {
@@ -178,7 +191,7 @@ export class VivinoAiSettingsDialog extends LitElement {
     this.dispatchEvent(new CustomEvent("set-default-wine-type", { detail: { value } }));
   }
 
-  private _setDispositionDisplay(value: "letter" | "dot" | "off") {
+  private _setDispositionDisplay(value: "letter" | "label" | "dot" | "off") {
     this.dispatchEvent(new CustomEvent("set-disposition-display", { detail: { value } }));
   }
 
@@ -297,13 +310,17 @@ export class VivinoAiSettingsDialog extends LitElement {
             </select>
           </div>
 
-          <div class="settings-row">
+          <div class="settings-row stacked">
             <span class="settings-label">${this._t("ui.vivinoAiSettings.dispositionDisplayLabel")}</span>
             <div class="pill-group">
               <button
                 class="pill ${this.dispositionDisplay === "letter" ? "active" : ""}"
                 @click=${() => this._setDispositionDisplay("letter")}
               >${this._t("ui.vivinoAiSettings.dispositionDisplayLetter")}</button>
+              <button
+                class="pill ${this.dispositionDisplay === "label" ? "active" : ""}"
+                @click=${() => this._setDispositionDisplay("label")}
+              >${this._t("ui.vivinoAiSettings.dispositionDisplayLabelText")}</button>
               <button
                 class="pill ${this.dispositionDisplay === "dot" ? "active" : ""}"
                 @click=${() => this._setDispositionDisplay("dot")}

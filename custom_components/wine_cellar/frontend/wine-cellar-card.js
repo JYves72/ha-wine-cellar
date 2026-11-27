@@ -1800,8 +1800,9 @@ var ui$1 = {
 		enableCider: "Track cider bottles (offer \"Cider\" as a type)",
 		showVivinoAwards: "Show competition medals in the Vivino profile",
 		defaultWineTypeLabel: "Default wine type",
-		dispositionDisplayLabel: "Drink Now / Hold / Past Peak display",
+		dispositionDisplayLabel: "Maturity shown on the bottles in the rack view",
 		dispositionDisplayLetter: "Badge with letter",
+		dispositionDisplayLabelText: "Text label",
 		dispositionDisplayDot: "Colored circle",
 		dispositionDisplayOff: "Hidden",
 		languageLabel: "Vivino/AI language",
@@ -2767,8 +2768,9 @@ var ui = {
 		enableCider: "Suivre les bouteilles de cidre (proposer \"Cidre\" comme type)",
 		showVivinoAwards: "Afficher les médailles de concours dans le profil Vivino",
 		defaultWineTypeLabel: "Type de vin par défaut",
-		dispositionDisplayLabel: "Affichage à boire/à garder/sur le déclin",
+		dispositionDisplayLabel: "Affichage de la maturité sur les pastilles en vue par sections",
 		dispositionDisplayLetter: "Pastille avec lettre",
+		dispositionDisplayLabelText: "Label texte",
 		dispositionDisplayDot: "Cercle de couleur",
 		dispositionDisplayOff: "Masqué",
 		languageLabel: "Langue Vivino/IA",
@@ -4635,6 +4637,7 @@ let CabinetGrid = class CabinetGrid extends i$1 {
         // "letter" (default): the classic D/H/P badge. "dot": a plain colored
         // circle with no letter (green/blue/purple) — a settings-level choice,
         // not per-bottle.
+        // Reflected so the stylesheet can make room for the "label" mode's pill.
         this.dispositionDisplay = "letter";
         this._dragOverCell = null;
         this._quickEdit = false;
@@ -4855,17 +4858,21 @@ let CabinetGrid = class CabinetGrid extends i$1 {
         const drinkEnd = drinkYears.length === 2 ? drinkYears[1] : drinkYears[0];
         return currentYear >= peakStart && currentYear <= drinkEnd;
     }
-    // The "Drink"/"Hold"/"Past" pill — only in "letter" mode. In "dot" mode
+    // "letter" mode: the classic round D/H/P badge. "label" mode: a
+    // "Drink"/"Hold"/"Past" text pill along the bottom edge. In "dot" mode
     // there's no badge at all; _dispositionRingStyle below draws the status
     // as a thicker colored ring around the bottle instead, so the photo
     // stays uncovered.
     _dispositionBadge(dispClass, disp, wine, className = "disposition") {
-        if (!dispClass || this.dispositionDisplay !== "letter")
+        if (!dispClass || (this.dispositionDisplay !== "letter" && this.dispositionDisplay !== "label"))
             return A$1;
         const peakClass = dispClass === "drink" && this._isInOrAfterPeakWindow(wine) ? "peak" : "";
+        if (this.dispositionDisplay === "letter") {
+            return b$1 `<span class="${className} ${dispClass} ${peakClass}">${disp}</span>`;
+        }
         // Both are rendered; a container query picks the letter when the bottle
         // is too small for the word (a dense rack in the all-racks view).
-        return b$1 `<span class="${className} ${dispClass} ${peakClass}"><span class="disp-word">${this._t(`ui.disposition.${dispClass}`)}</span><span class="disp-letter">${disp}</span></span>`;
+        return b$1 `<span class="${className} as-label ${dispClass} ${peakClass}"><span class="disp-word">${this._t(`ui.disposition.${dispClass}`)}</span><span class="disp-letter">${disp}</span></span>`;
     }
     // "dot" mode's ring: a thicker border colored by disposition (green/blue/
     // purple) instead of the classic centered badge — the whole point is to
@@ -5613,7 +5620,7 @@ CabinetGrid.styles = [
         bottom: 0;
         background: radial-gradient(
           ellipse at center,
-          rgba(50, 100, 255, 0.05) 0%,
+          rgba(50, 100, 255, var(--wc-rack-glow, 0.15)) 0%,
           transparent 70%
         );
         pointer-events: none;
@@ -5855,8 +5862,7 @@ CabinetGrid.styles = [
 
       .depth-dots {
         position: absolute;
-        /* Clear of the Drink/Hold/Past pill along the bottom edge. */
-        bottom: 26%;
+        bottom: 16%;
         left: 50%;
         transform: translateX(-50%);
         display: flex;
@@ -6014,12 +6020,12 @@ CabinetGrid.styles = [
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
       }
 
-      /* A short text pill ("Drink"/"Hold"/"Past") along the bottom edge
-         instead of a letter covering the middle of the label. Same colors
-         as the badge; only the shape and position change. */
-      .cell .disposition,
-      .zone-bottle .disposition,
-      .zone-shelf-dot .disposition {
+      /* "label" mode: a short text pill ("Drink"/"Hold"/"Past") along the
+         bottom edge instead of a letter covering the middle of the label.
+         Same colors as the badge; only the shape and position change. */
+      .cell .disposition.as-label,
+      .zone-bottle .disposition.as-label,
+      .zone-shelf-dot .disposition.as-label {
         top: auto;
         bottom: 4%;
         left: 50%;
@@ -6037,21 +6043,21 @@ CabinetGrid.styles = [
         text-overflow: ellipsis;
       }
 
-      .disposition .disp-letter {
+      .disposition.as-label .disp-letter {
         display: none;
       }
 
       /* Too small for a word: back to the round letter badge. */
       @container (max-width: 25px) {
-        .disposition .disp-word {
+        .disposition.as-label .disp-word {
           display: none;
         }
-        .disposition .disp-letter {
+        .disposition.as-label .disp-letter {
           display: inline;
         }
-        .cell .disposition,
-        .zone-bottle .disposition,
-        .zone-shelf-dot .disposition {
+        .cell .disposition.as-label,
+        .zone-bottle .disposition.as-label,
+        .zone-shelf-dot .disposition.as-label {
           bottom: auto;
           top: 50%;
           transform: translate(-50%, -50%);
@@ -6063,6 +6069,11 @@ CabinetGrid.styles = [
           font-size: 9px;
           font-weight: 700;
         }
+      }
+
+      /* Clear of the "label" mode's Drink/Hold/Past pill along the bottom. */
+      :host([disposition-display="label"]) .depth-dots {
+        bottom: 26%;
       }
 
       .zone-bottle:hover {
@@ -6416,7 +6427,7 @@ __decorate([
     n$1({ attribute: false })
 ], CabinetGrid.prototype, "movingWineId", void 0);
 __decorate([
-    n$1({ type: String })
+    n$1({ type: String, reflect: true, attribute: "disposition-display" })
 ], CabinetGrid.prototype, "dispositionDisplay", void 0);
 __decorate([
     r$1()
@@ -20399,13 +20410,17 @@ let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i$1 {
             </select>
           </div>
 
-          <div class="settings-row">
+          <div class="settings-row stacked">
             <span class="settings-label">${this._t("ui.vivinoAiSettings.dispositionDisplayLabel")}</span>
             <div class="pill-group">
               <button
                 class="pill ${this.dispositionDisplay === "letter" ? "active" : ""}"
                 @click=${() => this._setDispositionDisplay("letter")}
               >${this._t("ui.vivinoAiSettings.dispositionDisplayLetter")}</button>
+              <button
+                class="pill ${this.dispositionDisplay === "label" ? "active" : ""}"
+                @click=${() => this._setDispositionDisplay("label")}
+              >${this._t("ui.vivinoAiSettings.dispositionDisplayLabelText")}</button>
               <button
                 class="pill ${this.dispositionDisplay === "dot" ? "active" : ""}"
                 @click=${() => this._setDispositionDisplay("dot")}
@@ -20523,6 +20538,19 @@ VivinoAiSettingsDialog.styles = [
         padding: 10px 0;
         border-bottom: 1px solid var(--wc-border);
         font-size: 0.85em;
+      }
+
+      /* A long title: the choices go on the line below it. */
+      .settings-row.stacked {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .settings-row.stacked .settings-label {
+        align-self: stretch;
+      }
+      .settings-row.stacked .pill-group {
+        flex-wrap: wrap;
       }
 
       .settings-row:last-of-type {
@@ -23514,7 +23542,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         return b$1 `
       <ha-card
         class=${this._copiedWine || this._movingWine || this._movingBuyListItem ? "mode-armed" : ""}
-        style=${this._cardBackground ? "--wc-rack-interior: linear-gradient(180deg, rgba(26, 26, 58, 0.35) 0%, rgba(13, 13, 43, 0.35) 100%); --wc-rack-fill: none; --wc-rack-inner-radius: 0" : ""}
+        style=${this._cardBackground ? "--wc-rack-interior: linear-gradient(180deg, rgba(26, 26, 58, 0.35) 0%, rgba(13, 13, 43, 0.35) 100%); --wc-rack-fill: none; --wc-rack-inner-radius: 0; --wc-rack-glow: 0.05" : ""}
       >
         <div
           class="card-bg ${this._cardBackground ? "custom" : ""}"

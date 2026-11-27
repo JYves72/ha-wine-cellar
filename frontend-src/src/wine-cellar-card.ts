@@ -105,7 +105,7 @@ export class WineCellarCard extends LitElement {
   @state() private _enableCider = false;
   @state() private _showVivinoAwards = false;
   @state() private _defaultWineType: WineType = "red";
-  @state() private _dispositionDisplay: "letter" | "dot" | "off" = "letter";
+  @state() private _dispositionDisplay: "letter" | "label" | "dot" | "off" = "letter";
   // Main view filter on the drinking status: "" (any), "D", "H" or "P".
   @state() private _drinkFilter = "";
   @state() private _cardBackground: string | null = null;
@@ -2580,7 +2580,7 @@ export class WineCellarCard extends LitElement {
     }
   }
 
-  private async _setDispositionDisplay(value: "letter" | "dot" | "off") {
+  private async _setDispositionDisplay(value: "letter" | "label" | "dot" | "off") {
     if (value === this._dispositionDisplay) return;
     const previous = this._dispositionDisplay;
     this._dispositionDisplay = value;
@@ -2917,7 +2917,7 @@ export class WineCellarCard extends LitElement {
     return html`
       <ha-card
         class=${this._copiedWine || this._movingWine || this._movingBuyListItem ? "mode-armed" : ""}
-        style=${this._cardBackground ? "--wc-rack-interior: linear-gradient(180deg, rgba(26, 26, 58, 0.35) 0%, rgba(13, 13, 43, 0.35) 100%); --wc-rack-fill: none; --wc-rack-inner-radius: 0" : ""}
+        style=${this._cardBackground ? "--wc-rack-interior: linear-gradient(180deg, rgba(26, 26, 58, 0.35) 0%, rgba(13, 13, 43, 0.35) 100%); --wc-rack-fill: none; --wc-rack-inner-radius: 0; --wc-rack-glow: 0.05" : ""}
       >
         <div
           class="card-bg ${this._cardBackground ? "custom" : ""}"
