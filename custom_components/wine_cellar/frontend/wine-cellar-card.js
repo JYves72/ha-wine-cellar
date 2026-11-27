@@ -1801,7 +1801,7 @@ var ui$1 = {
 		showVivinoAwards: "Show competition medals in the Vivino profile",
 		defaultWineTypeLabel: "Default wine type",
 		dispositionDisplayLabel: "Maturity shown on the bottles in the rack view",
-		dispositionDisplayLetter: "Badge with letter",
+		dispositionDisplayLetter: "Letter badge",
 		dispositionDisplayLabelText: "Text label",
 		dispositionDisplayDot: "Colored circle",
 		dispositionDisplayOff: "Hidden",
@@ -2769,7 +2769,7 @@ var ui = {
 		showVivinoAwards: "Afficher les médailles de concours dans le profil Vivino",
 		defaultWineTypeLabel: "Type de vin par défaut",
 		dispositionDisplayLabel: "Affichage de la maturité sur les pastilles en vue par sections",
-		dispositionDisplayLetter: "Pastille avec lettre",
+		dispositionDisplayLetter: "Pastille lettre",
 		dispositionDisplayLabelText: "Label texte",
 		dispositionDisplayDot: "Cercle de couleur",
 		dispositionDisplayOff: "Masqué",
@@ -20551,6 +20551,11 @@ VivinoAiSettingsDialog.styles = [
       }
       .settings-row.stacked .pill-group {
         flex-wrap: wrap;
+      }
+      /* A little tighter, so the four choices fit on one line. */
+      .settings-row.stacked .pill {
+        padding-left: 8px;
+        padding-right: 8px;
       }
 
       .settings-row:last-of-type {

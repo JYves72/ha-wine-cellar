@@ -49,6 +49,11 @@ export class VivinoAiSettingsDialog extends LitElement {
       .settings-row.stacked .pill-group {
         flex-wrap: wrap;
       }
+      /* A little tighter, so the four choices fit on one line. */
+      .settings-row.stacked .pill {
+        padding-left: 8px;
+        padding-right: 8px;
+      }
 
       .settings-row:last-of-type {
         border-bottom: none;
