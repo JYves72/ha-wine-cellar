@@ -374,6 +374,33 @@ const sharedStyles = i$4 `
     margin-bottom: 4px;
   }
 
+  /* A field title with a checkbox on the same line (purchase price / gift).
+     The checkbox has its own label so tapping the title doesn't toggle it. */
+  .form-group .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .form-group .label-row label {
+    margin-bottom: 0;
+  }
+  .form-group .label-row label.inline-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .form-group .label-row label.inline-check input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+
   .form-group input,
   .form-group select,
   .form-group textarea {
@@ -868,12 +895,14 @@ const sharedStyles = i$4 `
    tap target, and min-height wins over any fixed height a component sets. */
 const touchStyles = i$4 `
   @media (pointer: coarse) {
+    /* 36px, not the 44px guideline: at 44 every button on a phone looked
+       a size bigger than the same card in a desktop browser. Fields keep
+       44 (below). */
     button,
-    select,
     .tab,
     .btn,
     .file-input-label {
-      min-height: 44px;
+      min-height: 36px;
     }
 
     /* Icon-only buttons by name, not every button: an explicit min-width on a
@@ -1142,6 +1171,7 @@ var ui$1 = {
 		priceLockNote: "Retail prices are re-estimated, except for the {n} bottle(s) whose price is locked, which stay unchanged.",
 		aiBatchScanBtn: "🤖 AI Batch Scan",
 		aiScanning: "AI Scanning...",
+		batchScanBtn: "🔎 Batch analysis",
 		vivinoBatchScanBtn: "🍇 Vivino Batch Scan",
 		vivinoScanning: "Vivino Scanning...",
 		vivinoSyncBtn: "🔄 Vivino Sync",
@@ -1230,8 +1260,8 @@ var ui$1 = {
 		reorderRackTitle: "Tap to view and reorder this rack"
 	},
 	inventory: {
-		reviewBtn: "🔎 Inventory review",
-		reviewTitle: "Inventory review",
+		reviewBtn: "🔎 Inventory analysis",
+		reviewTitle: "Inventory analysis",
 		reviewIntro: "Re-check every bottle in the cellar. Choose a source:",
 		title: "📦 Inventory",
 		tabInventory: "Inventory",
@@ -1610,6 +1640,10 @@ var ui$1 = {
 		save: "Save",
 		priceLabel: "Price",
 		purchasedLabel: "Purchased",
+		receivedLabel: "Received",
+		receivedDateLabel: "Date received",
+		giftLabel: "🎁 Gift",
+		giftTitle: "Received as a gift: no purchase price",
 		barcodeLabel: "Barcode",
 		grapeLabel: "Grape",
 		drinkWindowPrefix: "Drink window: {window}",
@@ -2100,6 +2134,7 @@ var ui = {
 		priceLockNote: "Les prix sont ré-estimés, sauf pour les {n} bouteille(s) dont le prix est bloqué, qui restent inchangées.",
 		aiBatchScanBtn: "🤖 Analyse IA groupée",
 		aiScanning: "Analyse IA en cours...",
+		batchScanBtn: "🔎 Analyse groupée",
 		vivinoBatchScanBtn: "🍇 Analyse Vivino groupée",
 		vivinoScanning: "Analyse Vivino en cours...",
 		vivinoSyncBtn: "🔄 Synchro Vivino",
@@ -2188,8 +2223,8 @@ var ui = {
 		reorderRackTitle: "Toucher pour voir et réorganiser ce rack"
 	},
 	inventory: {
-		reviewBtn: "🔎 Revue d'inventaire",
-		reviewTitle: "Revue d'inventaire",
+		reviewBtn: "🔎 Analyse de l'inventaire",
+		reviewTitle: "Analyse de l'inventaire",
 		reviewIntro: "Revérifier chaque bouteille de la cave. Choisissez une source :",
 		title: "📦 Inventaire",
 		tabInventory: "Inventaire",
@@ -2568,6 +2603,10 @@ var ui = {
 		save: "Enregistrer",
 		priceLabel: "Prix",
 		purchasedLabel: "Acheté le",
+		receivedLabel: "Reçu le",
+		receivedDateLabel: "Reçu le",
+		giftLabel: "🎁 Cadeau",
+		giftTitle: "Reçu en cadeau : pas de prix d'achat",
 		barcodeLabel: "Code-barres",
 		grapeLabel: "Cépage",
 		drinkWindowPrefix: "Fenêtre de dégustation : {window}",
@@ -7013,6 +7052,7 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
             price: this.wine.price,
             retail_price: this.wine.retail_price,
             purchase_date: this.wine.purchase_date || "",
+            gift: !!this.wine.gift,
             drink_by: this.wine.drink_by || "",
             drink_window: this.wine.drink_window || "",
             peak_window: this.wine.peak_window || "",
@@ -7072,10 +7112,13 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
                 updates.vintage = null;
             else
                 updates.vintage = parseInt(updates.vintage) || null;
-            if (updates.price === "" || updates.price === null)
+            if (updates.price === "" || updates.price === null || updates.gift)
                 updates.price = null;
             else
                 updates.price = parseFloat(updates.price) || null;
+            // Only cellar bottles can be gifts; leave the other modes' data alone.
+            if (this.mode !== "cellar")
+                delete updates.gift;
             if (updates.retail_price === "" || updates.retail_price === null)
                 updates.retail_price = null;
             else
@@ -7823,8 +7866,18 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
             </select>
           </div>
           <div class="form-group">
-            <label>${this._t("ui.wineDetail.purchasePriceLabel")}</label>
-            <input type="number" step="0.01" .value=${d.price?.toString() || ""}
+            ${this.mode === "cellar"
+            ? b$1 `<div class="label-row">
+                  <label>${this._t("ui.wineDetail.purchasePriceLabel")}</label>
+                  <label class="inline-check" title="${this._t("ui.wineDetail.giftTitle")}">
+                    <input type="checkbox" .checked=${!!d.gift}
+                      @change=${(e) => this._updateEditField("gift", e.target.checked)} />
+                    ${this._t("ui.wineDetail.giftLabel")}
+                  </label>
+                </div>`
+            : b$1 `<label>${this._t("ui.wineDetail.purchasePriceLabel")}</label>`}
+            <input type="number" step="0.01" .value=${d.gift ? "" : d.price?.toString() || ""} ?disabled=${!!d.gift}
+              placeholder=${d.gift ? "—" : ""}
               @input=${(e) => this._updateEditField("price", e.target.value)} />
           </div>
         </div>
@@ -7867,7 +7920,7 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
 
         <div class="form-row">
           <div class="form-group">
-            <label>${this._t("ui.wineDetail.purchaseDateLabel")}</label>
+            <label>${this._t(d.gift ? "ui.wineDetail.receivedDateLabel" : "ui.wineDetail.purchaseDateLabel")}</label>
             <input type="date" .value=${d.purchase_date}
               @input=${(e) => this._updateEditField("purchase_date", e.target.value)} />
           </div>
@@ -8253,8 +8306,11 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
                           🔒 ${this._t("ui.wineDetail.priceLockLabel")}
                         </label></span></div>`
                 : A$1}
+                  ${wine.gift && this.mode === "cellar" && !wine.purchase_date
+                ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.giftLabel")}</span><span class="detail-value">✓</span></div>`
+                : A$1}
                   ${wine.purchase_date && this.mode === "cellar"
-                ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.purchasedLabel")}</span><span class="detail-value">${this._formatDate(wine.purchase_date)}</span></div>`
+                ? b$1 `<div class="detail-item"><span class="detail-label">${wine.gift ? `${this._t("ui.wineDetail.giftLabel")} · ${this._t("ui.wineDetail.receivedLabel")}` : this._t("ui.wineDetail.purchasedLabel")}</span><span class="detail-value">${this._formatDate(wine.purchase_date)}</span></div>`
                 : A$1}
                   ${wine.drink_by && !wine.disposition
                 ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.drinkByLabel")}</span><span class="detail-value">${wine.drink_by}</span></div>`
@@ -8357,7 +8413,10 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
                 <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.wineDetail.removeWineTitle")}</h3>
                 <p style="margin:0 0 16px;font-size:0.85em;color:var(--wc-text-secondary)">${this._t("ui.wineDetail.removeWineQuestion")}</p>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
-                  ${getRemovalReasons(this.hass?.language).map(r => b$1 `
+                  ${getRemovalReasons(this.hass?.language)
+            // In the cellar, drinking has its own button (with the tasting log).
+            .filter((r) => r.id !== "drank" || this.mode !== "cellar")
+            .map(r => b$1 `
                     <button
                       style="padding:8px 16px;border-radius:20px;border:1px solid var(--wc-border);background:transparent;color:var(--wc-text);cursor:pointer;font-size:0.85em;transition:all 0.15s"
                       @click=${() => this._confirmRemove(r.id)}
@@ -9081,13 +9140,13 @@ WineDetailDialog.styles = [
         background: var(--wc-hover);
       }
 
+      /* Same size as the other action buttons, a little wider so it still
+         reads as the main action. */
       .actions .btn.drink-btn {
-        flex: 1;
         justify-content: center;
-        font-size: 1.05em;
         font-weight: 600;
-        padding: 12px 16px;
-        border-radius: 12px;
+        padding-left: 24px;
+        padding-right: 24px;
       }
 
       .lookup-options {
@@ -12776,10 +12835,22 @@ let AddWineDialog = class AddWineDialog extends i$1 {
             </select>
           </div>
           <div class="form-group">
-            <label>${this._t("ui.addWine.purchasePriceLabel")}</label>
+            <div class="label-row">
+              <label>${this._t("ui.addWine.purchasePriceLabel")}</label>
+              <label class="inline-check" title="${this._t("ui.wineDetail.giftTitle")}">
+                <input type="checkbox" .checked=${!!this._wineData.gift}
+                  @change=${(e) => {
+            const gift = e.target.checked;
+            this._wineData = { ...this._wineData, gift, ...(gift ? { price: null } : {}) };
+        }} />
+                ${this._t("ui.wineDetail.giftLabel")}
+              </label>
+            </div>
             <input
               type="number"
               step="0.01"
+              ?disabled=${!!this._wineData.gift}
+              placeholder=${this._wineData.gift ? "—" : ""}
               .value=${this._wineData.price?.toString() || ""}
               @input=${(e) => this._updateField("price", parseFloat(e.target.value) || null)}
             />
@@ -12849,7 +12920,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
 
         <div class="form-row">
           <div class="form-group">
-            <label>${this._t("ui.addWine.purchaseDateLabel")}</label>
+            <label>${this._t(this._wineData.gift ? "ui.wineDetail.receivedDateLabel" : "ui.addWine.purchaseDateLabel")}</label>
             <input
               type="date"
               .value=${this._wineData.purchase_date || ""}
@@ -13988,18 +14059,17 @@ let WineSearchBar = class WineSearchBar extends i$1 {
                 ${f.label}
               </button>
             `)}
-        </div>
-        <div class="filter-chips drink-chips">
           ${[
             { id: "D", key: "drinkNow", color: "#2e7d32" },
             { id: "H", key: "hold", color: "#1565c0" },
             { id: "P", key: "pastPeak", color: "#c62828" },
-        ].map((f) => b$1 `
+        ].map((f, i) => b$1 `
               <button
-                class="chip ${this.drinkFilter === f.id ? "active" : ""}"
+                class="type-chip drink-chip ${i === 0 ? "first" : ""} ${this.drinkFilter === f.id ? "active" : ""}"
+                style="--chip-color:${f.color};--chip-tint:${f.color}22;--chip-glow:${f.color}66;--chip-ink:#fff"
                 @click=${() => this._onDrinkFilterChange(f.id)}
               >
-                <span class="drink-dot" style="background: ${f.color}"></span>${this._t(`ui.disposition.${f.key}`)}
+                <span class="drink-dot"></span>${this._t(`ui.disposition.${f.key}`)}
               </button>
             `)}
         </div>
@@ -14112,8 +14182,10 @@ WineSearchBar.styles = [
         gap: 6px;
       }
 
-      .drink-chips {
-        margin-top: 6px;
+      /* The drinking-status chips share the type chips' row and look, with
+         a little extra room before the first one to set them apart. */
+      .drink-chip.first {
+        margin-left: 8px;
       }
 
       .drink-dot {
@@ -14121,8 +14193,11 @@ WineSearchBar.styles = [
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        margin-right: 5px;
-        vertical-align: middle;
+        background: var(--chip-color);
+      }
+
+      .type-chip.active .drink-dot {
+        background: #fff;
       }
 
       /* Touch: room for the 44px clear button inside the field. */
@@ -20429,8 +20504,13 @@ VivinoAiSettingsDialog.styles = [
         border-bottom: none;
       }
 
+      /* The label keeps at least a few words' width: a select with a long
+         option ("Follow Home Assistant (EUR — euro)") otherwise grows to fit
+         it on a phone and squeezes the label into one letter per line. */
       .settings-label {
         color: var(--wc-text);
+        flex: 1 1 auto;
+        min-width: 7em;
       }
 
       .pill-group {
@@ -20465,6 +20545,10 @@ VivinoAiSettingsDialog.styles = [
       }
 
       .settings-select {
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: 60%;
+        text-overflow: ellipsis;
         padding: 3px 8px;
         border-radius: 8px;
         border: 1px solid var(--wc-border);
@@ -21235,6 +21319,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         this._batchVivino = false;
         this._showBatchVivinoConfirm = false;
         this._showBatchAiConfirm = false;
+        this._showBatchChooser = false;
         this._batchAiFallback = false;
         this._vivinoSyncing = false;
         this._toast = "";
@@ -23465,25 +23550,18 @@ let WineCellarCard = class WineCellarCard extends i$1 {
               `
             : A$1}
           <div class="header-actions">
-            ${this._hasGemini ? b$1 `
-              <button
-                class="btn btn-primary"
-                style="font-size: 0.8em; padding: 5px 10px; background: #1565c0;"
-                @click=${this._batchAnalyzeWines}
-                title="${this._t("ui.card.fullAiAnalysisTitle")}"
-                ?disabled=${this._analyzing || this._batchVivino}
-              >
-                ${this._analyzing ? this._t("ui.card.aiScanning") : this._t("ui.card.aiBatchScanBtn")}
-              </button>
-            ` : A$1}
             <button
               class="btn btn-primary"
-              style="font-size: 0.8em; padding: 5px 10px; background: #8e24aa;"
-              @click=${this._batchRefreshVivino}
-              title="${this._t("ui.card.refreshVivinoTitle")}"
+              style="font-size: 0.8em; padding: 5px 10px; background: #3949ab;"
+              @click=${() => (this._showBatchChooser = true)}
+              title="${this._t("ui.inventory.reviewIntro")}"
               ?disabled=${this._batchVivino || this._analyzing}
             >
-              ${this._batchVivino ? this._t("ui.card.vivinoScanning") : this._t("ui.card.vivinoBatchScanBtn")}
+              ${this._analyzing
+            ? this._t("ui.card.aiScanning")
+            : this._batchVivino
+                ? this._t("ui.card.vivinoScanning")
+                : this._t("ui.card.batchScanBtn")}
             </button>
             ${this._hasVivinoAccount ? b$1 `
               <button
@@ -23526,9 +23604,9 @@ let WineCellarCard = class WineCellarCard extends i$1 {
             this._addPreselect = { cabinet: "", row: null, col: null, zone: "", depth: 0 };
             this._showAddDialog = true;
         }}
-              style="display: inline-flex; align-items: center; gap: 4px;"
+              style="font-size: 0.8em; padding: 5px 10px; display: inline-flex; align-items: center; gap: 4px;"
             >
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
                 <path d="M10 2h4v1h-.5v4.2c0 .9.5 1.7 1.2 2.2A4.5 4.5 0 0 1 16.5 13v8a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-8a4.5 4.5 0 0 1 1.8-3.6c.7-.5 1.2-1.3 1.2-2.2V3H10V2zm-1 12v4h6v-4H9z" />
               </svg>
               ${this._t("ui.card.addWineBtn")}
@@ -24125,6 +24203,32 @@ let WineCellarCard = class WineCellarCard extends i$1 {
           @batch-ai-scan=${this._batchAnalyzeWines}
           @batch-vivino-scan=${this._batchRefreshVivino}
         ></inventory-dialog>
+
+        <!-- Batch analysis chooser (same choice as the Inventory dialog's button) -->
+        ${this._showBatchChooser ? b$1 `
+          <div class="dialog-overlay" @click=${() => (this._showBatchChooser = false)}>
+            <div class="dialog" style="max-width:360px;padding:24px" @click=${(e) => e.stopPropagation()}>
+              <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.inventory.reviewTitle")}</h3>
+              <p style="margin:0 0 16px;font-size:0.85em;color:var(--wc-text-secondary)">${this._t("ui.inventory.reviewIntro")}</p>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                ${this._hasGemini ? b$1 `
+                  <button class="batch-choice" style="background:#1565c0" @click=${() => { this._showBatchChooser = false; this._batchAnalyzeWines(); }}>
+                    <span>${this._t("ui.card.aiBatchScanBtn")}</span>
+                    <small>${this._t("ui.card.fullAiAnalysisTitle")}</small>
+                  </button>
+                ` : A$1}
+                <button class="batch-choice" style="background:#8e24aa" @click=${() => { this._showBatchChooser = false; this._batchRefreshVivino(); }}>
+                  <span>${this._t("ui.card.vivinoBatchScanBtn")}</span>
+                  <small>${this._t("ui.card.refreshVivinoTitle")}</small>
+                </button>
+                <button
+                  style="margin-top:4px;padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.8em"
+                  @click=${() => (this._showBatchChooser = false)}
+                >${this._t("ui.common.cancel")}</button>
+              </div>
+            </div>
+          </div>
+        ` : A$1}
 
         <!-- Batch scan confirms: after the inventory dialog, which launches them, so they stack above it -->
         ${this._showBatchVivinoConfirm ? b$1 `
@@ -24881,6 +24985,26 @@ WineCellarCard.styles = [
         filter: none;
       }
 
+      /* The batch analysis chooser's two options (AI / Vivino). */
+      .batch-choice {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        color: #fff;
+        cursor: pointer;
+        text-align: left;
+        font-size: 0.9em;
+        font-weight: 500;
+      }
+      .batch-choice small {
+        font-size: 0.8em;
+        font-weight: 400;
+        opacity: 0.85;
+      }
+
       /* Pending Vivino removals: pick-a-bottle panel */
       .removal-panel {
         border: 1px solid #ff6d00;
@@ -24999,9 +25123,17 @@ WineCellarCard.styles = [
         display: flex;
         margin-left: auto;
         gap: 4px;
-        align-items: center;
+        align-items: stretch;
         flex-wrap: wrap;
         justify-content: flex-end;
+      }
+
+      /* A label too long for its button goes onto a second line rather
+         than running out of it. */
+      .header-actions .btn {
+        justify-content: center;
+        text-align: center;
+        line-height: 1.2;
       }
 
       .cabinets-row {
@@ -25281,9 +25413,8 @@ WineCellarCard.styles = [
           font-size: 0.8em !important;
           justify-content: center;
           text-align: center;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
+          white-space: normal;
+          overflow-wrap: anywhere;
         }
         /* Phone: title, then the stats on their own row, then the buttons. */
         .header-row .stats-bar {
@@ -25411,6 +25542,9 @@ __decorate([
 __decorate([
     r$1()
 ], WineCellarCard.prototype, "_showBatchAiConfirm", void 0);
+__decorate([
+    r$1()
+], WineCellarCard.prototype, "_showBatchChooser", void 0);
 __decorate([
     r$1()
 ], WineCellarCard.prototype, "_batchAiFallback", void 0);

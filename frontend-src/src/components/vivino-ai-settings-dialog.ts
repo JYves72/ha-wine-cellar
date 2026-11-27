@@ -41,8 +41,13 @@ export class VivinoAiSettingsDialog extends LitElement {
         border-bottom: none;
       }
 
+      /* The label keeps at least a few words' width: a select with a long
+         option ("Follow Home Assistant (EUR — euro)") otherwise grows to fit
+         it on a phone and squeezes the label into one letter per line. */
       .settings-label {
         color: var(--wc-text);
+        flex: 1 1 auto;
+        min-width: 7em;
       }
 
       .pill-group {
@@ -77,6 +82,10 @@ export class VivinoAiSettingsDialog extends LitElement {
       }
 
       .settings-select {
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: 60%;
+        text-overflow: ellipsis;
         padding: 3px 8px;
         border-radius: 8px;
         border: 1px solid var(--wc-border);

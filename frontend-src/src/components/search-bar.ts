@@ -119,8 +119,10 @@ export class WineSearchBar extends LitElement {
         gap: 6px;
       }
 
-      .drink-chips {
-        margin-top: 6px;
+      /* The drinking-status chips share the type chips' row and look, with
+         a little extra room before the first one to set them apart. */
+      .drink-chip.first {
+        margin-left: 8px;
       }
 
       .drink-dot {
@@ -128,8 +130,11 @@ export class WineSearchBar extends LitElement {
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        margin-right: 5px;
-        vertical-align: middle;
+        background: var(--chip-color);
+      }
+
+      .type-chip.active .drink-dot {
+        background: #fff;
       }
 
       /* Touch: room for the 44px clear button inside the field. */
@@ -250,19 +255,18 @@ export class WineSearchBar extends LitElement {
               </button>
             `
           )}
-        </div>
-        <div class="filter-chips drink-chips">
           ${[
             { id: "D", key: "drinkNow", color: "#2e7d32" },
             { id: "H", key: "hold", color: "#1565c0" },
             { id: "P", key: "pastPeak", color: "#c62828" },
           ].map(
-            (f) => html`
+            (f, i) => html`
               <button
-                class="chip ${this.drinkFilter === f.id ? "active" : ""}"
+                class="type-chip drink-chip ${i === 0 ? "first" : ""} ${this.drinkFilter === f.id ? "active" : ""}"
+                style="--chip-color:${f.color};--chip-tint:${f.color}22;--chip-glow:${f.color}66;--chip-ink:#fff"
                 @click=${() => this._onDrinkFilterChange(f.id)}
               >
-                <span class="drink-dot" style="background: ${f.color}"></span>${this._t(`ui.disposition.${f.key}`)}
+                <span class="drink-dot"></span>${this._t(`ui.disposition.${f.key}`)}
               </button>
             `
           )}

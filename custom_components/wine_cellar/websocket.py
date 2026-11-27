@@ -375,7 +375,7 @@ def _build_ai_updates(
 # propagates when the user explicitly opts in (see propagate_notes below).
 _INSTANCE_ONLY_FIELDS = {
     "id", "cabinet_id", "row", "col", "zone", "depth",
-    "price", "purchase_date", "added_at", "notes", "vivino_sync_id",
+    "price", "purchase_date", "gift", "added_at", "notes", "vivino_sync_id",
 }
 
 

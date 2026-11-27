@@ -569,13 +569,13 @@ export class WineDetailDialog extends LitElement {
         background: var(--wc-hover);
       }
 
+      /* Same size as the other action buttons, a little wider so it still
+         reads as the main action. */
       .actions .btn.drink-btn {
-        flex: 1;
         justify-content: center;
-        font-size: 1.05em;
         font-weight: 600;
-        padding: 12px 16px;
-        border-radius: 12px;
+        padding-left: 24px;
+        padding-right: 24px;
       }
 
       .lookup-options {
@@ -830,6 +830,7 @@ export class WineDetailDialog extends LitElement {
       price: this.wine.price,
       retail_price: this.wine.retail_price,
       purchase_date: this.wine.purchase_date || "",
+      gift: !!this.wine.gift,
       drink_by: this.wine.drink_by || "",
       drink_window: this.wine.drink_window || "",
       peak_window: this.wine.peak_window || "",
@@ -889,8 +890,10 @@ export class WineDetailDialog extends LitElement {
       // Convert empty strings to null for numeric fields
       if (updates.vintage === "" || updates.vintage === null) updates.vintage = null;
       else updates.vintage = parseInt(updates.vintage) || null;
-      if (updates.price === "" || updates.price === null) updates.price = null;
+      if (updates.price === "" || updates.price === null || updates.gift) updates.price = null;
       else updates.price = parseFloat(updates.price) || null;
+      // Only cellar bottles can be gifts; leave the other modes' data alone.
+      if (this.mode !== "cellar") delete updates.gift;
       if (updates.retail_price === "" || updates.retail_price === null) updates.retail_price = null;
       else updates.retail_price = parseFloat(updates.retail_price) || null;
       // The field showed the stored °C value converted for display; if it
@@ -1622,8 +1625,18 @@ export class WineDetailDialog extends LitElement {
             </select>
           </div>
           <div class="form-group">
-            <label>${this._t("ui.wineDetail.purchasePriceLabel")}</label>
-            <input type="number" step="0.01" .value=${d.price?.toString() || ""}
+            ${this.mode === "cellar"
+              ? html`<div class="label-row">
+                  <label>${this._t("ui.wineDetail.purchasePriceLabel")}</label>
+                  <label class="inline-check" title="${this._t("ui.wineDetail.giftTitle")}">
+                    <input type="checkbox" .checked=${!!d.gift}
+                      @change=${(e: Event) => this._updateEditField("gift", (e.target as HTMLInputElement).checked)} />
+                    ${this._t("ui.wineDetail.giftLabel")}
+                  </label>
+                </div>`
+              : html`<label>${this._t("ui.wineDetail.purchasePriceLabel")}</label>`}
+            <input type="number" step="0.01" .value=${d.gift ? "" : d.price?.toString() || ""} ?disabled=${!!d.gift}
+              placeholder=${d.gift ? "—" : ""}
               @input=${(e: Event) => this._updateEditField("price", (e.target as HTMLInputElement).value)} />
           </div>
         </div>
@@ -1666,7 +1679,7 @@ export class WineDetailDialog extends LitElement {
 
         <div class="form-row">
           <div class="form-group">
-            <label>${this._t("ui.wineDetail.purchaseDateLabel")}</label>
+            <label>${this._t(d.gift ? "ui.wineDetail.receivedDateLabel" : "ui.wineDetail.purchaseDateLabel")}</label>
             <input type="date" .value=${d.purchase_date}
               @input=${(e: Event) => this._updateEditField("purchase_date", (e.target as HTMLInputElement).value)} />
           </div>
@@ -2070,8 +2083,11 @@ export class WineDetailDialog extends LitElement {
                           🔒 ${this._t("ui.wineDetail.priceLockLabel")}
                         </label></span></div>`
                     : nothing}
+                  ${wine.gift && this.mode === "cellar" && !wine.purchase_date
+                    ? html`<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.giftLabel")}</span><span class="detail-value">✓</span></div>`
+                    : nothing}
                   ${wine.purchase_date && this.mode === "cellar"
-                    ? html`<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.purchasedLabel")}</span><span class="detail-value">${this._formatDate(wine.purchase_date)}</span></div>`
+                    ? html`<div class="detail-item"><span class="detail-label">${wine.gift ? `${this._t("ui.wineDetail.giftLabel")} · ${this._t("ui.wineDetail.receivedLabel")}` : this._t("ui.wineDetail.purchasedLabel")}</span><span class="detail-value">${this._formatDate(wine.purchase_date)}</span></div>`
                     : nothing}
                   ${wine.drink_by && !wine.disposition
                     ? html`<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.drinkByLabel")}</span><span class="detail-value">${wine.drink_by}</span></div>`
@@ -2175,7 +2191,10 @@ export class WineDetailDialog extends LitElement {
                 <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.wineDetail.removeWineTitle")}</h3>
                 <p style="margin:0 0 16px;font-size:0.85em;color:var(--wc-text-secondary)">${this._t("ui.wineDetail.removeWineQuestion")}</p>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
-                  ${getRemovalReasons(this.hass?.language).map(r => html`
+                  ${getRemovalReasons(this.hass?.language)
+                    // In the cellar, drinking has its own button (with the tasting log).
+                    .filter((r) => r.id !== "drank" || this.mode !== "cellar")
+                    .map(r => html`
                     <button
                       style="padding:8px 16px;border-radius:20px;border:1px solid var(--wc-border);background:transparent;color:var(--wc-text);cursor:pointer;font-size:0.85em;transition:all 0.15s"
                       @click=${() => this._confirmRemove(r.id)}

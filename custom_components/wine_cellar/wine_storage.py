@@ -210,6 +210,7 @@ class WineCellarStorage:
             "retail_price": wine_data.get("retail_price"),
             "retail_price_currency": wine_data.get("retail_price_currency"),
             "purchase_date": wine_data.get("purchase_date", ""),
+            "gift": bool(wine_data.get("gift", False)),
             "drink_by": wine_data.get("drink_by", ""),
             "notes": wine_data.get("notes", ""),
             "description": wine_data.get("description", ""),

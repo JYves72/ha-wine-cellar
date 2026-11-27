@@ -71,6 +71,7 @@ export class WineCellarCard extends LitElement {
   @state() private _batchVivino = false;
   @state() private _showBatchVivinoConfirm = false;
   @state() private _showBatchAiConfirm = false;
+  @state() private _showBatchChooser = false;
   @state() private _batchAiFallback = false;
   @state() private _vivinoSyncing = false;
   @state() private _toast = "";
@@ -254,6 +255,26 @@ export class WineCellarCard extends LitElement {
         filter: none;
       }
 
+      /* The batch analysis chooser's two options (AI / Vivino). */
+      .batch-choice {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        color: #fff;
+        cursor: pointer;
+        text-align: left;
+        font-size: 0.9em;
+        font-weight: 500;
+      }
+      .batch-choice small {
+        font-size: 0.8em;
+        font-weight: 400;
+        opacity: 0.85;
+      }
+
       /* Pending Vivino removals: pick-a-bottle panel */
       .removal-panel {
         border: 1px solid #ff6d00;
@@ -372,9 +393,17 @@ export class WineCellarCard extends LitElement {
         display: flex;
         margin-left: auto;
         gap: 4px;
-        align-items: center;
+        align-items: stretch;
         flex-wrap: wrap;
         justify-content: flex-end;
+      }
+
+      /* A label too long for its button goes onto a second line rather
+         than running out of it. */
+      .header-actions .btn {
+        justify-content: center;
+        text-align: center;
+        line-height: 1.2;
       }
 
       .cabinets-row {
@@ -654,9 +683,8 @@ export class WineCellarCard extends LitElement {
           font-size: 0.8em !important;
           justify-content: center;
           text-align: center;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
+          white-space: normal;
+          overflow-wrap: anywhere;
         }
         /* Phone: title, then the stats on their own row, then the buttons. */
         .header-row .stats-bar {
@@ -2950,25 +2978,18 @@ export class WineCellarCard extends LitElement {
               `
             : nothing}
           <div class="header-actions">
-            ${this._hasGemini ? html`
-              <button
-                class="btn btn-primary"
-                style="font-size: 0.8em; padding: 5px 10px; background: #1565c0;"
-                @click=${this._batchAnalyzeWines}
-                title="${this._t("ui.card.fullAiAnalysisTitle")}"
-                ?disabled=${this._analyzing || this._batchVivino}
-              >
-                ${this._analyzing ? this._t("ui.card.aiScanning") : this._t("ui.card.aiBatchScanBtn")}
-              </button>
-            ` : nothing}
             <button
               class="btn btn-primary"
-              style="font-size: 0.8em; padding: 5px 10px; background: #8e24aa;"
-              @click=${this._batchRefreshVivino}
-              title="${this._t("ui.card.refreshVivinoTitle")}"
+              style="font-size: 0.8em; padding: 5px 10px; background: #3949ab;"
+              @click=${() => (this._showBatchChooser = true)}
+              title="${this._t("ui.inventory.reviewIntro")}"
               ?disabled=${this._batchVivino || this._analyzing}
             >
-              ${this._batchVivino ? this._t("ui.card.vivinoScanning") : this._t("ui.card.vivinoBatchScanBtn")}
+              ${this._analyzing
+                ? this._t("ui.card.aiScanning")
+                : this._batchVivino
+                  ? this._t("ui.card.vivinoScanning")
+                  : this._t("ui.card.batchScanBtn")}
             </button>
             ${this._hasVivinoAccount ? html`
               <button
@@ -3011,9 +3032,9 @@ export class WineCellarCard extends LitElement {
                 this._addPreselect = { cabinet: "", row: null, col: null, zone: "", depth: 0 };
                 this._showAddDialog = true;
               }}
-              style="display: inline-flex; align-items: center; gap: 4px;"
+              style="font-size: 0.8em; padding: 5px 10px; display: inline-flex; align-items: center; gap: 4px;"
             >
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
                 <path d="M10 2h4v1h-.5v4.2c0 .9.5 1.7 1.2 2.2A4.5 4.5 0 0 1 16.5 13v8a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-8a4.5 4.5 0 0 1 1.8-3.6c.7-.5 1.2-1.3 1.2-2.2V3H10V2zm-1 12v4h6v-4H9z" />
               </svg>
               ${this._t("ui.card.addWineBtn")}
@@ -3622,6 +3643,32 @@ export class WineCellarCard extends LitElement {
           @batch-ai-scan=${this._batchAnalyzeWines}
           @batch-vivino-scan=${this._batchRefreshVivino}
         ></inventory-dialog>
+
+        <!-- Batch analysis chooser (same choice as the Inventory dialog's button) -->
+        ${this._showBatchChooser ? html`
+          <div class="dialog-overlay" @click=${() => (this._showBatchChooser = false)}>
+            <div class="dialog" style="max-width:360px;padding:24px" @click=${(e: Event) => e.stopPropagation()}>
+              <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.inventory.reviewTitle")}</h3>
+              <p style="margin:0 0 16px;font-size:0.85em;color:var(--wc-text-secondary)">${this._t("ui.inventory.reviewIntro")}</p>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                ${this._hasGemini ? html`
+                  <button class="batch-choice" style="background:#1565c0" @click=${() => { this._showBatchChooser = false; this._batchAnalyzeWines(); }}>
+                    <span>${this._t("ui.card.aiBatchScanBtn")}</span>
+                    <small>${this._t("ui.card.fullAiAnalysisTitle")}</small>
+                  </button>
+                ` : nothing}
+                <button class="batch-choice" style="background:#8e24aa" @click=${() => { this._showBatchChooser = false; this._batchRefreshVivino(); }}>
+                  <span>${this._t("ui.card.vivinoBatchScanBtn")}</span>
+                  <small>${this._t("ui.card.refreshVivinoTitle")}</small>
+                </button>
+                <button
+                  style="margin-top:4px;padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.8em"
+                  @click=${() => (this._showBatchChooser = false)}
+                >${this._t("ui.common.cancel")}</button>
+              </div>
+            </div>
+          </div>
+        ` : nothing}
 
         <!-- Batch scan confirms: after the inventory dialog, which launches them, so they stack above it -->
         ${this._showBatchVivinoConfirm ? html`

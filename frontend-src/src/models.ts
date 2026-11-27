@@ -29,6 +29,8 @@ export interface Wine {
   // The user refused Vivino's photo for this wine: don't offer it again.
   keep_photo?: boolean;
   purchase_date: string;
+  // Received as a gift: no purchase price, and the date is when it was received.
+  gift?: boolean;
   drink_by: string;
   notes: string;
   description: string;

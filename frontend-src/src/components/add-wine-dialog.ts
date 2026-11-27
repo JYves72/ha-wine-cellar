@@ -1337,10 +1337,22 @@ export class AddWineDialog extends LitElement {
             </select>
           </div>
           <div class="form-group">
-            <label>${this._t("ui.addWine.purchasePriceLabel")}</label>
+            <div class="label-row">
+              <label>${this._t("ui.addWine.purchasePriceLabel")}</label>
+              <label class="inline-check" title="${this._t("ui.wineDetail.giftTitle")}">
+                <input type="checkbox" .checked=${!!this._wineData.gift}
+                  @change=${(e: Event) => {
+                    const gift = (e.target as HTMLInputElement).checked;
+                    this._wineData = { ...this._wineData, gift, ...(gift ? { price: null } : {}) };
+                  }} />
+                ${this._t("ui.wineDetail.giftLabel")}
+              </label>
+            </div>
             <input
               type="number"
               step="0.01"
+              ?disabled=${!!this._wineData.gift}
+              placeholder=${this._wineData.gift ? "—" : ""}
               .value=${this._wineData.price?.toString() || ""}
               @input=${(e: InputEvent) =>
                 this._updateField("price", parseFloat((e.target as HTMLInputElement).value) || null)}
@@ -1417,7 +1429,7 @@ export class AddWineDialog extends LitElement {
 
         <div class="form-row">
           <div class="form-group">
-            <label>${this._t("ui.addWine.purchaseDateLabel")}</label>
+            <label>${this._t(this._wineData.gift ? "ui.wineDetail.receivedDateLabel" : "ui.addWine.purchaseDateLabel")}</label>
             <input
               type="date"
               .value=${this._wineData.purchase_date || ""}

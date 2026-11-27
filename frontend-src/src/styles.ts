@@ -304,6 +304,33 @@ export const sharedStyles = css`
     margin-bottom: 4px;
   }
 
+  /* A field title with a checkbox on the same line (purchase price / gift).
+     The checkbox has its own label so tapping the title doesn't toggle it. */
+  .form-group .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .form-group .label-row label {
+    margin-bottom: 0;
+  }
+  .form-group .label-row label.inline-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .form-group .label-row label.inline-check input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+
   .form-group input,
   .form-group select,
   .form-group textarea {
@@ -799,12 +826,14 @@ export const sharedStyles = css`
    tap target, and min-height wins over any fixed height a component sets. */
 export const touchStyles = css`
   @media (pointer: coarse) {
+    /* 36px, not the 44px guideline: at 44 every button on a phone looked
+       a size bigger than the same card in a desktop browser. Fields keep
+       44 (below). */
     button,
-    select,
     .tab,
     .btn,
     .file-input-label {
-      min-height: 44px;
+      min-height: 36px;
     }
 
     /* Icon-only buttons by name, not every button: an explicit min-width on a
