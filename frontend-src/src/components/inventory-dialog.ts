@@ -55,7 +55,7 @@ type SortField =
   | "added_at"
   | "cabinet";
 type SortDir = "asc" | "desc";
-type Preset = "all" | "drink_this_year" | "past_peak" | "unrated" | "incomplete" | "recent";
+type Preset = "all" | "drink_this_year" | "past_peak" | "unrated" | "incomplete" | "no_price" | "recent";
 
 // Persisted so the inventory reopens the way it was left; the search query is
 // deliberately excluded — a stale query silently hiding the cellar is far more
@@ -139,6 +139,19 @@ export class InventoryDialog extends LitElement {
   @state() private _confirmEnrich: "" | "vivino" | "ai" = "";
   @state() private _confirmEnrichRetry = false;
   @state() private _showReview = false;
+  // Selection mode: tick bottles, then edit their purchase details at once.
+  @state() private _selecting = false;
+  @state() private _selected: Set<string> = new Set();
+  @state() private _showBulkEdit = false;
+  @state() private _bulkSaving = false;
+  @state() private _bulk = {
+    setPrice: false,
+    price: "",
+    setGift: false,
+    gift: true,
+    setDate: false,
+    date: "",
+  };
   @state() private _viewMode: "inventory" | "history" = "inventory";
   @state() private _historyItems: WineHistoryItem[] = [];
   @state() private _deleteArmedHistoryId = "";
@@ -711,6 +724,108 @@ export class InventoryDialog extends LitElement {
         background: var(--wc-hover);
       }
 
+      .inv-item.selected {
+        background: rgba(114, 47, 55, 0.1);
+      }
+
+      .inv-check {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        margin: 0;
+        cursor: pointer;
+      }
+
+      .inv-select-toggle {
+        margin-left: auto;
+      }
+
+      .inv-select-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin: 0 16px 8px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: var(--wc-hover);
+        font-size: 0.9em;
+      }
+
+      .inv-select-count {
+        font-weight: 600;
+        color: var(--wc-text);
+      }
+
+      .inv-select-spacer {
+        flex: 1;
+      }
+
+      .inv-btn.inv-btn-primary {
+        background: #722f37;
+        border-color: #722f37;
+        color: #fff;
+      }
+
+      .inv-btn.inv-btn-primary:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+
+      .inv-bulk-box {
+        text-align: left;
+      }
+
+      .inv-bulk-box h3,
+      .inv-bulk-box p {
+        text-align: center;
+      }
+
+      .inv-bulk-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .inv-bulk-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.85em;
+        color: var(--wc-text);
+        cursor: pointer;
+      }
+
+      .inv-bulk-row input[type="number"],
+      .inv-bulk-row input[type="date"],
+      .inv-bulk-row select {
+        width: 150px;
+        padding: 6px 8px;
+        border: 1px solid var(--wc-border);
+        border-radius: 8px;
+        background: var(--wc-field-bg);
+        color: var(--wc-text);
+        font-size: 0.85em;
+        box-sizing: border-box;
+      }
+
+      .inv-bulk-row :disabled {
+        opacity: 0.5;
+      }
+
+      .inv-bulk-note {
+        font-size: 0.78em;
+        color: var(--wc-text-secondary);
+        margin: -4px 0 10px;
+      }
+
+      .inv-confirm-go:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+
       .inv-item:last-child {
         border-bottom: none;
       }
@@ -1075,7 +1190,144 @@ export class InventoryDialog extends LitElement {
 
   private _close() {
     this.open = false;
+    this._stopSelecting();
     this.dispatchEvent(new CustomEvent("close"));
+  }
+
+  // ── Selection + bulk edit ─────────────────────────────────────
+
+  private _stopSelecting() {
+    this._selecting = false;
+    this._selected = new Set();
+    this._showBulkEdit = false;
+  }
+
+  private _toggleSelected(id: string) {
+    const next = new Set(this._selected);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    this._selected = next;
+  }
+
+  private _openBulkEdit() {
+    this._bulk = { setPrice: false, price: "", setGift: false, gift: true, setDate: false, date: "" };
+    this._showBulkEdit = true;
+  }
+
+  private async _applyBulkEdit() {
+    const b = this._bulk;
+    const updates: Record<string, any> = {};
+    if (b.setGift) updates.gift = b.gift;
+    if (b.setPrice && !(b.setGift && b.gift)) {
+      const price = parseFloat(b.price.replace(",", "."));
+      updates.price = Number.isFinite(price) && price > 0 ? price : null;
+    }
+    if (b.setDate) updates.purchase_date = b.date;
+    const ids = [...this._selected];
+    if (!ids.length || !Object.keys(updates).length) return;
+    this._bulkSaving = true;
+    try {
+      const result: any = await this.hass.callWS({ type: "wine_cellar/update_wines", wine_ids: ids, updates });
+      const n = result?.updated ?? ids.length;
+      this._statusMsg = this._t(n === 1 ? "ui.inventory.bulkDoneOne" : "ui.inventory.bulkDoneMany", { n });
+      this._stopSelecting();
+      this.dispatchEvent(new CustomEvent("wine-updated", { bubbles: true, composed: true }));
+    } catch (err: any) {
+      this._statusMsg = this._t("ui.inventory.bulkFailed", { error: this._logStatus("bulk edit failed", err) });
+    }
+    this._bulkSaving = false;
+  }
+
+  private _renderSelectBar(shown: Wine[]) {
+    if (!this._selecting) return nothing;
+    const n = this._selected.size;
+    const allShown = shown.length > 0 && shown.every((w) => this._selected.has(w.id));
+    return html`
+      <div class="inv-select-bar">
+        <span class="inv-select-count">
+          ${this._t(n === 1 ? "ui.inventory.selectedOne" : "ui.inventory.selectedMany", { n })}
+        </span>
+        <button
+          class="inv-btn"
+          @click=${() => {
+            const next = new Set(this._selected);
+            for (const w of shown) {
+              if (allShown) next.delete(w.id);
+              else next.add(w.id);
+            }
+            this._selected = next;
+          }}
+        >
+          ${allShown ? this._t("ui.inventory.unselectShown") : this._t("ui.inventory.selectAllShown", { n: shown.length })}
+        </button>
+        <span class="inv-select-spacer"></span>
+        <button class="inv-btn" @click=${() => this._stopSelecting()}>${this._t("ui.common.cancel")}</button>
+        <button class="inv-btn inv-btn-primary" ?disabled=${!n} @click=${this._openBulkEdit}>
+          ${this._t("ui.inventory.bulkEditBtn")}
+        </button>
+      </div>
+    `;
+  }
+
+  private _renderBulkEdit() {
+    if (!this._showBulkEdit) return nothing;
+    const n = this._selected.size;
+    const b = this._bulk;
+    const set = (patch: Partial<typeof b>) => (this._bulk = { ...this._bulk, ...patch });
+    const giftClearsPrice = b.setGift && b.gift;
+    const nothingChosen = !b.setPrice && !b.setGift && !b.setDate;
+    return html`
+      <div class="inv-confirm-overlay" @click=${() => (this._showBulkEdit = false)}>
+        <div class="inv-confirm-box inv-bulk-box" @click=${(e: Event) => e.stopPropagation()}>
+          <h3>${this._t(n === 1 ? "ui.inventory.bulkEditTitleOne" : "ui.inventory.bulkEditTitleMany", { n })}</h3>
+          <p>${this._t("ui.inventory.bulkEditIntro")}</p>
+
+          <div class="inv-bulk-row">
+            <label class="inv-bulk-check">
+              <input type="checkbox" .checked=${b.setPrice} ?disabled=${giftClearsPrice}
+                @change=${(e: Event) => set({ setPrice: (e.target as HTMLInputElement).checked })} />
+              ${this._t("ui.wineDetail.purchasePriceLabel")}
+            </label>
+            <input type="number" step="0.01" min="0" inputmode="decimal"
+              .value=${giftClearsPrice ? "" : b.price}
+              placeholder=${giftClearsPrice ? "—" : this.currency}
+              ?disabled=${!b.setPrice || giftClearsPrice}
+              @input=${(e: Event) => set({ price: (e.target as HTMLInputElement).value })} />
+          </div>
+
+          <div class="inv-bulk-row">
+            <label class="inv-bulk-check">
+              <input type="checkbox" .checked=${b.setGift}
+                @change=${(e: Event) => set({ setGift: (e.target as HTMLInputElement).checked })} />
+              ${this._t("ui.wineDetail.giftLabel")}
+            </label>
+            <select ?disabled=${!b.setGift}
+              @change=${(e: Event) => set({ gift: (e.target as HTMLSelectElement).value === "yes" })}>
+              <option value="yes" ?selected=${b.gift}>${this._t("ui.inventory.bulkGiftYes")}</option>
+              <option value="no" ?selected=${!b.gift}>${this._t("ui.inventory.bulkGiftNo")}</option>
+            </select>
+          </div>
+          ${giftClearsPrice ? html`<div class="inv-bulk-note">${this._t("ui.inventory.bulkGiftClearsPrice")}</div>` : nothing}
+
+          <div class="inv-bulk-row">
+            <label class="inv-bulk-check">
+              <input type="checkbox" .checked=${b.setDate}
+                @change=${(e: Event) => set({ setDate: (e.target as HTMLInputElement).checked })} />
+              ${this._t("ui.inventory.bulkDateLabel")}
+            </label>
+            <input type="date" .value=${b.date} ?disabled=${!b.setDate}
+              @input=${(e: Event) => set({ date: (e.target as HTMLInputElement).value })} />
+          </div>
+
+          <div class="inv-confirm-btns">
+            <button class="inv-confirm-cancel" @click=${() => (this._showBulkEdit = false)}>${this._t("ui.common.cancel")}</button>
+            <button class="inv-confirm-go" ?disabled=${nothingChosen || this._bulkSaving} @click=${this._applyBulkEdit}>
+              ${this._t(n === 1 ? "ui.inventory.bulkApplyOne" : "ui.inventory.bulkApplyMany", { n })}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   // ── Preferences (sort + filters survive a reopen) ─────────────
@@ -1353,6 +1605,8 @@ export class InventoryDialog extends LitElement {
         return (
           !wine.food_pairings || !wine.description || !wine.drink_window || !wine.image_url
         );
+      case "no_price":
+        return !wine.price && !wine.gift;
       case "recent":
         return !!wine.added_at && wine.added_at >= recentCutoff;
       default:
@@ -2547,7 +2801,15 @@ export class InventoryDialog extends LitElement {
     const displayCurrency = wine.retail_price ? (wine.retail_price_currency || this.currency) : this.currency;
 
     return html`
-      <div class="inv-item" @click=${() => this._showWineDetail(wine)}>
+      <div
+        class="inv-item ${this._selecting && this._selected.has(wine.id) ? "selected" : ""}"
+        @click=${() => (this._selecting ? this._toggleSelected(wine.id) : this._showWineDetail(wine))}
+      >
+        ${this._selecting
+          ? html`<input type="checkbox" class="inv-check" .checked=${this._selected.has(wine.id)}
+              @click=${(e: Event) => e.stopPropagation()}
+              @change=${() => this._toggleSelected(wine.id)} />`
+          : nothing}
         ${wine.image_url
           ? html`<img class="inv-thumb" src="${wine.image_url}" alt="" loading="lazy" />`
           : html`<div class="inv-dot" style="background: ${typeColor}"></div>`}
@@ -2627,6 +2889,7 @@ export class InventoryDialog extends LitElement {
         label: this._t("ui.inventory.preset.incompleteLabel"),
         hint: this._t("ui.inventory.preset.incompleteHint"),
       },
+      { id: "no_price", label: this._t("ui.inventory.preset.noPriceLabel"), hint: this._t("ui.inventory.preset.noPriceHint") },
       { id: "recent", label: this._t("ui.inventory.preset.recentLabel"), hint: this._t("ui.inventory.preset.recentHint") },
     ];
 
@@ -2775,6 +3038,11 @@ export class InventoryDialog extends LitElement {
                 </button>
               `
             )}
+            ${this._viewMode === "inventory" && !this._selecting
+              ? html`<button class="inv-chip inv-select-toggle" @click=${() => (this._selecting = true)}>
+                  ${this._t("ui.inventory.selectBtn")}
+                </button>`
+              : nothing}
           </div>
 
           <!-- Type Filter Chips -->
@@ -2824,6 +3092,8 @@ export class InventoryDialog extends LitElement {
             : nothing}
 
           ${this._renderEnrichBar()}
+
+          ${this._renderSelectBar(filteredWines)}
 
           <!-- Wine List -->
           <div class="inv-list">
@@ -2979,6 +3249,7 @@ export class InventoryDialog extends LitElement {
 
           ${this._renderEnrichConfirm()}
           ${this._renderReviewChooser()}
+          ${this._renderBulkEdit()}
           ${this._renderPairingPicker()}
 
           <!-- CSV Import Mode Overlay -->

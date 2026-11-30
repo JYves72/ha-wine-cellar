@@ -798,6 +798,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_resolve_vivino_removal)
     websocket_api.async_register_command(hass, ws_resolve_vivino_conflict)
     websocket_api.async_register_command(hass, ws_update_wine)
+    websocket_api.async_register_command(hass, ws_update_wines)
     websocket_api.async_register_command(hass, ws_move_wine)
     websocket_api.async_register_command(hass, ws_lookup_barcode)
     websocket_api.async_register_command(hass, ws_search_wine)
@@ -1151,6 +1152,49 @@ async def ws_update_wine(
         await storage.async_save()
         hass.bus.async_fire(f"{DOMAIN}_updated")
     connection.send_result(msg["id"], {"wine": wine})
+
+
+# Fields the Inventory's "Edit selection" may set on many bottles at once.
+# All of them belong to one bottle (purchase details), so nothing here is
+# propagated to identical bottles.
+_BULK_EDIT_FIELDS = {
+    vol.Optional("price"): vol.Any(None, vol.Coerce(float)),
+    vol.Optional("gift"): bool,
+    vol.Optional("purchase_date"): str,
+}
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "wine_cellar/update_wines",
+        vol.Required("wine_ids"): [str],
+        vol.Required("updates"): vol.Schema(_BULK_EDIT_FIELDS),
+    }
+)
+@websocket_api.async_response
+async def ws_update_wines(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Apply the same purchase details to several bottles, saved once."""
+    storage = hass.data[DOMAIN]["storage"]
+    updates = dict(msg["updates"])
+    # A gift has no purchase price.
+    if updates.get("gift"):
+        updates["price"] = None
+    if updates.get("price") is not None and updates["price"] <= 0:
+        updates["price"] = None
+    updated = []
+    if updates:
+        for wine_id in dict.fromkeys(msg["wine_ids"]):
+            wine = storage.update_wine(wine_id, updates)
+            if wine:
+                updated.append(wine)
+        if updated:
+            await storage.async_save()
+            hass.bus.async_fire(f"{DOMAIN}_updated")
+    connection.send_result(msg["id"], {"updated": len(updated), "wines": updated})
 
 
 @websocket_api.websocket_command(

@@ -270,6 +270,13 @@
             const wine = mockWines.find(w => w.id === msg.wine_id);
             if (wine && msg.updates) Object.assign(wine, msg.updates);
             return { wine };
+          case "wine_cellar/update_wines": {
+            const bulk = { ...msg.updates };
+            if (bulk.gift) bulk.price = null;
+            const hits = mockWines.filter(w => msg.wine_ids.includes(w.id));
+            hits.forEach(w => Object.assign(w, bulk));
+            return { updated: hits.length, wines: hits };
+          }
           case "wine_cellar/analyze_wines":
             return { updated: mockWines.length, total: mockWines.length };
           case "wine_cellar/refresh_wine":
