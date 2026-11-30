@@ -962,8 +962,12 @@ export class InventoryDialog extends LitElement {
         border-radius: 16px;
       }
 
+      /* Translucent like the other glass sheets, so it needs their blur too:
+         without it the list behind read straight through the fields. */
       .inv-confirm-box {
         background: var(--wc-bg);
+        -webkit-backdrop-filter: var(--wc-blur);
+        backdrop-filter: var(--wc-blur);
         border-radius: 12px;
         padding: 24px;
         max-width: 380px;
