@@ -140,6 +140,7 @@
       available_slots: (81 + 162 + 90 + 8) - mockWines.length,
       total_value: mockWines.reduce((sum, w) => sum + (w.retail_price || w.price || 0), 0),
       total_cost: mockWines.reduce((sum, w) => sum + (w.price || 0), 0),
+      gain: mockWines.reduce((sum, w) => sum + (w.price ? (w.retail_price || w.price) - w.price : 0), 0),
       by_type: { red: 7, white: 4, "rosé": 1, sparkling: 1, dessert: 2 },
       by_cabinet: { "cabinet-1": 8, "cabinet-2": 6, "cabinet-3": 2 },
     };

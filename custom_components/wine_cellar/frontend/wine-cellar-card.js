@@ -1211,7 +1211,7 @@ var ui$1 = {
 		statBottles: "bottles",
 		statCapacity: "capacity",
 		statUnplaced: "unplaced",
-		gainTitle: "Gain: the cellar's current value minus the purchase prices you entered",
+		gainTitle: "Gain on the bottles with a purchase price: current value minus what they cost",
 		statValue: "value",
 		tidyUp: "tidy-up",
 		tidyUps: "tidy-ups",
@@ -2180,7 +2180,7 @@ var ui = {
 		statBottles: "bouteilles",
 		statCapacity: "capacité",
 		statUnplaced: "non placées",
-		gainTitle: "Plus-value : valeur actuelle de la cave moins le total des prix d'achat connus",
+		gainTitle: "Plus-value des bouteilles dont le prix d'achat est connu : valeur actuelle moins prix d'achat",
 		statValue: "valeur",
 		tidyUp: "à ranger",
 		tidyUps: "à ranger",
@@ -21777,6 +21777,14 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         const isDot = this._dispositionDisplay === "dot";
         return b$1 `<span class="depth-slot-disposition ${dispClass}${isDot ? " dot-style" : ""}">${isDot ? "" : disp}</span>`;
     }
+    // Value minus cost over the bottles with a purchase price. An older
+    // backend that doesn't send it yet falls back to the cellar-wide difference.
+    _gain() {
+        const s = this._stats;
+        if (!s)
+            return 0;
+        return s.gain ?? s.total_value - s.total_cost;
+    }
     // An amount in the cellar's currency, written the way that currency is.
     _money(amount) {
         return formatMoney(amount, this._metadataCurrency, this.hass?.language);
@@ -23644,7 +23652,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                           <span class="stat-value">${this._money(this._stats.total_value)}</span>
                           ${this._t("ui.card.statValue")}
                           ${this._stats.total_cost
-                    ? b$1 `<span title="${this._t("ui.card.gainTitle")}" style="font-size:0.75em;cursor:help;color:${this._stats.total_value - this._stats.total_cost >= 0 ? '#2e7d32' : '#c62828'}">${formatMoney(this._stats.total_value - this._stats.total_cost, this._metadataCurrency, this.hass?.language, { signed: true })}</span>`
+                    ? b$1 `<span title="${this._t("ui.card.gainTitle")}" style="font-size:0.75em;cursor:help;color:${this._gain() >= 0 ? '#2e7d32' : '#c62828'}">${formatMoney(this._gain(), this._metadataCurrency, this.hass?.language, { signed: true })}</span>`
                     : A$1}
                         </div>
                       `

@@ -231,6 +231,8 @@ export interface CellarStats {
   available_slots: number;
   total_value: number;
   total_cost: number;
+  // Value minus cost, over the bottles that have a purchase price only.
+  gain?: number;
   by_type: Record<string, number>;
   by_cabinet: Record<string, number>;
 }

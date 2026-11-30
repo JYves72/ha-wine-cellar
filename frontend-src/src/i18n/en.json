@@ -193,7 +193,7 @@
       "statBottles": "bottles",
       "statCapacity": "capacity",
       "statUnplaced": "unplaced",
-      "gainTitle": "Gain: the cellar's current value minus the purchase prices you entered",
+      "gainTitle": "Gain on the bottles with a purchase price: current value minus what they cost",
       "statValue": "value",
       "tidyUp": "tidy-up",
       "tidyUps": "tidy-ups",

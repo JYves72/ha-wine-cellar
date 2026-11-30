@@ -641,6 +641,10 @@ class WineCellarStorage:
         by_cabinet: dict[str, int] = {}
         total_value = 0.0
         total_cost = 0.0
+        # Gain counts only bottles with a known purchase price: one with a
+        # value but no cost (price never entered, or a gift) would otherwise
+        # count its whole value as profit.
+        gain = 0.0
         # Bottles sitting in Unassigned still count in total_bottles but take
         # no rack slot — counting them against available_slots undercounted
         # what's actually free by however many bottles were unplaced (found
@@ -661,6 +665,8 @@ class WineCellarStorage:
             cost = wine.get("price")
             if cost and isinstance(cost, (int, float)):
                 total_cost += cost
+                if price and isinstance(price, (int, float)):
+                    gain += price - cost
 
         return {
             "total_bottles": total_bottles,
@@ -670,6 +676,7 @@ class WineCellarStorage:
             "available_slots": total_capacity - placed_bottles,
             "total_value": round(total_value, 2),
             "total_cost": round(total_cost, 2),
+            "gain": round(gain, 2),
             "by_type": by_type,
             "by_cabinet": by_cabinet,
         }

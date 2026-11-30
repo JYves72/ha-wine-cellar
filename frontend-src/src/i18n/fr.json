@@ -193,7 +193,7 @@
       "statBottles": "bouteilles",
       "statCapacity": "capacité",
       "statUnplaced": "non placées",
-      "gainTitle": "Plus-value : valeur actuelle de la cave moins le total des prix d'achat connus",
+      "gainTitle": "Plus-value des bouteilles dont le prix d'achat est connu : valeur actuelle moins prix d'achat",
       "statValue": "valeur",
       "tidyUp": "à ranger",
       "tidyUps": "à ranger",

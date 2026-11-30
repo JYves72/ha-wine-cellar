@@ -1037,6 +1037,14 @@ export class WineCellarCard extends LitElement {
     return html`<span class="depth-slot-disposition ${dispClass}${isDot ? " dot-style" : ""}">${isDot ? "" : disp}</span>`;
   }
 
+  // Value minus cost over the bottles with a purchase price. An older
+  // backend that doesn't send it yet falls back to the cellar-wide difference.
+  private _gain(): number {
+    const s = this._stats;
+    if (!s) return 0;
+    return s.gain ?? s.total_value - s.total_cost;
+  }
+
   // An amount in the cellar's currency, written the way that currency is.
   private _money(amount: number): string {
     return formatMoney(amount, this._metadataCurrency, this.hass?.language);
@@ -2975,7 +2983,7 @@ export class WineCellarCard extends LitElement {
                           <span class="stat-value">${this._money(this._stats.total_value)}</span>
                           ${this._t("ui.card.statValue")}
                           ${this._stats.total_cost
-                            ? html`<span title="${this._t("ui.card.gainTitle")}" style="font-size:0.75em;cursor:help;color:${this._stats.total_value - this._stats.total_cost >= 0 ? '#2e7d32' : '#c62828'}">${formatMoney(this._stats.total_value - this._stats.total_cost, this._metadataCurrency, this.hass?.language, { signed: true })}</span>`
+                            ? html`<span title="${this._t("ui.card.gainTitle")}" style="font-size:0.75em;cursor:help;color:${this._gain() >= 0 ? '#2e7d32' : '#c62828'}">${formatMoney(this._gain(), this._metadataCurrency, this.hass?.language, { signed: true })}</span>`
                             : nothing}
                         </div>
                       `
