@@ -1,10 +1,11 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { Wine, VivinoTaste, Cabinet, TastingNotes, getWineTypeLabels, getSelectableWineTypes, WINE_TYPE_COLORS, WineType, getRemovalReasons, getWineLocation, producerLabel, varietyLabel } from "../models";
-import { sharedStyles } from "../styles";
+import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { resizeImageForStorage } from "../utils/image";
+import { formatMoney } from "../utils/money";
 import { t } from "../i18n";
-import { getChamberingAdvice, formatDuration } from "../utils/chambering";
+import { getChamberingAdvice, formatDuration, formatServingTemp, usesFahrenheit } from "../utils/chambering";
 import "./star-rating";
 import "./label-camera";
 
@@ -34,10 +35,16 @@ export class WineDetailDialog extends LitElement {
   @state() private _saving = false;
   @state() private _refreshing = false;
   @state() private _analyzing = false;
+  @state() private _showLookupChooser = false;
   @state() private _resettingAiContent = false;
   @state() private _scanningLabel = false;
   @state() private _showLabelCamera = false;
   @state() private _showRemoveConfirm = false;
+  @state() private _deleteArmed = false;
+  @state() private _showDrinkDialog = false;
+  @state() private _drinkRating = 0;
+  @state() private _drinkNotes = "";
+  @state() private _drinkBuyAgain = false;
   @state() private _pendingVivinoImage: string | null = null;
   @state() private _showPhotoCamera = false;
   @state() private _photoBusy = false;
@@ -71,28 +78,10 @@ export class WineDetailDialog extends LitElement {
         justify-content: flex-end;
         align-items: center;
         gap: 4px;
-        padding: 8px 12px 0;
-      }
-
-      .icon-btn {
-        background: none;
-        border: none;
-        cursor: pointer;
-        font-size: 1.1em;
-        padding: 6px 8px;
-        border-radius: 6px;
-        color: var(--wc-text-secondary);
-        transition: background 0.2s;
-        line-height: 1;
-      }
-
-      .icon-btn:hover {
-        background: rgba(255, 255, 255, 0.1);
-      }
-
-      .icon-btn.close-btn {
-        font-size: 1.3em;
-        font-weight: 600;
+        /* Right padding leaves the corner to the shared ✕ (dialogClose),
+           which lines up with this bar: 12px down, 36px tall. */
+        min-height: 36px;
+        padding: 12px 56px 0 12px;
       }
 
       .wine-header {
@@ -210,18 +199,33 @@ export class WineDetailDialog extends LitElement {
 
       .wine-location {
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 3px;
-        width: 90px;
-        font-size: 0.68em;
-        line-height: 1.3;
+        gap: 1px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 5px 6px;
+        border-radius: 8px;
+        background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
+        line-height: 1.25;
         text-align: center;
         color: var(--wc-text-secondary, #888);
         cursor: pointer;
+        overflow-wrap: anywhere;
       }
 
-      .wine-location:hover {
+      .wine-location-rack {
+        font-size: 0.95em;
+        font-weight: 600;
+        color: var(--primary-text-color);
+      }
+
+      .wine-location-detail {
+        font-size: 0.8em;
+      }
+
+      .wine-location:hover .wine-location-rack {
         color: var(--wc-primary-text);
         text-decoration: underline;
       }
@@ -469,7 +473,7 @@ export class WineDetailDialog extends LitElement {
         border-radius: 8px;
         resize: vertical;
         min-height: 50px;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
       }
 
@@ -528,7 +532,6 @@ export class WineDetailDialog extends LitElement {
         display: flex;
         gap: 6px;
         padding: 0 16px 16px;
-        border-bottom: 1px solid var(--wc-border);
         justify-content: center;
         flex-wrap: wrap;
       }
@@ -537,6 +540,75 @@ export class WineDetailDialog extends LitElement {
         font-size: 0.8em;
         padding: 6px 10px;
         white-space: nowrap;
+      }
+
+      /* Bottle actions: two cards — look-up (Vivino/AI, label photo, edit)
+         and manage (copy/move/unassign/remove) — then a big Drink button in
+         its own card below them, so the everyday action isn't lost among
+         the rest. */
+      .actions.grouped {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .action-cards {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .action-card {
+        flex: 1 1 auto;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px;
+        border: 1px solid var(--wc-border);
+        border-radius: 12px;
+        background: var(--wc-hover);
+      }
+
+      /* Same size as the other action buttons, a little wider so it still
+         reads as the main action. */
+      .actions .btn.drink-btn {
+        justify-content: center;
+        font-weight: 600;
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+
+      .lookup-options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .lookup-option {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        color: #fff;
+        cursor: pointer;
+        text-align: left;
+        font-size: 0.9em;
+        font-weight: 500;
+      }
+
+      .lookup-option small {
+        font-size: 0.8em;
+        font-weight: 400;
+        opacity: 0.85;
+      }
+
+      .lookup-option:disabled {
+        opacity: 0.6;
+        cursor: default;
       }
 
       /* Edit form styles */
@@ -566,7 +638,7 @@ export class WineDetailDialog extends LitElement {
         border: 1px solid var(--wc-border);
         border-radius: 8px;
         font-size: 0.9em;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         box-sizing: border-box;
         font-family: inherit;
@@ -607,6 +679,28 @@ export class WineDetailDialog extends LitElement {
         }
         .edit-form .form-row {
           grid-template-columns: 1fr;
+        }
+        /* Photo column capped at the photo's own width (a photo that fails
+           to load would otherwise widen it to its alt text), and the header
+           padding trimmed, so the name/rating column keeps enough room for
+           the 5 stars on a 360px phone. */
+        .wine-header {
+          padding: 4px 16px 16px;
+          gap: 12px;
+        }
+        .wine-image-col {
+          max-width: 135px;
+        }
+      }
+
+      @media (max-width: 400px) {
+        .wine-image,
+        .wine-image-placeholder {
+          width: 100px;
+          height: 145px;
+        }
+        .wine-image-col {
+          max-width: 100px;
         }
       }
       .vivino-profile {
@@ -661,8 +755,44 @@ export class WineDetailDialog extends LitElement {
         display: grid;
         gap: 4px;
       }
+
+      /* Touch: the photo dots stay small visually but get a finger-sized
+         invisible hit area; the location link gets a full-height row. */
+      @media (pointer: coarse) {
+        .photo-dots {
+          gap: 16px;
+        }
+        .photo-dot {
+          position: relative;
+          width: 10px;
+          height: 10px;
+        }
+        .photo-dot::after {
+          content: "";
+          position: absolute;
+          inset: -14px;
+        }
+        .wine-location {
+          min-height: 44px;
+        }
+      }
     `,
+    touchStyles,
   ];
+
+  // Rack name on its own prominent line, the slot/zone underneath.
+  private _renderLocation(wine: Wine) {
+    const loc = getWineLocation(wine, this.cabinets, this.hass?.language);
+    const rack = loc.cabinet ? loc.cabinet.name : loc.text;
+    const prefix = `${rack} · `;
+    const detail = loc.cabinet && loc.text.startsWith(prefix) ? loc.text.slice(prefix.length) : "";
+    return html`
+      <div class="wine-location" title="${this._t('ui.wineDetail.tapToLocate')}" @click=${this._onLocate}>
+        <span class="wine-location-rack">📍 ${rack}</span>
+        ${detail ? html`<span class="wine-location-detail">${detail}</span>` : nothing}
+      </div>
+    `;
+  }
 
   // Shorthand for t(key, this.hass?.language, params) — see wine-cellar-card.ts.
   private _t(key: string, params?: Record<string, string | number>): string {
@@ -701,12 +831,15 @@ export class WineDetailDialog extends LitElement {
       price: this.wine.price,
       retail_price: this.wine.retail_price,
       purchase_date: this.wine.purchase_date || "",
+      gift: !!this.wine.gift,
       drink_by: this.wine.drink_by || "",
       drink_window: this.wine.drink_window || "",
       peak_window: this.wine.peak_window || "",
       notes: this.wine.notes || "",
       alcohol: this.wine.alcohol || "",
-      serving_temp: this.wine.serving_temp || "",
+      // Edited in the unit Home Assistant uses (°F in a US home); see
+      // _saveFields for how an untouched value keeps its stored text.
+      serving_temp: formatServingTemp(this.wine.serving_temp, this.hass),
     };
     const windowStart = (this.wine.drink_window || "").match(/\b(?:19|20)\d{2}\b/);
     this._editDrinkFrom = windowStart ? windowStart[0] : "";
@@ -758,10 +891,17 @@ export class WineDetailDialog extends LitElement {
       // Convert empty strings to null for numeric fields
       if (updates.vintage === "" || updates.vintage === null) updates.vintage = null;
       else updates.vintage = parseInt(updates.vintage) || null;
-      if (updates.price === "" || updates.price === null) updates.price = null;
+      if (updates.price === "" || updates.price === null || updates.gift) updates.price = null;
       else updates.price = parseFloat(updates.price) || null;
+      // Only cellar bottles can be gifts; leave the other modes' data alone.
+      if (this.mode !== "cellar") delete updates.gift;
       if (updates.retail_price === "" || updates.retail_price === null) updates.retail_price = null;
       else updates.retail_price = parseFloat(updates.retail_price) || null;
+      // The field showed the stored °C value converted for display; if it
+      // wasn't touched, keep the stored text rather than rewriting it.
+      if (updates.serving_temp === formatServingTemp(this.wine.serving_temp, this.hass)) {
+        updates.serving_temp = this.wine.serving_temp || "";
+      }
 
       if (this.mode === "buylist") {
         await this.hass.callWS({
@@ -829,8 +969,37 @@ export class WineDetailDialog extends LitElement {
       this._close();
     } else {
       // Show reason prompt for cellar wines
+      this._deleteArmed = false;
       this._showRemoveConfirm = true;
     }
+  }
+
+  private _onDrink() {
+    if (!this.wine) return;
+    this._drinkRating = this.wine.user_rating ?? 0;
+    this._drinkNotes = "";
+    this._drinkBuyAgain = false;
+    this._showDrinkDialog = true;
+  }
+
+  private _confirmDrink() {
+    if (!this.wine) return;
+    this.dispatchEvent(
+      new CustomEvent("remove-wine", {
+        detail: {
+          wine_id: this.wine.id,
+          reason: "drank",
+          name: this.wine.name,
+          personal_rating: this._drinkRating || null,
+          drink_notes: this._drinkNotes.trim(),
+          buy_again: this._drinkBuyAgain,
+        },
+        bubbles: true,
+        composed: true,
+      })
+    );
+    this._showDrinkDialog = false;
+    this._close();
   }
 
   private _confirmRemove(reason: string) {
@@ -838,6 +1007,24 @@ export class WineDetailDialog extends LitElement {
     this.dispatchEvent(
       new CustomEvent("remove-wine", {
         detail: { wine_id: this.wine.id, reason },
+        bubbles: true,
+        composed: true,
+      })
+    );
+    this._showRemoveConfirm = false;
+    this._close();
+  }
+
+  /** Delete outright, skipping history — for mistakes and test entries. Needs a second tap. */
+  private _confirmDelete() {
+    if (!this.wine) return;
+    if (!this._deleteArmed) {
+      this._deleteArmed = true;
+      return;
+    }
+    this.dispatchEvent(
+      new CustomEvent("remove-wine", {
+        detail: { wine_id: this.wine.id, reason: "other", archive: false, name: this.wine.name },
         bubbles: true,
         composed: true,
       })
@@ -1113,6 +1300,24 @@ export class WineDetailDialog extends LitElement {
       alert(this._t("ui.wineDetail.linkRemoveFailed"));
     }
     this._unlinking = false;
+  }
+
+  // One "Vivino / AI" button: without an AI provider there's nothing to
+  // choose, so it goes straight to Vivino; otherwise it opens the same
+  // source chooser as the inventory review.
+  private _onLookup() {
+    if (!this.hasGemini) {
+      this._refreshFromVivino();
+      return;
+    }
+    this._showLookupChooser = true;
+  }
+
+  private _pickLookup(kind: "vivino" | "ai" | "reset") {
+    this._showLookupChooser = false;
+    if (kind === "vivino") this._refreshFromVivino();
+    else if (kind === "ai") this._analyzeWithAI();
+    else this._resetAiContent();
   }
 
   private async _confirmAiFallback(remember: boolean) {
@@ -1421,8 +1626,18 @@ export class WineDetailDialog extends LitElement {
             </select>
           </div>
           <div class="form-group">
-            <label>${this._t("ui.wineDetail.purchasePriceLabel")}</label>
-            <input type="number" step="0.01" .value=${d.price?.toString() || ""}
+            ${this.mode === "cellar"
+              ? html`<div class="label-row">
+                  <label>${this._t("ui.wineDetail.purchasePriceLabel")}</label>
+                  <label class="inline-check" title="${this._t("ui.wineDetail.giftTitle")}">
+                    <input type="checkbox" .checked=${!!d.gift}
+                      @change=${(e: Event) => this._updateEditField("gift", (e.target as HTMLInputElement).checked)} />
+                    ${this._t("ui.wineDetail.giftLabel")}
+                  </label>
+                </div>`
+              : html`<label>${this._t("ui.wineDetail.purchasePriceLabel")}</label>`}
+            <input type="number" step="0.01" .value=${d.gift ? "" : d.price?.toString() || ""} ?disabled=${!!d.gift}
+              placeholder=${d.gift ? "—" : ""}
               @input=${(e: Event) => this._updateEditField("price", (e.target as HTMLInputElement).value)} />
           </div>
         </div>
@@ -1458,14 +1673,14 @@ export class WineDetailDialog extends LitElement {
           </div>
           <div class="form-group">
             <label>${this._t("ui.wineDetail.servingTempLabel")}</label>
-            <input type="text" .value=${d.serving_temp} placeholder="${this._t('ui.wineDetail.servingTempPlaceholder')}"
+            <input type="text" .value=${d.serving_temp} placeholder="${this._t(usesFahrenheit(this.hass) ? 'ui.wineDetail.servingTempPlaceholderF' : 'ui.wineDetail.servingTempPlaceholder')}"
               @input=${(e: Event) => this._updateEditField("serving_temp", (e.target as HTMLInputElement).value)} />
           </div>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label>${this._t("ui.wineDetail.purchaseDateLabel")}</label>
+            <label>${this._t(d.gift ? "ui.wineDetail.receivedDateLabel" : "ui.wineDetail.purchaseDateLabel")}</label>
             <input type="date" .value=${d.purchase_date}
               @input=${(e: Event) => this._updateEditField("purchase_date", (e.target as HTMLInputElement).value)} />
           </div>
@@ -1572,12 +1787,8 @@ export class WineDetailDialog extends LitElement {
     return html`
       <div class="dialog-overlay" @click=${this._close}>
         <div class="dialog" style="position:relative" @click=${(e: Event) => e.stopPropagation()}>
-          <div class="dialog-top-bar">
-            ${this.mode !== "winelist"
-              ? html`<button class="icon-btn" title="${this._t('ui.common.edit')}" @click=${this._startEditingFields}>✏️</button>`
-              : nothing}
-            <button class="icon-btn close-btn" title="${this._t('ui.common.close')}" @click=${this._close}>✕</button>
-          </div>
+          ${dialogClose(this._close, this._t('ui.common.close'))}
+          <div class="dialog-top-bar"></div>
           <div class="wine-header">
             <div class="wine-image-col">
               <div
@@ -1605,7 +1816,7 @@ export class WineDetailDialog extends LitElement {
                     @click=${() => (this._photoSide = "back")}
                   ></span>
                 </div>
-                ${this.mode !== "winelist"
+                ${this.mode !== "winelist" && this._editingFields
                   ? html`
                       <div class="photo-actions">
                         <button
@@ -1628,9 +1839,7 @@ export class WineDetailDialog extends LitElement {
               </div>
               ${this.mode === "cellar"
                 ? html`
-                    <div class="wine-location" title="${this._t('ui.wineDetail.tapToLocate')}" @click=${this._onLocate}>
-                      📍 ${getWineLocation(wine, this.cabinets, this.hass?.language).text}
-                    </div>
+                    ${this._renderLocation(wine)}
                   `
                 : nothing}
             </div>
@@ -1666,7 +1875,7 @@ export class WineDetailDialog extends LitElement {
                 : nothing}
               ${this.mode !== "winelist"
                 ? html`
-                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:0.9em">
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-top:4px;font-size:0.9em">
                       <span style="font-size:0.8em;color:var(--wc-text-secondary)">${this._t('ui.wineDetail.myRating')}</span>
                       <star-rating
                         .value=${this._userRating}
@@ -1688,38 +1897,44 @@ export class WineDetailDialog extends LitElement {
 
           ${!this._editingFields && (this.mode === "cellar" || this.mode === "buylist")
             ? html`
-                <div class="actions">
-                  <button class="btn btn-primary" style="background:#8e24aa"
-                    ?disabled=${this._refreshing} @click=${this._refreshFromVivino}>
-                    ${this._refreshing ? "..." : "🍇 Vivino"}
-                  </button>
-                  ${this.hasGemini
-                    ? html`<button class="btn btn-primary" style="background:#1565c0"
-                        ?disabled=${this._analyzing} @click=${() => this._analyzeWithAI()}>
-                        ${this._analyzing ? "..." : `🤖 ${this._t("ui.wineDetail.aiScanBtn")}`}
+                <div class="actions grouped">
+                  <div class="action-cards">
+                    <div class="action-card">
+                      <button class="btn btn-primary" style="background:#8e24aa"
+                        ?disabled=${this._refreshing || this._analyzing} @click=${this._onLookup}
+                        title="${this._t('ui.wineDetail.lookupTitle')}">
+                        ${this._refreshing || this._analyzing ? "..." : `🔎 ${this._t("ui.wineDetail.lookupBtn")}`}
                       </button>
-                      <button class="btn btn-primary" style="background:#2e7d32"
-                        ?disabled=${this._scanningLabel} @click=${() => (this._showLabelCamera = true)}
-                        title="${this._t('ui.wineDetail.scanLabelTitle')}">
-                        ${this._scanningLabel ? "..." : `📷 ${this._t("ui.wineDetail.scanLabelBtn")}`}
-                      </button>
-                      <button class="btn btn-primary" style="background:#78909c"
-                        ?disabled=${this._resettingAiContent} @click=${this._resetAiContent}
-                        title="${this._t('ui.wineDetail.resetAiContentTitle')}">
-                        ${this._resettingAiContent ? "..." : `♻️ ${this._t("ui.wineDetail.resetAiContentBtn")}`}
-                      </button>`
-                    : nothing}
+                      ${this.hasGemini
+                        ? html`<button class="btn btn-primary" style="background:#2e7d32"
+                            ?disabled=${this._scanningLabel} @click=${() => (this._showLabelCamera = true)}
+                            title="${this._t('ui.wineDetail.scanLabelTitle')}">
+                            ${this._scanningLabel ? "..." : `📷 ${this._t("ui.wineDetail.scanLabelBtn")}`}
+                          </button>`
+                        : nothing}
+                      <button class="btn btn-primary" style="background:#455a64"
+                        @click=${this._startEditingFields}>✏️ ${this._t("ui.common.edit")}</button>
+                    </div>
+                    <div class="action-card">
+                      ${this.mode === "cellar"
+                        ? html`
+                            <button class="btn btn-primary" style="background:#546e7a" @click=${this._onCopy}>📋 ${this._t("ui.wineDetail.copyBtn")}</button>
+                            <button class="btn btn-primary" style="background:#6d4c41" @click=${this._onMove}>↔ ${this._t("ui.wineDetail.moveBtn")}</button>
+                            ${wine.cabinet_id
+                              ? html`<button class="btn btn-primary" style="background:#ef6c00" @click=${this._moveToUnassigned}>📦 ${this._t("ui.wineDetail.unassignBtn")}</button>`
+                              : nothing}
+                          `
+                        : nothing}
+                      <button class="btn btn-primary" style="background:#c62828"
+                        @click=${this._onRemove}>✕ ${this._t("ui.wineDetail.removeBtn")}</button>
+                    </div>
+                  </div>
                   ${this.mode === "cellar"
-                    ? html`
-                        <button class="btn btn-primary" style="background:#546e7a" @click=${this._onCopy}>📋 ${this._t("ui.wineDetail.copyBtn")}</button>
-                        <button class="btn btn-primary" style="background:#6d4c41" @click=${this._onMove}>↔ ${this._t("ui.wineDetail.moveBtn")}</button>
-                        ${wine.cabinet_id
-                          ? html`<button class="btn btn-primary" style="background:#ef6c00" @click=${this._moveToUnassigned}>📦 ${this._t("ui.wineDetail.unassignBtn")}</button>`
-                          : nothing}
-                      `
+                    ? html`<div class="action-card">
+                        <button class="btn btn-primary drink-btn" style="background:#722F37"
+                          @click=${this._onDrink}>🍷 ${this._t("ui.wineDetail.drinkBtn")}</button>
+                      </div>`
                     : nothing}
-                  <button class="btn btn-primary" style="background:#c62828"
-                    @click=${this._onRemove}>✕ ${this._t("ui.wineDetail.removeBtn")}</button>
                 </div>
                 ${this.mode === "cellar"
                   ? html`<div style="text-align:center;font-size:0.78em;margin:-4px 0 8px;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;align-items:center">
@@ -1821,7 +2036,7 @@ export class WineDetailDialog extends LitElement {
                           ? html`<span class="info-chip"><span class="info-chip-icon">%</span> ${wine.alcohol}</span>`
                           : nothing}
                         ${wine.serving_temp
-                          ? html`<span class="info-chip"><span class="info-chip-icon">🌡️</span> ${wine.serving_temp}</span>`
+                          ? html`<span class="info-chip"><span class="info-chip-icon">🌡️</span> ${formatServingTemp(wine.serving_temp, this.hass)}</span>`
                           : nothing}
                         ${wine.food_pairings
                           ? this._splitPairings(wine.food_pairings).map(
@@ -1860,17 +2075,20 @@ export class WineDetailDialog extends LitElement {
                     ? html`<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.countryLabel")}</span><span class="detail-value">${wine.country}</span></div>`
                     : nothing}
                   ${wine.price
-                    ? html`<div class="detail-item"><span class="detail-label">${this.mode === "winelist" ? this._t("ui.wineDetail.priceLabel") : this._t("ui.wineDetail.purchasePriceLabel")}</span><span class="detail-value">${this.currency} ${wine.price.toFixed(2)}</span></div>`
+                    ? html`<div class="detail-item"><span class="detail-label">${this.mode === "winelist" ? this._t("ui.wineDetail.priceLabel") : this._t("ui.wineDetail.purchasePriceLabel")}</span><span class="detail-value">${formatMoney(wine.price, this.currency, this.hass?.language)}</span></div>`
                     : nothing}
                   ${wine.retail_price
-                    ? html`<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.currentValueLabel")}</span><span class="detail-value">${wine.retail_price_currency || this.currency} ${wine.retail_price.toFixed(2)}
+                    ? html`<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.currentValueLabel")}</span><span class="detail-value">${formatMoney(wine.retail_price, wine.retail_price_currency || this.currency, this.hass?.language)}
                         <label style="display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:0.8em;font-weight:normal;cursor:pointer" title="${this._t("ui.wineDetail.priceLockTitle")}">
                           <input type="checkbox" .checked=${!!wine.price_locked} @change=${this._togglePriceLock} />
                           🔒 ${this._t("ui.wineDetail.priceLockLabel")}
                         </label></span></div>`
                     : nothing}
+                  ${wine.gift && this.mode === "cellar" && !wine.purchase_date
+                    ? html`<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.giftLabel")}</span><span class="detail-value">✓</span></div>`
+                    : nothing}
                   ${wine.purchase_date && this.mode === "cellar"
-                    ? html`<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.purchasedLabel")}</span><span class="detail-value">${this._formatDate(wine.purchase_date)}</span></div>`
+                    ? html`<div class="detail-item"><span class="detail-label">${wine.gift ? `${this._t("ui.wineDetail.giftLabel")} · ${this._t("ui.wineDetail.receivedLabel")}` : this._t("ui.wineDetail.purchasedLabel")}</span><span class="detail-value">${this._formatDate(wine.purchase_date)}</span></div>`
                     : nothing}
                   ${wine.drink_by && !wine.disposition
                     ? html`<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.drinkByLabel")}</span><span class="detail-value">${wine.drink_by}</span></div>`
@@ -1974,17 +2192,61 @@ export class WineDetailDialog extends LitElement {
                 <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.wineDetail.removeWineTitle")}</h3>
                 <p style="margin:0 0 16px;font-size:0.85em;color:var(--wc-text-secondary)">${this._t("ui.wineDetail.removeWineQuestion")}</p>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
-                  ${getRemovalReasons(this.hass?.language).map(r => html`
+                  ${getRemovalReasons(this.hass?.language)
+                    // In the cellar, drinking has its own button (with the tasting log).
+                    .filter((r) => r.id !== "drank" || this.mode !== "cellar")
+                    .map(r => html`
                     <button
                       style="padding:8px 16px;border-radius:20px;border:1px solid var(--wc-border);background:transparent;color:var(--wc-text);cursor:pointer;font-size:0.85em;transition:all 0.15s"
                       @click=${() => this._confirmRemove(r.id)}
                     >${r.label}</button>
                   `)}
                 </div>
+                <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--wc-border)">
+                  <button
+                    style="padding:8px 16px;border-radius:20px;border:1px solid #c62828;background:${this._deleteArmed ? "#c62828" : "transparent"};color:${this._deleteArmed ? "#fff" : "#c62828"};cursor:pointer;font-size:0.85em"
+                    @click=${this._confirmDelete}
+                  >🗑 ${this._deleteArmed ? this._t("ui.wineDetail.deleteConfirmBtn") : this._t("ui.wineDetail.deleteBtn")}</button>
+                  <p style="margin:6px 0 0;font-size:0.75em;color:var(--wc-text-secondary)">${this._t("ui.wineDetail.deleteHint")}</p>
+                </div>
                 <button
                   style="margin-top:12px;padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.8em"
                   @click=${() => (this._showRemoveConfirm = false)}
                 >${this._t("ui.common.cancel")}</button>
+              </div>
+            </div>
+          ` : nothing}
+          ${this._showDrinkDialog ? html`
+            <div style="position:absolute;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:10;border-radius:16px">
+              <div style="background:var(--wc-bg);border-radius:12px;padding:24px;max-width:340px;width:90%;text-align:center" @click=${(e: Event) => e.stopPropagation()}>
+                <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.wineDetail.drinkTitle")}</h3>
+                <p style="margin:0 0 12px;font-size:0.85em;color:var(--wc-text-secondary)">${this._t("ui.wineDetail.drinkIntro")}</p>
+                <div style="margin-bottom:10px">
+                  <star-rating
+                    .value=${this._drinkRating}
+                    @rating-change=${(e: CustomEvent) => (this._drinkRating = e.detail.value)}
+                  ></star-rating>
+                </div>
+                <textarea
+                  rows="3"
+                  style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid var(--wc-border);background:var(--wc-field-bg);color:var(--wc-text);font:inherit;font-size:0.85em;resize:vertical"
+                  placeholder="${this._t("ui.wineDetail.drinkNotesPlaceholder")}"
+                  .value=${this._drinkNotes}
+                  @input=${(e: Event) => (this._drinkNotes = (e.target as HTMLTextAreaElement).value)}
+                ></textarea>
+                <label style="display:flex;align-items:center;gap:8px;margin:10px 0 16px;font-size:0.9em;color:var(--wc-text);cursor:pointer;text-align:left">
+                  <input type="checkbox" .checked=${this._drinkBuyAgain}
+                    @change=${(e: Event) => (this._drinkBuyAgain = (e.target as HTMLInputElement).checked)} />
+                  <span>🛒 ${this._t("ui.wineDetail.buyAgainLabel")}
+                    <small style="display:block;color:var(--wc-text-secondary)">${this._t("ui.wineDetail.buyAgainHint")}</small></span>
+                </label>
+                <div style="display:flex;gap:8px;justify-content:center">
+                  <button class="btn btn-primary" style="background:#722F37" @click=${this._confirmDrink}>🍷 ${this._t("ui.wineDetail.drinkConfirmBtn")}</button>
+                  <button
+                    style="padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.8em"
+                    @click=${() => (this._showDrinkDialog = false)}
+                  >${this._t("ui.common.cancel")}</button>
+                </div>
               </div>
             </div>
           ` : nothing}
@@ -2093,6 +2355,36 @@ export class WineDetailDialog extends LitElement {
                     ?disabled=${this._linking || !this._linkUrl.trim()}
                     @click=${() => this._submitVivinoLink()}
                   >${this._linking ? "..." : this._t("ui.wineDetail.linkSubmit")}</button>
+                </div>
+              </div>
+            </div>
+          ` : nothing}
+          ${this._showLookupChooser ? html`
+            <div style="position:absolute;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:10;border-radius:16px"
+              @click=${() => (this._showLookupChooser = false)}>
+              <div style="background:var(--wc-bg);border-radius:12px;padding:20px;max-width:320px;width:90%" @click=${(e: Event) => e.stopPropagation()}>
+                <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.wineDetail.lookupChooserTitle")}</h3>
+                <p style="margin:0 0 12px;font-size:0.85em;color:var(--wc-text-secondary)">${this._t("ui.wineDetail.lookupChooserIntro")}</p>
+                <div class="lookup-options">
+                  <button class="lookup-option" style="background:#8e24aa" @click=${() => this._pickLookup("vivino")}>
+                    <span>🍇 Vivino</span>
+                    <small>${this._t("ui.wineDetail.lookupVivinoDesc")}</small>
+                  </button>
+                  <button class="lookup-option" style="background:#1565c0" @click=${() => this._pickLookup("ai")}>
+                    <span>🤖 ${this._t("ui.wineDetail.aiScanBtn")}</span>
+                    <small>${this._t("ui.wineDetail.lookupAiDesc")}</small>
+                  </button>
+                  <button class="lookup-option" style="background:#78909c"
+                    ?disabled=${this._resettingAiContent} @click=${() => this._pickLookup("reset")}>
+                    <span>♻️ ${this._t("ui.wineDetail.resetAiContentBtn")}</span>
+                    <small>${this._t("ui.wineDetail.resetAiContentTitle")}</small>
+                  </button>
+                </div>
+                <div style="text-align:center">
+                  <button
+                    style="padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.8em"
+                    @click=${() => (this._showLookupChooser = false)}
+                  >${this._t("ui.common.cancel")}</button>
                 </div>
               </div>
             </div>

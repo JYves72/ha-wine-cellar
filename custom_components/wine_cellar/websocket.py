@@ -20,6 +20,7 @@ from .const import (
     CONF_CHAMBERING_TIME_CONSTANT_MINUTES,
     CONF_CHAMBERING_ROOM_SENSOR,
     CONF_DEFAULT_WINE_TYPE,
+    CONF_CARD_BACKGROUND,
     CONF_DISMISSED_ARRANGEMENTS,
     CONF_DISPOSITION_DISPLAY,
     CONF_ENABLE_CIDER,
@@ -93,7 +94,13 @@ def _wine_storage_temp(hass: HomeAssistant, wine: dict[str, Any]) -> float | Non
         return None
     source = cabinet.get("temp_sensor_entity_id") or ""
     if source == "manual":
+        # Typed in Home Assistant's unit system, like the card shows it.
         raw = cabinet.get("temp_manual_value")
+        if raw is not None and hass.config.units.temperature_unit == "°F":
+            try:
+                raw = (float(raw) - 32) * 5 / 9
+            except (TypeError, ValueError):
+                return None
     elif source:
         state = hass.states.get(source)
         if state is None:
@@ -368,7 +375,7 @@ def _build_ai_updates(
 # propagates when the user explicitly opts in (see propagate_notes below).
 _INSTANCE_ONLY_FIELDS = {
     "id", "cabinet_id", "row", "col", "zone", "depth",
-    "price", "purchase_date", "added_at", "notes", "vivino_sync_id",
+    "price", "purchase_date", "gift", "added_at", "notes", "vivino_sync_id",
 }
 
 
@@ -791,6 +798,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_resolve_vivino_removal)
     websocket_api.async_register_command(hass, ws_resolve_vivino_conflict)
     websocket_api.async_register_command(hass, ws_update_wine)
+    websocket_api.async_register_command(hass, ws_update_wines)
     websocket_api.async_register_command(hass, ws_move_wine)
     websocket_api.async_register_command(hass, ws_lookup_barcode)
     websocket_api.async_register_command(hass, ws_search_wine)
@@ -801,6 +809,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_recognize_label)
     websocket_api.async_register_command(hass, ws_get_capabilities)
     websocket_api.async_register_command(hass, ws_update_settings)
+    websocket_api.async_register_command(hass, ws_set_card_background)
     websocket_api.async_register_command(hass, ws_analyze_wines)
     websocket_api.async_register_command(hass, ws_refresh_wine)
     websocket_api.async_register_command(hass, ws_revert_vivino_match)
@@ -819,7 +828,9 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_move_to_cellar)
     websocket_api.async_register_command(hass, ws_get_wine_history)
     websocket_api.async_register_command(hass, ws_clear_wine_history)
+    websocket_api.async_register_command(hass, ws_delete_history_entry)
     websocket_api.async_register_command(hass, ws_restore_wine)
+    websocket_api.async_register_command(hass, ws_update_history_entry)
     websocket_api.async_register_command(hass, ws_get_backup)
     websocket_api.async_register_command(hass, ws_restore_backup)
     websocket_api.async_register_command(hass, ws_import_wines)
@@ -917,6 +928,12 @@ async def ws_add_wine(
         vol.Required("type"): "wine_cellar/remove_wine",
         vol.Required("wine_id"): str,
         vol.Optional("reason", default="other"): str,
+        vol.Optional("personal_rating"): vol.Any(
+            None, vol.All(vol.Coerce(float), vol.Range(min=0, max=5))
+        ),
+        vol.Optional("drink_notes"): str,
+        vol.Optional("buy_again"): bool,
+        vol.Optional("archive", default=True): bool,
     }
 )
 @websocket_api.async_response
@@ -925,9 +942,15 @@ async def ws_remove_wine(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Remove a wine by ID, archiving to history."""
+    """Remove a wine by ID, archiving to history unless ``archive`` is false."""
     storage = hass.data[DOMAIN]["storage"]
-    success = storage.remove_wine(msg["wine_id"], reason=msg.get("reason", "other"))
+    drink_info = {k: msg[k] for k in _HISTORY_LOG_KEYS if k in msg}
+    success = storage.remove_wine(
+        msg["wine_id"],
+        reason=msg.get("reason", "other"),
+        drink_info=drink_info,
+        archive=msg["archive"],
+    )
     if success:
         await storage.async_save()
         hass.bus.async_fire(f"{DOMAIN}_updated")
@@ -1129,6 +1152,49 @@ async def ws_update_wine(
         await storage.async_save()
         hass.bus.async_fire(f"{DOMAIN}_updated")
     connection.send_result(msg["id"], {"wine": wine})
+
+
+# Fields the Inventory's "Edit selection" may set on many bottles at once.
+# All of them belong to one bottle (purchase details), so nothing here is
+# propagated to identical bottles.
+_BULK_EDIT_FIELDS = {
+    vol.Optional("price"): vol.Any(None, vol.Coerce(float)),
+    vol.Optional("gift"): bool,
+    vol.Optional("purchase_date"): str,
+}
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "wine_cellar/update_wines",
+        vol.Required("wine_ids"): [str],
+        vol.Required("updates"): vol.Schema(_BULK_EDIT_FIELDS),
+    }
+)
+@websocket_api.async_response
+async def ws_update_wines(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Apply the same purchase details to several bottles, saved once."""
+    storage = hass.data[DOMAIN]["storage"]
+    updates = dict(msg["updates"])
+    # A gift has no purchase price.
+    if updates.get("gift"):
+        updates["price"] = None
+    if updates.get("price") is not None and updates["price"] <= 0:
+        updates["price"] = None
+    updated = []
+    if updates:
+        for wine_id in dict.fromkeys(msg["wine_ids"]):
+            wine = storage.update_wine(wine_id, updates)
+            if wine:
+                updated.append(wine)
+        if updated:
+            await storage.async_save()
+            hass.bus.async_fire(f"{DOMAIN}_updated")
+    connection.send_result(msg["id"], {"updated": len(updated), "wines": updated})
 
 
 @websocket_api.websocket_command(
@@ -1464,6 +1530,7 @@ def ws_get_capabilities(
             "chambering_room_sensor": _get_chambering_room_sensor(hass),
             "chambering_time_constant_minutes": _get_chambering_time_constant_minutes(hass),
             "chambering_equilibration_hours": _get_chambering_equilibration_hours(hass),
+            "card_background": hass.data[DOMAIN]["storage"].settings.get(CONF_CARD_BACKGROUND),
         },
     )
 
@@ -1524,9 +1591,35 @@ async def ws_update_settings(
         # Deduplicate and cap: this list only ever grows, and a finding id the
         # cellar can no longer produce would otherwise sit there forever.
         updates[CONF_DISMISSED_ARRANGEMENTS] = list(dict.fromkeys(dismissed))[-500:]
+    # Only set_card_background may change this: it owns the file on disk.
+    updates.pop(CONF_CARD_BACKGROUND, None)
     settings = storage.update_settings(updates)
     await storage.async_save()
     connection.send_result(msg["id"], {"settings": settings})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "wine_cellar/set_card_background",
+        vol.Optional("image"): vol.Any(str, None),
+    }
+)
+@websocket_api.async_response
+async def ws_set_card_background(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Upload (image = data URL) or clear (no image) the card background."""
+    storage = hass.data[DOMAIN]["storage"]
+    image = msg.get("image")
+    url = await photos.store_background(hass, image)
+    if image and not url:
+        connection.send_error(msg["id"], "invalid_image", "Could not read that image")
+        return
+    storage.update_settings({CONF_CARD_BACKGROUND: url})
+    await storage.async_save()
+    connection.send_result(msg["id"], {"card_background": url})
 
 
 @websocket_api.websocket_command(
@@ -2597,6 +2690,60 @@ async def ws_clear_wine_history(
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): "wine_cellar/delete_history_entry",
+        vol.Required("history_id"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_delete_history_entry(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Delete a single history entry permanently."""
+    storage = hass.data[DOMAIN]["storage"]
+    if not storage.delete_history_entry(msg["history_id"]):
+        connection.send_error(msg["id"], "not_found", "History entry not found")
+        return
+    await storage.async_save()
+    connection.send_result(msg["id"], {"success": True})
+
+
+_HISTORY_LOG_KEYS = ("personal_rating", "drink_notes", "buy_again")
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "wine_cellar/update_history_entry",
+        vol.Required("history_id"): str,
+        vol.Optional("personal_rating"): vol.Any(
+            None, vol.All(vol.Coerce(float), vol.Range(min=0, max=5))
+        ),
+        vol.Optional("drink_notes"): str,
+        vol.Optional("buy_again"): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_update_history_entry(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Save the tasting log (rating, notes, buy again) of a history entry."""
+    storage = hass.data[DOMAIN]["storage"]
+    updates = {k: msg[k] for k in _HISTORY_LOG_KEYS if k in msg}
+    entry = storage.update_history_entry(msg["history_id"], updates)
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "History entry not found")
+        return
+    await storage.async_save()
+    # Buy again adds/removes a Buy List item, which the card shows.
+    hass.bus.async_fire(f"{DOMAIN}_updated")
+    connection.send_result(msg["id"], {"entry": entry})
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): "wine_cellar/restore_wine",
         vol.Required("history_id"): str,
     }
@@ -2675,7 +2822,7 @@ async def ws_restore_backup(
     # file the restored cellar no longer refers to.
     await photos.externalise_all(hass, storage.wines)
     await photos.externalise_all(hass, storage.wine_history)
-    await photos.prune(hass, storage.wines, storage.wine_history)
+    await photos.prune(hass, storage.wines, storage.wine_history, storage.buy_list)
     await storage.async_save()
     hass.bus.async_fire(f"{DOMAIN}_updated")
 

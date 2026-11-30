@@ -1,6 +1,7 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { sharedStyles } from "../styles";
+import { sharedStyles, touchStyles, typeChipStyles } from "../styles";
+import { typeChipStyle } from "../models";
 import { t } from "../i18n";
 
 @customElement("wine-search-bar")
@@ -15,6 +16,7 @@ export class WineSearchBar extends LitElement {
 
   static styles = [
     sharedStyles,
+    typeChipStyles,
     css`
       :host {
         display: block;
@@ -54,14 +56,16 @@ export class WineSearchBar extends LitElement {
         border: 1px solid var(--wc-border);
         border-radius: 20px;
         font-size: 0.9em;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
+        box-shadow: var(--wc-sheen);
         color: var(--wc-text);
         box-sizing: border-box;
-        transition: border-color 0.2s;
+        transition: border-color 0.2s, box-shadow 0.2s;
       }
 
       input:focus {
-        border-color: var(--wc-primary);
+        border-color: var(--wc-primary-text);
+        box-shadow: 0 0 0 3px rgba(154, 74, 84, 0.2);
         outline: none;
       }
 
@@ -112,23 +116,13 @@ export class WineSearchBar extends LitElement {
       .filter-chips {
         display: flex;
         flex-wrap: wrap;
-        gap: 4px;
+        gap: 6px;
       }
 
-      .chip {
-        padding: 4px 10px;
-        border-radius: 14px;
-        border: 1px solid var(--wc-border);
-        background: transparent;
-        color: var(--wc-text-secondary);
-        cursor: pointer;
-        font-size: 0.75em;
-        transition: all 0.2s;
-        white-space: nowrap;
-      }
-
-      .drink-chips {
-        margin-top: 6px;
+      /* The drinking-status chips share the type chips' row and look, with
+         a little extra room before the first one to set them apart. */
+      .drink-chip.first {
+        margin-left: 8px;
       }
 
       .drink-dot {
@@ -136,20 +130,24 @@ export class WineSearchBar extends LitElement {
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        margin-right: 5px;
-        vertical-align: middle;
+        background: var(--chip-color);
       }
 
-      .chip:hover {
-        background: rgba(114, 47, 55, 0.08);
+      .type-chip.active .drink-dot {
+        background: #fff;
       }
 
-      .chip.active {
-        background: var(--wc-primary);
-        color: #fff;
-        border-color: var(--wc-primary);
+      /* Touch: room for the 44px clear button inside the field. */
+      @media (pointer: coarse) {
+        input {
+          padding-right: 52px;
+        }
+        .search-clear {
+          right: 0;
+        }
       }
     `,
+    touchStyles,
   ];
 
   // Shorthand for t(key, this.hass?.language, params) — see wine-cellar-card.ts.
@@ -249,26 +247,26 @@ export class WineSearchBar extends LitElement {
           ${filters.map(
             (f) => html`
               <button
-                class="chip ${this.filter === f.id ? "active" : ""}"
+                class="type-chip ${f.id === "all" ? "all" : ""} ${this.filter === f.id ? "active" : ""}"
+                style=${typeChipStyle(f.id)}
                 @click=${() => this._onFilterChange(f.id)}
               >
                 ${f.label}
               </button>
             `
           )}
-        </div>
-        <div class="filter-chips drink-chips">
           ${[
             { id: "D", key: "drinkNow", color: "#2e7d32" },
             { id: "H", key: "hold", color: "#1565c0" },
             { id: "P", key: "pastPeak", color: "#c62828" },
           ].map(
-            (f) => html`
+            (f, i) => html`
               <button
-                class="chip ${this.drinkFilter === f.id ? "active" : ""}"
+                class="type-chip drink-chip ${i === 0 ? "first" : ""} ${this.drinkFilter === f.id ? "active" : ""}"
+                style="--chip-color:${f.color};--chip-tint:${f.color}22;--chip-glow:${f.color}66;--chip-ink:#fff"
                 @click=${() => this._onDrinkFilterChange(f.id)}
               >
-                <span class="drink-dot" style="background: ${f.color}"></span>${this._t(`ui.disposition.${f.key}`)}
+                <span class="drink-dot"></span>${this._t(`ui.disposition.${f.key}`)}
               </button>
             `
           )}

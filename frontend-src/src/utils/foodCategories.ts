@@ -1,181 +1,111 @@
 import { normalizeText } from "./search";
 
-// Groups the AI's free-form, highly specific food-pairing suggestions
-// ("daube de bœuf", "bœuf bourguignon", "carbonnade flamande"...) into a
-// small set of generic categories for the "Accords avec" filter, so the
-// dropdown doesn't balloon into dozens of near-synonyms and near-duplicates
-// (plural/singular, "grillé"/"grillée"/"grillés" agreement, etc). The wine
-// detail view still shows the AI's original text unchanged — categorization
-// only affects this filter facet.
+// Groups the free-form, highly specific food-pairing suggestions written by
+// the AI or Vivino ("daube de bœuf", "bœuf bourguignon", "Game (deer,
+// venison)"...) into a small set of generic categories, used by the "Pairs
+// with" filter and the Pairings finder, so the list doesn't balloon into
+// dozens of near-synonyms (plural/singular, "grillé"/"grillée" agreement,
+// etc). The wine detail view still shows the original text unchanged.
 //
-// Categories exist for French and English, picked from the Vivino/AI
-// language. In any other language the pairing is listed as written.
+// Each category is a stable id, translated for display through the
+// "foodCategory" group in i18n/{lang}.json, with match keywords in French and
+// English, the two languages pairings are grouped for (the stable-id idea is
+// from cojaski's fork). In any other Vivino/AI language the pairing is listed
+// as written. Keywords are accent-free and lowercase, matching normalizeText().
 //
 // Checked in order, most specific (named protein/ingredient) before generic
-// cooking-style buckets ("Grillades", "Plats mijotés"), so a dish that names
-// its protein lands under that protein rather than the generic bucket.
+// cooking-style buckets (grills, stews), so a dish that names its protein
+// lands under that protein rather than the generic bucket.
 interface FoodCategory {
-  label: string;
+  id: string;
   keywords: string[];
 }
 
-const OTHER_LABEL = "Autres accords";
+export const OTHER_FOOD_CATEGORY = "other";
+
+// Ids every category label is keyed by, in display order.
+export const FOOD_CATEGORY_IDS: string[] = [];
 
 const FOOD_CATEGORIES: FoodCategory[] = [
   {
-    label: "Apéritif & tapas",
-    keywords: ["aperitif", "tapas", "gougere", "amuse-bouche", "amuse bouche"],
+    id: "aperitif",
+    keywords: ["aperitif", "tapas", "gougere", "amuse-bouche", "amuse bouche", "appetizer", "appetiser", "canape", "nibbles", "snack", "finger food"],
   },
   {
-    label: "Foie gras",
+    id: "foie_gras",
     keywords: ["foie gras"],
   },
   {
-    label: "Charcuterie",
-    keywords: ["charcuterie", "rillette", "saucisson", "jambon", "pate", "terrine", "salami", "chorizo"],
+    id: "charcuterie",
+    keywords: ["charcuterie", "rillette", "saucisson", "jambon", "pate", "terrine", "salami", "chorizo", "ham", "sausage", "prosciutto", "cold cuts", "cured meat"],
   },
   {
-    label: "Fromages",
-    keywords: ["fromage", "roquefort", "comte", "chevre", "brie", "camembert", "munster", "reblochon", "morbier", "parmesan"],
+    id: "cheese",
+    keywords: ["fromage", "roquefort", "comte", "chevre", "brie", "camembert", "munster", "reblochon", "morbier", "parmesan", "cheese", "cheddar", "gouda", "gruyere", "manchego"],
   },
   {
-    label: "Fruits de mer",
-    keywords: ["fruits de mer", "huitre", "crevette", "homard", "crustace", "coquille", "moule", "langouste", "crabe", "sushi", "sashimi"],
+    id: "seafood",
+    keywords: ["fruits de mer", "huitre", "crevette", "homard", "crustace", "coquille", "moule", "langouste", "crabe", "sushi", "sashimi", "seafood", "shellfish", "oyster", "shrimp", "prawn", "lobster", "crab", "mussel", "clam", "scallop", "calamari"],
   },
   {
-    label: "Poissons",
-    keywords: ["poisson", "saumon", "cabillaud", "sole", "brochet", "truite", "papillote", "thon", "dorade", "morue", "bar"],
+    id: "fish",
+    keywords: ["poisson", "saumon", "cabillaud", "sole", "brochet", "truite", "papillote", "thon", "dorade", "morue", "bar", "fish", "salmon", "cod", "trout", "tuna", "bream", "bass", "halibut", "monkfish"],
   },
   {
-    label: "Canard",
-    keywords: ["canard", "magret"],
+    id: "duck",
+    keywords: ["canard", "magret", "duck"],
   },
   {
-    label: "Volaille",
-    keywords: ["volaille", "poulet", "poularde", "dinde", "pintade", "chapon"],
+    id: "poultry",
+    keywords: ["volaille", "poulet", "poularde", "dinde", "pintade", "chapon", "poultry", "chicken", "turkey", "capon", "quail", "guinea fowl"],
   },
   {
-    label: "Agneau",
-    keywords: ["agneau", "gigot"],
+    id: "lamb",
+    keywords: ["agneau", "gigot", "lamb", "mutton"],
   },
   {
-    label: "Gibier",
-    keywords: ["gibier", "cerf", "chevreuil", "sanglier", "biche", "faisan", "perdrix", "lievre"],
+    id: "game",
+    keywords: ["gibier", "cerf", "chevreuil", "sanglier", "biche", "faisan", "perdrix", "lievre", "game", "venison", "deer", "boar", "pheasant", "partridge", "hare", "rabbit"],
   },
   {
-    label: "Bœuf & viandes rouges",
-    keywords: ["boeuf", "entrecote", "steak", "tournedos", "viande rouge", "viandes rouges", "cote de boeuf"],
+    id: "pork",
+    keywords: ["pork", "veal", "porc", "veau"],
   },
   {
-    label: "Plats mijotés & en sauce",
-    keywords: ["daube", "bourguignon", "carbonnade", "civet", "cassoulet", "mijote", "en sauce", "ragout", "pot-au-feu", "blanquette", "estouffade"],
+    id: "beef",
+    keywords: ["boeuf", "entrecote", "steak", "tournedos", "viande rouge", "viandes rouges", "cote de boeuf", "beef", "ribeye", "sirloin", "burger", "hamburger", "red meat"],
   },
   {
-    label: "Grillades & barbecue",
-    keywords: ["grillade", "grille", "barbecue", "brochette"],
+    id: "stew",
+    keywords: ["daube", "bourguignon", "carbonnade", "civet", "cassoulet", "mijote", "en sauce", "ragout", "pot-au-feu", "blanquette", "estouffade", "stew", "braised", "casserole", "goulash", "in sauce", "pot roast", "braise"],
   },
   {
-    label: "Cuisine épicée & du monde",
-    keywords: ["curry", "epice", "asiatique", "wok", "tex-mex", "mexicain", "indien", "thai", "szechuan"],
+    id: "grill",
+    keywords: ["grillade", "grille", "barbecue", "brochette", "grill", "grilled", "bbq", "kebab", "skewer", "roast", "roasted"],
   },
   {
-    label: "Cuisine méditerranéenne",
-    keywords: ["~mediterran", "~provenc", "ratatouille", "tajine"],
+    id: "spicy",
+    keywords: ["curry", "epice", "asiatique", "wok", "tex-mex", "mexicain", "indien", "thai", "szechuan", "curries", "spicy", "spiced", "asian", "mexican", "indian", "chinese"],
   },
   {
-    label: "Salades",
-    keywords: ["salade"],
-  },
-  {
-    label: "Plats végétariens",
-    keywords: ["risotto", "legume", "~vegetarien", "asperge", "champignon", "quiche"],
-  },
-  {
-    label: "Desserts",
-    keywords: ["dessert", "chocolat", "tarte", "patisserie", "gateau", "glace", "sorbet", "fruit"],
-  },
-];
-
-const ENGLISH_CATEGORIES: FoodCategory[] = [
-  {
-    label: "Aperitif & snacks",
-    keywords: ["aperitif", "appetizer", "appetiser", "tapas", "canape", "nibbles"],
-  },
-  {
-    label: "Foie gras",
-    keywords: ["foie gras"],
-  },
-  {
-    label: "Charcuterie",
-    keywords: ["charcuterie", "ham", "salami", "chorizo", "sausage", "prosciutto", "pate", "terrine", "rillette", "cold cuts", "cured meat"],
-  },
-  {
-    label: "Cheese",
-    keywords: ["cheese", "roquefort", "comte", "brie", "camembert", "parmesan", "cheddar", "gouda", "gruyere", "manchego"],
-  },
-  {
-    label: "Seafood",
-    keywords: ["seafood", "shellfish", "oyster", "shrimp", "prawn", "lobster", "crab", "mussel", "clam", "scallop", "sushi", "sashimi", "calamari"],
-  },
-  {
-    label: "Fish",
-    keywords: ["fish", "salmon", "cod", "sole", "trout", "tuna", "bream", "bass", "halibut", "monkfish"],
-  },
-  {
-    label: "Duck",
-    keywords: ["duck"],
-  },
-  {
-    label: "Poultry",
-    keywords: ["poultry", "chicken", "turkey", "capon", "quail", "guinea fowl"],
-  },
-  {
-    label: "Lamb",
-    keywords: ["lamb", "mutton"],
-  },
-  {
-    label: "Game",
-    keywords: ["game", "venison", "deer", "boar", "pheasant", "partridge", "hare", "rabbit"],
-  },
-  {
-    label: "Pork & veal",
-    keywords: ["pork", "veal"],
-  },
-  {
-    label: "Beef & red meat",
-    keywords: ["beef", "steak", "entrecote", "ribeye", "sirloin", "burger", "hamburger", "red meat"],
-  },
-  {
-    label: "Stews & braised dishes",
-    keywords: ["stew", "braised", "casserole", "ragout", "daube", "bourguignon", "cassoulet", "goulash", "in sauce", "pot roast"],
-  },
-  {
-    label: "Grills & barbecue",
-    keywords: ["grill", "grilled", "barbecue", "bbq", "kebab", "skewer", "roast", "roasted"],
-  },
-  {
-    label: "Spicy & world cuisine",
-    keywords: ["curry", "curries", "spicy", "spiced", "asian", "wok", "tex-mex", "mexican", "indian", "thai", "szechuan", "chinese"],
-  },
-  {
-    label: "Pasta & pizza",
+    id: "pasta",
     keywords: ["pasta", "pizza", "lasagna", "lasagne", "spaghetti", "gnocchi"],
   },
   {
-    label: "Mediterranean cuisine",
-    keywords: ["~mediterran", "~provenc", "ratatouille", "tagine", "tajine"],
+    id: "mediterranean",
+    keywords: ["~mediterran", "~provenc", "ratatouille", "tajine", "tagine"],
   },
   {
-    label: "Salads",
-    keywords: ["salad"],
+    id: "salad",
+    keywords: ["salade", "salad"],
   },
   {
-    label: "Vegetarian dishes",
-    keywords: ["risotto", "vegetable", "~vegetarian", "asparagus", "mushroom", "quiche"],
+    id: "vegetarian",
+    keywords: ["risotto", "legume", "~vegetarien", "asperge", "champignon", "quiche", "vegetable", "~vegetarian", "asparagus", "mushroom", "vegan"],
   },
   {
-    label: "Desserts",
-    keywords: ["dessert", "chocolate", "tart", "pastry", "pastries", "cake", "cheesecake", "fruit", "berry", "berries", "strawberry", "strawberries", "raspberry", "raspberries", "sorbet", "ice cream"],
+    id: "dessert",
+    keywords: ["dessert", "chocolat", "tarte", "patisserie", "gateau", "glace", "sorbet", "fruit", "chocolate", "tart", "pastry", "pastries", "cake", "cheesecake", "berry", "berries", "strawberry", "strawberries", "raspberry", "raspberries", "ice cream", "fruity"],
   },
 ];
 
@@ -200,27 +130,30 @@ function matchesKeyword(haystack: string, keyword: string): boolean {
   return new RegExp(`\\b${keyword}(?:e?s?)\\b`).test(haystack);
 }
 
-const CATEGORY_SETS: Record<string, { categories: FoodCategory[]; other: string }> = {
-  fr: { categories: FOOD_CATEGORIES, other: OTHER_LABEL },
-  en: { categories: ENGLISH_CATEGORIES, other: "Other pairings" },
-};
+for (const category of FOOD_CATEGORIES) FOOD_CATEGORY_IDS.push(category.id);
 
-// Maps one split pairing ("daube de bœuf") to its generic category label
-// ("Plats mijotés & en sauce"). Falls back to a shared "other" bucket when
-// nothing matches, rather than showing the raw specific text — keeping the
-// filter list short is the whole point of this function.
+const GROUPED_LANGUAGES = ["fr", "en"];
+
+// Maps one split pairing ("daube de bœuf", "Beef") to its category id
+// ("stew", "beef"), or OTHER_FOOD_CATEGORY when nothing matches — keeping the
+// list short is the whole point. In a language we have no keywords for, the
+// pairing comes back as written (capitalised); isFoodCategoryId() tells the
+// two apart.
 export function categorizeFoodPairing(pairing: string, language: string): string {
-  const set = CATEGORY_SETS[language];
-  if (!set) {
+  if (!GROUPED_LANGUAGES.includes(language)) {
     const text = pairing.trim();
     return text.charAt(0).toUpperCase() + text.slice(1);
   }
   const haystack = normalizeText(pairing);
-  if (!haystack) return set.other;
-  for (const category of set.categories) {
+  if (!haystack) return OTHER_FOOD_CATEGORY;
+  for (const category of FOOD_CATEGORIES) {
     if (category.keywords.some((kw) => matchesKeyword(haystack, kw))) {
-      return category.label;
+      return category.id;
     }
   }
-  return set.other;
+  return OTHER_FOOD_CATEGORY;
+}
+
+export function isFoodCategoryId(value: string): boolean {
+  return value === OTHER_FOOD_CATEGORY || FOOD_CATEGORY_IDS.includes(value);
 }

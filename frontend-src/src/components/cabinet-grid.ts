@@ -3,7 +3,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import { Cabinet, Wine, StorageRow, WINE_TYPE_COLORS, WineType, getShelfSlotGroups, ShelfSlotGroup, getSteppedSlotGroups, SteppedSlotGroup, rowSlotCount } from "../models";
 import { sharedStyles } from "../styles";
 import { t } from "../i18n";
-import { MANUAL_SENSOR, readCabinetHumidity, readCabinetTemp } from "../utils/chambering";
+import { MANUAL_SENSOR, cabinetTempUnit, readCabinetHumidity, readCabinetTemp } from "../utils/chambering";
 
 @customElement("cabinet-grid")
 export class CabinetGrid extends LitElement {
@@ -29,7 +29,9 @@ export class CabinetGrid extends LitElement {
   // "letter" (default): the classic D/H/P badge. "dot": a plain colored
   // circle with no letter (green/blue/purple) — a settings-level choice,
   // not per-bottle.
-  @property({ type: String }) dispositionDisplay: "letter" | "dot" | "off" = "letter";
+  // Reflected so the stylesheet can make room for the "label" mode's pill.
+  @property({ type: String, reflect: true, attribute: "disposition-display" })
+  dispositionDisplay: "letter" | "label" | "dot" | "off" = "letter";
 
   @state() private _dragOverCell: string | null = null;
   @state() private _quickEdit = false;
@@ -43,15 +45,36 @@ export class CabinetGrid extends LitElement {
         display: block;
       }
 
+      /* Normally the whole rack is gold, like it always was. Over an uploaded
+         card background the interior is translucent: the gold is then only a
+         frame (::before, masked to the padding ring) plus the title strip,
+         so the picture shows through instead of gold (--wc-rack-fill: none,
+         set by the card), and the interior's corners go square so no page
+         shows between the frame's square inner edge and a rounded interior. */
       .cabinet {
-        background: linear-gradient(135deg, #8b6914 0%, #c4973b 50%, #8b6914 100%);
+        --wc-rack-gold: linear-gradient(135deg, #8b6914 0%, #c4973b 50%, #8b6914 100%);
+        background: var(--wc-rack-fill, var(--wc-rack-gold));
+        position: relative;
         border-radius: 12px;
         padding: 8px;
-        box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3),
-          0 4px 12px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      }
+
+      .cabinet::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        padding: inherit;
+        border-radius: inherit;
+        background: var(--wc-rack-gold);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+        pointer-events: none;
       }
 
       .cabinet-name {
+        background: var(--wc-rack-gold);
         display: flex;
         justify-content: space-between;
         align-items: baseline;
@@ -66,16 +89,16 @@ export class CabinetGrid extends LitElement {
 
       .cabinet-name.clickable {
         cursor: pointer;
-        border-radius: 6px;
       }
 
       .cabinet-name.clickable:hover {
-        background: rgba(255, 255, 255, 0.08);
+        background: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08)),
+          var(--wc-rack-gold);
       }
 
       .grid-inner {
-        background: linear-gradient(180deg, #1a1a3a 0%, #0d0d2b 100%);
-        border-radius: 8px;
+        background: var(--wc-rack-interior, linear-gradient(180deg, #1a1a3a 0%, #0d0d2b 100%));
+        border-radius: var(--wc-rack-inner-radius, 8px);
         padding: 6px;
         position: relative;
         overflow: hidden;
@@ -91,7 +114,7 @@ export class CabinetGrid extends LitElement {
         bottom: 0;
         background: radial-gradient(
           ellipse at center,
-          rgba(50, 100, 255, 0.15) 0%,
+          rgba(50, 100, 255, var(--wc-rack-glow, 0.15)) 0%,
           transparent 70%
         );
         pointer-events: none;
@@ -456,6 +479,8 @@ export class CabinetGrid extends LitElement {
         position: relative;
         width: 28px;
         height: 28px;
+        /* Sizes its Drink/Hold/Past pill (cqi) like a rack cell's. */
+        container-type: inline-size;
         border-radius: 4px;
         display: flex;
         align-items: center;
@@ -489,6 +514,62 @@ export class CabinetGrid extends LitElement {
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
       }
 
+      /* "label" mode: a short text pill ("Drink"/"Hold"/"Past") along the
+         bottom edge instead of a letter covering the middle of the label.
+         Same colors as the badge; only the shape and position change. */
+      .cell .disposition.as-label,
+      .zone-bottle .disposition.as-label,
+      .zone-shelf-dot .disposition.as-label {
+        top: auto;
+        bottom: 4%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: auto;
+        height: auto;
+        max-width: 92%;
+        padding: 2px 6px;
+        border-radius: 999px;
+        border-width: 1px;
+        font-size: clamp(7px, 16cqi, 11px);
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .disposition.as-label .disp-letter {
+        display: none;
+      }
+
+      /* Too small for a word: back to the round letter badge. */
+      @container (max-width: 25px) {
+        .disposition.as-label .disp-word {
+          display: none;
+        }
+        .disposition.as-label .disp-letter {
+          display: inline;
+        }
+        .cell .disposition.as-label,
+        .zone-bottle .disposition.as-label,
+        .zone-shelf-dot .disposition.as-label {
+          bottom: auto;
+          top: 50%;
+          transform: translate(-50%, -50%);
+          width: 68%;
+          height: 68%;
+          max-width: none;
+          padding: 0;
+          border-radius: 50%;
+          font-size: 9px;
+          font-weight: 700;
+        }
+      }
+
+      /* Clear of the "label" mode's Drink/Hold/Past pill along the bottom. */
+      :host([disposition-display="label"]) .depth-dots {
+        bottom: 26%;
+      }
+
       .zone-bottle:hover {
         transform: scale(1.1);
       }
@@ -502,7 +583,7 @@ export class CabinetGrid extends LitElement {
          golden ledge (matching .row::after) instead of the whole zone
          being solid gold. */
       .zone-shelf {
-        background: linear-gradient(180deg, #1a1a3a 0%, #0d0d2b 100%);
+        background: var(--wc-rack-interior, linear-gradient(180deg, #1a1a3a 0%, #0d0d2b 100%));
       }
 
       .zone-shelf-levels {
@@ -521,27 +602,18 @@ export class CabinetGrid extends LitElement {
         padding-bottom: 5px;
       }
 
-      /* Board-to-board seam within the SAME étagère: thin, since it's just
-         marking where one stacked board ends and the next begins. */
-      .zone-shelf-level::after {
+      /* Only the bottom-most board of the étagère gets a ledge, marking the
+         end of the whole étagère before the next one. Boards stacked within
+         the same étagère have no seam between them: on a translucent rack it
+         read as a separate shelf. */
+      .zone-shelf-level.last::after {
         content: "";
         position: absolute;
         bottom: 0;
-        left: 20%;
-        right: 20%;
-        height: 1px;
-        background: linear-gradient(90deg, #6b5010 0%, #a07828 50%, #6b5010 100%);
-        opacity: 0.6;
-      }
-
-      /* The bottom-most board of the étagère: this ledge marks the end of
-         the whole étagère (before the next one), so it stays full-width
-         and full weight instead of the thin board-to-board seam above. */
-      .zone-shelf-level.last::after {
         left: 0;
         right: 0;
         height: 3px;
-        opacity: 1;
+        background: linear-gradient(90deg, #6b5010 0%, #a07828 50%, #6b5010 100%);
         border-radius: 0 0 2px 2px;
       }
 
@@ -827,6 +899,7 @@ export class CabinetGrid extends LitElement {
           margin-bottom: 1px;
         }
       }
+
     `,
   ];
 
@@ -862,6 +935,20 @@ export class CabinetGrid extends LitElement {
     );
   }
 
+  // A sensor reading to one decimal, written the way the viewer's language
+  // writes decimals (12,5 in French). Display only.
+  private _oneDecimal(value: number): string {
+    return value.toLocaleString(this.hass?.language || undefined, {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
+  }
+
+  // The sensor's own unit (°F in a US home), not an assumed °C.
+  private _tempUnit(): string {
+    return cabinetTempUnit(this.hass, this.cabinet);
+  }
+
   // Live temperature/humidity of the zone, shown in its title banner.
   private _renderSensorBadge() {
     const temp = readCabinetTemp(this.hass, this.cabinet);
@@ -887,7 +974,7 @@ export class CabinetGrid extends LitElement {
         title=${manualTitle}
         @click=${stamps.length ? this._openQuickEdit : nothing}
       >
-        ${temp !== null ? html`🌡️ ${temp}°C` : nothing}${temp !== null && humidity !== null ? " · " : nothing}${humidity !== null ? html`💧 ${humidity}%` : nothing}${stamps.length ? " ✍️" : nothing}
+        ${temp !== null ? html`🌡️ ${this._oneDecimal(temp)}${this._tempUnit()}` : nothing}${temp !== null && humidity !== null ? " · " : nothing}${humidity !== null ? html`💧 ${this._oneDecimal(humidity)}%` : nothing}${stamps.length ? " ✍️" : nothing}
       </span>
     `;
   }
@@ -941,7 +1028,7 @@ export class CabinetGrid extends LitElement {
                   step="0.5"
                   .value=${this._quickTemp}
                   @input=${(e: Event) => (this._quickTemp = (e.target as HTMLInputElement).value)}
-                />°C</label>`
+                />${this._tempUnit()}</label>`
             : nothing}
           ${humManual
             ? html`<label>💧
@@ -1051,14 +1138,20 @@ export class CabinetGrid extends LitElement {
     return currentYear >= peakStart && currentYear <= drinkEnd;
   }
 
-  // The classic D/H/P letter badge — only in "letter" mode. In "dot" mode
+  // "letter" mode: the classic round D/H/P badge. "label" mode: a
+  // "Drink"/"Hold"/"Past" text pill along the bottom edge. In "dot" mode
   // there's no badge at all; _dispositionRingStyle below draws the status
   // as a thicker colored ring around the bottle instead, so the photo
   // stays uncovered.
   private _dispositionBadge(dispClass: string, disp: string, wine?: Wine, className = "disposition") {
-    if (!dispClass || this.dispositionDisplay !== "letter") return nothing;
+    if (!dispClass || (this.dispositionDisplay !== "letter" && this.dispositionDisplay !== "label")) return nothing;
     const peakClass = dispClass === "drink" && this._isInOrAfterPeakWindow(wine) ? "peak" : "";
-    return html`<span class="${className} ${dispClass} ${peakClass}">${disp}</span>`;
+    if (this.dispositionDisplay === "letter") {
+      return html`<span class="${className} ${dispClass} ${peakClass}">${disp}</span>`;
+    }
+    // Both are rendered; a container query picks the letter when the bottle
+    // is too small for the word (a dense rack in the all-racks view).
+    return html`<span class="${className} as-label ${dispClass} ${peakClass}"><span class="disp-word">${this._t(`ui.disposition.${dispClass}`)}</span><span class="disp-letter">${disp}</span></span>`;
   }
 
   // "dot" mode's ring: a thicker border colored by disposition (green/blue/

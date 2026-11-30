@@ -1,8 +1,9 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { Wine, Cabinet, WineType, WINE_TYPE_COLORS, WINE_TYPE_LABELS, getWineTypeLabels, WineHistoryItem, getWineLocation, getRemovalReasons } from "../models";
+import { Wine, Cabinet, WineType, WINE_TYPE_COLORS, WINE_TYPE_LABELS, getWineTypeLabels, typeChipStyle, WineHistoryItem, getWineLocation, getRemovalReasons } from "../models";
 import { t } from "../i18n";
-import { sharedStyles } from "../styles";
+import { sharedStyles, touchStyles, typeChipStyles, dialogClose } from "../styles";
+import "./star-rating";
 import {
   matchesQuery,
   normalizeText,
@@ -11,7 +12,33 @@ import {
   splitMulti,
   collectFacet,
 } from "../utils/search";
-import { categorizeFoodPairing } from "../utils/foodCategories";
+import { categorizeFoodPairing, FOOD_CATEGORY_IDS, isFoodCategoryId } from "../utils/foodCategories";
+import { formatMoney } from "../utils/money";
+
+// One icon per food category, for the Pairings chooser.
+const FOOD_ICONS: Record<string, string> = {
+  aperitif: "🫒",
+  foie_gras: "🍞",
+  charcuterie: "🥓",
+  cheese: "🧀",
+  seafood: "🦪",
+  fish: "🐟",
+  duck: "🦆",
+  poultry: "🍗",
+  lamb: "🐑",
+  game: "🦌",
+  beef: "🥩",
+  pork: "🐖",
+  pasta: "🍝",
+  stew: "🍲",
+  grill: "🔥",
+  spicy: "🌶️",
+  mediterranean: "🍅",
+  salad: "🥗",
+  vegetarian: "🥦",
+  dessert: "🍰",
+  other: "🍽️",
+};
 import "./wine-detail-dialog";
 
 type SortField =
@@ -28,7 +55,7 @@ type SortField =
   | "added_at"
   | "cabinet";
 type SortDir = "asc" | "desc";
-type Preset = "all" | "drink_this_year" | "past_peak" | "unrated" | "incomplete" | "recent";
+type Preset = "all" | "drink_this_year" | "past_peak" | "unrated" | "incomplete" | "no_price" | "recent";
 
 // Persisted so the inventory reopens the way it was left; the search query is
 // deliberately excluded — a stale query silently hiding the cellar is far more
@@ -65,6 +92,14 @@ export class InventoryDialog extends LitElement {
   @property({ type: String }) chamberingRoomSensor = "";
   @property({ type: Number }) chamberingTimeConstantMinutes = 75;
   @property({ type: Number }) chamberingEquilibrationHours = 24;
+  // Batch AI / Vivino scans run in the card (they outlive this dialog); these
+  // only mirror their progress so the review button can show it.
+  @property({ type: Boolean }) analyzing = false;
+  @property({ type: Boolean }) batchVivino = false;
+  // Opened from the card's "Pairings" button: start on the food chooser,
+  // then show the inventory filtered to what goes with the pick.
+  @property({ type: Boolean }) pairingMode = false;
+  @state() private _showPairingPicker = false;
 
   @state() private _searchQuery = "";
   @state() private _typeFilter = DEFAULT_FILTERS.typeFilter;
@@ -103,9 +138,29 @@ export class InventoryDialog extends LitElement {
   @state() private _enriching: "" | "vivino" | "ai" = "";
   @state() private _confirmEnrich: "" | "vivino" | "ai" = "";
   @state() private _confirmEnrichRetry = false;
+  @state() private _showReview = false;
+  // Ticked bottles, whose purchase details can then be edited at once.
+  @state() private _selected: Set<string> = new Set();
+  @state() private _showBulkEdit = false;
+  @state() private _bulkSaving = false;
+  @state() private _bulk = {
+    setPrice: false,
+    price: "",
+    setGift: false,
+    gift: true,
+    setDate: false,
+    date: "",
+  };
   @state() private _viewMode: "inventory" | "history" = "inventory";
   @state() private _historyItems: WineHistoryItem[] = [];
+  @state() private _deleteArmedHistoryId = "";
   @state() private _historyLoading = false;
+  @state() private _buyAgainOnly = false;
+  @state() private _editingHistoryId = "";
+  @state() private _editRating = 0;
+  @state() private _editNotes = "";
+  @state() private _editBuyAgain = false;
+  @state() private _historySaving = false;
 
   // HA websocket errors can arrive as a plain string, an Error, or a
   // {code, message} object depending on where they're thrown from — a bare
@@ -138,12 +193,14 @@ export class InventoryDialog extends LitElement {
 
   static styles = [
     sharedStyles,
+    typeChipStyles,
     css`
       .inv-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 16px 20px 8px;
+        min-height: 36px;
+        padding: 12px 60px 8px 20px;
       }
 
       .inv-header-title {
@@ -152,18 +209,119 @@ export class InventoryDialog extends LitElement {
         color: var(--wc-text);
       }
 
-      .inv-close {
-        background: none;
+
+
+      .inv-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .inv-review-btn {
+        background: #37474f;
+        color: #fff;
         border: none;
-        font-size: 1.3em;
+        border-radius: 16px;
+        padding: 5px 12px;
+        font-size: 0.8em;
         cursor: pointer;
-        padding: 4px 8px;
-        border-radius: 8px;
+      }
+
+      .inv-review-btn:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+
+      .inv-review-options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .inv-review-option {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        color: #fff;
+        cursor: pointer;
+        text-align: left;
+        font-size: 0.9em;
+        font-weight: 500;
+      }
+
+      .inv-pairing-box {
+        max-width: 520px;
+        max-height: 85%;
+        overflow-y: auto;
+      }
+
+      .inv-pairing-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .inv-pairing-option {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 10px 6px;
+        border: 1px solid var(--wc-border);
+        border-radius: 10px;
+        background: var(--wc-hover);
+        color: var(--wc-text);
+        cursor: pointer;
+        font-size: 0.8em;
+      }
+
+      .inv-pairing-option:hover {
+        border-color: var(--wc-accent, #722f37);
+      }
+
+      .inv-pairing-icon {
+        font-size: 1.8em;
+        line-height: 1.2;
+      }
+
+      .inv-pairing-label {
+        font-weight: 500;
+        text-align: center;
+      }
+
+      .inv-pairing-option small {
         color: var(--wc-text-secondary);
       }
 
-      .inv-close:hover {
+      .inv-pairing-missing {
+        display: block;
+        margin-bottom: 12px;
+        color: var(--wc-text-secondary);
+      }
+
+      .inv-pairing-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0 16px 8px;
+        padding: 8px 12px;
+        border-radius: 10px;
         background: var(--wc-hover);
+        font-size: 0.9em;
+        font-weight: 500;
+        color: var(--wc-text);
+      }
+
+      .inv-review-option small {
+        font-size: 0.8em;
+        font-weight: 400;
+        opacity: 0.85;
       }
 
       .inv-stats {
@@ -214,7 +372,7 @@ export class InventoryDialog extends LitElement {
         border: 1px solid var(--wc-border);
         border-radius: 20px;
         font-size: 0.88em;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         box-sizing: border-box;
       }
@@ -233,17 +391,33 @@ export class InventoryDialog extends LitElement {
         pointer-events: none;
       }
 
+      /* Sort, direction and Filters stay on the right, also when the row
+         wraps under the search box. */
       .inv-sort {
         display: flex;
         gap: 4px;
         align-items: center;
+        margin-left: auto;
+      }
+
+      /* One height for the whole sort row. The select drops its native
+         appearance because Safari otherwise ignores height on it. */
+      .inv-sort select,
+      .inv-sort-dir,
+      .inv-filter-toggle {
+        box-sizing: border-box;
+        height: 32px;
       }
 
       .inv-sort select {
-        padding: 6px 10px;
+        -webkit-appearance: none;
+        appearance: none;
+        padding: 0 26px 0 12px;
         border: 1px solid var(--wc-border);
         border-radius: 14px;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+          no-repeat right 10px center;
         color: var(--wc-text);
         font-size: 0.8em;
         cursor: pointer;
@@ -253,7 +427,7 @@ export class InventoryDialog extends LitElement {
         background: none;
         border: 1px solid var(--wc-border);
         border-radius: 14px;
-        padding: 5px 9px;
+        padding: 0 9px;
         cursor: pointer;
         font-size: 0.8em;
         color: var(--wc-text-secondary);
@@ -268,7 +442,7 @@ export class InventoryDialog extends LitElement {
         background: none;
         border: 1px solid var(--wc-border);
         border-radius: 14px;
-        padding: 5px 10px;
+        padding: 0 10px;
         cursor: pointer;
         font-size: 0.8em;
         color: var(--wc-text-secondary);
@@ -305,7 +479,7 @@ export class InventoryDialog extends LitElement {
         margin: 0 16px 10px;
         border: 1px solid var(--wc-border);
         border-radius: 10px;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
       }
 
       .inv-filter-field {
@@ -321,7 +495,7 @@ export class InventoryDialog extends LitElement {
         padding: 6px 8px;
         border: 1px solid var(--wc-border);
         border-radius: 8px;
-        background: var(--wc-card-bg, var(--wc-bg));
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         font-size: 1.05em;
         width: 100%;
@@ -421,7 +595,7 @@ export class InventoryDialog extends LitElement {
         margin: 0 16px 8px;
         padding: 6px 10px;
         border-radius: 8px;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         border: 1px solid var(--wc-border);
         font-size: 0.75em;
         color: var(--wc-text-secondary);
@@ -446,7 +620,7 @@ export class InventoryDialog extends LitElement {
         padding: 5px 8px;
         border: 1px solid var(--wc-border);
         border-radius: 8px;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         font-size: 1em;
         cursor: pointer;
@@ -493,7 +667,8 @@ export class InventoryDialog extends LitElement {
 
       .inv-chips {
         display: flex;
-        gap: 4px;
+        justify-content: flex-end;
+        gap: 6px;
         padding: 0 16px 10px;
         flex-wrap: wrap;
       }
@@ -507,7 +682,8 @@ export class InventoryDialog extends LitElement {
         padding: 4px 10px;
         border-radius: 14px;
         border: 1px solid var(--wc-border);
-        background: transparent;
+        background: var(--wc-field-bg);
+        box-shadow: var(--wc-sheen);
         color: var(--wc-text-secondary);
         cursor: pointer;
         font-size: 0.75em;
@@ -516,13 +692,15 @@ export class InventoryDialog extends LitElement {
       }
 
       .inv-chip:hover {
-        background: rgba(114, 47, 55, 0.08);
+        background: var(--wc-hover);
+        color: var(--wc-text);
       }
 
       .inv-chip.active {
-        background: var(--wc-primary);
+        background: var(--wc-primary-grad);
         color: #fff;
-        border-color: var(--wc-primary);
+        border-color: transparent;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 3px 10px rgba(114, 47, 55, 0.3);
       }
 
       .inv-list {
@@ -543,6 +721,115 @@ export class InventoryDialog extends LitElement {
 
       .inv-item:hover {
         background: var(--wc-hover);
+      }
+
+      .inv-item.selected {
+        background: rgba(114, 47, 55, 0.1);
+      }
+
+      .inv-check {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        margin: 0;
+        cursor: pointer;
+      }
+
+      /* A larger tap area around the checkbox, so a near miss doesn't open
+         the bottle instead. */
+      .inv-check-hit {
+        display: flex;
+        align-items: center;
+        align-self: stretch;
+        margin: -10px 0 -10px -12px;
+        padding: 0 4px 0 12px;
+        cursor: pointer;
+      }
+
+      .inv-select-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin: 0 16px 8px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: var(--wc-hover);
+        font-size: 0.9em;
+      }
+
+      .inv-select-count {
+        font-weight: 600;
+        color: var(--wc-text);
+      }
+
+      .inv-select-spacer {
+        flex: 1;
+      }
+
+      .inv-btn.inv-btn-primary {
+        background: #722f37;
+        border-color: #722f37;
+        color: #fff;
+      }
+
+      .inv-btn.inv-btn-primary:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+
+      .inv-bulk-box {
+        text-align: left;
+      }
+
+      .inv-bulk-box h3,
+      .inv-bulk-box p {
+        text-align: center;
+      }
+
+      .inv-bulk-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .inv-bulk-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.85em;
+        color: var(--wc-text);
+        cursor: pointer;
+      }
+
+      .inv-bulk-row input[type="number"],
+      .inv-bulk-row input[type="date"],
+      .inv-bulk-row select {
+        width: 150px;
+        padding: 6px 8px;
+        border: 1px solid var(--wc-border);
+        border-radius: 8px;
+        background: var(--wc-field-bg);
+        color: var(--wc-text);
+        font-size: 0.85em;
+        box-sizing: border-box;
+      }
+
+      .inv-bulk-row :disabled {
+        opacity: 0.5;
+      }
+
+      .inv-bulk-note {
+        font-size: 0.78em;
+        color: var(--wc-text-secondary);
+        margin: -4px 0 10px;
+      }
+
+      .inv-confirm-go:disabled {
+        opacity: 0.5;
+        cursor: default;
       }
 
       .inv-item:last-child {
@@ -768,6 +1055,75 @@ export class InventoryDialog extends LitElement {
         border-bottom: none;
       }
 
+      .inv-history-item {
+        flex-wrap: wrap;
+      }
+
+      .inv-buy-again {
+        margin-right: 4px;
+        cursor: help;
+      }
+
+      .inv-drink-notes {
+        font-size: 0.78em;
+        font-style: italic;
+        color: var(--wc-text-secondary);
+        margin-top: 3px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        white-space: pre-line;
+      }
+
+      .inv-history-editor {
+        flex-basis: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 0 2px;
+      }
+
+      .inv-history-editor textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid var(--wc-border);
+        background: transparent;
+        color: var(--wc-text);
+        font: inherit;
+        font-size: 0.85em;
+        resize: vertical;
+      }
+
+      .inv-history-editor label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85em;
+        color: var(--wc-text);
+        cursor: pointer;
+      }
+
+      .inv-history-editor .inv-editor-btns {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+
+      .inv-history-filter {
+        display: flex;
+        justify-content: flex-end;
+        padding: 8px 12px 0;
+      }
+
+      .inv-btn.active {
+        background: var(--wc-primary);
+        border-color: var(--wc-primary);
+        color: #fff;
+      }
+
       .inv-reason-badge {
         display: inline-block;
         padding: 2px 8px;
@@ -786,6 +1142,9 @@ export class InventoryDialog extends LitElement {
         .inv-search-wrapper {
           width: 100%;
         }
+        .inv-sort {
+          align-self: flex-end;
+        }
         .inv-stats {
           gap: 8px;
           font-size: 0.78em;
@@ -802,6 +1161,7 @@ export class InventoryDialog extends LitElement {
         }
       }
     `,
+    touchStyles,
   ];
 
   updated(changedProps: Map<string, unknown>) {
@@ -822,12 +1182,156 @@ export class InventoryDialog extends LitElement {
       this._restoreData = null;
       this._viewMode = "inventory";
       this._historyItems = [];
+      this._buyAgainOnly = false;
+      this._editingHistoryId = "";
+      this._showPairingPicker = this.pairingMode;
+    }
+    // A Pairings visit is a one-off lookup: leaving it (✕, backdrop, or
+    // jumping to a bottle) must not leave its food filter saved for the
+    // next plain Inventory open.
+    if (changedProps.has("open") && !this.open && this.pairingMode) {
+      this._clearFilters();
     }
   }
 
   private _close() {
     this.open = false;
+    this._stopSelecting();
     this.dispatchEvent(new CustomEvent("close"));
+  }
+
+  // ── Selection + bulk edit ─────────────────────────────────────
+
+  private _stopSelecting() {
+    this._selected = new Set();
+    this._showBulkEdit = false;
+  }
+
+  private _toggleSelected(id: string) {
+    const next = new Set(this._selected);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    this._selected = next;
+  }
+
+  private _openBulkEdit() {
+    this._bulk = { setPrice: false, price: "", setGift: false, gift: true, setDate: false, date: "" };
+    this._showBulkEdit = true;
+  }
+
+  private async _applyBulkEdit() {
+    const b = this._bulk;
+    const updates: Record<string, any> = {};
+    if (b.setGift) updates.gift = b.gift;
+    if (b.setPrice && !(b.setGift && b.gift)) {
+      const price = parseFloat(b.price.replace(",", "."));
+      updates.price = Number.isFinite(price) && price > 0 ? price : null;
+    }
+    if (b.setDate) updates.purchase_date = b.date;
+    const ids = [...this._selected];
+    if (!ids.length || !Object.keys(updates).length) return;
+    this._bulkSaving = true;
+    try {
+      const result: any = await this.hass.callWS({ type: "wine_cellar/update_wines", wine_ids: ids, updates });
+      const n = result?.updated ?? ids.length;
+      this._statusMsg = this._t(n === 1 ? "ui.inventory.bulkDoneOne" : "ui.inventory.bulkDoneMany", { n });
+      this._stopSelecting();
+      this.dispatchEvent(new CustomEvent("wine-updated", { bubbles: true, composed: true }));
+    } catch (err: any) {
+      this._statusMsg = this._t("ui.inventory.bulkFailed", { error: this._logStatus("bulk edit failed", err) });
+    }
+    this._bulkSaving = false;
+  }
+
+  private _renderSelectBar(shown: Wine[]) {
+    const n = this._selected.size;
+    const allShown = shown.length > 0 && shown.every((w) => this._selected.has(w.id));
+    return html`
+      <div class="inv-select-bar">
+        <span class="inv-select-count">
+          ${this._t(n === 1 ? "ui.inventory.selectedOne" : "ui.inventory.selectedMany", { n })}
+        </span>
+        <button
+          class="inv-btn"
+          @click=${() => {
+            const next = new Set(this._selected);
+            for (const w of shown) {
+              if (allShown) next.delete(w.id);
+              else next.add(w.id);
+            }
+            this._selected = next;
+          }}
+        >
+          ${allShown ? this._t("ui.inventory.unselectShown") : this._t("ui.inventory.selectAllShown", { n: shown.length })}
+        </button>
+        <span class="inv-select-spacer"></span>
+        ${n ? html`<button class="inv-btn" @click=${() => this._stopSelecting()}>${this._t("ui.inventory.unselectAll")}</button>` : nothing}
+        <button class="inv-btn inv-btn-primary" ?disabled=${!n} @click=${this._openBulkEdit}>
+          ${this._t("ui.inventory.bulkEditBtn")}
+        </button>
+      </div>
+    `;
+  }
+
+  private _renderBulkEdit() {
+    if (!this._showBulkEdit) return nothing;
+    const n = this._selected.size;
+    const b = this._bulk;
+    const set = (patch: Partial<typeof b>) => (this._bulk = { ...this._bulk, ...patch });
+    const giftClearsPrice = b.setGift && b.gift;
+    const nothingChosen = !b.setPrice && !b.setGift && !b.setDate;
+    return html`
+      <div class="inv-confirm-overlay" @click=${() => (this._showBulkEdit = false)}>
+        <div class="inv-confirm-box inv-bulk-box" @click=${(e: Event) => e.stopPropagation()}>
+          <h3>${this._t(n === 1 ? "ui.inventory.bulkEditTitleOne" : "ui.inventory.bulkEditTitleMany", { n })}</h3>
+          <p>${this._t("ui.inventory.bulkEditIntro")}</p>
+
+          <div class="inv-bulk-row">
+            <label class="inv-bulk-check">
+              <input type="checkbox" .checked=${b.setPrice} ?disabled=${giftClearsPrice}
+                @change=${(e: Event) => set({ setPrice: (e.target as HTMLInputElement).checked })} />
+              ${this._t("ui.wineDetail.purchasePriceLabel")}
+            </label>
+            <input type="number" step="0.01" min="0" inputmode="decimal"
+              .value=${giftClearsPrice ? "" : b.price}
+              placeholder=${giftClearsPrice ? "—" : this.currency}
+              ?disabled=${!b.setPrice || giftClearsPrice}
+              @input=${(e: Event) => set({ price: (e.target as HTMLInputElement).value })} />
+          </div>
+
+          <div class="inv-bulk-row">
+            <label class="inv-bulk-check">
+              <input type="checkbox" .checked=${b.setGift}
+                @change=${(e: Event) => set({ setGift: (e.target as HTMLInputElement).checked })} />
+              ${this._t("ui.wineDetail.giftLabel")}
+            </label>
+            <select ?disabled=${!b.setGift}
+              @change=${(e: Event) => set({ gift: (e.target as HTMLSelectElement).value === "yes" })}>
+              <option value="yes" ?selected=${b.gift}>${this._t("ui.inventory.bulkGiftYes")}</option>
+              <option value="no" ?selected=${!b.gift}>${this._t("ui.inventory.bulkGiftNo")}</option>
+            </select>
+          </div>
+          ${giftClearsPrice ? html`<div class="inv-bulk-note">${this._t("ui.inventory.bulkGiftClearsPrice")}</div>` : nothing}
+
+          <div class="inv-bulk-row">
+            <label class="inv-bulk-check">
+              <input type="checkbox" .checked=${b.setDate}
+                @change=${(e: Event) => set({ setDate: (e.target as HTMLInputElement).checked })} />
+              ${this._t("ui.inventory.bulkDateLabel")}
+            </label>
+            <input type="date" .value=${b.date} ?disabled=${!b.setDate}
+              @input=${(e: Event) => set({ date: (e.target as HTMLInputElement).value })} />
+          </div>
+
+          <div class="inv-confirm-btns">
+            <button class="inv-confirm-cancel" @click=${() => (this._showBulkEdit = false)}>${this._t("ui.common.cancel")}</button>
+            <button class="inv-confirm-go" ?disabled=${nothingChosen || this._bulkSaving} @click=${this._applyBulkEdit}>
+              ${this._t(n === 1 ? "ui.inventory.bulkApplyOne" : "ui.inventory.bulkApplyMany", { n })}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   // ── Preferences (sort + filters survive a reopen) ─────────────
@@ -848,7 +1352,11 @@ export class InventoryDialog extends LitElement {
       if (p.dispositionFilter) this._dispositionFilter = p.dispositionFilter;
       if (p.countryFilter) this._countryFilter = p.countryFilter;
       if (p.grapeFilter) this._grapeFilter = p.grapeFilter;
-      if (p.foodFilter) this._foodFilter = p.foodFilter;
+      // Older builds saved the French category label itself; only a known
+      // category id is a valid filter now.
+      if (p.foodFilter && (p.foodFilter === "all" || FOOD_CATEGORY_IDS.includes(p.foodFilter))) {
+        this._foodFilter = p.foodFilter;
+      }
       if (p.cabinetFilter) this._cabinetFilter = p.cabinetFilter;
       if (typeof p.minRating === "number") this._minRating = p.minRating;
       if (p.maxPrice !== undefined) this._maxPrice = p.maxPrice;
@@ -935,8 +1443,66 @@ export class InventoryDialog extends LitElement {
   // balloon this dropdown into dozens of near-synonyms. Each split pairing
   // is mapped to a generic category (see foodCategories.ts) so the filter
   // stays short — the wine detail view still shows the original AI text.
+  // Options are category ids, sorted by their translated label.
   private _foodOptions(): string[] {
-    return collectFacet(this.wines, (w) => splitMulti(w.food_pairings).map((p) => categorizeFoodPairing(p, this.metadataLanguage)));
+    return collectFacet(this.wines, (w) => splitMulti(w.food_pairings).map((p) => categorizeFoodPairing(p, this.metadataLanguage))).sort(
+      (a, b) => this._foodLabel(a).localeCompare(this._foodLabel(b))
+    );
+  }
+
+  private _foodLabel(id: string): string {
+    return isFoodCategoryId(id) ? this._t(`foodCategory.${id}`) : id;
+  }
+
+  // Picking a food clears every other filter first: a leftover saved type
+  // or rating filter would otherwise hide wines that pair, with nothing on
+  // screen saying why.
+  private _pickPairing(id: string) {
+    this._clearFilters();
+    this._foodFilter = id;
+    this._savePrefs();
+    this._showPairingPicker = false;
+  }
+
+  private _renderPairingPicker() {
+    if (!this._showPairingPicker) return nothing;
+    const counts = new Map<string, number>();
+    for (const w of this.wines) {
+      for (const id of new Set(splitMulti(w.food_pairings).map((p) => categorizeFoodPairing(p, this.metadataLanguage)))) {
+        counts.set(id, (counts.get(id) ?? 0) + 1);
+      }
+    }
+    const options = this._foodOptions();
+    const missing = this._winesWithoutPairings();
+    return html`
+      <div class="inv-confirm-overlay" @click=${() => (this._showPairingPicker = false)}>
+        <div class="inv-confirm-box inv-pairing-box" @click=${(e: Event) => e.stopPropagation()}>
+          <h3>${this._t("ui.inventory.pairingTitle")}</h3>
+          <p>${options.length ? this._t("ui.inventory.pairingIntro") : this._t("ui.inventory.pairingEmpty")}</p>
+          <div class="inv-pairing-grid">
+            ${options.map(
+              (id) => html`
+                <button class="inv-pairing-option" @click=${() => this._pickPairing(id)}>
+                  <span class="inv-pairing-icon">${FOOD_ICONS[id] ?? "🍽️"}</span>
+                  <span class="inv-pairing-label">${this._foodLabel(id)}</span>
+                  <small>${counts.get(id) ?? 0}</small>
+                </button>
+              `
+            )}
+          </div>
+          ${missing
+            ? html`<small class="inv-pairing-missing">${missing > 1
+                ? this._t("ui.inventory.missingPairingsHintMany", { n: missing })
+                : this._t("ui.inventory.missingPairingsHintOne", { n: missing })}</small>`
+            : nothing}
+          <div class="inv-confirm-btns">
+            <button class="inv-confirm-cancel" @click=${() => (this._showPairingPicker = false)}>
+              ${this._t("ui.common.cancel")}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   private _winesWithoutPairings(): number {
@@ -1043,6 +1609,8 @@ export class InventoryDialog extends LitElement {
         return (
           !wine.food_pairings || !wine.description || !wine.drink_window || !wine.image_url
         );
+      case "no_price":
+        return !wine.price && !wine.gift;
       case "recent":
         return !!wine.added_at && wine.added_at >= recentCutoff;
       default:
@@ -1229,6 +1797,89 @@ export class InventoryDialog extends LitElement {
     }
   }
 
+  /** Permanently delete one history entry. The first tap arms it, the second deletes. */
+  private async _deleteFromHistory(historyId: string) {
+    if (this._deleteArmedHistoryId !== historyId) {
+      this._deleteArmedHistoryId = historyId;
+      return;
+    }
+    this._deleteArmedHistoryId = "";
+    try {
+      await this.hass.callWS({ type: "wine_cellar/delete_history_entry", history_id: historyId });
+      this._historyItems = this._historyItems.filter((i) => i.id !== historyId);
+      this._loadStorageInfo();
+      this._statusMsg = this._t("ui.inventory.historyEntryDeleted");
+    } catch (err) {
+      console.error("Failed to delete history entry", err);
+      this._statusMsg = this._t("ui.inventory.deleteHistoryEntryFailed");
+    }
+  }
+
+  private _startEditHistory(item: WineHistoryItem) {
+    if (this._editingHistoryId === item.id) {
+      this._editingHistoryId = "";
+      return;
+    }
+    this._editingHistoryId = item.id;
+    this._editRating = item.personal_rating ?? 0;
+    this._editNotes = item.drink_notes || "";
+    this._editBuyAgain = !!item.buy_again;
+  }
+
+  private async _saveHistoryEntry(historyId: string) {
+    this._historySaving = true;
+    try {
+      const result = await this.hass.callWS({
+        type: "wine_cellar/update_history_entry",
+        history_id: historyId,
+        personal_rating: this._editRating || null,
+        drink_notes: this._editNotes.trim(),
+        buy_again: this._editBuyAgain,
+      });
+      this._historyItems = this._historyItems.map((i) => (i.id === historyId ? result.entry : i));
+      this._editingHistoryId = "";
+      this._statusMsg = this._t("ui.inventory.historySaved");
+      // Buy again changes the Buy List the card shows.
+      this.dispatchEvent(new CustomEvent("wine-updated", { bubbles: true, composed: true }));
+    } catch (err) {
+      console.error("Failed to save history entry", err);
+      this._statusMsg = this._t("ui.inventory.historySaveFailed");
+    }
+    this._historySaving = false;
+  }
+
+  private _renderHistoryEditor(item: WineHistoryItem) {
+    return html`
+      <div class="inv-history-editor">
+        <div style="display:flex;align-items:center;gap:8px;font-size:0.85em;color:var(--wc-text-secondary)">
+          ${this._t("ui.inventory.myRatingLabel")}
+          <star-rating
+            .value=${this._editRating}
+            .size=${22}
+            @rating-change=${(e: CustomEvent) => (this._editRating = e.detail.value)}
+          ></star-rating>
+        </div>
+        <textarea
+          rows="3"
+          placeholder="${this._t("ui.inventory.drinkNotesPlaceholder")}"
+          .value=${this._editNotes}
+          @input=${(e: Event) => (this._editNotes = (e.target as HTMLTextAreaElement).value)}
+        ></textarea>
+        <label>
+          <input type="checkbox" .checked=${this._editBuyAgain}
+            @change=${(e: Event) => (this._editBuyAgain = (e.target as HTMLInputElement).checked)} />
+          <span>🛒 ${this._t("ui.inventory.buyAgainLabel")}
+            <small style="color:var(--wc-text-secondary)"> — ${this._t("ui.inventory.buyAgainHint")}</small></span>
+        </label>
+        <div class="inv-editor-btns">
+          <button class="inv-btn" @click=${() => (this._editingHistoryId = "")}>${this._t("ui.common.cancel")}</button>
+          <button class="inv-btn active" ?disabled=${this._historySaving}
+            @click=${() => this._saveHistoryEntry(item.id)}>${this._t("ui.common.save")}</button>
+        </div>
+      </div>
+    `;
+  }
+
   private _formatReason(reason: string): string {
     const labels = getRemovalReasons(this.hass?.language);
     return labels.find((r) => r.id === reason)?.label || reason;
@@ -1254,26 +1905,58 @@ export class InventoryDialog extends LitElement {
         </div>
       `;
     }
+    const buyAgainCount = this._historyItems.filter((i) => i.buy_again).length;
+    const items = this._buyAgainOnly ? this._historyItems.filter((i) => i.buy_again) : this._historyItems;
     return html`
       ${this._renderStorageInfo()}
+      <div class="inv-history-filter">
+        <button class="inv-btn ${this._buyAgainOnly ? "active" : ""}"
+          @click=${() => (this._buyAgainOnly = !this._buyAgainOnly)}
+        >${this._t("ui.inventory.buyAgainOnly")} (${buyAgainCount})</button>
+      </div>
       <div class="inv-list">
-        ${this._historyItems.map(item => html`
+        ${items.length === 0
+          ? html`<div class="inv-empty">${this._t("ui.inventory.noBuyAgain")}</div>`
+          : nothing}
+        ${items.map(item => html`
           <div class="inv-history-item">
             ${item.image_url
               ? html`<img class="inv-thumb" src="${item.image_url}" alt="" loading="lazy" />`
               : html`<div class="inv-dot" style="background:${WINE_TYPE_COLORS[item.type as WineType] || "#999"}"></div>`}
             <div class="inv-info">
-              <div class="inv-name">${item.name}</div>
+              <div class="inv-name">
+                ${item.buy_again
+                  ? html`<span class="inv-buy-again" title="${this._t("ui.inventory.buyAgainTitle")}">🛒</span>`
+                  : nothing}${item.name}
+              </div>
               <div class="inv-meta">
                 ${item.winery}${item.vintage ? ` · ${item.vintage}` : ""}
                 · <span class="inv-reason-badge">${this._formatReason(item.reason)}</span>
               </div>
+              ${item.personal_rating
+                ? html`<star-rating .value=${item.personal_rating} .size=${14} readonly></star-rating>`
+                : nothing}
+              ${item.drink_notes ? html`<div class="inv-drink-notes">${item.drink_notes}</div>` : nothing}
             </div>
             <div class="inv-right">
-              ${item.price ? html`<div class="inv-price">${this.currency} ${item.price.toFixed(0)}</div>` : nothing}
+              ${item.price ? html`<div class="inv-price">${formatMoney(item.price, this.currency, this.hass?.language)}</div>` : nothing}
               <div class="inv-location">${this._formatDate(item.removed_at)}</div>
-              <button class="inv-btn" style="margin-top:4px" @click=${() => this._restoreFromHistory(item.id)}>${this._t("ui.inventory.restoreBtn")}</button>
+              <div style="display:flex;flex-direction:column;gap:4px;margin-top:4px;align-items:flex-end">
+                <button class="inv-btn" @click=${() => this._startEditHistory(item)}>
+                  ${item.drink_notes || item.personal_rating
+                    ? this._t("ui.inventory.editNotesBtn")
+                    : this._t("ui.inventory.addNotesBtn")}
+                </button>
+                <button class="inv-btn" @click=${() => this._restoreFromHistory(item.id)}>${this._t("ui.inventory.restoreBtn")}</button>
+                <button class="inv-btn"
+                  style="color:${this._deleteArmedHistoryId === item.id ? "#fff" : "#c62828"};${this._deleteArmedHistoryId === item.id ? "background:#c62828;border-color:#c62828" : ""}"
+                  @click=${() => this._deleteFromHistory(item.id)}
+                >🗑 ${this._deleteArmedHistoryId === item.id
+                  ? this._t("ui.inventory.deleteConfirmBtn")
+                  : this._t("ui.inventory.deleteBtn")}</button>
+              </div>
             </div>
+            ${this._editingHistoryId === item.id ? this._renderHistoryEditor(item) : nothing}
           </div>
         `)}
       </div>
@@ -1362,6 +2045,40 @@ export class InventoryDialog extends LitElement {
     `;
   }
 
+  private _startReview(kind: "ai" | "vivino") {
+    this._showReview = false;
+    this.dispatchEvent(new CustomEvent(kind === "ai" ? "batch-ai-scan" : "batch-vivino-scan"));
+  }
+
+  private _renderReviewChooser() {
+    if (!this._showReview) return nothing;
+    return html`
+      <div class="inv-confirm-overlay" @click=${() => (this._showReview = false)}>
+        <div class="inv-confirm-box" @click=${(e: Event) => e.stopPropagation()}>
+          <h3>${this._t("ui.inventory.reviewTitle")}</h3>
+          <p>${this._t("ui.inventory.reviewIntro")}</p>
+          <div class="inv-review-options">
+            ${this.hasGemini ? html`
+              <button class="inv-review-option" style="background:#1565c0" @click=${() => this._startReview("ai")}>
+                <span>${this._t("ui.card.aiBatchScanBtn")}</span>
+                <small>${this._t("ui.card.fullAiAnalysisTitle")}</small>
+              </button>
+            ` : nothing}
+            <button class="inv-review-option" style="background:#8e24aa" @click=${() => this._startReview("vivino")}>
+              <span>${this._t("ui.card.vivinoBatchScanBtn")}</span>
+              <small>${this._t("ui.card.refreshVivinoTitle")}</small>
+            </button>
+          </div>
+          <div class="inv-confirm-btns">
+            <button class="inv-confirm-cancel" @click=${() => (this._showReview = false)}>
+              ${this._t("ui.common.cancel")}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   private _renderEnrichConfirm() {
     if (!this._confirmEnrich) return nothing;
     const source = this._confirmEnrich;
@@ -1438,7 +2155,7 @@ export class InventoryDialog extends LitElement {
       "ID",
       "Name", "Winery", "Vintage", "Type", "Region", "Country",
       "Grape Variety", "Rating", "Ratings Count", "Purchase Price",
-      "Retail Price", "Purchase Date", "Drink By", "Drink Window",
+      "Retail Price", "Purchase Date", "Gift", "Drink By", "Drink Window",
       "Disposition", "Notes", "Description", "Food Pairings",
       "Alcohol", "Cabinet", "Row", "Col", "Zone", "Depth",
       "User Rating", "Added At",
@@ -1458,7 +2175,7 @@ export class InventoryDialog extends LitElement {
         w.id,
         w.name, w.winery, w.vintage, w.type, w.region, w.country,
         w.grape_variety, w.rating, w.ratings_count, w.price,
-        w.retail_price, w.purchase_date, w.drink_by, w.drink_window,
+        w.retail_price, w.purchase_date, w.gift ? "yes" : "no", w.drink_by, w.drink_window,
         w.disposition, w.notes, w.description, w.food_pairings,
         w.alcohol,
         this.cabinets.find((c) => c.id === w.cabinet_id)?.name || "",
@@ -1602,6 +2319,8 @@ export class InventoryDialog extends LitElement {
       retail_price: "retail_price",
       "purchase date": "purchase_date",
       purchase_date: "purchase_date",
+      gift: "gift",
+      cadeau: "gift",
       "drink by": "drink_by",
       drink_by: "drink_by",
       "drink window": "drink_window",
@@ -1645,6 +2364,15 @@ export class InventoryDialog extends LitElement {
         if (numericFields.has(field)) {
           const num = parseFloat(val);
           if (!isNaN(num)) val = num;
+          else continue;
+        }
+
+        // "yes"/"no" as exported; a few spreadsheet spellings too. Anything
+        // else leaves the stored value alone, like a blank cell.
+        if (field === "gift") {
+          const v = val.toLowerCase();
+          if (["yes", "y", "true", "1", "x", "oui", "o"].includes(v)) val = true;
+          else if (["no", "n", "false", "0", "non"].includes(v)) val = false;
           else continue;
         }
 
@@ -1945,7 +2673,7 @@ export class InventoryDialog extends LitElement {
           >
             <option value="all" ?selected=${this._foodFilter === "all"}>${this._t("ui.inventory.anyFood")}</option>
             ${foodOptions.map(
-              (f) => html`<option value=${f} ?selected=${this._foodFilter === f}>${f}</option>`
+              (f) => html`<option value=${f} ?selected=${this._foodFilter === f}>${this._foodLabel(f)}</option>`
             )}
           </select>
           ${missingPairings
@@ -2077,7 +2805,14 @@ export class InventoryDialog extends LitElement {
     const displayCurrency = wine.retail_price ? (wine.retail_price_currency || this.currency) : this.currency;
 
     return html`
-      <div class="inv-item" @click=${() => this._showWineDetail(wine)}>
+      <div
+        class="inv-item ${this._selected.has(wine.id) ? "selected" : ""}"
+        @click=${() => this._showWineDetail(wine)}
+      >
+        <label class="inv-check-hit" @click=${(e: Event) => e.stopPropagation()}>
+          <input type="checkbox" class="inv-check" .checked=${this._selected.has(wine.id)}
+            @change=${() => this._toggleSelected(wine.id)} />
+        </label>
         ${wine.image_url
           ? html`<img class="inv-thumb" src="${wine.image_url}" alt="" loading="lazy" />`
           : html`<div class="inv-dot" style="background: ${typeColor}"></div>`}
@@ -2110,7 +2845,7 @@ export class InventoryDialog extends LitElement {
           </div>
         </div>
         <div class="inv-right">
-          ${displayPrice ? html`<div class="inv-price">${displayCurrency} ${displayPrice.toFixed(0)}</div>` : nothing}
+          ${displayPrice ? html`<div class="inv-price">${formatMoney(displayPrice, displayCurrency, this.hass?.language)}</div>` : nothing}
           <div class="inv-location">${location}</div>
         </div>
       </div>
@@ -2157,6 +2892,7 @@ export class InventoryDialog extends LitElement {
         label: this._t("ui.inventory.preset.incompleteLabel"),
         hint: this._t("ui.inventory.preset.incompleteHint"),
       },
+      { id: "no_price", label: this._t("ui.inventory.preset.noPriceLabel"), hint: this._t("ui.inventory.preset.noPriceHint") },
       { id: "recent", label: this._t("ui.inventory.preset.recentLabel"), hint: this._t("ui.inventory.preset.recentHint") },
     ];
 
@@ -2176,10 +2912,23 @@ export class InventoryDialog extends LitElement {
     return html`
       <div class="dialog-overlay" @click=${this._close}>
         <div class="dialog" style="max-width:800px;position:relative" @click=${(e: Event) => e.stopPropagation()}>
+          ${dialogClose(this._close, this._t('ui.common.close'))}
           <!-- Header -->
           <div class="inv-header">
             <span class="inv-header-title">${this._t("ui.inventory.title")}</span>
-            <button class="inv-close" @click=${this._close}>✕</button>
+            <div class="inv-header-actions">
+              <button
+                class="inv-review-btn"
+                @click=${() => (this._showReview = true)}
+                ?disabled=${this.analyzing || this.batchVivino}
+              >
+                ${this.analyzing
+                  ? this._t("ui.card.aiScanning")
+                  : this.batchVivino
+                    ? this._t("ui.card.vivinoScanning")
+                    : this._t("ui.inventory.reviewBtn")}
+              </button>
+            </div>
           </div>
 
           <!-- Inventory / History Toggle -->
@@ -2205,7 +2954,7 @@ export class InventoryDialog extends LitElement {
               ? html`
                   <div class="stat">
                     <span class="stat-value"
-                      >${this.currency} ${allStats.totalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span
+                      >${formatMoney(allStats.totalValue, this.currency, this.hass?.language)}</span
                     >
                     ${this._t("ui.inventory.estValue")}
                   </div>
@@ -2299,7 +3048,8 @@ export class InventoryDialog extends LitElement {
             ${filters.map(
               (f) => html`
                 <button
-                  class="inv-chip ${this._typeFilter === f.id ? "active" : ""}"
+                  class="type-chip ${f.id === "all" ? "all" : ""} ${this._typeFilter === f.id ? "active" : ""}"
+                  style=${typeChipStyle(f.id)}
                   @click=${() => {
                     this._typeFilter = f.id;
                     this._savePrefs();
@@ -2312,6 +3062,17 @@ export class InventoryDialog extends LitElement {
           </div>
 
           ${this._showFilters ? this._renderFilterPanel(missingPairings) : nothing}
+
+          ${this.pairingMode && this._foodFilter !== "all"
+            ? html`
+                <div class="inv-pairing-banner">
+                  <span>${FOOD_ICONS[this._foodFilter] ?? "🍽️"} ${this._t("ui.inventory.pairingBanner", { food: this._foodLabel(this._foodFilter) })}</span>
+                  <button class="inv-clear-filters" @click=${() => (this._showPairingPicker = true)}>
+                    ${this._t("ui.inventory.pairingChange")}
+                  </button>
+                </div>
+              `
+            : nothing}
 
           ${narrowed
             ? html`
@@ -2329,6 +3090,8 @@ export class InventoryDialog extends LitElement {
             : nothing}
 
           ${this._renderEnrichBar()}
+
+          ${this._renderSelectBar(filteredWines)}
 
           <!-- Wine List -->
           <div class="inv-list">
@@ -2483,6 +3246,9 @@ export class InventoryDialog extends LitElement {
             : nothing}
 
           ${this._renderEnrichConfirm()}
+          ${this._renderReviewChooser()}
+          ${this._renderBulkEdit()}
+          ${this._renderPairingPicker()}
 
           <!-- CSV Import Mode Overlay -->
           ${this._confirmImport && this._pendingImport

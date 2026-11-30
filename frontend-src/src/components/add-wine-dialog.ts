@@ -14,7 +14,7 @@ import {
   rowSlotCount,
   isStaggered,
 } from "../models";
-import { sharedStyles } from "../styles";
+import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { t } from "../i18n";
 import { resizeImageForStorage } from "../utils/image";
 import {
@@ -23,6 +23,7 @@ import {
   containerOf,
   containerUsage,
   freeAt,
+  nextOpenSlot,
   placementIn,
   planSlots,
   sameContainer,
@@ -176,7 +177,7 @@ export class AddWineDialog extends LitElement {
         font-size: 1em;
         text-align: center;
         letter-spacing: 2px;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         box-sizing: border-box;
       }
@@ -210,7 +211,7 @@ export class AddWineDialog extends LitElement {
         border-radius: 10px;
         font-size: 1em;
         box-sizing: border-box;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
       }
 
@@ -274,7 +275,7 @@ export class AddWineDialog extends LitElement {
         color: inherit;
         border: 1px solid var(--wc-border);
         border-radius: 8px;
-        background: var(--wc-card-bg, transparent);
+        background: var(--wc-field-bg);
         padding: 8px 10px;
         cursor: pointer;
         transition: all 0.15s;
@@ -422,7 +423,7 @@ export class AddWineDialog extends LitElement {
         height: 32px;
         border: 1px solid var(--wc-border);
         border-radius: 8px;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         font-size: 1.1em;
         line-height: 1;
@@ -445,7 +446,7 @@ export class AddWineDialog extends LitElement {
         text-align: center;
         border: 1px solid var(--wc-border);
         border-radius: 8px;
-        background: var(--wc-bg);
+        background: var(--wc-field-bg);
         color: var(--wc-text);
         font-size: 1em;
         font-weight: 600;
@@ -581,6 +582,7 @@ export class AddWineDialog extends LitElement {
         flex-shrink: 0;
       }
     `,
+    touchStyles,
   ];
 
   private get _steps(): Step[] {
@@ -652,6 +654,12 @@ export class AddWineDialog extends LitElement {
     this._scanMode = "idle";
     this.open = false;
     this.dispatchEvent(new CustomEvent("close"));
+  }
+
+  /** Hand off to the wine-list scanner: the card closes this dialog and opens that one. */
+  private _openScanList() {
+    this._close();
+    this.dispatchEvent(new CustomEvent("scan-list"));
   }
 
   private async _lookupBarcode() {
@@ -1165,6 +1173,22 @@ export class AddWineDialog extends LitElement {
               </div>
             </div>
           </button>
+
+          <button
+            class="scan-option ${this._hasGemini ? "" : "disabled"}"
+            @click=${() => this._hasGemini && this._openScanList()}
+            title=${this._hasGemini ? "" : this._t("ui.addWine.configureGeminiTitle")}
+          >
+            <span class="scan-option-icon">🍽️</span>
+            <div class="scan-option-text">
+              <div class="scan-option-title">${this._t("ui.addWine.scanListTitle")}</div>
+              <div class="scan-option-desc">
+                ${this._hasGemini
+                  ? this._t("ui.addWine.scanListDesc")
+                  : this._t("ui.addWine.requiresGeminiKey")}
+              </div>
+            </div>
+          </button>
         </div>
 
         <div class="or-divider">${this._t("ui.addWine.orEnterManually")}</div>
@@ -1313,10 +1337,22 @@ export class AddWineDialog extends LitElement {
             </select>
           </div>
           <div class="form-group">
-            <label>${this._t("ui.addWine.purchasePriceLabel")}</label>
+            <div class="label-row">
+              <label>${this._t("ui.addWine.purchasePriceLabel")}</label>
+              <label class="inline-check" title="${this._t("ui.wineDetail.giftTitle")}">
+                <input type="checkbox" .checked=${!!this._wineData.gift}
+                  @change=${(e: Event) => {
+                    const gift = (e.target as HTMLInputElement).checked;
+                    this._wineData = { ...this._wineData, gift, ...(gift ? { price: null } : {}) };
+                  }} />
+                ${this._t("ui.wineDetail.giftLabel")}
+              </label>
+            </div>
             <input
               type="number"
               step="0.01"
+              ?disabled=${!!this._wineData.gift}
+              placeholder=${this._wineData.gift ? "—" : ""}
               .value=${this._wineData.price?.toString() || ""}
               @input=${(e: InputEvent) =>
                 this._updateField("price", parseFloat((e.target as HTMLInputElement).value) || null)}
@@ -1393,7 +1429,7 @@ export class AddWineDialog extends LitElement {
 
         <div class="form-row">
           <div class="form-group">
-            <label>${this._t("ui.addWine.purchaseDateLabel")}</label>
+            <label>${this._t(this._wineData.gift ? "ui.wineDetail.receivedDateLabel" : "ui.addWine.purchaseDateLabel")}</label>
             <input
               type="date"
               .value=${this._wineData.purchase_date || ""}
@@ -1536,6 +1572,7 @@ export class AddWineDialog extends LitElement {
     const selectedCabinet = this.cabinets.find((c) => c.id === this._wineData.cabinet_id);
     const zones = selectedCabinet?.storage_rows || [];
     const hasZone = !!this._wineData.zone;
+    const nextSlot = selectedCabinet && !hasZone ? nextOpenSlot(selectedCabinet, this.wines) : null;
 
     return html`
       <div class="dialog-body">
@@ -1600,9 +1637,10 @@ export class AddWineDialog extends LitElement {
                   <input
                     type="number"
                     min="1"
-                    .value=${this._wineData.row != null ? (this._wineData.row + 1).toString() : ""}
+                    placeholder=${nextSlot ? (nextSlot.row + 1).toString() : ""}
+                    .value=${this._wineData.row != null && !isNaN(this._wineData.row) ? (this._wineData.row + 1).toString() : ""}
                     @input=${(e: InputEvent) =>
-                      this._updateField("row", parseInt((e.target as HTMLInputElement).value) - 1)}
+                      this._updateField("row", this._parsePos((e.target as HTMLInputElement).value))}
                   />
                 </div>
                 <div class="form-group">
@@ -1610,11 +1648,17 @@ export class AddWineDialog extends LitElement {
                   <input
                     type="number"
                     min="1"
-                    .value=${this._wineData.col != null ? (this._wineData.col + 1).toString() : ""}
+                    placeholder=${nextSlot ? (nextSlot.col + 1).toString() : ""}
+                    .value=${this._wineData.col != null && !isNaN(this._wineData.col) ? (this._wineData.col + 1).toString() : ""}
                     @input=${(e: InputEvent) =>
-                      this._updateField("col", parseInt((e.target as HTMLInputElement).value) - 1)}
+                      this._updateField("col", this._parsePos((e.target as HTMLInputElement).value))}
                   />
                 </div>
+              </div>
+              <div style="font-size:0.8em;color:var(--wc-text-secondary);margin-top:4px">
+                ${nextSlot
+                  ? this._t("ui.addWine.nextOpenSlotHint", { row: nextSlot.row + 1, col: nextSlot.col + 1 })
+                  : this._t("ui.addWine.gridFull")}
               </div>
             `
           : nothing}
@@ -1632,17 +1676,37 @@ export class AddWineDialog extends LitElement {
     `;
   }
 
+  // A cleared input is null, not NaN, so "blank" means one thing.
+  private _parsePos(value: string): number | null {
+    const n = parseInt(value);
+    return isNaN(n) ? null : n - 1;
+  }
+
   private _onLocationNext() {
-    const d = this._wineData;
+    let d = this._wineData;
+    const cabinet = this.cabinets.find((c) => c.id === d.cabinet_id);
+    const blank = (v: number | null | undefined) => v == null || isNaN(v);
+
+    // Rack picked but no position given: take the next open grid slot,
+    // since the user has no way to see from here which ones are free.
+    if (cabinet && !d.zone && blank(d.row) && blank(d.col)) {
+      const slot = nextOpenSlot(cabinet, this.wines);
+      if (!slot) {
+        this._error = this._t("ui.addWine.gridFull");
+        return;
+      }
+      d = { ...d, row: slot.row, col: slot.col };
+      this._wineData = d;
+    }
+
     // A cabinet with no zone and no complete row/col is a wine with no
     // findable position — it silently vanishes (assigned to the cabinet,
     // but rendered nowhere). Catch that here instead of at save time.
-    if (d.cabinet_id && !d.zone && (d.row == null || d.col == null || isNaN(d.row) || isNaN(d.col))) {
+    if (d.cabinet_id && !d.zone && (blank(d.row) || blank(d.col))) {
       this._error = this._t("ui.addWine.pickZoneOrRowCol");
       return;
     }
 
-    const cabinet = this.cabinets.find((c) => c.id === d.cabinet_id);
     if (cabinet && !d.zone && d.row != null && d.col != null) {
       if (d.row < 0 || d.row >= cabinet.rows || d.col < 0 || d.col >= rowSlotCount(cabinet, d.row)) {
         this._error = d.row >= 0 && d.row < cabinet.rows && rowSlotCount(cabinet, d.row) < cabinet.cols
@@ -1820,6 +1884,7 @@ export class AddWineDialog extends LitElement {
     return html`
       <div class="dialog-overlay" @click=${this._close}>
         <div class="dialog" @click=${(e: Event) => e.stopPropagation()}>
+          ${dialogClose(this._close, this._t('ui.common.close'))}
           <div class="dialog-header">${this.buyListMode ? this._t("ui.addWine.titleBuyList") : this._t("ui.addWine.title")}</div>
           ${this._renderStepIndicator()}
           ${this._step === "scan" ? this._renderScanStep() : nothing}

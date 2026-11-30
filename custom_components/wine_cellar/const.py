@@ -124,18 +124,26 @@ CONF_DEFAULT_WINE_TYPE = "default_wine_type"
 DEFAULT_WINE_TYPE = "red"
 
 # How the drink/hold/past-peak disposition is drawn on a bottle: "letter"
-# (default) is the classic D/H/P badge; "dot" is a plain colored circle with
-# no letter (green/blue/purple) for a subtler look.
+# (default) is the classic D/H/P badge; "label" a "Drink"/"Hold"/"Past" text
+# pill along the bottom edge; "dot" a plain colored ring with no letter
+# (green/blue/red) for a subtler look; "off" nothing.
 CONF_DISPOSITION_DISPLAY = "disposition_display"
 DISPOSITION_DISPLAY_LETTER = "letter"
+DISPOSITION_DISPLAY_LABEL = "label"
 DISPOSITION_DISPLAY_DOT = "dot"
 DISPOSITION_DISPLAY_OFF = "off"
 DISPOSITION_DISPLAY_CHOICES = [
     DISPOSITION_DISPLAY_LETTER,
+    DISPOSITION_DISPLAY_LABEL,
     DISPOSITION_DISPLAY_DOT,
     DISPOSITION_DISPLAY_OFF,
 ]
 DEFAULT_DISPOSITION_DISPLAY = DISPOSITION_DISPLAY_LETTER
+
+# The card's own background picture, uploaded from Settings: the URL of a
+# file under the photo directory (see photos.store_background), or absent for
+# the theme's own background.
+CONF_CARD_BACKGROUND = "card_background"
 
 # How many timestamped server backups to keep on disk. Older ones are pruned
 # after each new save; 0 keeps every backup forever.
@@ -196,4 +204,4 @@ DEFAULT_CHAMBERING_EQUILIBRATION_HOURS = 24
 ATTR_TOTAL_BOTTLES = "total_bottles"
 ATTR_TOTAL_CAPACITY = "total_capacity"
 
-FRONTEND_VERSION = "20261126a"
+FRONTEND_VERSION = "20261130e"

@@ -1,9 +1,11 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { sharedStyles } from "./styles";
+import { sharedStyles, touchStyles, closeIcon } from "./styles";
 import { Wine, Cabinet, CellarStats, WINE_TYPE_COLORS, WineType, StorageRow, StorageRowType, BOX_SIZES, getRackSlots, getWineLocation, isStaggered, rowSlotCount, getShelfSlotGroups, ShelfSlotGroup, getSteppedSlotGroups, SteppedSlotGroup } from "./models";
 import { t } from "./i18n";
+import { resizeImageForStorage } from "./utils/image";
 import { matchesQuery } from "./utils/search";
+import { formatMoney } from "./utils/money";
 import { Finding, analyzeArrangement } from "./utils/arrange";
 
 import "./components/arrangement-dialog";
@@ -24,6 +26,12 @@ const REFRESH_MIN_INTERVAL_MS = 3000;
 interface WineCellarCardConfig {
   type: string;
   title?: string;
+  // When the page's URL hash equals this value (e.g. "#winepairing"), the
+  // card opens straight into the Pairings picker, exactly as if its
+  // 🍽️ Pairings button had been tapped. Lets a dashboard button deep-link
+  // to "what are you eating?" — typically a Bubble Card pop-up whose own
+  // hash is this value, holding this card.
+  pairings_hash?: string;
 }
 
 @customElement("wine-cellar-card")
@@ -64,6 +72,7 @@ export class WineCellarCard extends LitElement {
   @state() private _batchVivino = false;
   @state() private _showBatchVivinoConfirm = false;
   @state() private _showBatchAiConfirm = false;
+  @state() private _showBatchChooser = false;
   @state() private _batchAiFallback = false;
   @state() private _vivinoSyncing = false;
   @state() private _toast = "";
@@ -97,15 +106,17 @@ export class WineCellarCard extends LitElement {
   @state() private _enableCider = false;
   @state() private _showVivinoAwards = false;
   @state() private _defaultWineType: WineType = "red";
-  @state() private _dispositionDisplay: "letter" | "dot" | "off" = "letter";
+  @state() private _dispositionDisplay: "letter" | "label" | "dot" | "off" = "letter";
   // Main view filter on the drinking status: "" (any), "D", "H" or "P".
   @state() private _drinkFilter = "";
+  @state() private _cardBackground: string | null = null;
   @state() private _chamberingRoomSensor = "";
   @state() private _chamberingTimeConstantMinutes = 75;
   @state() private _chamberingEquilibrationHours = 24;
   @state() private _showVivinoAiSettings = false;
   @state() private _showWineList = false;
   @state() private _showInventory = false;
+  @state() private _inventoryPairing = false;
   private _findingsCache: {
     wines: Wine[];
     cabinets: Cabinet[];
@@ -170,12 +181,99 @@ export class WineCellarCard extends LitElement {
   static styles = [
     sharedStyles,
     css`
+      /* Glass palette, declared here only (not in sharedStyles) so every
+         dialog inherits it from the card instead of resetting it.
+         glass-dark is set by _syncGlassMode() from the theme's text colour. */
       :host {
         display: block;
+        --wc-glass-scrim: linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3));
+        --wc-glass-surface: rgba(250, 248, 247, 0.84);
+        --wc-glass-solid: #faf8f7;
+        --wc-glass-field: rgba(255, 255, 255, 0.6);
+        --wc-glass-line: rgba(0, 0, 0, 0.1);
+        --wc-glass-edge: rgba(255, 255, 255, 0.7);
+        --wc-glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.75);
       }
 
+      :host([glass-dark]) {
+        --wc-glass-scrim: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35));
+        --wc-glass-surface: rgba(32, 28, 32, 0.82);
+        --wc-glass-solid: #201c20;
+        --wc-glass-field: rgba(0, 0, 0, 0.28);
+        --wc-glass-line: rgba(255, 255, 255, 0.12);
+        --wc-glass-edge: rgba(255, 255, 255, 0.14);
+        --wc-glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+
+      /* clip, not hidden: hidden would make the card a scroll container and
+         pin .card-bg's sticky positioning to the card instead of the page. */
       ha-card {
+        overflow: clip;
+        isolation: isolate;
+      }
+
+      /* Room for the floating copy/move banner, so it never sits on top of
+         the last row of cells. */
+      ha-card.mode-armed {
+        padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+      }
+
+      /* The card paints its own background, one screen tall, sticking to
+         the viewport while the card scrolls past. A glass theme otherwise
+         shows the dashboard wallpaper through a transparent card, and how
+         that wallpaper lands depends on how tall the card is — so All
+         Sections (tall) and a single rack (short) looked different.
+         Default: the theme's own wallpaper, blurred like the theme's frosted
+         cards; with no wallpaper this is empty and nothing changes. A
+         background uploaded in Settings replaces it (.custom). */
+      .card-bg {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        margin-bottom: -100vh;
+        z-index: -1;
+        pointer-events: none;
         overflow: hidden;
+        border-radius: inherit;
+      }
+
+      .card-bg::before {
+        content: "";
+        position: absolute;
+        inset: -24px;
+        background: var(--lovelace-background, var(--background-image, none));
+        background-size: cover;
+        background-position: center;
+        /* The theme's "fixed" would size the picture to the viewport on some
+           browsers and to the whole page on others (iOS ignores fixed). */
+        background-attachment: scroll;
+        filter: blur(8px) saturate(1.25);
+      }
+
+      .card-bg.custom::before {
+        inset: 0;
+        background: var(--wc-glass-scrim), var(--wc-card-bg-image) center / cover no-repeat;
+        filter: none;
+      }
+
+      /* The batch analysis chooser's two options (AI / Vivino). */
+      .batch-choice {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        color: #fff;
+        cursor: pointer;
+        text-align: left;
+        font-size: 0.9em;
+        font-weight: 500;
+      }
+      .batch-choice small {
+        font-size: 0.8em;
+        font-weight: 400;
+        opacity: 0.85;
       }
 
       /* Pending Vivino removals: pick-a-bottle panel */
@@ -252,8 +350,19 @@ export class WineCellarCard extends LitElement {
       .header-row {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px 16px;
         padding: 16px 16px 8px;
+      }
+
+      /* Cellar stats sit right beside the title, taking the free space so
+         the action buttons stay pushed to the right edge. */
+      .header-row .stats-bar {
+        flex: 1 1 auto;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        padding: 0;
+        min-width: 0;
       }
 
       .title {
@@ -283,10 +392,19 @@ export class WineCellarCard extends LitElement {
 
       .header-actions {
         display: flex;
+        margin-left: auto;
         gap: 4px;
-        align-items: center;
+        align-items: stretch;
         flex-wrap: wrap;
         justify-content: flex-end;
+      }
+
+      /* A label too long for its button goes onto a second line rather
+         than running out of it. */
+      .header-actions .btn {
+        justify-content: center;
+        text-align: center;
+        line-height: 1.2;
       }
 
       .cabinets-row {
@@ -370,25 +488,70 @@ export class WineCellarCard extends LitElement {
         color: var(--wc-text-secondary);
       }
 
-      .copy-banner {
-        background: rgba(46, 125, 50, 0.1);
-        border: 1px solid rgba(46, 125, 50, 0.3);
-        color: #2e7d32;
-        font-size: 0.85em;
-        padding: 6px 16px;
+      /* Copy/move/place modes float at the bottom of the screen: they stay
+         armed while you scroll the cellar, so the way out has to stay in view
+         too (an inline banner at the top was easy to scroll past on mobile).
+         Below the dialogs (999), above the grid. */
+      .copy-banner,
+      .buy-list-banner {
+        position: fixed;
+        left: 50%;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        transform: translateX(-50%);
+        z-index: 900;
+        box-sizing: border-box;
+        width: max-content;
+        max-width: calc(100vw - 32px);
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 8px 8px 16px;
+        border-radius: 999px;
+        font-size: 0.9em;
+        color: #fff;
+        background: rgba(46, 125, 50, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        -webkit-backdrop-filter: var(--wc-blur);
+        backdrop-filter: var(--wc-blur);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        animation: fadeIn 0.2s ease;
       }
 
-      .copy-banner button {
-        background: transparent;
-        border: 1px solid rgba(46, 125, 50, 0.4);
+      .copy-banner span,
+      .buy-list-banner span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+
+      .copy-banner button,
+      .buy-list-banner button {
+        flex-shrink: 0;
+        background: #fff;
+        border: none;
         color: #2e7d32;
-        border-radius: 6px;
-        padding: 2px 10px;
+        border-radius: 999px;
+        padding: 6px 14px;
         cursor: pointer;
         font-size: 0.9em;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .buy-list-banner {
+        background: rgba(230, 81, 0, 0.92);
+      }
+
+      .buy-list-banner button {
+        color: #e65100;
+      }
+
+      /* Keep toasts clear of a floating mode banner. */
+      .toast.above-banner {
+        bottom: calc(80px + env(safe-area-inset-bottom, 0px));
       }
 
       .toast {
@@ -396,10 +559,14 @@ export class WineCellarCard extends LitElement {
         bottom: 20px;
         left: 50%;
         transform: translateX(-50%);
-        background: #333;
+        background: rgba(30, 26, 30, 0.82);
+        -webkit-backdrop-filter: var(--wc-blur);
+        backdrop-filter: var(--wc-blur);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
         color: #fff;
         padding: 10px 20px;
-        border-radius: 8px;
+        border-radius: 999px;
         font-size: 0.9em;
         z-index: 1000;
         animation: fadeIn 0.2s;
@@ -477,27 +644,6 @@ export class WineCellarCard extends LitElement {
 
       .bl-remove-btn:hover { background: #b71c1c; }
 
-      .buy-list-banner {
-        background: rgba(230, 81, 0, 0.1);
-        border: 1px solid rgba(230, 81, 0, 0.3);
-        color: #e65100;
-        font-size: 0.85em;
-        padding: 6px 16px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      .buy-list-banner button {
-        background: transparent;
-        border: 1px solid rgba(230, 81, 0, 0.4);
-        color: #e65100;
-        border-radius: 6px;
-        padding: 2px 10px;
-        cursor: pointer;
-        font-size: 0.9em;
-      }
-
       /* The arrangement count is the only stat you can act on, and it is only
          there at all when the cellar has something to say. */
       .stat-action {
@@ -518,14 +664,34 @@ export class WineCellarCard extends LitElement {
       @media (max-width: 599px) {
         .header-row {
           padding: 12px 12px 6px;
+          flex-wrap: wrap;
+          gap: 8px;
         }
         .title {
           font-size: 1.1em;
         }
-        .stats-bar {
+        /* The header buttons get their own rows under the title, three to a
+           row sharing it equally, instead of a stack beside it. The
+           !important beats the buttons' inline padding/font-size. */
+        .header-actions {
+          flex: 1 1 100%;
           flex-wrap: wrap;
-          gap: 8px;
-          padding: 6px 12px;
+        }
+        .header-actions .btn {
+          flex: 1 1 calc((100% - 16px) / 3);
+          min-width: 0;
+          padding: 6px 4px !important;
+          font-size: 0.8em !important;
+          justify-content: center;
+          text-align: center;
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+        /* Phone: title, then the stats on their own row, then the buttons. */
+        .header-row .stats-bar {
+          flex: 1 1 100%;
+          gap: 4px 12px;
+          padding: 0;
           font-size: 0.8em;
         }
         .cabinets-row {
@@ -558,7 +724,31 @@ export class WineCellarCard extends LitElement {
           gap: 16px;
         }
       }
+
+      /* Touch: finger-sized header and list controls. Rack sizing is left
+         to the width queries above — forcing wider cabinets here made every
+         bottle far too large on a tablet. */
+      @media (pointer: coarse) {
+        .stat-action {
+          display: inline-flex;
+          align-items: center;
+          min-height: 44px;
+          padding: 0 12px;
+          margin: 0;
+        }
+        .stats-bar {
+          align-items: center;
+        }
+        .header-actions {
+          gap: 8px;
+        }
+        .wine-list-item,
+        .removal-entry {
+          min-height: 52px;
+        }
+      }
     `,
+    touchStyles,
   ];
 
   setConfig(config: WineCellarCardConfig) {
@@ -576,13 +766,80 @@ export class WineCellarCard extends LitElement {
   connectedCallback() {
     super.connectedCallback();
     window.addEventListener("unhandledrejection", this._onUnhandledRejection);
+    // HA's own navigate() uses history.pushState and announces it with a
+    // "location-changed" event (no "hashchange" fires); back/forward fire
+    // "popstate"; a plain link or typed URL fires "hashchange". Listen to all
+    // three so the pairings deep link works however the hash is reached.
+    window.addEventListener("location-changed", this._onLocationChanged);
+    window.addEventListener("popstate", this._onLocationChanged);
+    window.addEventListener("hashchange", this._onLocationChanged);
     this._loadData();
     this._subscribeToUpdates();
+    this._onLocationChanged();
+  }
+
+  // True while the URL already sits on pairings_hash and we've opened the
+  // picker for it, so closing the picker doesn't immediately reopen it on the
+  // next location event; cleared once the hash moves away (e.g. the pop-up
+  // closes), so the next visit opens it again.
+  private _pairingsHashHandled = false;
+
+  private _onLocationChanged = () => {
+    const raw = this._config?.pairings_hash?.trim();
+    if (!raw) return;
+    const target = raw.startsWith("#") ? raw : `#${raw}`;
+    // Bubble Card and HA both run their own location handlers on the same
+    // event; read the hash after they have, not mid-dispatch.
+    requestAnimationFrame(() => {
+      if (window.location.hash === target) {
+        if (!this._pairingsHashHandled) {
+          this._pairingsHashHandled = true;
+          this._inventoryPairing = true;
+          this._showInventory = true;
+        }
+      } else {
+        this._pairingsHashHandled = false;
+      }
+    });
+  };
+
+  // The glass surfaces (see --wc-glass-* in styles) need to know whether the
+  // theme is light or dark. The theme's own text colour is the honest answer:
+  // hass.themes.darkMode is false for a dark-only custom theme, and a light
+  // pane under light text is exactly the unreadable pop-up this replaces.
+  // Rechecked only when the theme object changes, not on every state update.
+  private _themesSeen: unknown = {};
+
+  protected updated(changed: Map<string, unknown>) {
+    super.updated?.(changed);
+    if (changed.has("hass") && this.hass?.themes !== this._themesSeen) {
+      this._themesSeen = this.hass?.themes;
+      requestAnimationFrame(() => this._syncGlassMode());
+    }
+  }
+
+  private _syncGlassMode() {
+    let dark = !!this.hass?.themes?.darkMode;
+    const text = getComputedStyle(this).getPropertyValue("--primary-text-color").trim();
+    const ctx = text ? document.createElement("canvas").getContext("2d") : null;
+    if (ctx) {
+      ctx.fillStyle = "#010203";
+      ctx.fillStyle = text;
+      const m = String(ctx.fillStyle).match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+      if (m && ctx.fillStyle !== "#010203") {
+        const [r, g, b] = m.slice(1).map((h) => parseInt(h, 16));
+        dark = 0.299 * r + 0.587 * g + 0.114 * b > 140;
+      }
+    }
+    this.toggleAttribute("glass-dark", dark);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     window.removeEventListener("unhandledrejection", this._onUnhandledRejection);
+    window.removeEventListener("location-changed", this._onLocationChanged);
+    window.removeEventListener("popstate", this._onLocationChanged);
+    window.removeEventListener("hashchange", this._onLocationChanged);
     // Invalidates any subscription still being set up.
     this._connectionGeneration++;
     this._unsubscribe?.();
@@ -699,6 +956,7 @@ export class WineCellarCard extends LitElement {
       this._showVivinoAwards = capResult?.show_vivino_awards || false;
       this._defaultWineType = capResult?.default_wine_type || "red";
       this._dispositionDisplay = capResult?.disposition_display || "letter";
+      this._cardBackground = capResult?.card_background || null;
       this._chamberingRoomSensor = capResult?.chambering_room_sensor || "";
       this._chamberingTimeConstantMinutes = capResult?.chambering_time_constant_minutes ?? 75;
       this._chamberingEquilibrationHours = capResult?.chambering_equilibration_hours ?? 24;
@@ -777,6 +1035,19 @@ export class WineCellarCard extends LitElement {
     if (!dispClass || this._dispositionDisplay === "off") return nothing;
     const isDot = this._dispositionDisplay === "dot";
     return html`<span class="depth-slot-disposition ${dispClass}${isDot ? " dot-style" : ""}">${isDot ? "" : disp}</span>`;
+  }
+
+  // Value minus cost over the bottles with a purchase price. An older
+  // backend that doesn't send it yet falls back to the cellar-wide difference.
+  private _gain(): number {
+    const s = this._stats;
+    if (!s) return 0;
+    return s.gain ?? s.total_value - s.total_cost;
+  }
+
+  // An amount in the cellar's currency, written the way that currency is.
+  private _money(amount: number): string {
+    return formatMoney(amount, this._metadataCurrency, this.hass?.language);
   }
 
   private _showToast(message: string) {
@@ -2323,7 +2594,7 @@ export class WineCellarCard extends LitElement {
     }
   }
 
-  private async _setDispositionDisplay(value: "letter" | "dot" | "off") {
+  private async _setDispositionDisplay(value: "letter" | "label" | "dot" | "off") {
     if (value === this._dispositionDisplay) return;
     const previous = this._dispositionDisplay;
     this._dispositionDisplay = value;
@@ -2335,6 +2606,26 @@ export class WineCellarCard extends LitElement {
     } catch (err) {
       this._dispositionDisplay = previous;
       this._showToast(this._t("toast.changeDispositionDisplayFailed"));
+    }
+  }
+
+  // Uploads value (a data URL straight from the file picker) or clears the
+  // background when value is null. Shrunk first: a phone photo is several MB
+  // and a card background never needs more than a screen's worth of pixels.
+  private async _setCardBackground(value: string | null) {
+    try {
+      let image: string | null = null;
+      if (value) {
+        image = await resizeImageForStorage(value.split(",", 2)[1] || "", 1920, 0.82);
+        if (!image) throw new Error("unreadable image");
+      }
+      const result = await this.hass.callWS({
+        type: "wine_cellar/set_card_background",
+        ...(image ? { image } : {}),
+      });
+      this._cardBackground = result?.card_background || null;
+    } catch (err) {
+      this._showToast(this._t("toast.changeCardBackgroundFailed"));
     }
   }
 
@@ -2586,14 +2877,18 @@ export class WineCellarCard extends LitElement {
 
   private async _onRemoveWine(e: CustomEvent) {
     try {
-      await this.hass.callWS({
-        type: "wine_cellar/remove_wine",
-        wine_id: e.detail.wine_id,
-        reason: e.detail.reason || "other",
-      });
+      const { wine_id, reason, name, personal_rating, drink_notes, buy_again, archive } = e.detail;
+      const msg: Record<string, unknown> = { type: "wine_cellar/remove_wine", wine_id, reason: reason || "other" };
+      // Only the Drink button sends a tasting log.
+      if (buy_again !== undefined) Object.assign(msg, { personal_rating, drink_notes, buy_again });
+      if (archive === false) msg.archive = false;
+      await this.hass.callWS(msg);
       await this._loadData();
+      if (reason === "drank" && name) this._showToast(this._t("toast.wineDrunk", { name }));
+      if (archive === false && name) this._showToast(this._t("toast.wineDeleted", { name }));
     } catch (err) {
       console.error("Failed to remove wine", err);
+      this._showToast(this._t("toast.removeWineFailed"));
     }
   }
 
@@ -2634,7 +2929,14 @@ export class WineCellarCard extends LitElement {
     const showUnassigned = this._activeTab === "unassigned" && !isSearching;
 
     return html`
-      <ha-card>
+      <ha-card
+        class=${this._copiedWine || this._movingWine || this._movingBuyListItem ? "mode-armed" : ""}
+        style=${this._cardBackground ? "--wc-rack-interior: linear-gradient(180deg, rgba(26, 26, 58, 0.35) 0%, rgba(13, 13, 43, 0.35) 100%); --wc-rack-fill: none; --wc-rack-inner-radius: 0; --wc-rack-glow: 0.05" : ""}
+      >
+        <div
+          class="card-bg ${this._cardBackground ? "custom" : ""}"
+          style=${this._cardBackground ? `--wc-card-bg-image:url("${this._cardBackground}")` : ""}
+        ></div>
         <div class="header-row">
           <div class="title">
             <span class="title-icon">🍷</span>
@@ -2643,26 +2945,65 @@ export class WineCellarCard extends LitElement {
               <div class="title-credit">${this._t("ui.card.titleCredit")}</div>
             </div>
           </div>
+          <!-- Stats bar -->
+          ${this._stats
+            ? html`
+                <div class="stats-bar">
+                  <div class="stat">
+                    <span class="stat-value">${this._stats.total_bottles}</span>
+                    ${this._t("ui.card.statBottles")}
+                  </div>
+                  <div class="stat">
+                    <span class="stat-value">${this._stats.total_capacity}</span>
+                    ${this._t("ui.card.statCapacity")}
+                  </div>
+                  ${this._stats.unplaced_bottles > 0
+                    ? html`
+                        <div class="stat" title="${this._t("ui.card.unplacedTitle")}">
+                          <span class="stat-value" style="color:#e65100">${this._stats.unplaced_bottles}</span>
+                          ${this._t("ui.card.statUnplaced")}
+                        </div>
+                      `
+                    : nothing}
+                  ${this._arrangementFindings.length
+                    ? html`
+                        <div
+                          class="stat stat-action"
+                          title="${this._t("ui.card.suggestionsTitle")}"
+                          @click=${() => (this._showArrangement = true)}
+                        >
+                          <span class="stat-value">🧹 ${this._arrangementFindings.length}</span>
+                          ${this._arrangementFindings.length === 1 ? this._t("ui.card.tidyUp") : this._t("ui.card.tidyUps")}
+                        </div>
+                      `
+                    : nothing}
+                  ${this._stats.total_value
+                    ? html`
+                        <div class="stat">
+                          ${this._t("ui.card.statTotalValue")}
+                          <span class="stat-value">${this._money(this._stats.total_value)}</span>
+                          ${this._stats.total_cost
+                            ? html`<span title="${this._t("ui.card.gainTitle")}" style="font-size:0.75em;cursor:help;color:${this._gain() >= 0 ? '#2e7d32' : '#c62828'}">${formatMoney(this._gain(), this._metadataCurrency, this.hass?.language, { signed: true })}</span>`
+                            : nothing}
+                        </div>
+                      `
+                    : nothing}
+                </div>
+              `
+            : nothing}
           <div class="header-actions">
-            ${this._hasGemini ? html`
-              <button
-                class="btn btn-primary"
-                style="font-size: 0.8em; padding: 5px 10px; background: #1565c0;"
-                @click=${this._batchAnalyzeWines}
-                title="${this._t("ui.card.fullAiAnalysisTitle")}"
-                ?disabled=${this._analyzing || this._batchVivino}
-              >
-                ${this._analyzing ? this._t("ui.card.aiScanning") : this._t("ui.card.aiBatchScanBtn")}
-              </button>
-            ` : nothing}
             <button
               class="btn btn-primary"
-              style="font-size: 0.8em; padding: 5px 10px; background: #8e24aa;"
-              @click=${this._batchRefreshVivino}
-              title="${this._t("ui.card.refreshVivinoTitle")}"
+              style="font-size: 0.8em; padding: 5px 10px; background: #3949ab;"
+              @click=${() => (this._showBatchChooser = true)}
+              title="${this._t("ui.inventory.reviewIntro")}"
               ?disabled=${this._batchVivino || this._analyzing}
             >
-              ${this._batchVivino ? this._t("ui.card.vivinoScanning") : this._t("ui.card.vivinoBatchScanBtn")}
+              ${this._analyzing
+                ? this._t("ui.card.aiScanning")
+                : this._batchVivino
+                  ? this._t("ui.card.vivinoScanning")
+                  : this._t("ui.card.batchScanBtn")}
             </button>
             ${this._hasVivinoAccount ? html`
               <button
@@ -2677,23 +3018,27 @@ export class WineCellarCard extends LitElement {
                   : (this._vivinoSyncMode ? this._t("ui.card.vivinoSyncBtn") : this._t("ui.card.vivinoImportBtn"))}
               </button>
             ` : nothing}
-            ${this._hasGemini ? html`
-              <button
-                class="btn btn-primary"
-                style="font-size: 0.8em; padding: 5px 10px; background: #00695c;"
-                @click=${() => (this._showWineList = true)}
-                title="${this._t("ui.card.scanListTitle")}"
-              >
-                ${this._t("ui.card.scanListBtn")}
-              </button>
-            ` : nothing}
             <button
               class="btn btn-primary"
               style="font-size: 0.8em; padding: 5px 10px; background: #37474f;"
-              @click=${() => (this._showInventory = true)}
+              @click=${() => {
+                this._inventoryPairing = false;
+                this._showInventory = true;
+              }}
               title="${this._t("ui.card.inventoryTitle")}"
             >
               ${this._t("ui.card.inventoryBtn")}
+            </button>
+            <button
+              class="btn btn-primary"
+              style="font-size: 0.8em; padding: 5px 10px; background: #5e3557;"
+              @click=${() => {
+                this._inventoryPairing = true;
+                this._showInventory = true;
+              }}
+              title="${this._t("ui.card.pairingsTitle")}"
+            >
+              ${this._t("ui.card.pairingsBtn")}
             </button>
             <button
               class="btn btn-primary"
@@ -2701,7 +3046,11 @@ export class WineCellarCard extends LitElement {
                 this._addPreselect = { cabinet: "", row: null, col: null, zone: "", depth: 0 };
                 this._showAddDialog = true;
               }}
+              style="font-size: 0.8em; padding: 5px 10px; display: inline-flex; align-items: center; gap: 4px;"
             >
+              <svg viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+                <path d="M10 2h4v1h-.5v4.2c0 .9.5 1.7 1.2 2.2A4.5 4.5 0 0 1 16.5 13v8a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-8a4.5 4.5 0 0 1 1.8-3.6c.7-.5 1.2-1.3 1.2-2.2V3H10V2zm-1 12v4h6v-4H9z" />
+              </svg>
               ${this._t("ui.card.addWineBtn")}
             </button>
           </div>
@@ -2733,57 +3082,6 @@ export class WineCellarCard extends LitElement {
               <div class="buy-list-banner">
                 <span>🛒 ${this._t("ui.card.buyListMoveBannerText", { name: this._movingBuyListItem.name })}</span>
                 <button @click=${() => (this._movingBuyListItem = null)}>✕ ${this._t("ui.common.cancel")}</button>
-              </div>
-            `
-          : nothing}
-
-        <!-- Stats bar -->
-        ${this._stats
-          ? html`
-              <div class="stats-bar">
-                <div class="stat">
-                  <span class="stat-value">${this._stats.total_bottles}</span>
-                  ${this._t("ui.card.statBottles")}
-                </div>
-                <div class="stat">
-                  <span class="stat-value">${this._stats.total_capacity}</span>
-                  ${this._t("ui.card.statCapacity")}
-                </div>
-                <div class="stat">
-                  <span class="stat-value">${this._stats.available_slots}</span>
-                  ${this._t("ui.card.statAvailable")}
-                </div>
-                ${this._stats.unplaced_bottles > 0
-                  ? html`
-                      <div class="stat" title="${this._t("ui.card.unplacedTitle")}">
-                        <span class="stat-value" style="color:#e65100">${this._stats.unplaced_bottles}</span>
-                        ${this._t("ui.card.statUnplaced")}
-                      </div>
-                    `
-                  : nothing}
-                ${this._arrangementFindings.length
-                  ? html`
-                      <div
-                        class="stat stat-action"
-                        title="${this._t("ui.card.suggestionsTitle")}"
-                        @click=${() => (this._showArrangement = true)}
-                      >
-                        <span class="stat-value">🧹 ${this._arrangementFindings.length}</span>
-                        ${this._arrangementFindings.length === 1 ? this._t("ui.card.tidyUp") : this._t("ui.card.tidyUps")}
-                      </div>
-                    `
-                  : nothing}
-                ${this._stats.total_value
-                  ? html`
-                      <div class="stat">
-                        <span class="stat-value">${this._metadataCurrency} ${this._stats.total_value.toLocaleString()}</span>
-                        ${this._t("ui.card.statValue")}
-                        ${this._stats.total_cost
-                          ? html`<span style="font-size:0.75em;color:${this._stats.total_value - this._stats.total_cost >= 0 ? '#2e7d32' : '#c62828'}">${this._stats.total_value - this._stats.total_cost >= 0 ? '+' : ''}${this._metadataCurrency} ${(this._stats.total_value - this._stats.total_cost).toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0})}</span>`
-                          : nothing}
-                      </div>
-                    `
-                  : nothing}
               </div>
             `
           : nothing}
@@ -3029,7 +3327,7 @@ export class WineCellarCard extends LitElement {
                             <div class="bl-meta">
                               ${item.winery}${item.vintage ? ` · ${item.vintage}` : ""}
                               ${item.rating ? ` · ★${item.rating.toFixed(1)}` : ""}
-                              ${item.retail_price ? ` · ${this._metadataCurrency} ${item.retail_price}` : ""}
+                              ${item.retail_price ? ` · ${this._money(item.retail_price)}` : ""}
                             </div>
                           </div>
                           <div class="bl-actions">
@@ -3139,6 +3437,7 @@ export class WineCellarCard extends LitElement {
                             <div class="wine-list-meta">
                               ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}
                               ${wine.rating ? ` · ★${wine.rating}` : ""}
+                              ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                               ${wine.disposition
                                 ? html` · <span style="color: ${
                                     wine.disposition === "D" ? "#2e7d32" :
@@ -3175,6 +3474,13 @@ export class WineCellarCard extends LitElement {
             `
           : nothing}
 
+      </ha-card>
+
+      <!-- Everything below floats over the page, so it lives outside
+           the ha-card: a glass theme gives the card a backdrop-filter, which
+           turns it into the containing block for position: fixed children —
+           with its overflow: hidden, pop-ups were trapped and clipped inside
+           the card instead of covering the screen. -->
         <!-- Batch Vivino Photo Mode Confirm -->
         ${this._removalConfirmWine ? html`
           <div class="dialog-overlay" @click=${() => (this._removalConfirmWine = null)}>
@@ -3217,66 +3523,6 @@ export class WineCellarCard extends LitElement {
                 <button
                   style="padding:8px 16px;border-radius:20px;border:1px solid var(--wc-border);background:transparent;color:var(--wc-text);cursor:pointer;font-size:0.85em"
                   @click=${() => (this._conflictConfirmVid = null)}
-                >${this._t("ui.common.cancel")}</button>
-              </div>
-            </div>
-          </div>
-        ` : nothing}
-        ${this._showBatchVivinoConfirm ? html`
-          <div class="dialog-overlay" @click=${() => (this._showBatchVivinoConfirm = false)}>
-            <div class="dialog" style="max-width:340px;padding:24px;text-align:center" @click=${(e: Event) => e.stopPropagation()}>
-              <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.card.vivinoBatchScanTitle")}</h3>
-              <p style="margin:0 0 16px;font-size:0.85em;color:var(--wc-text-secondary)">
-                ${this._t("ui.card.somePhotosQuestion")}
-              </p>
-              ${this._hasGemini ? html`
-                <label style="display:flex;align-items:center;gap:6px;justify-content:center;font-size:0.8em;color:var(--wc-text-secondary);margin-bottom:16px;cursor:pointer">
-                  <input
-                    type="checkbox"
-                    .checked=${this._batchAiFallback}
-                    @change=${(e: Event) => (this._batchAiFallback = (e.target as HTMLInputElement).checked)}
-                  />
-                  ${this._t("ui.card.tryAiNoMatch")}
-                </label>
-              ` : nothing}
-              <div style="display:flex;flex-direction:column;gap:8px">
-                <button class="btn btn-primary" style="background:#8e24aa" @click=${() => this._runBatchVivino("keep")}>
-                  ${this._t("ui.card.keepExistingPhotos")}
-                </button>
-                <button
-                  style="padding:8px 16px;border-radius:20px;border:1px solid var(--wc-border);background:transparent;color:var(--wc-text);cursor:pointer;font-size:0.85em"
-                  @click=${() => this._runBatchVivino("replace")}
-                >${this._t("ui.card.replaceWithVivinoPhotos")}</button>
-                <button
-                  style="margin-top:4px;padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.8em"
-                  @click=${() => (this._showBatchVivinoConfirm = false)}
-                >${this._t("ui.common.cancel")}</button>
-              </div>
-            </div>
-          </div>
-        ` : nothing}
-
-        <!-- Batch AI Analysis Confirm -->
-        ${this._showBatchAiConfirm ? html`
-          <div class="dialog-overlay" @click=${() => (this._showBatchAiConfirm = false)}>
-            <div class="dialog" style="max-width:340px;padding:24px;text-align:center" @click=${(e: Event) => e.stopPropagation()}>
-              <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.card.runAiBatchTitle")}</h3>
-              <p style="margin:0 0 16px;font-size:0.85em;color:var(--wc-text-secondary)">
-                ${this._t("ui.card.runAiBatchBody", {
-                  n: this._wines.length,
-                  m: new Set(this._wines.map((w) => `${w.name}|${w.winery}|${w.vintage ?? ""}`)).size,
-                })}
-              </p>
-              <p style="margin:0 0 16px;font-size:0.8em;color:var(--wc-text-secondary)">
-                🔒 ${this._t("ui.card.priceLockNote", { n: this._wines.filter((w) => w.price_locked).length })}
-              </p>
-              <div style="display:flex;flex-direction:column;gap:8px">
-                <button class="btn btn-primary" style="background:#1565c0" @click=${this._runBatchAnalyzeWines}>
-                  ${this._t("ui.card.runOnNWines", { n: this._wines.length })}
-                </button>
-                <button
-                  style="margin-top:4px;padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.8em"
-                  @click=${() => (this._showBatchAiConfirm = false)}
                 >${this._t("ui.common.cancel")}</button>
               </div>
             </div>
@@ -3339,6 +3585,7 @@ export class WineCellarCard extends LitElement {
           .enableCider=${this._enableCider}
           .defaultWineType=${this._defaultWineType}
           @close=${() => { this._showAddDialog = false; this._addToBuyListMode = false; }}
+          @scan-list=${() => (this._showWineList = true)}
           @wine-added=${this._onWineAdded}
           @buy-list-updated=${() => this._loadData()}
         ></add-wine-dialog>
@@ -3383,6 +3630,9 @@ export class WineCellarCard extends LitElement {
           .chamberingEquilibrationHours=${this._chamberingEquilibrationHours}
           .aiFallbackAlways=${this._aiFallbackAlways}
           @set-ai-fallback-always=${(e: CustomEvent) => this._setAiFallbackAlways(e.detail.value)}
+          .analyzing=${this._analyzing}
+          .batchVivino=${this._batchVivino}
+          .pairingMode=${this._inventoryPairing}
           @close=${() => (this._showInventory = false)}
           @wine-updated=${() => this._loadData()}
           @locate-wine=${(e: CustomEvent) => {
@@ -3404,7 +3654,97 @@ export class WineCellarCard extends LitElement {
             this._showToast(this._t("toast.tapToMove", { name: e.detail.wine.name }));
           }}
           @remove-wine=${this._onRemoveWine}
+          @batch-ai-scan=${this._batchAnalyzeWines}
+          @batch-vivino-scan=${this._batchRefreshVivino}
         ></inventory-dialog>
+
+        <!-- Batch analysis chooser (same choice as the Inventory dialog's button) -->
+        ${this._showBatchChooser ? html`
+          <div class="dialog-overlay" @click=${() => (this._showBatchChooser = false)}>
+            <div class="dialog" style="max-width:360px;padding:24px" @click=${(e: Event) => e.stopPropagation()}>
+              <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.inventory.reviewTitle")}</h3>
+              <p style="margin:0 0 16px;font-size:0.85em;color:var(--wc-text-secondary)">${this._t("ui.inventory.reviewIntro")}</p>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                ${this._hasGemini ? html`
+                  <button class="batch-choice" style="background:#1565c0" @click=${() => { this._showBatchChooser = false; this._batchAnalyzeWines(); }}>
+                    <span>${this._t("ui.card.aiBatchScanBtn")}</span>
+                    <small>${this._t("ui.card.fullAiAnalysisTitle")}</small>
+                  </button>
+                ` : nothing}
+                <button class="batch-choice" style="background:#8e24aa" @click=${() => { this._showBatchChooser = false; this._batchRefreshVivino(); }}>
+                  <span>${this._t("ui.card.vivinoBatchScanBtn")}</span>
+                  <small>${this._t("ui.card.refreshVivinoTitle")}</small>
+                </button>
+                <button
+                  style="margin-top:4px;padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.8em"
+                  @click=${() => (this._showBatchChooser = false)}
+                >${this._t("ui.common.cancel")}</button>
+              </div>
+            </div>
+          </div>
+        ` : nothing}
+
+        <!-- Batch scan confirms: after the inventory dialog, which launches them, so they stack above it -->
+        ${this._showBatchVivinoConfirm ? html`
+          <div class="dialog-overlay" @click=${() => (this._showBatchVivinoConfirm = false)}>
+            <div class="dialog" style="max-width:340px;padding:24px;text-align:center" @click=${(e: Event) => e.stopPropagation()}>
+              <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.card.vivinoBatchScanTitle")}</h3>
+              <p style="margin:0 0 16px;font-size:0.85em;color:var(--wc-text-secondary)">
+                ${this._t("ui.card.somePhotosQuestion")}
+              </p>
+              ${this._hasGemini ? html`
+                <label style="display:flex;align-items:center;gap:6px;justify-content:center;font-size:0.8em;color:var(--wc-text-secondary);margin-bottom:16px;cursor:pointer">
+                  <input
+                    type="checkbox"
+                    .checked=${this._batchAiFallback}
+                    @change=${(e: Event) => (this._batchAiFallback = (e.target as HTMLInputElement).checked)}
+                  />
+                  ${this._t("ui.card.tryAiNoMatch")}
+                </label>
+              ` : nothing}
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <button class="btn btn-primary" style="background:#8e24aa" @click=${() => this._runBatchVivino("keep")}>
+                  ${this._t("ui.card.keepExistingPhotos")}
+                </button>
+                <button
+                  style="padding:8px 16px;border-radius:20px;border:1px solid var(--wc-border);background:transparent;color:var(--wc-text);cursor:pointer;font-size:0.85em"
+                  @click=${() => this._runBatchVivino("replace")}
+                >${this._t("ui.card.replaceWithVivinoPhotos")}</button>
+                <button
+                  style="margin-top:4px;padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.8em"
+                  @click=${() => (this._showBatchVivinoConfirm = false)}
+                >${this._t("ui.common.cancel")}</button>
+              </div>
+            </div>
+          </div>
+        ` : nothing}
+
+        <!-- Batch AI Analysis Confirm -->
+        ${this._showBatchAiConfirm ? html`
+          <div class="dialog-overlay" @click=${() => (this._showBatchAiConfirm = false)}>
+            <div class="dialog" style="max-width:340px;padding:24px;text-align:center" @click=${(e: Event) => e.stopPropagation()}>
+              <h3 style="margin:0 0 4px;font-size:1em;color:var(--wc-text)">${this._t("ui.card.runAiBatchTitle")}</h3>
+              <p style="margin:0 0 16px;font-size:0.85em;color:var(--wc-text-secondary)">
+                ${this._t("ui.card.runAiBatchBody", {
+                  n: this._wines.length,
+                  m: new Set(this._wines.map((w) => `${w.name}|${w.winery}|${w.vintage ?? ""}`)).size,
+                })}
+              </p>
+              <p style="margin:0 0 16px;font-size:0.8em;color:var(--wc-text-secondary)">
+                🔒 ${this._t("ui.card.priceLockNote", { n: this._wines.filter((w) => w.price_locked).length })}
+              </p>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <button class="btn btn-primary" style="background:#1565c0" @click=${this._runBatchAnalyzeWines}>
+                  ${this._t("ui.card.runOnNWines", { n: this._wines.length })}
+                </button>
+                <button
+                  style="margin-top:4px;padding:6px 16px;border-radius:16px;border:none;background:var(--wc-hover);color:var(--wc-text-secondary);cursor:pointer;font-size:0.8em"
+                  @click=${() => (this._showBatchAiConfirm = false)}
+                >${this._t("ui.common.cancel")}</button>
+              </div>
+            </div>
+          </div>
+        ` : nothing}
 
         <!-- Rack Settings Dialog -->
         <rack-settings-dialog
@@ -3432,7 +3772,9 @@ export class WineCellarCard extends LitElement {
           .metadataCurrency=${this._metadataCurrencySetting}
           .haCurrency=${this._haCurrency}
           .supportedCurrencies=${this._supportedCurrencies}
+          .cardBackground=${this._cardBackground}
           @close=${() => (this._showVivinoAiSettings = false)}
+          @set-card-background=${(e: CustomEvent) => this._setCardBackground(e.detail.value)}
           @set-ai-fallback-always=${(e: CustomEvent) => this._setAiFallbackAlways(e.detail.value)}
           @set-vivino-keep-photo=${(e: CustomEvent) => this._setVivinoKeepPhoto(e.detail.value)}
           @set-enable-whisky=${(e: CustomEvent) => this._setEnableWhisky(e.detail.value)}
@@ -3456,7 +3798,7 @@ export class WineCellarCard extends LitElement {
                       ${this._t("ui.card.depthPanelDeepCount", { n: this._depthPanelWines.length, max: this._depthPanelMaxDepth })}
                     </span>
                   </span>
-                  <button class="depth-panel-close" @click=${this._closeDepthPanel}>✕</button>
+                  <button class="depth-panel-close" title="${this._t("ui.common.close")}" aria-label="${this._t("ui.common.close")}" @click=${this._closeDepthPanel}>${closeIcon}</button>
                 </div>
                 <div class="depth-panel-slots">
                   ${Array.from({ length: this._depthPanelMaxDepth }, (_, i) => {
@@ -3484,7 +3826,7 @@ export class WineCellarCard extends LitElement {
                                   <div class="depth-slot-meta">
                                     ${wine.vintage || "NV"}
                                     ${wine.rating ? html` · ★${wine.rating}` : nothing}
-                                    ${wine.price ? html` · ${this._metadataCurrency} ${wine.price}` : nothing}
+                                    ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                   </div>
                                 </div>
                               </div>
@@ -3530,7 +3872,7 @@ export class WineCellarCard extends LitElement {
                           ${this._zoneSorting ? "Sorting…" : "↕ Sort by date"}
                         </button>`
                       : nothing}
-                    <button class="depth-panel-close" @click=${this._closeZonePanel}>✕</button>
+                    <button class="depth-panel-close" title="${this._t("ui.common.close")}" aria-label="${this._t("ui.common.close")}" @click=${this._closeZonePanel}>${closeIcon}</button>
                   </span>
                 </div>
                 ${this._confirmZoneSort
@@ -3602,7 +3944,7 @@ export class WineCellarCard extends LitElement {
                                         <div class="depth-slot-meta">
                                           ${wine.vintage || "NV"}
                                           ${wine.rating ? html` · ★${wine.rating}` : nothing}
-                                          ${wine.price ? html` · ${this._metadataCurrency} ${wine.price}` : nothing}
+                                          ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                         </div>
                                       </div>
                                     </div>
@@ -3670,7 +4012,7 @@ export class WineCellarCard extends LitElement {
                                           <div class="depth-slot-meta">
                                             ${wine.vintage || "NV"}
                                             ${wine.rating ? html` · ★${wine.rating}` : nothing}
-                                            ${wine.price ? html` · ${this._metadataCurrency} ${wine.price}` : nothing}
+                                            ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                           </div>
                                         </div>
                                       </div>
@@ -3733,7 +4075,7 @@ export class WineCellarCard extends LitElement {
                                           <div class="depth-slot-meta">
                                             ${wine.vintage || "NV"}
                                             ${wine.rating ? html` · ★${wine.rating}` : nothing}
-                                            ${wine.price ? html` · ${this._metadataCurrency} ${wine.price}` : nothing}
+                                            ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                           </div>
                                         </div>
                                       </div>
@@ -3803,7 +4145,7 @@ export class WineCellarCard extends LitElement {
                                               <div class="depth-slot-meta">
                                                 ${wine.vintage || "NV"}
                                                 ${wine.rating ? html` · ★${wine.rating}` : nothing}
-                                                ${wine.price ? html` · ${this._metadataCurrency} ${wine.price}` : nothing}
+                                                ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                               </div>
                                             </div>
                                           </div>
@@ -3849,7 +4191,7 @@ export class WineCellarCard extends LitElement {
                       ${this._t("ui.card.rackPanelBottlesCount", { n: this._rackPanelWines.length, max: this._getRackSlots().length })}
                     </span>
                   </span>
-                  <button class="depth-panel-close" @click=${this._closeRackPanel}>✕</button>
+                  <button class="depth-panel-close" title="${this._t("ui.common.close")}" aria-label="${this._t("ui.common.close")}" @click=${this._closeRackPanel}>${closeIcon}</button>
                 </div>
                 <div class="depth-panel-slots">
                   ${this._getRackSlots().map(({ row, col }, slotIdx) => {
@@ -3933,7 +4275,7 @@ export class WineCellarCard extends LitElement {
                       })}
                     </span>
                   </span>
-                  <button class="depth-panel-close" @click=${this._closeShelfPanel}>✕</button>
+                  <button class="depth-panel-close" title="${this._t("ui.common.close")}" aria-label="${this._t("ui.common.close")}" @click=${this._closeShelfPanel}>${closeIcon}</button>
                 </div>
                 <div class="depth-panel-slots">
                   ${this._getShelfPanelRows().map((sr) => {
@@ -3987,7 +4329,7 @@ export class WineCellarCard extends LitElement {
                                         <div class="depth-slot-meta">
                                           ${wine.vintage || "NV"}
                                           ${wine.rating ? html` · ★${wine.rating}` : nothing}
-                                          ${wine.price ? html` · ${this._metadataCurrency} ${wine.price}` : nothing}
+                                          ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                         </div>
                                       </div>
                                     </div>
@@ -4010,8 +4352,9 @@ export class WineCellarCard extends LitElement {
           : nothing}
 
         <!-- Toast -->
-        ${this._toast ? html`<div class="toast">${this._toast}</div>` : nothing}
-      </ha-card>
+        ${this._toast
+          ? html`<div class="toast ${this._copiedWine || this._movingWine || this._movingBuyListItem ? "above-banner" : ""}">${this._toast}</div>`
+          : nothing}
     `;
   }
 

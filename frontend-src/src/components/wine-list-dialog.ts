@@ -1,10 +1,11 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { Wine, WineListItem, WineType, WINE_TYPE_COLORS, WINE_TYPE_LABELS } from "../models";
-import { sharedStyles } from "../styles";
+import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { t } from "../i18n";
 import "./label-camera";
 import "./wine-detail-dialog";
+import { formatMoney } from "../utils/money";
 
 type Phase = "capture" | "extracting" | "results";
 
@@ -36,7 +37,8 @@ export class WineListDialog extends LitElement {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 16px 20px 8px;
+        min-height: 36px;
+        padding: 12px 60px 8px 20px;
       }
 
       .header-title {
@@ -51,20 +53,7 @@ export class WineListDialog extends LitElement {
         padding: 0 20px 12px;
       }
 
-      .close-btn {
-        background: none;
-        border: none;
-        font-size: 1.3em;
-        cursor: pointer;
-        color: var(--wc-text-secondary);
-        padding: 4px 8px;
-        border-radius: 6px;
-        line-height: 1;
-      }
 
-      .close-btn:hover {
-        background: rgba(255, 255, 255, 0.1);
-      }
 
       .extracting {
         display: flex;
@@ -350,6 +339,7 @@ export class WineListDialog extends LitElement {
         }
       }
     `,
+    touchStyles,
   ];
 
   // Shorthand for t(key, this.hass?.language, params) — see wine-cellar-card.ts.
@@ -544,12 +534,7 @@ export class WineListDialog extends LitElement {
 
   private _formatPrice(amount: number | null, currency: string = "USD"): string {
     if (amount === null || amount === undefined) return "---";
-    const symbols: Record<string, string> = {
-      USD: "$", EUR: "\u20AC", GBP: "\u00A3", JPY: "\u00A5",
-      CHF: "CHF ", AUD: "A$", CAD: "C$",
-    };
-    const sym = symbols[currency] || `${currency} `;
-    return `${sym}${amount.toFixed(0)}`;
+    return formatMoney(amount, currency, this.hass?.language);
   }
 
   private _calcMarkup(
@@ -744,6 +729,7 @@ export class WineListDialog extends LitElement {
     return html`
       <div class="dialog-overlay" @click=${this._close}>
         <div class="dialog" style="max-width:600px" @click=${(e: Event) => e.stopPropagation()}>
+          ${dialogClose(this._close, this._t('ui.common.close'))}
           <div class="header">
             <span class="header-title">
               ${this._phase === "capture"
@@ -752,7 +738,6 @@ export class WineListDialog extends LitElement {
                   ? `\uD83C\uDF7D\uFE0F ${this._restaurantName}`
                   : this._t("ui.wineList.scannedListTitle")}
             </span>
-            <button class="close-btn" @click=${this._close}>\u2715</button>
           </div>
 
           ${this._phase === "capture"
