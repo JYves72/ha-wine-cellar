@@ -23,7 +23,7 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **Move & Swap** — Move button in wine detail or long-press on mobile; bottles swap automatically if the target cell is occupied
 - **Copy & Paste** — Duplicate wines across your cellar for multi-bottle purchases
 - **Search & Filter** — Filter by wine type or search by name, winery, region, or grape variety
-- **Drinking Status** — *Drink now / Hold / Past peak* chips under the search bar filter the main view; on the racks the status can be shown as a letter, a coloured ring, or hidden
+- **Drinking Status** — *Drink now / Hold / Past peak* chips under the search bar filter the main view; on the racks the status can be shown as a letter badge, a text label, a coloured ring, or hidden
 - **Tidy-up Suggestions** — The card points out arrangement issues and proposes moves, applied only when you tick them
 - **Interface Languages** — The card is translated into English and French and follows your Home Assistant language
 - **Statistics Dashboard** — Total bottles, capacity, available slots, total cellar value, and gain/loss at a glance
@@ -60,10 +60,12 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **Sort Options** — Sort by name, winery, vintage, type, rating, your own rating, price, drink-by date, urgency, purchase date, date added, or cabinet location (ascending/descending)
 - **Type Filter Chips** — Quick-filter by type (All / Red / White / Rosé / Sparkling / Dessert, plus Whisky and Cider when enabled)
 - **Detailed Filters** — Narrow by country, grape, cabinet, food pairing, minimum rating, maximum price, and vintage range. Food pairings are grouped into categories in French and English; other languages list them as written.
-- **Presets** — One-tap views for the questions actually worth asking: Drink this year, Past peak, Not rated, Missing data, Added recently
+- **Presets** — One-tap views for the questions actually worth asking: Drink this year, Past peak, Not rated, Missing data, No purchase price, Added recently
+- **Edit Several Bottles** — Tick bottles in the inventory, then **Edit details** sets the purchase price, the gift flag or the date purchased/received on all of them at once
+- **Gifts** — A 🎁 Gift box beside the purchase price marks a bottle you were given: no purchase price, and the date reads "Received"
 - **Summary Stats** — Total bottles, estimated collection value, and type breakdown with colored indicators
 - **Disposition Search** — Search by "Drink", "Hold", or "Past Peak" to filter by disposition; also searches drink window field
-- **CSV Export** — Download your filtered/sorted inventory as a date-stamped CSV file with 26 data columns
+- **CSV Export** — Download your filtered/sorted inventory as a date-stamped CSV file with 27 data columns (including Gift)
 - **Server Backup** — Save timestamped backups to the HA server (config/wine_cellar_backups/) with one click
 - **Server Restore** — Browse and restore from any previous server backup with a date/size picker
 - **Download/Upload** — Download the full cellar as JSON or upload a JSON backup to restore
