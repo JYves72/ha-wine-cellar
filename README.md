@@ -72,6 +72,8 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **CSV Import** — Import wines from a CSV file
 - **Click to Detail** — Tap any wine in the inventory to open the full detail dialog with edit, move, and action capabilities
 
+<img src="docs/screenshot-inventory-bulk-select.png" alt="Inventory filtered on No purchase price, with bottles ticked" width="480"> <img src="docs/screenshot-inventory-bulk-edit.png" alt="Edit details form for the selected bottles" width="360">
+
 ### Unassigned Wines
 - **Unassigned Tab** — When wines exist that are not assigned to any rack (e.g., after rack deletion), an orange "Unassigned" tab appears automatically
 - **Always Visible** — Unassigned wines also appear at the bottom of the "All Sections" view so they are never hidden
