@@ -5,6 +5,7 @@ import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { t } from "../i18n";
 import "./label-camera";
 import "./wine-detail-dialog";
+import { formatMoney } from "../utils/money";
 
 type Phase = "capture" | "extracting" | "results";
 
@@ -533,12 +534,7 @@ export class WineListDialog extends LitElement {
 
   private _formatPrice(amount: number | null, currency: string = "USD"): string {
     if (amount === null || amount === undefined) return "---";
-    const symbols: Record<string, string> = {
-      USD: "$", EUR: "\u20AC", GBP: "\u00A3", JPY: "\u00A5",
-      CHF: "CHF ", AUD: "A$", CAD: "C$",
-    };
-    const sym = symbols[currency] || `${currency} `;
-    return `${sym}${amount.toFixed(0)}`;
+    return formatMoney(amount, currency, this.hass?.language);
   }
 
   private _calcMarkup(

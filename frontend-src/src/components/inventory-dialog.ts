@@ -13,6 +13,7 @@ import {
   collectFacet,
 } from "../utils/search";
 import { categorizeFoodPairing, FOOD_CATEGORY_IDS, isFoodCategoryId } from "../utils/foodCategories";
+import { formatMoney } from "../utils/money";
 
 // One icon per food category, for the Pairings chooser.
 const FOOD_ICONS: Record<string, string> = {
@@ -1680,7 +1681,7 @@ export class InventoryDialog extends LitElement {
               ${item.drink_notes ? html`<div class="inv-drink-notes">${item.drink_notes}</div>` : nothing}
             </div>
             <div class="inv-right">
-              ${item.price ? html`<div class="inv-price">${this.currency} ${item.price.toFixed(0)}</div>` : nothing}
+              ${item.price ? html`<div class="inv-price">${formatMoney(item.price, this.currency, this.hass?.language)}</div>` : nothing}
               <div class="inv-location">${this._formatDate(item.removed_at)}</div>
               <div style="display:flex;flex-direction:column;gap:4px;margin-top:4px;align-items:flex-end">
                 <button class="inv-btn" @click=${() => this._startEditHistory(item)}>
@@ -2579,7 +2580,7 @@ export class InventoryDialog extends LitElement {
           </div>
         </div>
         <div class="inv-right">
-          ${displayPrice ? html`<div class="inv-price">${displayCurrency} ${displayPrice.toFixed(0)}</div>` : nothing}
+          ${displayPrice ? html`<div class="inv-price">${formatMoney(displayPrice, displayCurrency, this.hass?.language)}</div>` : nothing}
           <div class="inv-location">${location}</div>
         </div>
       </div>
@@ -2687,7 +2688,7 @@ export class InventoryDialog extends LitElement {
               ? html`
                   <div class="stat">
                     <span class="stat-value"
-                      >${this.currency} ${allStats.totalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span
+                      >${formatMoney(allStats.totalValue, this.currency, this.hass?.language)}</span
                     >
                     ${this._t("ui.inventory.estValue")}
                   </div>

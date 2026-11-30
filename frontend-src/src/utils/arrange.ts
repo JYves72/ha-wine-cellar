@@ -56,6 +56,11 @@ const MAX_INTRUDERS = 2;
 const groupKey = (w: Wine) =>
   `${cuveeKey(w.name)}|${normalizeText(w.winery).trim()}`.replace(/^\||\|$/g, "");
 
+// Two bottles of the very same wine (same cuvée, producer and vintage): the
+// one easiest to reach is the one that gets opened first.
+const sameWine = (a: Wine, b: Wine) =>
+  groupKey(a) !== "" && groupKey(a) === groupKey(b) && (a.vintage ?? null) === (b.vintage ?? null);
+
 // A bottle whose window is closing: explicitly marked drink/past, or carrying a
 // drink-by year that has arrived.
 function isDrinkSoon(wine: Wine): boolean {
@@ -312,6 +317,9 @@ function findBuried(
     for (const e of entries) {
       if (!isDrinkSoon(e.wine)) continue;
       const depth = e.wine.depth || 0;
+      // A bottle of the same wine in front gets opened first: this one
+      // isn't in the way of anything.
+      if (entries.some((o) => o !== e && sameWine(o.wine, e.wine) && (o.wine.depth || 0) < depth)) continue;
       const inFront = entries.filter((o) => (o.wine.depth || 0) < depth && isKeeper(o.wine));
       if (!inFront.length) continue;
       const label = containerLabel(e.container, cabinets, language);
@@ -368,15 +376,26 @@ function findWrongLevel(
         : 0;
     if (levelCount < 2) continue;
 
+    // One finding per wine and zone, even with several of its bottles down there.
+    const reported: Wine[] = [];
     for (const e of entries) {
       if (!isDrinkSoon(e.wine)) continue;
       const myLevel = levelOf(e.container, cabinets, e.wine.depth || 0);
       if (myLevel === null) continue;
+      // A bottle of the same wine on a higher board gets taken first, so
+      // this one being lower down is no problem.
+      const sameWineHigher = entries.some((o) => {
+        if (o === e || !sameWine(o.wine, e.wine)) return false;
+        const oLevel = levelOf(o.container, cabinets, o.wine.depth || 0);
+        return oLevel !== null && oLevel > myLevel;
+      });
+      if (sameWineHigher || reported.some((w) => sameWine(w, e.wine))) continue;
       const aboveKeepers = entries.filter((o) => {
         const oLevel = levelOf(o.container, cabinets, o.wine.depth || 0);
         return oLevel !== null && oLevel > myLevel && isKeeper(o.wine);
       });
       if (!aboveKeepers.length) continue;
+      reported.push(e.wine);
 
       const label = containerLabel(e.container, cabinets, language);
       const year = drinkByYear(e.wine);

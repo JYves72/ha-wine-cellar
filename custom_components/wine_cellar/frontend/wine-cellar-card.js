@@ -1211,6 +1211,7 @@ var ui$1 = {
 		statBottles: "bottles",
 		statCapacity: "capacity",
 		statUnplaced: "unplaced",
+		gainTitle: "Gain: the cellar's current value minus the purchase prices you entered",
 		statValue: "value",
 		tidyUp: "tidy-up",
 		tidyUps: "tidy-ups",
@@ -2179,6 +2180,7 @@ var ui = {
 		statBottles: "bouteilles",
 		statCapacity: "capacité",
 		statUnplaced: "non placées",
+		gainTitle: "Plus-value : valeur actuelle de la cave moins le total des prix d'achat connus",
 		statValue: "valeur",
 		tidyUp: "à ranger",
 		tidyUps: "à ranger",
@@ -3397,6 +3399,30 @@ function collectFacet(wines, pick) {
     return [...seen.values()].sort((a, b) => a.localeCompare(b));
 }
 
+// A money amount the way the currency is normally written in the viewer's
+// language: "11,00 €" in French, "€11.00" in English, "¥1,500" (no decimals
+// for the yen). The number of decimals comes from the currency itself, so a
+// bottle at 10.50 no longer shows as "EUR 11".
+function formatMoney(amount, currency, language, options = {}) {
+    const code = (currency || "").trim().toUpperCase();
+    try {
+        return new Intl.NumberFormat(language || undefined, {
+            style: "currency",
+            currency: code,
+            signDisplay: options.signed ? "exceptZero" : "auto",
+        }).format(amount);
+    }
+    catch {
+        // Not a currency code Intl knows: plain number, two decimals.
+        const sign = options.signed && amount > 0 ? "+" : "";
+        const number = amount.toLocaleString(language || undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        });
+        return code ? `${sign}${code} ${number}` : `${sign}${number}`;
+    }
+}
+
 // A bin's real capacity: for a box row the sum of its boxes, for a shelf row
 // the sum of every level's front+back lanes, otherwise the row's own capacity.
 function zoneCapacity(sr) {
@@ -3843,6 +3869,9 @@ const MIN_GROUP_BOTTLES = 3;
 const MIN_CONTAINER_BOTTLES = 4;
 const MAX_INTRUDERS = 2;
 const groupKey = (w) => `${cuveeKey(w.name)}|${normalizeText(w.winery).trim()}`.replace(/^\||\|$/g, "");
+// Two bottles of the very same wine (same cuvée, producer and vintage): the
+// one easiest to reach is the one that gets opened first.
+const sameWine = (a, b) => groupKey(a) !== "" && groupKey(a) === groupKey(b) && (a.vintage ?? null) === (b.vintage ?? null);
 // A bottle whose window is closing: explicitly marked drink/past, or carrying a
 // drink-by year that has arrived.
 function isDrinkSoon(wine) {
@@ -4084,6 +4113,10 @@ function findBuried(placed, cabinets, language) {
             if (!isDrinkSoon(e.wine))
                 continue;
             const depth = e.wine.depth || 0;
+            // A bottle of the same wine in front gets opened first: this one
+            // isn't in the way of anything.
+            if (entries.some((o) => o !== e && sameWine(o.wine, e.wine) && (o.wine.depth || 0) < depth))
+                continue;
             const inFront = entries.filter((o) => (o.wine.depth || 0) < depth && isKeeper(o.wine));
             if (!inFront.length)
                 continue;
@@ -4134,11 +4167,23 @@ function findWrongLevel(placed, cabinets, language) {
                 : 0;
         if (levelCount < 2)
             continue;
+        // One finding per wine and zone, even with several of its bottles down there.
+        const reported = [];
         for (const e of entries) {
             if (!isDrinkSoon(e.wine))
                 continue;
             const myLevel = levelOf(e.container, cabinets, e.wine.depth || 0);
             if (myLevel === null)
+                continue;
+            // A bottle of the same wine on a higher board gets taken first, so
+            // this one being lower down is no problem.
+            const sameWineHigher = entries.some((o) => {
+                if (o === e || !sameWine(o.wine, e.wine))
+                    return false;
+                const oLevel = levelOf(o.container, cabinets, o.wine.depth || 0);
+                return oLevel !== null && oLevel > myLevel;
+            });
+            if (sameWineHigher || reported.some((w) => sameWine(w, e.wine)))
                 continue;
             const aboveKeepers = entries.filter((o) => {
                 const oLevel = levelOf(o.container, cabinets, o.wine.depth || 0);
@@ -4146,6 +4191,7 @@ function findWrongLevel(placed, cabinets, language) {
             });
             if (!aboveKeepers.length)
                 continue;
+            reported.push(e.wine);
             const label = containerLabel(e.container, cabinets, language);
             const year = drinkByYear(e.wine);
             const name = e.wine.name || t$1("ui.arrangement.findings.buriedFallbackName", language);
@@ -8316,10 +8362,10 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
                 ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.countryLabel")}</span><span class="detail-value">${wine.country}</span></div>`
                 : A$1}
                   ${wine.price
-                ? b$1 `<div class="detail-item"><span class="detail-label">${this.mode === "winelist" ? this._t("ui.wineDetail.priceLabel") : this._t("ui.wineDetail.purchasePriceLabel")}</span><span class="detail-value">${this.currency} ${wine.price.toFixed(2)}</span></div>`
+                ? b$1 `<div class="detail-item"><span class="detail-label">${this.mode === "winelist" ? this._t("ui.wineDetail.priceLabel") : this._t("ui.wineDetail.purchasePriceLabel")}</span><span class="detail-value">${formatMoney(wine.price, this.currency, this.hass?.language)}</span></div>`
                 : A$1}
                   ${wine.retail_price
-                ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.currentValueLabel")}</span><span class="detail-value">${wine.retail_price_currency || this.currency} ${wine.retail_price.toFixed(2)}
+                ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.currentValueLabel")}</span><span class="detail-value">${formatMoney(wine.retail_price, wine.retail_price_currency || this.currency, this.hass?.language)}
                         <label style="display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:0.8em;font-weight:normal;cursor:pointer" title="${this._t("ui.wineDetail.priceLockTitle")}">
                           <input type="checkbox" .checked=${!!wine.price_locked} @change=${this._togglePriceLock} />
                           🔒 ${this._t("ui.wineDetail.priceLockLabel")}
@@ -16334,12 +16380,7 @@ let WineListDialog = class WineListDialog extends i$1 {
     _formatPrice(amount, currency = "USD") {
         if (amount === null || amount === undefined)
             return "---";
-        const symbols = {
-            USD: "$", EUR: "\u20AC", GBP: "\u00A3", JPY: "\u00A5",
-            CHF: "CHF ", AUD: "A$", CAD: "C$",
-        };
-        const sym = symbols[currency] || `${currency} `;
-        return `${sym}${amount.toFixed(0)}`;
+        return formatMoney(amount, currency, this.hass?.language);
     }
     _calcMarkup(listPrice, marketPrice) {
         if (!listPrice || !marketPrice || marketPrice <= 0)
@@ -17883,7 +17924,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
               ${item.drink_notes ? b$1 `<div class="inv-drink-notes">${item.drink_notes}</div>` : A$1}
             </div>
             <div class="inv-right">
-              ${item.price ? b$1 `<div class="inv-price">${this.currency} ${item.price.toFixed(0)}</div>` : A$1}
+              ${item.price ? b$1 `<div class="inv-price">${formatMoney(item.price, this.currency, this.hass?.language)}</div>` : A$1}
               <div class="inv-location">${this._formatDate(item.removed_at)}</div>
               <div style="display:flex;flex-direction:column;gap:4px;margin-top:4px;align-items:flex-end">
                 <button class="inv-btn" @click=${() => this._startEditHistory(item)}>
@@ -18707,7 +18748,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
           </div>
         </div>
         <div class="inv-right">
-          ${displayPrice ? b$1 `<div class="inv-price">${displayCurrency} ${displayPrice.toFixed(0)}</div>` : A$1}
+          ${displayPrice ? b$1 `<div class="inv-price">${formatMoney(displayPrice, displayCurrency, this.hass?.language)}</div>` : A$1}
           <div class="inv-location">${location}</div>
         </div>
       </div>
@@ -18809,7 +18850,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
             ? b$1 `
                   <div class="stat">
                     <span class="stat-value"
-                      >${this.currency} ${allStats.totalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span
+                      >${formatMoney(allStats.totalValue, this.currency, this.hass?.language)}</span
                     >
                     ${this._t("ui.inventory.estValue")}
                   </div>
@@ -21736,6 +21777,10 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         const isDot = this._dispositionDisplay === "dot";
         return b$1 `<span class="depth-slot-disposition ${dispClass}${isDot ? " dot-style" : ""}">${isDot ? "" : disp}</span>`;
     }
+    // An amount in the cellar's currency, written the way that currency is.
+    _money(amount) {
+        return formatMoney(amount, this._metadataCurrency, this.hass?.language);
+    }
     _showToast(message) {
         this._toast = message;
         // Each toast gets its own full 2.5s: the previous timer would otherwise
@@ -23596,10 +23641,10 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                   ${this._stats.total_value
                 ? b$1 `
                         <div class="stat">
-                          <span class="stat-value">${this._metadataCurrency} ${this._stats.total_value.toLocaleString()}</span>
+                          <span class="stat-value">${this._money(this._stats.total_value)}</span>
                           ${this._t("ui.card.statValue")}
                           ${this._stats.total_cost
-                    ? b$1 `<span style="font-size:0.75em;color:${this._stats.total_value - this._stats.total_cost >= 0 ? '#2e7d32' : '#c62828'}">${this._stats.total_value - this._stats.total_cost >= 0 ? '+' : ''}${this._metadataCurrency} ${(this._stats.total_value - this._stats.total_cost).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>`
+                    ? b$1 `<span title="${this._t("ui.card.gainTitle")}" style="font-size:0.75em;cursor:help;color:${this._stats.total_value - this._stats.total_cost >= 0 ? '#2e7d32' : '#c62828'}">${formatMoney(this._stats.total_value - this._stats.total_cost, this._metadataCurrency, this.hass?.language, { signed: true })}</span>`
                     : A$1}
                         </div>
                       `
@@ -23939,7 +23984,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                             <div class="bl-meta">
                               ${item.winery}${item.vintage ? ` · ${item.vintage}` : ""}
                               ${item.rating ? ` · ★${item.rating.toFixed(1)}` : ""}
-                              ${item.retail_price ? ` · ${this._metadataCurrency} ${item.retail_price}` : ""}
+                              ${item.retail_price ? ` · ${this._money(item.retail_price)}` : ""}
                             </div>
                           </div>
                           <div class="bl-actions">
@@ -24045,7 +24090,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                             <div class="wine-list-meta">
                               ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}
                               ${wine.rating ? ` · ★${wine.rating}` : ""}
-                              ${wine.price ? b$1 ` · ${this._metadataCurrency} ${wine.price}` : A$1}
+                              ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                               ${wine.disposition
                         ? b$1 ` · <span style="color: ${wine.disposition === "D" ? "#2e7d32" :
                             wine.disposition === "H" ? "#1565c0" :
@@ -24430,7 +24475,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                   <div class="depth-slot-meta">
                                     ${wine.vintage || "NV"}
                                     ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
-                                    ${wine.price ? b$1 ` · ${this._metadataCurrency} ${wine.price}` : A$1}
+                                    ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                   </div>
                                 </div>
                               </div>
@@ -24548,7 +24593,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                         <div class="depth-slot-meta">
                                           ${wine.vintage || "NV"}
                                           ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
-                                          ${wine.price ? b$1 ` · ${this._metadataCurrency} ${wine.price}` : A$1}
+                                          ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                         </div>
                                       </div>
                                     </div>
@@ -24616,7 +24661,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                           <div class="depth-slot-meta">
                                             ${wine.vintage || "NV"}
                                             ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
-                                            ${wine.price ? b$1 ` · ${this._metadataCurrency} ${wine.price}` : A$1}
+                                            ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                           </div>
                                         </div>
                                       </div>
@@ -24679,7 +24724,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                           <div class="depth-slot-meta">
                                             ${wine.vintage || "NV"}
                                             ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
-                                            ${wine.price ? b$1 ` · ${this._metadataCurrency} ${wine.price}` : A$1}
+                                            ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                           </div>
                                         </div>
                                       </div>
@@ -24749,7 +24794,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                               <div class="depth-slot-meta">
                                                 ${wine.vintage || "NV"}
                                                 ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
-                                                ${wine.price ? b$1 ` · ${this._metadataCurrency} ${wine.price}` : A$1}
+                                                ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                               </div>
                                             </div>
                                           </div>
@@ -24933,7 +24978,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                         <div class="depth-slot-meta">
                                           ${wine.vintage || "NV"}
                                           ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
-                                          ${wine.price ? b$1 ` · ${this._metadataCurrency} ${wine.price}` : A$1}
+                                          ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                         </div>
                                       </div>
                                     </div>

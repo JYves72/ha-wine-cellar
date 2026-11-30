@@ -5,6 +5,7 @@ import { Wine, Cabinet, CellarStats, WINE_TYPE_COLORS, WineType, StorageRow, Sto
 import { t } from "./i18n";
 import { resizeImageForStorage } from "./utils/image";
 import { matchesQuery } from "./utils/search";
+import { formatMoney } from "./utils/money";
 import { Finding, analyzeArrangement } from "./utils/arrange";
 
 import "./components/arrangement-dialog";
@@ -1034,6 +1035,11 @@ export class WineCellarCard extends LitElement {
     if (!dispClass || this._dispositionDisplay === "off") return nothing;
     const isDot = this._dispositionDisplay === "dot";
     return html`<span class="depth-slot-disposition ${dispClass}${isDot ? " dot-style" : ""}">${isDot ? "" : disp}</span>`;
+  }
+
+  // An amount in the cellar's currency, written the way that currency is.
+  private _money(amount: number): string {
+    return formatMoney(amount, this._metadataCurrency, this.hass?.language);
   }
 
   private _showToast(message: string) {
@@ -2966,10 +2972,10 @@ export class WineCellarCard extends LitElement {
                   ${this._stats.total_value
                     ? html`
                         <div class="stat">
-                          <span class="stat-value">${this._metadataCurrency} ${this._stats.total_value.toLocaleString()}</span>
+                          <span class="stat-value">${this._money(this._stats.total_value)}</span>
                           ${this._t("ui.card.statValue")}
                           ${this._stats.total_cost
-                            ? html`<span style="font-size:0.75em;color:${this._stats.total_value - this._stats.total_cost >= 0 ? '#2e7d32' : '#c62828'}">${this._stats.total_value - this._stats.total_cost >= 0 ? '+' : ''}${this._metadataCurrency} ${(this._stats.total_value - this._stats.total_cost).toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0})}</span>`
+                            ? html`<span title="${this._t("ui.card.gainTitle")}" style="font-size:0.75em;cursor:help;color:${this._stats.total_value - this._stats.total_cost >= 0 ? '#2e7d32' : '#c62828'}">${formatMoney(this._stats.total_value - this._stats.total_cost, this._metadataCurrency, this.hass?.language, { signed: true })}</span>`
                             : nothing}
                         </div>
                       `
@@ -3313,7 +3319,7 @@ export class WineCellarCard extends LitElement {
                             <div class="bl-meta">
                               ${item.winery}${item.vintage ? ` · ${item.vintage}` : ""}
                               ${item.rating ? ` · ★${item.rating.toFixed(1)}` : ""}
-                              ${item.retail_price ? ` · ${this._metadataCurrency} ${item.retail_price}` : ""}
+                              ${item.retail_price ? ` · ${this._money(item.retail_price)}` : ""}
                             </div>
                           </div>
                           <div class="bl-actions">
@@ -3423,7 +3429,7 @@ export class WineCellarCard extends LitElement {
                             <div class="wine-list-meta">
                               ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}
                               ${wine.rating ? ` · ★${wine.rating}` : ""}
-                              ${wine.price ? html` · ${this._metadataCurrency} ${wine.price}` : nothing}
+                              ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                               ${wine.disposition
                                 ? html` · <span style="color: ${
                                     wine.disposition === "D" ? "#2e7d32" :
@@ -3812,7 +3818,7 @@ export class WineCellarCard extends LitElement {
                                   <div class="depth-slot-meta">
                                     ${wine.vintage || "NV"}
                                     ${wine.rating ? html` · ★${wine.rating}` : nothing}
-                                    ${wine.price ? html` · ${this._metadataCurrency} ${wine.price}` : nothing}
+                                    ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                   </div>
                                 </div>
                               </div>
@@ -3930,7 +3936,7 @@ export class WineCellarCard extends LitElement {
                                         <div class="depth-slot-meta">
                                           ${wine.vintage || "NV"}
                                           ${wine.rating ? html` · ★${wine.rating}` : nothing}
-                                          ${wine.price ? html` · ${this._metadataCurrency} ${wine.price}` : nothing}
+                                          ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                         </div>
                                       </div>
                                     </div>
@@ -3998,7 +4004,7 @@ export class WineCellarCard extends LitElement {
                                           <div class="depth-slot-meta">
                                             ${wine.vintage || "NV"}
                                             ${wine.rating ? html` · ★${wine.rating}` : nothing}
-                                            ${wine.price ? html` · ${this._metadataCurrency} ${wine.price}` : nothing}
+                                            ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                           </div>
                                         </div>
                                       </div>
@@ -4061,7 +4067,7 @@ export class WineCellarCard extends LitElement {
                                           <div class="depth-slot-meta">
                                             ${wine.vintage || "NV"}
                                             ${wine.rating ? html` · ★${wine.rating}` : nothing}
-                                            ${wine.price ? html` · ${this._metadataCurrency} ${wine.price}` : nothing}
+                                            ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                           </div>
                                         </div>
                                       </div>
@@ -4131,7 +4137,7 @@ export class WineCellarCard extends LitElement {
                                               <div class="depth-slot-meta">
                                                 ${wine.vintage || "NV"}
                                                 ${wine.rating ? html` · ★${wine.rating}` : nothing}
-                                                ${wine.price ? html` · ${this._metadataCurrency} ${wine.price}` : nothing}
+                                                ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                               </div>
                                             </div>
                                           </div>
@@ -4315,7 +4321,7 @@ export class WineCellarCard extends LitElement {
                                         <div class="depth-slot-meta">
                                           ${wine.vintage || "NV"}
                                           ${wine.rating ? html` · ★${wine.rating}` : nothing}
-                                          ${wine.price ? html` · ${this._metadataCurrency} ${wine.price}` : nothing}
+                                          ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                         </div>
                                       </div>
                                     </div>
