@@ -195,6 +195,7 @@
       "statUnplaced": "unplaced",
       "gainTitle": "Gain on the bottles with a purchase price: current value minus what they cost",
       "statValue": "value",
+      "statTotalValue": "Total value",
       "tidyUp": "tidy-up",
       "tidyUps": "tidy-ups",
       "allSections": "All Sections",

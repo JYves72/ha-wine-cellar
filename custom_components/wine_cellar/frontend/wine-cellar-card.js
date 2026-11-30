@@ -1213,6 +1213,7 @@ var ui$1 = {
 		statUnplaced: "unplaced",
 		gainTitle: "Gain on the bottles with a purchase price: current value minus what they cost",
 		statValue: "value",
+		statTotalValue: "Total value",
 		tidyUp: "tidy-up",
 		tidyUps: "tidy-ups",
 		allSections: "All Sections",
@@ -2182,6 +2183,7 @@ var ui = {
 		statUnplaced: "non placées",
 		gainTitle: "Plus-value des bouteilles dont le prix d'achat est connu : valeur actuelle moins prix d'achat",
 		statValue: "valeur",
+		statTotalValue: "Valeur totale",
 		tidyUp: "à ranger",
 		tidyUps: "à ranger",
 		allSections: "Toutes les sections",
@@ -23649,8 +23651,8 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                   ${this._stats.total_value
                 ? b$1 `
                         <div class="stat">
+                          ${this._t("ui.card.statTotalValue")}
                           <span class="stat-value">${this._money(this._stats.total_value)}</span>
-                          ${this._t("ui.card.statValue")}
                           ${this._stats.total_cost
                     ? b$1 `<span title="${this._t("ui.card.gainTitle")}" style="font-size:0.75em;cursor:help;color:${this._gain() >= 0 ? '#2e7d32' : '#c62828'}">${formatMoney(this._gain(), this._metadataCurrency, this.hass?.language, { signed: true })}</span>`
                     : A$1}

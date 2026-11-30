@@ -2980,8 +2980,8 @@ export class WineCellarCard extends LitElement {
                   ${this._stats.total_value
                     ? html`
                         <div class="stat">
+                          ${this._t("ui.card.statTotalValue")}
                           <span class="stat-value">${this._money(this._stats.total_value)}</span>
-                          ${this._t("ui.card.statValue")}
                           ${this._stats.total_cost
                             ? html`<span title="${this._t("ui.card.gainTitle")}" style="font-size:0.75em;cursor:help;color:${this._gain() >= 0 ? '#2e7d32' : '#c62828'}">${formatMoney(this._gain(), this._metadataCurrency, this.hass?.language, { signed: true })}</span>`
                             : nothing}
