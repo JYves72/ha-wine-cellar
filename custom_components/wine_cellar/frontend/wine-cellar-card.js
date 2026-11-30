@@ -1263,12 +1263,12 @@ var ui$1 = {
 	},
 	inventory: {
 		reviewBtn: "🔎 Inventory analysis",
-		selectBtn: "☑️ Select",
 		selectedOne: "{n} bottle selected",
 		selectedMany: "{n} bottles selected",
 		selectAllShown: "Select all ({n})",
 		unselectShown: "Unselect all",
-		bulkEditBtn: "✏️ Edit selection",
+		unselectAll: "Clear selection",
+		bulkEditBtn: "✏️ Edit details",
 		bulkEditTitleOne: "Edit {n} bottle",
 		bulkEditTitleMany: "Edit {n} bottles",
 		bulkEditIntro: "Only the ticked fields change; everything else stays as it is.",
@@ -2253,12 +2253,12 @@ var ui = {
 	},
 	inventory: {
 		reviewBtn: "🔎 Analyse de l'inventaire",
-		selectBtn: "☑️ Sélectionner",
 		selectedOne: "{n} bouteille sélectionnée",
 		selectedMany: "{n} bouteilles sélectionnées",
 		selectAllShown: "Tout sélectionner ({n})",
 		unselectShown: "Tout désélectionner",
-		bulkEditBtn: "✏️ Modifier la sélection",
+		unselectAll: "Désélectionner",
+		bulkEditBtn: "✏️ Modifier les données",
 		bulkEditTitleOne: "Modifier {n} bouteille",
 		bulkEditTitleMany: "Modifier {n} bouteilles",
 		bulkEditIntro: "Seuls les champs cochés sont modifiés ; les autres restent tels quels.",
@@ -17318,8 +17318,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
         this._confirmEnrich = "";
         this._confirmEnrichRetry = false;
         this._showReview = false;
-        // Selection mode: tick bottles, then edit their purchase details at once.
-        this._selecting = false;
+        // Ticked bottles, whose purchase details can then be edited at once.
         this._selected = new Set();
         this._showBulkEdit = false;
         this._bulkSaving = false;
@@ -17410,7 +17409,6 @@ let InventoryDialog = class InventoryDialog extends i$1 {
     }
     // ── Selection + bulk edit ─────────────────────────────────────
     _stopSelecting() {
-        this._selecting = false;
         this._selected = new Set();
         this._showBulkEdit = false;
     }
@@ -17454,8 +17452,6 @@ let InventoryDialog = class InventoryDialog extends i$1 {
         this._bulkSaving = false;
     }
     _renderSelectBar(shown) {
-        if (!this._selecting)
-            return A$1;
         const n = this._selected.size;
         const allShown = shown.length > 0 && shown.every((w) => this._selected.has(w.id));
         return b$1 `
@@ -17479,7 +17475,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
           ${allShown ? this._t("ui.inventory.unselectShown") : this._t("ui.inventory.selectAllShown", { n: shown.length })}
         </button>
         <span class="inv-select-spacer"></span>
-        <button class="inv-btn" @click=${() => this._stopSelecting()}>${this._t("ui.common.cancel")}</button>
+        ${n ? b$1 `<button class="inv-btn" @click=${() => this._stopSelecting()}>${this._t("ui.inventory.unselectAll")}</button>` : A$1}
         <button class="inv-btn inv-btn-primary" ?disabled=${!n} @click=${this._openBulkEdit}>
           ${this._t("ui.inventory.bulkEditBtn")}
         </button>
@@ -18913,14 +18909,13 @@ let InventoryDialog = class InventoryDialog extends i$1 {
         const displayCurrency = wine.retail_price ? (wine.retail_price_currency || this.currency) : this.currency;
         return b$1 `
       <div
-        class="inv-item ${this._selecting && this._selected.has(wine.id) ? "selected" : ""}"
-        @click=${() => (this._selecting ? this._toggleSelected(wine.id) : this._showWineDetail(wine))}
+        class="inv-item ${this._selected.has(wine.id) ? "selected" : ""}"
+        @click=${() => this._showWineDetail(wine)}
       >
-        ${this._selecting
-            ? b$1 `<input type="checkbox" class="inv-check" .checked=${this._selected.has(wine.id)}
-              @click=${(e) => e.stopPropagation()}
-              @change=${() => this._toggleSelected(wine.id)} />`
-            : A$1}
+        <label class="inv-check-hit" @click=${(e) => e.stopPropagation()}>
+          <input type="checkbox" class="inv-check" .checked=${this._selected.has(wine.id)}
+            @change=${() => this._toggleSelected(wine.id)} />
+        </label>
         ${wine.image_url
             ? b$1 `<img class="inv-thumb" src="${wine.image_url}" alt="" loading="lazy" />`
             : b$1 `<div class="inv-dot" style="background: ${typeColor}"></div>`}
@@ -19136,11 +19131,6 @@ let InventoryDialog = class InventoryDialog extends i$1 {
                   ${p.label}
                 </button>
               `)}
-            ${this._viewMode === "inventory" && !this._selecting
-            ? b$1 `<button class="inv-chip inv-select-toggle" @click=${() => (this._selecting = true)}>
-                  ${this._t("ui.inventory.selectBtn")}
-                </button>`
-            : A$1}
           </div>
 
           <!-- Type Filter Chips -->
@@ -19994,8 +19984,15 @@ InventoryDialog.styles = [
         cursor: pointer;
       }
 
-      .inv-select-toggle {
-        margin-left: auto;
+      /* A larger tap area around the checkbox, so a near miss doesn't open
+         the bottle instead. */
+      .inv-check-hit {
+        display: flex;
+        align-items: center;
+        align-self: stretch;
+        margin: -10px 0 -10px -12px;
+        padding: 0 4px 0 12px;
+        cursor: pointer;
       }
 
       .inv-select-bar {
@@ -20583,9 +20580,6 @@ __decorate([
 __decorate([
     r$1()
 ], InventoryDialog.prototype, "_showReview", void 0);
-__decorate([
-    r$1()
-], InventoryDialog.prototype, "_selecting", void 0);
 __decorate([
     r$1()
 ], InventoryDialog.prototype, "_selected", void 0);

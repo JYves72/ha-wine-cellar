@@ -139,8 +139,7 @@ export class InventoryDialog extends LitElement {
   @state() private _confirmEnrich: "" | "vivino" | "ai" = "";
   @state() private _confirmEnrichRetry = false;
   @state() private _showReview = false;
-  // Selection mode: tick bottles, then edit their purchase details at once.
-  @state() private _selecting = false;
+  // Ticked bottles, whose purchase details can then be edited at once.
   @state() private _selected: Set<string> = new Set();
   @state() private _showBulkEdit = false;
   @state() private _bulkSaving = false;
@@ -736,8 +735,15 @@ export class InventoryDialog extends LitElement {
         cursor: pointer;
       }
 
-      .inv-select-toggle {
-        margin-left: auto;
+      /* A larger tap area around the checkbox, so a near miss doesn't open
+         the bottle instead. */
+      .inv-check-hit {
+        display: flex;
+        align-items: center;
+        align-self: stretch;
+        margin: -10px 0 -10px -12px;
+        padding: 0 4px 0 12px;
+        cursor: pointer;
       }
 
       .inv-select-bar {
@@ -1197,7 +1203,6 @@ export class InventoryDialog extends LitElement {
   // ── Selection + bulk edit ─────────────────────────────────────
 
   private _stopSelecting() {
-    this._selecting = false;
     this._selected = new Set();
     this._showBulkEdit = false;
   }
@@ -1239,7 +1244,6 @@ export class InventoryDialog extends LitElement {
   }
 
   private _renderSelectBar(shown: Wine[]) {
-    if (!this._selecting) return nothing;
     const n = this._selected.size;
     const allShown = shown.length > 0 && shown.every((w) => this._selected.has(w.id));
     return html`
@@ -1261,7 +1265,7 @@ export class InventoryDialog extends LitElement {
           ${allShown ? this._t("ui.inventory.unselectShown") : this._t("ui.inventory.selectAllShown", { n: shown.length })}
         </button>
         <span class="inv-select-spacer"></span>
-        <button class="inv-btn" @click=${() => this._stopSelecting()}>${this._t("ui.common.cancel")}</button>
+        ${n ? html`<button class="inv-btn" @click=${() => this._stopSelecting()}>${this._t("ui.inventory.unselectAll")}</button>` : nothing}
         <button class="inv-btn inv-btn-primary" ?disabled=${!n} @click=${this._openBulkEdit}>
           ${this._t("ui.inventory.bulkEditBtn")}
         </button>
@@ -2802,14 +2806,13 @@ export class InventoryDialog extends LitElement {
 
     return html`
       <div
-        class="inv-item ${this._selecting && this._selected.has(wine.id) ? "selected" : ""}"
-        @click=${() => (this._selecting ? this._toggleSelected(wine.id) : this._showWineDetail(wine))}
+        class="inv-item ${this._selected.has(wine.id) ? "selected" : ""}"
+        @click=${() => this._showWineDetail(wine)}
       >
-        ${this._selecting
-          ? html`<input type="checkbox" class="inv-check" .checked=${this._selected.has(wine.id)}
-              @click=${(e: Event) => e.stopPropagation()}
-              @change=${() => this._toggleSelected(wine.id)} />`
-          : nothing}
+        <label class="inv-check-hit" @click=${(e: Event) => e.stopPropagation()}>
+          <input type="checkbox" class="inv-check" .checked=${this._selected.has(wine.id)}
+            @change=${() => this._toggleSelected(wine.id)} />
+        </label>
         ${wine.image_url
           ? html`<img class="inv-thumb" src="${wine.image_url}" alt="" loading="lazy" />`
           : html`<div class="inv-dot" style="background: ${typeColor}"></div>`}
@@ -3038,11 +3041,6 @@ export class InventoryDialog extends LitElement {
                 </button>
               `
             )}
-            ${this._viewMode === "inventory" && !this._selecting
-              ? html`<button class="inv-chip inv-select-toggle" @click=${() => (this._selecting = true)}>
-                  ${this._t("ui.inventory.selectBtn")}
-                </button>`
-              : nothing}
           </div>
 
           <!-- Type Filter Chips -->
