@@ -32,24 +32,9 @@ from .const import (
     SUPPORTED_METADATA_LANGUAGES,
 )
 from . import photos
+from .vivino import significant_words
 
 _LOGGER = logging.getLogger(__name__)
-
-
-# Generic wine-domain words carry no identifying signal on their own (two
-# completely unrelated wines can both be a "Chateau ... Rouge"), so they're
-# excluded before comparing name/winery word overlap.
-_GENERIC_WINE_WORDS = {
-    "chateau", "château", "domaine", "clos", "cave", "caves", "cellar", "cellars",
-    "winery", "wine", "wines", "vineyard", "vineyards", "estate", "vignoble",
-    "rouge", "blanc", "rose", "rosé", "red", "white", "sparkling", "nv",
-    "de", "du", "des", "la", "le", "les", "et", "the", "of", "and",
-    "grand", "cru", "premier",
-}
-
-
-def _significant_words(text: str) -> set[str]:
-    return {w for w in text.lower().split() if w not in _GENERIC_WINE_WORDS and len(w) > 2}
 
 
 def _get_metadata_language(hass: HomeAssistant) -> str:
@@ -140,8 +125,8 @@ def _vivino_match_is_trustworthy(subject: dict[str, Any], lookup: dict[str, Any]
     refuse the match if it shares no distinctive words, rather than
     silently writing another wine's price/rating/description onto this one.
     """
-    subject_words = _significant_words(f"{subject.get('winery', '')} {subject.get('name', '')}")
-    lookup_words = _significant_words(f"{lookup.get('winery', '')} {lookup.get('name', '')}")
+    subject_words = significant_words(f"{subject.get('winery', '')} {subject.get('name', '')}")
+    lookup_words = significant_words(f"{lookup.get('winery', '')} {lookup.get('name', '')}")
     if not subject_words or not lookup_words:
         return True
     overlap = len(subject_words & lookup_words) / len(subject_words | lookup_words)

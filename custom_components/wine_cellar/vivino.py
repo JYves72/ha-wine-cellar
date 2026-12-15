@@ -6,6 +6,7 @@ import asyncio
 import json
 import logging
 import re
+import unicodedata
 from html import unescape
 from typing import Any
 from urllib.parse import quote_plus
@@ -107,19 +108,34 @@ def _accept_language(language: str) -> str:
     return ACCEPT_LANGUAGE_BY_CODE.get(language, ACCEPT_LANGUAGE_BY_CODE["en"])
 
 
-# Generic wine-domain words carry no identifying signal on their own, so
-# they're excluded before comparing query/result word overlap.
-_GENERIC_SEARCH_WORDS = {
-    "chateau", "château", "domaine", "clos", "cave", "caves", "cellar", "cellars",
+def _fold(text: str) -> str:
+    """Lower-case, strip accents and turn punctuation into spaces.
+
+    "Château de la Ligière", "chateau de la ligiere" and "CHÂTEAU-DE-LA-LIGIÈRE"
+    all give the same words. Vivino's own search ignores accents, and Vivino
+    often spells a name without those on the label, so comparing raw words
+    refused results that were the right wine.
+    """
+    text = unicodedata.normalize("NFKD", text or "")
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return re.sub(r"[\W_]+", " ", text.casefold()).strip()
+
+
+# Generic wine-domain words carry no identifying signal on their own (two
+# completely unrelated wines can both be a "Chateau ... Rouge"), so they're
+# excluded before comparing word overlap. Written as _fold() leaves them.
+_GENERIC_WINE_WORDS = {
+    "chateau", "domaine", "clos", "cave", "caves", "cellar", "cellars",
     "winery", "wine", "wines", "vineyard", "vineyards", "estate", "vignoble",
-    "rouge", "blanc", "rose", "rosé", "red", "white", "sparkling", "nv",
+    "rouge", "blanc", "rose", "red", "white", "sparkling", "nv",
     "de", "du", "des", "la", "le", "les", "et", "the", "of", "and",
     "grand", "cru", "premier",
 }
 
 
-def _search_significant_words(text: str) -> set[str]:
-    return {w for w in text.lower().split() if w not in _GENERIC_SEARCH_WORDS and len(w) > 2}
+def significant_words(text: str) -> set[str]:
+    """The words of a wine's name or winery that help tell it from another."""
+    return {w for w in _fold(text).split() if w not in _GENERIC_WINE_WORDS and len(w) > 2}
 
 
 def _explore_result_matches_query(query: str, result: dict[str, Any]) -> bool:
@@ -129,8 +145,8 @@ def _explore_result_matches_query(query: str, result: dict[str, Any]) -> bool:
     to the query instead of an empty/error response, so an empty result
     list isn't a reliable-enough signal on its own that the search failed.
     """
-    query_words = _search_significant_words(query)
-    result_words = _search_significant_words(f"{result.get('winery', '')} {result.get('name', '')}")
+    query_words = significant_words(query)
+    result_words = significant_words(f"{result.get('winery', '')} {result.get('name', '')}")
     if not query_words or not result_words:
         return True
     overlap = len(query_words & result_words) / len(query_words | result_words)
