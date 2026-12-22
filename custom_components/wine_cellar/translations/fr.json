@@ -36,7 +36,7 @@
         "data_description": {
           "gemini_model": "Par défaut : gemini-flash-lite-latest (rapide, toujours un modèle actuel). gemini-flash-latest est plus précis mais plus lent.",
           "ai_base_url": "Format : https://host ou https://host/votre-chemin — avec ou sans /v1/chat/completions final, les deux fonctionnent",
-          "ai_api_key": "Envoyée dans l'en-tête : Authorization: Bearer '{key}'",
+          "ai_api_key": "Envoyée dans l'en-tête Authorization: Bearer suivi de cette clé",
           "ai_model": "Format : le nom exact du modèle attendu par votre fournisseur, par ex. gemini-2.5-flash",
           "vivino_email": "Connexion comme dans l'application Vivino. Laissez vide pour utiliser plutôt le cookie de session ci-dessous. Si vous vous connectez à Vivino avec Google ou Apple, définissez d'abord un mot de passe via « Mot de passe oublié » dans l'application Vivino.",
           "vivino_password": "Utilisé une seule fois pour ouvrir une session qui se renouvelle toute seule ; jamais enregistré. Laissez vide quand vous modifiez d'autres options.",
