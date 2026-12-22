@@ -578,6 +578,7 @@
       "backLabelSuffix": " (back label)",
       "backLabelBadge": "Back label",
       "frontLabelTitle": "Front label",
+      "enlargePhotoTitle": "Enlarge photo",
       "replacePhotoTitle": "Replace photo",
       "replaceBackPhotoTitle": "Replace back label photo",
       "deletePhotoTitle": "Delete photo",

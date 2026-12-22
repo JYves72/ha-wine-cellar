@@ -49,7 +49,9 @@ export class WineDetailDialog extends LitElement {
   @state() private _showPhotoCamera = false;
   @state() private _photoBusy = false;
   @state() private _photoSide: "front" | "back" = "front";
+  @state() private _photoZoomed = false;
   private _photoSwipeStartX: number | null = null;
+  private _photoSwiped = false;
   @state() private _aiFallbackReason: "no_match" | "no_price" | null = null;
   // Link-a-Vivino-page dialog
   @state() private _linkOpen = false;
@@ -98,6 +100,37 @@ export class WineDetailDialog extends LitElement {
         background: #f0f0f0;
         flex-shrink: 0;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      img.wine-image {
+        cursor: zoom-in;
+      }
+
+      .photo-zoom {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        box-sizing: border-box;
+        background: rgba(0, 0, 0, 0.88);
+        cursor: zoom-out;
+      }
+
+      /* Stored photos are at most 640px and Vivino's about 500px tall:
+         fill a phone, but don't blow them up to a whole desktop screen. */
+      .photo-zoom img {
+        height: min(100%, 800px);
+        max-width: 100%;
+        object-fit: contain;
+      }
+
+      .photo-zoom .dialog-close {
+        position: absolute;
+        top: env(safe-area-inset-top, 0px);
+        right: 0;
       }
 
       .wine-image-wrap {
@@ -810,6 +843,7 @@ export class WineDetailDialog extends LitElement {
       this._editing = false;
       this._editingFields = false;
       this._photoSide = "front";
+      this._photoZoomed = false;
     } else if (this._editingFields) {
       this._refreshUntouchedFields(previous!, this.wine);
     }
@@ -1396,6 +1430,7 @@ export class WineDetailDialog extends LitElement {
 
   private _onImageSwipeStart(e: PointerEvent) {
     this._photoSwipeStartX = e.clientX;
+    this._photoSwiped = false;
   }
 
   private _onImageSwipeEnd(e: PointerEvent) {
@@ -1403,11 +1438,17 @@ export class WineDetailDialog extends LitElement {
     const dx = e.clientX - this._photoSwipeStartX;
     this._photoSwipeStartX = null;
     const THRESHOLD = 30;
+    this._photoSwiped = Math.abs(dx) >= THRESHOLD;
     if (dx <= -THRESHOLD) {
       this._photoSide = "back";
     } else if (dx >= THRESHOLD) {
       this._photoSide = "front";
     }
+  }
+
+  // A swipe between front and back label also ends in a click: ignore it.
+  private _zoomPhoto() {
+    if (!this._photoSwiped) this._photoZoomed = true;
   }
 
   private _applyVivinoPhoto() {
@@ -1836,7 +1877,8 @@ export class WineDetailDialog extends LitElement {
                 @pointerup=${this._onImageSwipeEnd}
               >
                 ${currentImageUrl
-                  ? html`<img class="wine-image" src="${currentImageUrl}" alt="${wine.name}${showingBack ? this._t('ui.wineDetail.backLabelSuffix') : ""}" />`
+                  ? html`<img class="wine-image" src="${currentImageUrl}" alt="${wine.name}${showingBack ? this._t('ui.wineDetail.backLabelSuffix') : ""}"
+                      title="${this._t('ui.wineDetail.enlargePhotoTitle')}" @click=${this._zoomPhoto} />`
                   : html`
                       <div class="wine-image-placeholder" style="background: ${typeColor}">
                         🍷
@@ -2453,6 +2495,12 @@ export class WineDetailDialog extends LitElement {
             </div>
           ` : nothing}
         </div>
+        ${this._photoZoomed && currentImageUrl
+          ? html`<div class="photo-zoom" @click=${(e: Event) => { e.stopPropagation(); this._photoZoomed = false; }}>
+              <img src="${currentImageUrl}" alt="${wine.name}${showingBack ? this._t('ui.wineDetail.backLabelSuffix') : ""}" />
+              <button class="dialog-close" title="${this._t('ui.common.close')}" aria-label="${this._t('ui.common.close')}">✕</button>
+            </div>`
+          : nothing}
       </div>
     `;
   }
