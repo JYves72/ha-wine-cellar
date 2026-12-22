@@ -8154,7 +8154,7 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
                     @click=${() => (this._photoSide = "back")}
                   ></span>
                 </div>
-                ${this.mode !== "winelist" && this._editingFields
+                ${this.mode !== "winelist"
             ? b$1 `
                       <div class="photo-actions">
                         <button

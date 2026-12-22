@@ -1816,7 +1816,7 @@ export class WineDetailDialog extends LitElement {
                     @click=${() => (this._photoSide = "back")}
                   ></span>
                 </div>
-                ${this.mode !== "winelist" && this._editingFields
+                ${this.mode !== "winelist"
                   ? html`
                       <div class="photo-actions">
                         <button
