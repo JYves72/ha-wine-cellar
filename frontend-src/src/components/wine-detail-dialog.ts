@@ -800,14 +800,24 @@ export class WineDetailDialog extends LitElement {
   }
 
   updated(changedProps: Map<string, unknown>) {
-    if (changedProps.has("wine") && this.wine) {
+    const reopened = changedProps.has("open") && this.open;
+    if (!this.wine || !(changedProps.has("wine") || reopened)) return;
+    // The same bottle also comes back as a new object after a photo change
+    // or a reload of the list: that must not throw away what is being typed.
+    const previous = changedProps.has("wine") ? (changedProps.get("wine") as Wine | null | undefined) : this.wine;
+    const sameWine = !reopened && previous?.id === this.wine.id;
+    if (!sameWine) {
+      this._editing = false;
+      this._editingFields = false;
+      this._photoSide = "front";
+    } else if (this._editingFields) {
+      this._refreshUntouchedFields(previous!, this.wine);
+    }
+    if (!this._editing) {
       this._userRating = this.wine.user_rating ?? 0;
       this._tastingNotes = this.wine.tasting_notes
         ? { ...this.wine.tasting_notes }
         : { aroma: "", taste: "", finish: "", overall: "" };
-      this._editing = false;
-      this._editingFields = false;
-      this._photoSide = "front";
     }
   }
 
@@ -820,30 +830,59 @@ export class WineDetailDialog extends LitElement {
 
   private _startEditingFields() {
     if (!this.wine) return;
-    this._editData = {
-      name: this.wine.name || "",
-      winery: this.wine.winery || "",
-      vintage: this.wine.vintage,
-      type: this.wine.type || "red",
-      region: this.wine.region || "",
-      country: this.wine.country || "",
-      grape_variety: this.wine.grape_variety || "",
-      price: this.wine.price,
-      retail_price: this.wine.retail_price,
-      purchase_date: this.wine.purchase_date || "",
-      gift: !!this.wine.gift,
-      drink_by: this.wine.drink_by || "",
-      drink_window: this.wine.drink_window || "",
-      peak_window: this.wine.peak_window || "",
-      notes: this.wine.notes || "",
-      alcohol: this.wine.alcohol || "",
+    this._editData = this._editDataFor(this.wine);
+    this._editDrinkFrom = this._drinkFromYear(this.wine);
+    this._editingFields = true;
+  }
+
+  private _editDataFor(wine: Wine): Record<string, any> {
+    return {
+      name: wine.name || "",
+      winery: wine.winery || "",
+      vintage: wine.vintage,
+      type: wine.type || "red",
+      region: wine.region || "",
+      country: wine.country || "",
+      grape_variety: wine.grape_variety || "",
+      price: wine.price,
+      retail_price: wine.retail_price,
+      purchase_date: wine.purchase_date || "",
+      gift: !!wine.gift,
+      drink_by: wine.drink_by || "",
+      drink_window: wine.drink_window || "",
+      peak_window: wine.peak_window || "",
+      notes: wine.notes || "",
+      alcohol: wine.alcohol || "",
       // Edited in the unit Home Assistant uses (°F in a US home); see
       // _saveFields for how an untouched value keeps its stored text.
-      serving_temp: formatServingTemp(this.wine.serving_temp, this.hass),
+      serving_temp: formatServingTemp(wine.serving_temp, this.hass),
     };
-    const windowStart = (this.wine.drink_window || "").match(/\b(?:19|20)\d{2}\b/);
-    this._editDrinkFrom = windowStart ? windowStart[0] : "";
-    this._editingFields = true;
+  }
+
+  private _drinkFromYear(wine: Wine): string {
+    const windowStart = (wine.drink_window || "").match(/\b(?:19|20)\d{2}\b/);
+    return windowStart ? windowStart[0] : "";
+  }
+
+  // The bottle changed underneath an open edit form (a Vivino refresh that
+  // finished late, for instance). Fields the user has not touched take the
+  // new value, otherwise saving would write the old one back over it.
+  private _refreshUntouchedFields(previous: Wine, current: Wine) {
+    const before = this._editDataFor(previous);
+    const after = this._editDataFor(current);
+    // The two "drink" inputs feed one stored window, so they move together.
+    const windowUntouched =
+      this._editData.drink_by === before.drink_by && this._editData.drink_window === before.drink_window;
+    const merged = { ...this._editData };
+    for (const key of Object.keys(after)) {
+      if (key === "drink_by" || key === "drink_window") {
+        if (windowUntouched) merged[key] = after[key];
+      } else if (merged[key] === before[key]) {
+        merged[key] = after[key];
+      }
+    }
+    if (windowUntouched) this._editDrinkFrom = this._drinkFromYear(current);
+    this._editData = merged;
   }
 
   private _cancelEditingFields() {
