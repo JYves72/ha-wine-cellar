@@ -4,7 +4,7 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 
 [![Marketplace / HACS](https://img.shields.io/badge/Marketplace%20%2F%20HACS-Custom%20repository-41BDF5.svg)](#installation)
 
-*This repository is a fork of [BaconWappedBitcoin/ha-wine-cellar](https://github.com/BaconWappedBitcoin/ha-wine-cellar). Install it from the address given under [Installation](#installation) to get the features described here.*
+*This repository is a fork of [ionflarelabs/ha-wine-cellar](https://github.com/ionflarelabs/ha-wine-cellar). Install it from the address given under [Installation](#installation) to get the features described here.*
 
 ![Wine Cellar Rack View](docs/screenshot-rack-view.png)
 

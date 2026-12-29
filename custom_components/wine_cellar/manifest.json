@@ -5,7 +5,7 @@
     "productivity_information"
   ],
   "codeowners": [
-    "@BaconWappedBitcoin"
+    "@ionflarelabs"
   ],
   "config_flow": true,
   "dependencies": [
