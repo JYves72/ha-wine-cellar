@@ -187,6 +187,28 @@ export function getShelfSlotGroups(levels: { front: number; back: number }[] | u
   return groups;
 }
 
+// One shelf board's slots in the order they are drawn, left to right: the two
+// lanes interleave, the longer one leading. With equal lanes the level decides:
+// even boards (counted from the bottom) start with the front lane, odd boards
+// with the back one — the same head-to-tail flip a 5/4 rack shows.
+export function interleaveShelfLanes(
+  front: ShelfSlotGroup | undefined,
+  back: ShelfSlotGroup | undefined,
+  level: number,
+): { lane: "front" | "back"; index: number }[] {
+  const frontSize = front?.size || 0;
+  const backSize = back?.size || 0;
+  const frontLeads = frontSize === backSize ? level % 2 === 0 : frontSize > backSize;
+  const order: ("front" | "back")[] = frontLeads ? ["front", "back"] : ["back", "front"];
+  const items: { lane: "front" | "back"; index: number }[] = [];
+  for (let index = 0; index < Math.max(frontSize, backSize); index++) {
+    for (const lane of order) {
+      if (index < (lane === "front" ? frontSize : backSize)) items.push({ lane, index });
+    }
+  }
+  return items;
+}
+
 // Vivino taste structure, each on a 1-5 scale.
 export interface VivinoTaste {
   intensity?: number;

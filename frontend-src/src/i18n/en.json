@@ -518,6 +518,7 @@
       "boxShort": "Box",
       "shelfShort": "Shelf",
       "fullTitle": "Full — free a slot or raise its capacity",
+      "zoneSlot": "slot {n}",
       "slotSelected": "Row {row}, column {col}",
       "slotFree": "Row {row}, column {col} — free",
       "slotUsed": "Row {row}, column {col} — {used}/{depth}: {names}",

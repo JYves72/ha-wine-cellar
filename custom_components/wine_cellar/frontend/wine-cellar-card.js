@@ -1555,6 +1555,7 @@ var ui$1 = {
 		boxShort: "Box",
 		shelfShort: "Shelf",
 		fullTitle: "Full — free a slot or raise its capacity",
+		zoneSlot: "slot {n}",
 		slotSelected: "Row {row}, column {col}",
 		slotFree: "Row {row}, column {col} — free",
 		slotUsed: "Row {row}, column {col} — {used}/{depth}: {names}",
@@ -2548,6 +2549,7 @@ var ui = {
 		boxShort: "Caisse",
 		shelfShort: "Tête-bêche",
 		fullTitle: "Plein — libérez un emplacement ou augmentez sa capacité",
+		zoneSlot: "emplacement {n}",
 		slotSelected: "Ligne {row}, colonne {col}",
 		slotFree: "Ligne {row}, colonne {col} — libre",
 		slotUsed: "Ligne {row}, colonne {col} — {used}/{depth} : {names}",
@@ -3126,6 +3128,24 @@ function getShelfSlotGroups(levels) {
         offset += back;
     }
     return groups;
+}
+// One shelf board's slots in the order they are drawn, left to right: the two
+// lanes interleave, the longer one leading. With equal lanes the level decides:
+// even boards (counted from the bottom) start with the front lane, odd boards
+// with the back one — the same head-to-tail flip a 5/4 rack shows.
+function interleaveShelfLanes(front, back, level) {
+    const frontSize = front?.size || 0;
+    const backSize = back?.size || 0;
+    const frontLeads = frontSize === backSize ? level % 2 === 0 : frontSize > backSize;
+    const order = frontLeads ? ["front", "back"] : ["back", "front"];
+    const items = [];
+    for (let index = 0; index < Math.max(frontSize, backSize); index++) {
+        for (const lane of order) {
+            if (index < (lane === "front" ? frontSize : backSize))
+                items.push({ lane, index });
+        }
+    }
+    return items;
 }
 const REMOVAL_REASONS = [
     { id: "drank", label: "Drank" },
@@ -3828,7 +3848,7 @@ function reasonFor(tier, draft, matches, language) {
 // The best place to send the bottle instead, when the natural destination is
 // full: somewhere in the same cabinet with room, preferring a container that
 // already holds relatives, then simply the nearest one with space.
-function alternativeFor(full, cabinet, wines, matchIds) {
+function alternativeFor(full, cabinet, wines, matchIds, language) {
     const all = containersOf(cabinet);
     const fullIdx = all.findIndex((c) => sameContainer(c, full));
     const scored = all
@@ -3849,7 +3869,7 @@ function alternativeFor(full, cabinet, wines, matchIds) {
     const best = scored[0];
     return {
         container: best.c,
-        label: containerLabel(best.c, [cabinet]),
+        label: containerLabel(best.c, [cabinet], language),
         free: best.usage.free,
     };
 }
@@ -3927,12 +3947,12 @@ function suggestDestinations(draft, wines, cabinets, limit = 3, language) {
         const matchIds = new Set(entry.matches.map((w) => w.id));
         return {
             container: entry.container,
-            label: containerLabel(entry.container, cabinets),
+            label: containerLabel(entry.container, cabinets, language),
             usage,
             tier: entry.tier,
             reason: reasonFor(entry.tier, draft, entry.matches, language),
             matches: entry.matches,
-            alternative: usage.full && cabinet ? alternativeFor(entry.container, cabinet, wines, matchIds) : null,
+            alternative: usage.full && cabinet ? alternativeFor(entry.container, cabinet, wines, matchIds, language) : null,
         };
     });
 }
@@ -5349,34 +5369,10 @@ let CabinetGrid = class CabinetGrid extends i$1 {
         @touchmove=${(e) => this._onTouchMove(e)}
       >${wine?.image_url ? b$1 `<img class="wine-thumb" src="${wine.image_url}" alt="" />` : A$1}${this._dispositionBadge(dispClass, disp, wine)}</span>`;
         };
-        // Whichever lane is longer leads the sequence (its dot comes first at
-        // each position), with the shorter one nested right after — any surplus
-        // of the longer lane tacked on at the end. On a swapped level (back=4,
-        // front=3), that means position 1 is a back dot, not front. Scale
-        // always follows the lane itself (front=1, back=BACK_DOT_SCALE),
-        // regardless of which one leads.
-        // With equal lane lengths there is no longer lane, so the level decides:
-        // even boards (counted from the bottom) start with the front lane, odd
-        // boards with the back one — the same head-to-tail flip a 5/4 rack shows.
+        // Scale follows the lane itself (front=1, back=BACK_DOT_SCALE),
+        // whichever one leads (see interleaveShelfLanes in models.ts).
         const renderInterleavedLane = (front, back, level) => {
-            const frontSize = front?.size || 0;
-            const backSize = back?.size || 0;
-            const frontLeads = frontSize === backSize ? level % 2 === 0 : frontSize > backSize;
-            const items = [];
-            for (let i = 0; i < Math.max(frontSize, backSize); i++) {
-                if (frontLeads) {
-                    if (i < frontSize)
-                        items.push(renderDot(front, i, 1));
-                    if (i < backSize)
-                        items.push(renderDot(back, i, BACK_DOT_SCALE));
-                }
-                else {
-                    if (i < backSize)
-                        items.push(renderDot(back, i, BACK_DOT_SCALE));
-                    if (i < frontSize)
-                        items.push(renderDot(front, i, 1));
-                }
-            }
+            const items = interleaveShelfLanes(front, back, level).map(({ lane, index }) => lane === "front" ? renderDot(front, index, 1) : renderDot(back, index, BACK_DOT_SCALE));
             return b$1 `<div class="zone-shelf-lane">${items}</div>`;
         };
         return b$1 `
@@ -12704,7 +12700,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         const cabinet = this.cabinets.find((cab) => cab.id === c.cabinetId);
         const patch = placementIn(c, cabinet, this.wines);
         if (!patch) {
-            this._error = this._t("ui.addWine.containerFull", { label: containerLabel(c, this.cabinets) });
+            this._error = this._t("ui.addWine.containerFull", { label: containerLabel(c, this.cabinets, this.hass?.language) });
             return;
         }
         this._error = "";
@@ -13294,7 +13290,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         const status = picked
             ? this._t("ui.addWine.slotSelected", { row: selRow + 1, col: selCol + 1 })
             : selZone
-                ? ""
+                ? this._zonePositionLabel(cabinet)
                 : next
                     ? this._t("ui.addWine.nextOpenSlotHint", { row: next.row + 1, col: next.col + 1 })
                     : this._t(hasGrid ? "ui.addWine.gridFull" : "ui.addWine.pickZoneOrSlot");
@@ -13335,6 +13331,8 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         <div class="slot-rows" style="--slot-cols:${cabinet.cols}">
           ${Array.from({ length: cabinet.rows }, (_, row) => {
             const sr = zoneByRow.get(row);
+            if (sr && (sr.type === "shelf" || sr.type === "stepped"))
+                return this._renderShelfPicker(cabinet, sr);
             if (sr) {
                 const usage = this._zoneUsage(sr);
                 const selected = selZone === `storage-${sr.row}`;
@@ -13362,6 +13360,98 @@ let AddWineDialog = class AddWineDialog extends i$1 {
       </div>
       ${status ? b$1 `<div class="slot-status" role="status">${status}</div>` : A$1}
     `;
+    }
+    // A shelf or staggered zone, slot by slot: unlike a bin, every position is a
+    // real place. Boards run bottom to top, as on the rack.
+    _renderShelfPicker(cabinet, sr) {
+        const zone = `storage-${sr.row}`;
+        const usage = this._zoneUsage(sr);
+        const label = this._zoneShortLabel(sr);
+        const byDepth = new Map(this.wines
+            .filter((w) => w.cabinet_id === cabinet.id && w.zone === zone)
+            .map((w) => [w.depth || 0, w]));
+        // Each board as a list of { depth, small }, drawn left to right.
+        let boards;
+        if (sr.type === "shelf") {
+            const groups = getShelfSlotGroups(sr.shelf_levels);
+            boards = (sr.shelf_levels || []).map((_, level) => {
+                const front = groups.find((g) => g.level === level && g.lane === "front");
+                const back = groups.find((g) => g.level === level && g.lane === "back");
+                return interleaveShelfLanes(front, back, level).map(({ lane, index }) => ({
+                    depth: (lane === "front" ? front : back).start + index,
+                    small: lane === "back",
+                }));
+            });
+        }
+        else {
+            boards = getSteppedSlotGroups(sr.stepped_levels).map((g) => Array.from({ length: g.size }, (_, i) => ({ depth: g.start + i, small: false })));
+        }
+        // One slot size for the whole zone, set by its widest board; a back slot
+        // is drawn narrower, like its smaller dot on the rack.
+        const units = Math.max(1, ...boards.map((b) => b.reduce((sum, s) => sum + (s.small ? 0.75 : 1), 0)));
+        const items = Math.max(1, ...boards.map((b) => b.length));
+        const cell = ({ depth, small }) => {
+            const wine = byDepth.get(depth);
+            const selected = this._wineData.zone === zone && (this._wineData.depth || 0) === depth;
+            const where = this._zoneSlotLabel(sr, depth);
+            const title = wine ? `${where} — ${wine.name}` : where;
+            const color = wine ? WINE_TYPE_COLORS[wine.type] || WINE_TYPE_COLORS.red : "";
+            return b$1 `
+        <button
+          type="button"
+          class="slot-cell ${small ? "back" : ""} ${wine ? "filled" : ""} ${selected ? "selected" : ""}"
+          style=${color ? `--slot-color:${color}` : ""}
+          ?disabled=${!!wine}
+          aria-pressed=${selected ? "true" : "false"}
+          aria-label=${title}
+          title=${title}
+          @click=${() => {
+                this._error = "";
+                this._wineData = { ...this._wineData, zone, row: null, col: null, depth };
+            }}
+        >${selected ? "✓" : ""}</button>
+      `;
+        };
+        return b$1 `
+      <div class="slot-shelf" role="group" aria-label=${label}>
+        <div class="slot-shelf-label">
+          <span>${label}</span>
+          <span class="slot-zone-count">${usage.used}/${usage.capacity}</span>
+        </div>
+        <div class="slot-boards" style="--slot-units:${units};--slot-items:${items}">
+          ${boards.filter((b) => b.length).reverse().map((b) => b$1 `<div class="slot-row">${b.map(cell)}</div>`)}
+        </div>
+      </div>
+    `;
+    }
+    // "Shelf · Front, slot 3" — where one position of a shelf or staggered zone is.
+    _zoneSlotLabel(sr, depth) {
+        const has = (g) => depth >= g.start && depth < g.start + g.size;
+        if (sr.type === "shelf") {
+            const groups = getShelfSlotGroups(sr.shelf_levels);
+            const g = groups.find(has);
+            if (g) {
+                const header = this._t("ui.card.shelfGroupHeader", {
+                    n: g.level + 1,
+                    lane: this._t(g.lane === "front" ? "ui.card.shelfFront" : "ui.card.shelfBack"),
+                });
+                return `${header} · ${this._t("ui.addWine.zoneSlot", { n: depth - g.start + 1 })}`;
+            }
+        }
+        else if (sr.type === "stepped") {
+            const g = getSteppedSlotGroups(sr.stepped_levels).find(has);
+            if (g) {
+                return `${this._t("ui.card.steppedGroupHeader", { n: g.level + 1 })} · ${this._t("ui.addWine.zoneSlot", { n: depth - g.start + 1 })}`;
+            }
+        }
+        return "";
+    }
+    // The chosen zone in words, down to the slot where the zone has slots.
+    _zonePositionLabel(cabinet) {
+        const sr = storageRowFor(cabinet, this._wineData.zone || "");
+        if (!sr)
+            return "";
+        return [this._zoneShortLabel(sr), this._zoneSlotLabel(sr, this._wineData.depth || 0)].filter(Boolean).join(" · ");
     }
     _zoneShortLabel(sr) {
         if (sr.name)
@@ -13392,8 +13482,11 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         }}
               >
                 <div class="cab-name">${cab.name}</div>
-                <div class="cab-info">${isStaggered(cab)
-            ? this._t("ui.addWine.slotsTotal", { n: getRackSlots(cab).length })
+                <div class="cab-info">${isStaggered(cab) || cab.storage_rows?.length
+            ? this._t("ui.addWine.slotsTotal", {
+                n: getRackSlots(cab).length * (cab.depth || 1)
+                    + (cab.storage_rows || []).reduce((sum, sr) => sum + zoneCapacity(sr), 0),
+            })
             : this._t("ui.addWine.slotsCount", { rows: cab.rows, cols: cab.cols })}</div>
               </div>
             `)}
@@ -13515,7 +13608,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
             ? zoneCabinet?.storage_rows.find((sr) => `storage-${sr.row}` === this._wineData.zone)
             : undefined;
         const posLabel = zoneRow
-            ? zoneRow.name || (zoneRow.type === "box" ? this._t("ui.addWine.boxShort") : zoneRow.type === "shelf" ? this._t("ui.addWine.shelfShort") : zoneRow.type === "stepped" ? this._t("storageRowType.stepped") : this._t("storageRowType.bulk"))
+            ? this._zonePositionLabel(zoneCabinet)
             : this._wineData.row != null && this._wineData.col != null
                 ? this._t("ui.addWine.posRowCol", { row: (this._wineData.row ?? 0) + 1, col: (this._wineData.col ?? 0) + 1 })
                 : this._t("ui.addWine.notSpecified");
@@ -13803,6 +13896,7 @@ AddWineDialog.styles = [
 
       .suggest-item {
         display: flex;
+        flex-wrap: wrap;
         align-items: baseline;
         gap: 8px;
         width: 100%;
@@ -13839,11 +13933,10 @@ AddWineDialog.styles = [
       .suggest-where {
         font-weight: 600;
         font-size: 0.85em;
-        white-space: nowrap;
       }
 
       .suggest-why {
-        flex: 1;
+        flex: 1 1 130px;
         font-size: 0.78em;
         color: var(--wc-text-secondary);
       }
@@ -13955,7 +14048,7 @@ AddWineDialog.styles = [
 
       .slot-cell:disabled,
       .slot-zone:disabled {
-        opacity: 0.45;
+        opacity: 0.6;
         cursor: not-allowed;
       }
 
@@ -13984,6 +14077,36 @@ AddWineDialog.styles = [
         font: inherit;
         font-size: 0.8em;
         cursor: pointer;
+      }
+
+      .slot-shelf {
+        padding: 4px 6px 8px;
+        border: 1px solid var(--wc-border);
+        border-radius: 8px;
+      }
+
+      .slot-shelf-label {
+        margin-bottom: 4px;
+        font-size: 0.75em;
+        color: var(--wc-text-secondary);
+        text-align: center;
+      }
+
+      .slot-boards {
+        --slot-gap: 3px;
+        --slot-size: calc((100% - (var(--slot-items) - 1) * var(--slot-gap)) / var(--slot-units));
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: calc(var(--slot-units) * 22px + var(--slot-items) * var(--slot-gap));
+      }
+
+      .slot-boards .slot-cell {
+        flex: 0 0 min(var(--slot-size), 56px);
+      }
+
+      .slot-boards .slot-cell.back {
+        flex-basis: min(calc(var(--slot-size) * 0.75), 42px);
       }
 
       .slot-zone-count {

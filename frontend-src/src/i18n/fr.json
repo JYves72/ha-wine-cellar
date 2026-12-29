@@ -518,6 +518,7 @@
       "boxShort": "Caisse",
       "shelfShort": "Tête-bêche",
       "fullTitle": "Plein — libérez un emplacement ou augmentez sa capacité",
+      "zoneSlot": "emplacement {n}",
       "slotSelected": "Ligne {row}, colonne {col}",
       "slotFree": "Ligne {row}, colonne {col} — libre",
       "slotUsed": "Ligne {row}, colonne {col} — {used}/{depth} : {names}",

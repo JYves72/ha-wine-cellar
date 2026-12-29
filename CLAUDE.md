@@ -141,7 +141,7 @@ Home Assistant custom integration + Lovelace card for managing a wine cellar: ra
   - Cherry-picked with authorship kept: Vivino cellar page's deferred props for the cookie connection (`511572f`; the email sign-in was never affected), strict `move_wine`/`remove_wine` + `get_wines`/`get_cabinets` (`15744a4`), `next_free` (`2948042`). `move_wine` now needs a slot or a zone when a cabinet is given. The note passed to `remove_wine` goes to our `drink_notes`; the original stores it as `notes`. Row widths use `row_slot_count`, shelves and stepped rows work as zones.
   - `spirit` type: the original's single type for every distilled drink. We keep `whisky` beside it; one checkbox (`enable_whisky`) offers both. `SPIRIT_TYPES` = the types Vivino is never asked about.
   - `row_cols` may contain `null` (a full row), as the original writes it.
-  - Add Wine: the row/column fields and zone buttons are replaced by a tappable map of the rack (`_renderSlotPicker`), idea from `giom-hermes-agent`'s fork, rewritten for our staggered rows, zones and i18n. Its bottom-up row numbering was not taken.
+  - Add Wine: the row/column fields and zone buttons are replaced by a tappable map of the rack (`_renderSlotPicker`), idea from `giom-hermes-agent`'s fork, rewritten for our staggered rows, zones and i18n. Its bottom-up row numbering was not taken. Shelf and staggered zones are drawn slot by slot (`_renderShelfPicker`), in the same order as the rack (`interleaveShelfLanes` in `models.ts`, shared with `cabinet-grid.ts`); bulk bins and boxes stay one bar.
 
 ## Key technical findings from recent work (don't re-discover these)
 
