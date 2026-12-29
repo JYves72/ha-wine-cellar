@@ -19,6 +19,7 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **Deep Rack Support** — Racks can be 1-6 bottles deep; click any deep cell to open the depth side panel showing every bottle stacked front-to-back
 - **Depth Side Panel** — Slide-out panel reveals all bottles in a deep cell, click any wine for its detail or tap an empty slot to add a bottle at that specific depth
 - **Visual Rack Editor** — Create and edit racks with a live preview and stepper controls for rows, columns and depth. Racks can be any size up to 20×20.
+- **Pick the Slot on a Map** — When adding a bottle, tap its slot on a small map of the rack: classic grids, staggered racks, front/back shelves and staggered stacks. Bulk bins and wine boxes are picked as a whole.
 - **Drag & Drop** — Rearrange bottles by dragging on desktop; long-press to move on mobile
 - **Move & Swap** — Move button in wine detail or long-press on mobile; bottles swap automatically if the target cell is occupied
 - **Copy & Paste** — Duplicate wines across your cellar for multi-bottle purchases
@@ -43,7 +44,7 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **Wine Boxes** — Multi-box rows with configurable box sizes (e.g., [6, 12, 3]). CSS-drawn box shapes with wine count displayed inside each box (e.g., "2/6") and pack size labels.
 - **Zone Side Panel** — Click any storage zone container to open a slide-out panel (same UX as the depth panel) showing all wines in that zone with add/remove capability.
 - **Shelves and Staggered Shelves** — Shelf zones with front and back lanes, and staggered ("quinconce") stacks where each row nests into the one below
-- **Rack Styles** — A rack is a classic grid, a staggered shelf, a front/back shelf, a bulk bin or a wine box, with an optional second zone of another style above or below it
+- **Rack Styles** — A rack is a classic grid, a staggered shelf, a front/back shelf, a bulk bin or a wine box, with an optional second zone above or below it (not for a rack that is itself a bulk bin or wine boxes)
 - **Staggered (Honeycomb) Racks** — Each slot row can hold fewer bottles than the rack is wide; shorter rows are drawn offset by half a slot, like a diamond/honeycomb rack where bottles rest in the gaps of the row below. One click on **Staggered rows** alternates full and one-short rows (e.g. 3/2/3/2), or set each row's count with its own stepper.
 
 <img src="docs/screenshot-staggered-rack.png" alt="Staggered honeycomb rack" width="420">
