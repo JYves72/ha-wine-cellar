@@ -119,7 +119,7 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **Individual Vivino Refresh** — Update any single wine's Vivino data from the detail dialog
 - **Vivino Profile** — For wines linked to Vivino, the wine sheet also shows what the Vivino app shows on the wine's page: the **wine style**, the **taste profile** (light↔bold, smooth↔tannic, dry↔sweet, soft↔acidic, gentle↔fizzy), the **main flavours**, and any **awards and critic scores**, in your metadata language. Fetched on refresh (single or batch), when a bottle is added, and in the background after a Vivino account sync.
 - **Choose the Vivino Page** — Paste a Vivino page address to link a bottle to it, mark an automatic match as *Not the right wine*, or remove the link
-- **Your Photo Stays Yours** — Refuse Vivino's photo for one wine, or always keep your own
+- **Your Photo Stays Yours** — Refuse Vivino's photo for one wine, or always keep your own. Replace or delete a photo straight from the wine's sheet, and tap it to enlarge it
 - **Wine Search** — Search Vivino by name to find and add wines without a barcode
 - **Wine List Vivino Enrichment** — After scanning a wine list, optionally click "Get Vivino Scores" to add Vivino ratings and images to your results
 

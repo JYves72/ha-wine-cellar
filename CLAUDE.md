@@ -130,6 +130,13 @@ Home Assistant custom integration + Lovelace card for managing a wine cellar: ra
 
 - **v2.27.1** (2026-11-30) — the Inventory's small confirm/edit boxes got the glass blur (they were translucent without it, the list read through the fields); README screenshots refreshed for v2.27 and two added for the bulk edit. The screenshot harness (example cellar with the user's bottle photos, `harness.html` + `wines.js` + `capture.mjs`, headless Edge over DevTools) lives only in a session scratchpad, not in the repo.
 
+- **v2.28.0** (2026-12-29) — the wine sheet's photo, all tested by the user on his Home Assistant.
+  - The photo's 📷/🗑️ buttons are always visible again: v2.27.0 (cojaski's import) had limited them to edit mode. Keep them outside edit mode.
+  - Tap the photo to enlarge it (`_photoZoomed`, front and back); a swipe between the two ends in a click, which `_photoSwiped` ignores.
+  - `updated()` in `wine-detail-dialog.ts` resets the edit form only for another bottle or a reopened sheet. The same bottle comes back as a new object after every photo change or list reload; `_refreshUntouchedFields` then updates only the fields the user has not touched.
+  - Round buttons (`.dialog-close`, `.depth-panel-close`, `.photo-action-btn`) are out of the touch minimum sizes, which made ovals of them; an `::after` margin takes the finger instead.
+  - CI: hassfest and HACS validation pass (no placeholder inside single quotes in `translations/`, manifest `categories`, icons under `brand/`, repository topic).
+
 ## Key technical findings from recent work (don't re-discover these)
 
 - **Vivino's `www.vivino.com/api/explore/explore` search API silently ignores the `q` param** for unauthenticated requests — returns the same generic "trending wines" list regardless of query (verified live, repeatedly). `search_wine()` in `vivino.py` now checks the top result for basic relevance before trusting it, falling back to HTML scraping (which *does* do real text search) when it looks wrong.

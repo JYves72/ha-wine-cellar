@@ -841,15 +841,34 @@ export const touchStyles = css`
        buttons (the tabs) shrink below their text and overlap. */
     .btn-icon,
     .icon-btn,
-    .dialog-close,
     .inv-sort-dir,
     .small-btn,
-    .photo-action-btn,
     .bl-remove-btn,
-    .depth-panel-close,
     .search-clear,
     .edit-toggle {
       min-width: 44px;
+    }
+
+    /* Round buttons keep their drawn size, or the minimums above stretch the
+       circle into an oval; an invisible margin takes the finger instead. */
+    .dialog-close,
+    .depth-panel-close,
+    .photo-action-btn {
+      position: relative;
+      min-height: 0;
+    }
+    .dialog-close::after,
+    .depth-panel-close::after,
+    .photo-action-btn::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+    }
+    .photo-action-btn {
+      padding: 0;
+    }
+    .photo-action-btn::after {
+      inset: -6px -3px;
     }
 
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
