@@ -21,7 +21,7 @@ import aiohttp
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .const import NON_WINE_TYPES, WINE_TYPES
+from .const import NON_WINE_TYPES, SPIRIT_TYPES, WINE_TYPES
 from .disposition import clamp_peak_window
 from .locales import LANGUAGE_NAMES
 
@@ -185,7 +185,7 @@ def _extract_base64_from_data_url(value: str | None) -> str | None:
     return value.split(";base64,", 1)[1]
 
 
-LABEL_PROMPT = """You are a master sommelier, whisky and cider expert and label recognition expert. The current year is {current_year}. Analyze this label image, identify the wine (or whisky, or cider), and provide a full assessment. Return ONLY a JSON object with these exact fields:
+LABEL_PROMPT = """You are a master sommelier, spirits and cider expert and label recognition expert. The current year is {current_year}. Analyze this label image, identify the wine (or whisky, other spirit, or cider), and provide a full assessment. Return ONLY a JSON object with these exact fields:
 
 {{
   "name": "the wine's own name only, without winery, grape, colour, region or vintage (see the naming rule below)",
@@ -214,13 +214,13 @@ LABEL_PROMPT = """You are a master sommelier, whisky and cider expert and label 
 Label reading rules:
 - "name" is ONLY the wine's own name (the cuvée / brand name, e.g. "Piana del Sole", "Bronzinelle"), plus a designation that is truly part of its identity (Reserva, Riserva, Brut, Demi-Sec, Grand Cru, Cuvée X, Vieilles Vignes). Do NOT repeat in "name" anything that has its own field: not the winery, not the grape variety (Primitivo, Merlot...), not the colour/type word (Rosso, Rouge, Blanc, Red...), not the region, appellation or classification (Puglia, IGT, DOC, AOC, Bordeaux Supérieur...), not the vintage. Example: a label reading "Piana del Sole - Primitivo - Puglia IGT - Rosso" gives name "Piana del Sole", grape_variety "Primitivo", region "Puglia", type "red". Only when the label has no cuvée name at all (the producer's name plus an appellation or grape is all there is), use that appellation or grape as the name.
 - "vintage" must be a 4-digit year as an integer, or null if not visible (NV wines = null) — check both front and back label if two images are provided, since the vintage is often only on the back
-- "type" must be exactly one of: "red", "white", "rosé", "sparkling", "dessert", "whisky", "cider"
+- "type" must be exactly one of: "red", "white", "rosé", "sparkling", "dessert", "whisky", "cider", "spirit"
 - For "type", infer from visual cues (bottle color, label text like "Blanc", "Rosé", "Brut") if not explicitly stated
 - "region" must be the broad, commonly-recognized wine region — the level used for grouping and filtering (e.g. "Bordeaux", "Vallée du Rhône", "Vallée de la Loire", "Toscane", "Napa Valley"), never:
   - a specific appellation, commune or vineyard name printed on the label (e.g. a label reading "Saint-Nicolas-de-Bourgueil" belongs to the Loire Valley — that IS the region, the appellation on the label is not)
   - a generic quality classification with no geographic meaning (e.g. "Vin de France", "Table Wine", "IGP") — if that is the only designation on the label, infer the actual region from the address/appellation printed instead; only fall back to the classification itself if truly nothing more specific is knowable
 - "barcode": if a barcode is visible in any image, read the digits printed alongside/below it (typically 8-14 digits, EAN-13 or UPC-A) and return them as a string. Only return digits you can actually read — null if no barcode is visible or the digits aren't legible.
-- If the image is not a wine, whisky or cider label, return {{"error": "not_a_wine_label"}}
+- If the image is not a wine, spirit or cider label, return {{"error": "not_a_wine_label"}}
 
 Whisky labels (type "whisky") reuse the same fields:
 - "winery": the distillery, or the independent bottler if it is a bottler's release
@@ -231,6 +231,12 @@ Whisky labels (type "whisky") reuse the same fields:
 - "disposition": always "D", "drink_by": "" and "drink_window": "" — whisky does not age in the bottle
 - Rating fields (rating_ws, rating_rp, rating_jd, rating_ag) are wine critics: return null for whisky
 - "estimated_price" and "description" apply as normal; "alcohol" is the ABV as printed (e.g. "43%"); "serving_temp" is null (whisky is drunk neat or on the rocks, not chilled to a range); "notes" may hold the bottle size and cask strength/chill-filtration details from the label
+
+Labels of any other spirit (type "spirit": rum, gin, vodka, brandy, cognac, armagnac, calvados, tequila, mezcal, liqueur...; whisky keeps its own type "whisky") follow the whisky rules above, except:
+- "winery": the distillery, house or brand
+- "grape_variety": the style (e.g. "Agricole Rum", "London Dry Gin", "Añejo Tequila", "Cognac")
+- "name": include any age statement, quality grade (VSOP, XO) or cask finish
+- "region": the producing region (e.g. Martinique, Cognac, Jalisco)
 
 Cider labels (type "cider", apple or pear cider/perry) reuse the same fields:
 - "winery": the cider house / producer
@@ -298,12 +304,13 @@ Return ONLY a JSON object with this structure:
 
 Extraction rules:
 - Extract ALL wines visible on the menu or receipt, including by-the-glass options
-- Also extract whiskies (Scotch, bourbon, rye, Irish, Japanese, etc.) with type "whisky": "winery" is the distillery, "name" the expression with its age statement, "grape_variety" the cask info if given, "vintage" null unless a distillation year is printed. Skip other spirits.
+- Also extract whiskies (Scotch, bourbon, rye, Irish, Japanese, etc.) with type "whisky": "winery" is the distillery, "name" the expression with its age statement, "grape_variety" the cask info if given, "vintage" null unless a distillation year is printed.
+- Also extract other spirits sold by the bottle (rum, gin, vodka, brandy, cognac, tequila, liqueur...) with type "spirit": "winery" is the distillery or brand, "grape_variety" the style. Skip cocktails.
 - Also extract ciders and perries with type "cider": "winery" is the cider house, "grape_variety" the apple varieties if given, "vintage" null unless a harvest year is printed.
-- For receipts: extract wine, whisky and cider items only (skip non-wine items like food, tax, tips, etc.)
+- For receipts: extract wine, whisky, other spirit and cider items only (skip non-wine items like food, tax, tips, etc.)
 - "name" is ONLY the wine's own name (the cuvée / brand name, e.g. "Piana del Sole", "Bronzinelle"), plus a designation that is truly part of its identity (Reserva, Riserva, Brut, Demi-Sec, Grand Cru, Cuvée X, Vieilles Vignes). Do NOT repeat in "name" anything that has its own field: not the winery, not the grape variety (Primitivo, Merlot...), not the colour/type word (Rosso, Rouge, Blanc, Red...), not the region, appellation or classification (Puglia, IGT, DOC, AOC, Bordeaux Supérieur...), not the vintage. Example: a label reading "Piana del Sole - Primitivo - Puglia IGT - Rosso" gives name "Piana del Sole", grape_variety "Primitivo", region "Puglia", type "red". Only when the label has no cuvée name at all (the producer's name plus an appellation or grape is all there is), use that appellation or grape as the name.
 - "vintage" must be a 4-digit year as an integer, or null if NV or not shown
-- "type" must be exactly one of: "red", "white", "rosé", "sparkling", "dessert", "whisky", "cider"
+- "type" must be exactly one of: "red", "white", "rosé", "sparkling", "dessert", "whisky", "cider", "spirit"
 - "list_price" is the price as a number (e.g. 65.00). Use null only if truly unreadable.
 - "list_price_currency" should be the 3-letter currency code (USD, EUR, GBP, etc.)
 - "estimated_retail_price": estimated current retail price in {currency} for this wine as a number (e.g. 35.00). Use your knowledge of the wine market to estimate what this bottle currently sells for at a retail store. Use null only if truly unknown.
@@ -324,10 +331,10 @@ Wine analysis rules (apply to every wine):
   - Premium Bordeaux, Barolo, Napa Cab ($50+): 10-15 years
   - Rosé: 1-2 years. Most whites: 1-3 years. Sparkling NV: 2-3 years.
   - NV wines: "{current_year}-{next_year}"
-  - Whisky: always "D" with drink_window "" (does not age in the bottle)
+  - Whisky and other spirits: always "D" with drink_window "" (does not age in the bottle)
   - Cider: "D"; most cider is best within 1-3 years of the vintage (drink_window "" if no vintage)
 - "description": Professional 2-3 sentence tasting-style description of this wine's character
-- Rating fields (rating_ws, rating_rp, rating_jd, rating_ag): If you know published critic scores, use those. Otherwise, provide your best estimated score (integer 85-100) based on the producer's reputation, region, and vintage quality. Only use null for obscure wines you truly cannot assess, and always null for whisky and cider (these are wine critics).
+- Rating fields (rating_ws, rating_rp, rating_jd, rating_ag): If you know published critic scores, use those. Otherwise, provide your best estimated score (integer 85-100) based on the producer's reputation, region, and vintage quality. Only use null for obscure wines you truly cannot assess, and always null for whisky, other spirits and cider (these are wine critics).
   - rating_ws = Wine Spectator, rating_rp = Robert Parker, rating_jd = Jeb Dunnuck, rating_ag = Antonio Galloni"""
 
 
@@ -411,8 +418,12 @@ def _whisky_analysis_prompt(
     currency: str,
     has_photo: bool,
     has_back_photo: bool,
+    kind: str = "whisky",
 ) -> str:
-    """Single-bottle analysis prompt for a whisky.
+    """Single-bottle analysis prompt for a whisky, or any other spirit.
+
+    ``kind`` "spirit" (rum, gin, cognac...) uses the same rules, except that
+    ``cask`` (the grape_variety field) holds the style of spirit.
 
     Same JSON shape as the wine prompt in `analyze_single_wine`, so the
     result flows through the same validation and `_build_ai_updates`. The
@@ -429,23 +440,35 @@ def _whisky_analysis_prompt(
             "the age statement, ABV, cask type, distillation/bottling year and "
             "reproduce any tasting note printed on the label."
         )
+    if kind == "spirit":
+        noun = "spirit"
+        field_label = "Style"
+        field_holds = 'the style of spirit (e.g. "Agricole Rum", "London Dry Gin", "Cognac XO")'
+        served = "spirits are drunk neat, on the rocks or mixed"
+        abv = "most spirits are 37-50%, liqueurs lower"
+    else:
+        noun = "whisky"
+        field_label = "Cask/maturation"
+        field_holds = 'the cask/maturation info (e.g. "Ex-bourbon and oloroso sherry casks")'
+        served = "whisky is drunk neat, on the rocks or with a splash of water"
+        abv = "most whisky is 40-46%, cask strength releases higher"
     return f"""You are a whisky expert and spirits writer. The current year is {current_year}.
 
-Analyze this whisky and provide a detailed assessment:
+Analyze this {noun} and provide a detailed assessment:
 
 Expression: {name}
 Distillery/bottler: {distillery}
 Distillation year: {vintage}
 Region: {region}
 Country: {country}
-Cask/maturation: {cask}
+{field_label}: {cask}
 
 Return ONLY a JSON object with these fields:
 {{
   "disposition": "D",
   "drink_by": "",
   "drink_window": "",
-  "description": "2-3 sentence tasting profile and character of this whisky",
+  "description": "2-3 sentence tasting profile and character of this {noun}",
   "food_pairings": "2-4 suggested food/cigar pairings, comma-separated",
   "estimated_price": null,
   "rating_ws": null,
@@ -460,14 +483,14 @@ Return ONLY a JSON object with these fields:
 }}
 
 Rules:
-- "disposition" is always "D" and "drink_by"/"drink_window" are always "": whisky does not develop in a sealed bottle
+- "disposition" is always "D" and "drink_by"/"drink_window" are always "": a {noun} does not develop in a sealed bottle
 - "description": professional tasting-style description (nose, palate, finish) of this expression. If you don't know this exact bottling, describe what to expect from the distillery's style, the age statement and the cask type.
-- "food_pairings": suggest 2-4 classic pairings for this whisky's style (e.g. dark chocolate, blue cheese, a specific cigar pairing), comma-separated. Always provide this from standard pairing knowledge for the style, even if you don't know the specific bottling.
+- "food_pairings": suggest 2-4 classic pairings for this {noun}'s style (e.g. dark chocolate, blue cheese, a specific cigar pairing), comma-separated. Always provide this from standard pairing knowledge for the style, even if you don't know the specific bottling.
 - "estimated_price": estimated current retail price in {currency} for this bottle as a number (e.g. 65.00). Return null only if you truly cannot estimate.
-- "alcohol": the ABV if printed or known for this expression (e.g. "43%"); best estimate otherwise (most whisky is 40-46%, cask strength releases higher) — only null if you genuinely cannot judge even a range
-- "serving_temp": always null — whisky is drunk neat, on the rocks or with a splash of water, not served within a temperature range
+- "alcohol": the ABV if printed or known for this expression (e.g. "43%"); best estimate otherwise ({abv}) — only null if you genuinely cannot judge even a range
+- "serving_temp": always null — {served}, not served within a temperature range
 - The rating fields are wine critics and must stay null
-- "region"/"country"/"grape_variety"/"alcohol": only fill these in if the corresponding field above is empty AND you can actually determine it. "grape_variety" holds the cask/maturation info (e.g. "Ex-bourbon and oloroso sherry casks"), "alcohol" the ABV as printed (e.g. "46%"). Leave null if already provided above or genuinely unknown — don't guess.""" + photo_note
+- "region"/"country"/"grape_variety"/"alcohol": only fill these in if the corresponding field above is empty AND you can actually determine it. "grape_variety" holds {field_holds}, "alcohol" the ABV as printed (e.g. "46%"). Leave null if already provided above or genuinely unknown — don't guess.""" + photo_note
 
 
 class BaseAIClient:
@@ -526,7 +549,7 @@ class BaseAIClient:
             prompt, image_base64, timeout_s=45, temperature=0.1, extra_image_base64=back_image_base64
         )
         if result.get("error") == "not_a_wine_label":
-            return {"error": "Not a wine, whisky or cider label"}
+            return {"error": "Not a wine, spirit or cider label"}
         if "error" in result:
             return result
 
@@ -896,10 +919,11 @@ Examples (current year {current_year}):
 
         # A whisky (or cider) gets its own prompt: the wine aging rules and wine
         # critics above do not apply to it. Same JSON shape, same handling below.
-        if wine_type == "whisky":
+        if wine_type in SPIRIT_TYPES:
             prompt = _language_prefix(language) + _whisky_analysis_prompt(
                 current_year, name, winery, "" if vintage == "NV" else vintage,
                 region, country, grape, currency, bool(front_photo), bool(back_photo),
+                kind=wine_type,
             ) + _language_suffix(language)
         elif wine_type == "cider":
             prompt = _language_prefix(language) + _cider_analysis_prompt(

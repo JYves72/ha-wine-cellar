@@ -1114,6 +1114,7 @@ export class CabinetGrid extends LitElement {
       "#DAA520": "#f0c040",  // dessert → brighter gold
       "#B5651D": "#d9843a",  // whisky → brighter amber
       "#8DB600": "#b4d93a",  // cider → brighter apple green
+      "#2E8B9A": "#4fb6c6",  // spirit → brighter teal
     };
     return brightMap[hex] || hex;
   }

@@ -15,7 +15,7 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 ## Features
 
 ### Visual Cellar Management
-- **Interactive Cabinet Grid** — Color-coded bottles by type (red, white, rosé, sparkling, dessert, whisky, cider) with thumbnail images, scalable disposition badges (Drink/Hold/Past Peak), and Vivino ratings
+- **Interactive Cabinet Grid** — Color-coded bottles by type (red, white, rosé, sparkling, dessert, whisky, spirit, cider) with thumbnail images, scalable disposition badges (Drink/Hold/Past Peak), and Vivino ratings
 - **Deep Rack Support** — Racks can be 1-6 bottles deep; click any deep cell to open the depth side panel showing every bottle stacked front-to-back
 - **Depth Side Panel** — Slide-out panel reveals all bottles in a deep cell, click any wine for its detail or tap an empty slot to add a bottle at that specific depth
 - **Visual Rack Editor** — Create and edit racks with a live preview and stepper controls for rows, columns and depth. Racks can be any size up to 20×20.
@@ -31,10 +31,11 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 
 ![Depth Side Panel](docs/screenshot-depth-panel.png)
 
-### Whisky and Cider
+### Whisky, Spirits and Cider
 
 - **Whisky Type** — Off by default, enabled with its checkbox in the Vivino/AI settings. Bottles can then be typed as *Whisky* alongside the five wine types, with their own colour, filter chip and inventory count. A whisky reuses the wine fields: the *Winery* field becomes *Distillery*, *Grape Variety* becomes *Cask* (maturation info), and *Vintage* is the distillation year if the bottle has one.
-- **AI, not Vivino** — Vivino has no whisky data, so Vivino lookups and batch refreshes skip whisky bottles. Label recognition and the AI analysis handle whisky labels with their own rules: always *Drink Now* (whisky does not age in the bottle), no drink window, no wine-critic scores, but a tasting description and a price estimate as usual.
+- **Spirit Type** — Comes with the same checkbox, for rum, gin, cognac, tequila and the like. *Winery* becomes *Distillery* and *Grape Variety* becomes *Style* (e.g. "Agricole Rum"). It is the type name the original integration uses for all its spirits, so those bottles import as they are.
+- **AI, not Vivino** — Vivino has no whisky or spirit data, so Vivino lookups and batch refreshes skip these bottles. Label recognition and the AI analysis handle whisky labels with their own rules: always *Drink Now* (whisky does not age in the bottle), no drink window, no wine-critic scores, but a tasting description and a price estimate as usual.
 - **Cider Type** — Off by default, enabled with its own checkbox in the Vivino/AI settings. A cider reuses the wine fields: *Winery* becomes *Cider house*, *Grape Variety* becomes *Apples*, *Vintage* is the harvest year. Unlike whisky, Vivino does list ciders, so lookups, ratings and refreshes work as for wine; the AI analysis uses its own cider rules (mostly *Drink Now*, chilled serving range, no wine-critic scores).
 
 ### Storage Zone Types
@@ -58,7 +59,7 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **Pairings Finder** — The 🍽️ Pairings button asks what you are eating and lists the wines that go with it
 - **Multi-Field Search** — Search across name, winery, region, country, grape variety, vintage, barcode, notes, and description
 - **Sort Options** — Sort by name, winery, vintage, type, rating, your own rating, price, drink-by date, urgency, purchase date, date added, or cabinet location (ascending/descending)
-- **Type Filter Chips** — Quick-filter by type (All / Red / White / Rosé / Sparkling / Dessert, plus Whisky and Cider when enabled)
+- **Type Filter Chips** — Quick-filter by type (All / Red / White / Rosé / Sparkling / Dessert, plus Whisky, Spirit and Cider when enabled)
 - **Detailed Filters** — Narrow by country, grape, cabinet, food pairing, minimum rating, maximum price, and vintage range. Food pairings are grouped into categories in French and English; other languages list them as written.
 - **Presets** — One-tap views for the questions actually worth asking: Drink this year, Past peak, Not rated, Missing data, No purchase price, Added recently
 - **Edit Several Bottles** — Tick bottles in the inventory, then **Edit details** sets the purchase price, the gift flag or the date purchased/received on all of them at once
@@ -295,11 +296,11 @@ records). The fields most integrations need:
 | Field | Meaning |
 |---|---|
 | `id` | Bottle ID, used by `remove_wine` / `move_wine` |
-| `name`, `winery`, `vintage`, `type` | `type` is red, white, rosé, sparkling or dessert |
+| `name`, `winery`, `vintage`, `type` | `type` is red, white, rosé, sparkling, dessert, whisky, cider or spirit |
 | `region`, `country`, `grape_variety`, `alcohol` | Text |
 | `cabinet_id` | Cabinet the bottle is in; empty when unassigned |
 | `row`, `col` | 0-indexed rack slot; `null` in a bin or when unassigned |
-| `zone` | `""` for a rack slot, `storage-<row>` for a bin |
+| `zone` | `""` for a rack slot, `storage-<row>` for a bin, box or shelf |
 | `depth` | 0 = front of the slot; position inside a bin |
 | `price` | What you paid |
 | `retail_price`, `retail_price_currency` | Current market value and its currency |

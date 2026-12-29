@@ -137,6 +137,12 @@ Home Assistant custom integration + Lovelace card for managing a wine cellar: ra
   - Round buttons (`.dialog-close`, `.depth-panel-close`, `.photo-action-btn`) are out of the touch minimum sizes, which made ovals of them; an `::after` margin takes the finger instead.
   - CI: hassfest and HACS validation pass (no placeholder inside single quotes in `translations/`, manifest `categories`, icons under `brand/`, repository topic).
 
+- **Next release** (branch `feature/upstream-step1`, 2026-12-29, not yet tested by the user) — first step of staying compatible with the original repo (now `ionflarelabs/ha-wine-cellar`, ex `BaconWappedBitcoin`): take its features one by one under its own names, keep all of ours.
+  - Cherry-picked with authorship kept: Vivino cellar page's deferred props for the cookie connection (`511572f`; the email sign-in was never affected), strict `move_wine`/`remove_wine` + `get_wines`/`get_cabinets` (`15744a4`), `next_free` (`2948042`). `move_wine` now needs a slot or a zone when a cabinet is given. The note passed to `remove_wine` goes to our `drink_notes`; the original stores it as `notes`. Row widths use `row_slot_count`, shelves and stepped rows work as zones.
+  - `spirit` type: the original's single type for every distilled drink. We keep `whisky` beside it; one checkbox (`enable_whisky`) offers both. `SPIRIT_TYPES` = the types Vivino is never asked about.
+  - `row_cols` may contain `null` (a full row), as the original writes it.
+  - Add Wine: the row/column fields and zone buttons are replaced by a tappable map of the rack (`_renderSlotPicker`), idea from `giom-hermes-agent`'s fork, rewritten for our staggered rows, zones and i18n. Its bottom-up row numbering was not taken.
+
 ## Key technical findings from recent work (don't re-discover these)
 
 - **Vivino's `www.vivino.com/api/explore/explore` search API silently ignores the `q` param** for unauthenticated requests — returns the same generic "trending wines" list regardless of query (verified live, repeatedly). `search_wine()` in `vivino.py` now checks the top result for basic relevance before trusting it, falling back to HTML scraping (which *does* do real text search) when it looks wrong.

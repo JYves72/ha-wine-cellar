@@ -1043,6 +1043,7 @@ var wineType$1 = {
 	sparkling: "Sparkling",
 	dessert: "Dessert",
 	whisky: "Whisky",
+	spirit: "Spirit",
 	cider: "Cider"
 };
 var bottleFields$1 = {
@@ -1051,6 +1052,7 @@ var bottleFields$1 = {
 	ciderHouse: "Cider house",
 	cask: "Cask",
 	apples: "Apples",
+	style: "Style",
 	grape: "Grape",
 	grapeVariety: "Grape Variety"
 };
@@ -1550,16 +1552,16 @@ var ui$1 = {
 		chooseLocation: "Choose Location",
 		selectCabinetHint: "Select a cabinet and position for this bottle",
 		slotsCount: "{rows}×{cols} slots",
-		bulkBoxZone: "Bulk / Box Zone",
-		noneUseGrid: "None — use grid Row/Col",
 		boxShort: "Box",
 		shelfShort: "Shelf",
 		fullTitle: "Full — free a slot or raise its capacity",
-		rowLabel: "Row (1-based)",
-		columnLabel: "Column (1-based)",
-		nextOpenSlotHint: "Leave blank to use the next open slot (row {row}, column {col}).",
+		slotSelected: "Row {row}, column {col}",
+		slotFree: "Row {row}, column {col} — free",
+		slotUsed: "Row {row}, column {col} — {used}/{depth}: {names}",
+		slotGridLabel: "Slots of {cabinet}",
+		nextOpenSlotHint: "Tap a slot, or continue to use the next open one (row {row}, column {col}).",
 		gridFull: "Every grid slot in this rack is full — pick a zone or another rack.",
-		pickZoneOrRowCol: "Enter both Row and Column, or leave both blank to use the next open slot.",
+		pickZoneOrSlot: "Pick a slot on the grid or a zone.",
 		slotOutside: "That slot is outside {cabinet} ({rows} rows × {cols} columns).",
 		slotsTotal: "{n} slots",
 		slotOutsideRow: "That slot is outside {cabinet}: row {row} has {n} slots.",
@@ -1838,7 +1840,7 @@ var ui$1 = {
 		title: "Settings",
 		alwaysTryAi: "Always try AI when Vivino finds no match",
 		keepMyPhoto: "Always keep my photo when Vivino offers a different one",
-		enableWhisky: "Track whisky bottles (offer \"Whisky\" as a type)",
+		enableWhisky: "Track whisky and other spirits (offer \"Whisky\" and \"Spirit\" as types)",
 		enableCider: "Track cider bottles (offer \"Cider\" as a type)",
 		showVivinoAwards: "Show competition medals in the Vivino profile",
 		defaultWineTypeLabel: "Default wine type",
@@ -2034,6 +2036,7 @@ var wineType = {
 	sparkling: "Pétillant",
 	dessert: "Sucré",
 	whisky: "Whisky",
+	spirit: "Spiritueux",
 	cider: "Cidre"
 };
 var bottleFields = {
@@ -2042,6 +2045,7 @@ var bottleFields = {
 	ciderHouse: "Cidrerie",
 	cask: "Fût",
 	apples: "Pommes",
+	style: "Style",
 	grape: "Cépage",
 	grapeVariety: "Cépage"
 };
@@ -2541,16 +2545,16 @@ var ui = {
 		chooseLocation: "Choisir un emplacement",
 		selectCabinetHint: "Choisissez un rack et une position pour cette bouteille",
 		slotsCount: "{rows}×{cols} emplacements",
-		bulkBoxZone: "Zone casier/caisse",
-		noneUseGrid: "Aucune — utiliser ligne/colonne de la grille",
 		boxShort: "Caisse",
 		shelfShort: "Tête-bêche",
 		fullTitle: "Plein — libérez un emplacement ou augmentez sa capacité",
-		rowLabel: "Ligne (à partir de 1)",
-		columnLabel: "Colonne (à partir de 1)",
-		nextOpenSlotHint: "Laissez vide pour utiliser le prochain emplacement libre (ligne {row}, colonne {col}).",
+		slotSelected: "Ligne {row}, colonne {col}",
+		slotFree: "Ligne {row}, colonne {col} — libre",
+		slotUsed: "Ligne {row}, colonne {col} — {used}/{depth} : {names}",
+		slotGridLabel: "Emplacements de {cabinet}",
+		nextOpenSlotHint: "Touchez une case, ou continuez pour utiliser la prochaine libre (ligne {row}, colonne {col}).",
 		gridFull: "Tous les emplacements de la grille de ce rack sont pleins — choisissez une zone ou un autre rack.",
-		pickZoneOrRowCol: "Renseignez à la fois la ligne et la colonne, ou laissez les deux vides pour utiliser le prochain emplacement libre.",
+		pickZoneOrSlot: "Choisissez une case de la grille ou une zone.",
 		slotOutside: "Cet emplacement est hors de {cabinet} ({rows} lignes × {cols} colonnes).",
 		slotsTotal: "{n} emplacements",
 		slotOutsideRow: "Cet emplacement est hors de {cabinet} : la ligne {row} a {n} emplacements.",
@@ -2829,7 +2833,7 @@ var ui = {
 		title: "Paramètres",
 		alwaysTryAi: "Toujours essayer l'IA quand Vivino ne trouve pas de correspondance",
 		keepMyPhoto: "Toujours garder ma photo quand Vivino en propose une autre",
-		enableWhisky: "Suivre les bouteilles de whisky (proposer \"Whisky\" comme type)",
+		enableWhisky: "Suivre le whisky et les autres spiritueux (proposer \"Whisky\" et \"Spiritueux\" comme types)",
 		enableCider: "Suivre les bouteilles de cidre (proposer \"Cidre\" comme type)",
 		showVivinoAwards: "Afficher les médailles de concours dans le profil Vivino",
 		defaultWineTypeLabel: "Type de vin par défaut",
@@ -3146,6 +3150,7 @@ const WINE_TYPE_COLORS = {
     dessert: "#DAA520",
     whisky: "#B5651D",
     cider: "#8DB600",
+    spirit: "#2E8B9A",
 };
 // Text colour that reads on a filled WINE_TYPE_COLORS swatch: white on the
 // dark ones, a deep shade of the same hue on the pale ones.
@@ -3157,6 +3162,7 @@ const WINE_TYPE_INK = {
     dessert: "#3d2a00",
     whisky: "#fff",
     cider: "#2f3a00",
+    spirit: "#fff",
 };
 // Inline custom properties for a .type-chip (see typeChipStyles in
 // styles.ts). "all" and unknown ids get none and keep the wine-red default.
@@ -3174,6 +3180,7 @@ const WINE_TYPE_LABELS = {
     dessert: "Dessert",
     whisky: "Whisky",
     cider: "Cider",
+    spirit: "Spirit",
 };
 // How many slots a grid row has: `cols`, unless `row_cols` gives that row
 // fewer (a staggered rack). Mirrors WineCellarStorage.row_slot_count.
@@ -3201,7 +3208,7 @@ function getWineTypeLabels(language) {
 // (or independent bottler) and the "grape variety" field holds the cask.
 function producerLabel(type, language) {
     const t = tGroup("bottleFields", language);
-    if (type === "whisky")
+    if (type === "whisky" || type === "spirit")
         return t.distillery;
     if (type === "cider")
         return t.ciderHouse;
@@ -3211,18 +3218,20 @@ function varietyLabel(type, short = false, language) {
     const t = tGroup("bottleFields", language);
     if (type === "whisky")
         return t.cask;
+    if (type === "spirit")
+        return t.style;
     if (type === "cider")
         return t.apples;
     return short ? t.grape : t.grapeVariety;
 }
 // The [type, label] pairs to offer in a type dropdown or filter chip list —
-// "whisky" / "cider" only when the cellar has opted in (Vivino/AI Settings),
+// "whisky" and "spirit" (one setting) / "cider" only when the cellar has opted in (Vivino/AI Settings),
 // so a cellar that doesn't track them doesn't see them as options. An
 // existing whisky- or cider-typed bottle keeps displaying correctly either
 // way; this only gates what's *offered*, not what's stored.
 function getSelectableWineTypes(enableWhisky, enableCider, language) {
     const entries = Object.entries(getWineTypeLabels(language));
-    return entries.filter(([value]) => (value !== "whisky" || enableWhisky) && (value !== "cider" || enableCider));
+    return entries.filter(([value]) => ((value !== "whisky" && value !== "spirit") || enableWhisky) && (value !== "cider" || enableCider));
 }
 // Every physical (row, col) grid slot in a cabinet, in display order,
 // skipping rows configured as bulk/box storage zones.
@@ -4942,6 +4951,7 @@ let CabinetGrid = class CabinetGrid extends i$1 {
             "#DAA520": "#f0c040", // dessert → brighter gold
             "#B5651D": "#d9843a", // whisky → brighter amber
             "#8DB600": "#b4d93a", // cider → brighter apple green
+            "#2E8B9A": "#4fb6c6", // spirit → brighter teal
         };
         return brightMap[hex] || hex;
     }
@@ -8040,7 +8050,7 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
             <label>${this._t("ui.wineDetail.typeLabel")}</label>
             <select .value=${d.type}
               @change=${(e) => this._updateEditField("type", e.target.value)}>
-              ${getSelectableWineTypes(this.enableWhisky || d.type === "whisky", this.enableCider || d.type === "cider", this.hass?.language).map(([value, label]) => b$1 `<option value=${value} ?selected=${d.type === value}>${label}</option>`)}
+              ${getSelectableWineTypes(this.enableWhisky || d.type === "whisky" || d.type === "spirit", this.enableCider || d.type === "cider", this.hass?.language).map(([value, label]) => b$1 `<option value=${value} ?selected=${d.type === value}>${label}</option>`)}
             </select>
           </div>
           <div class="form-group">
@@ -13271,11 +13281,99 @@ let AddWineDialog = class AddWineDialog extends i$1 {
       </div>
     `;
     }
+    // The chosen rack drawn as a small map: tap a slot to put the bottle there,
+    // or a bin/box/shelf row to use that zone. Rows run in the same order as on
+    // the rack itself, and a short (staggered) row is centred the same way.
+    _renderSlotPicker(cabinet) {
+        const { row: selRow, col: selCol, zone: selZone } = this._wineData;
+        const zoneByRow = new Map((cabinet.storage_rows || []).map((sr) => [sr.row, sr]));
+        const hasGrid = getRackSlots(cabinet).length > 0;
+        const picked = !selZone && selRow != null && selCol != null;
+        const next = selZone || picked ? null : nextOpenSlot(cabinet, this.wines);
+        const depth = cabinet.depth || 1;
+        const status = picked
+            ? this._t("ui.addWine.slotSelected", { row: selRow + 1, col: selCol + 1 })
+            : selZone
+                ? ""
+                : next
+                    ? this._t("ui.addWine.nextOpenSlotHint", { row: next.row + 1, col: next.col + 1 })
+                    : this._t(hasGrid ? "ui.addWine.gridFull" : "ui.addWine.pickZoneOrSlot");
+        const cell = (row, col) => {
+            const usage = containerUsage({ cabinetId: cabinet.id, kind: "slot", zone: "", row, col }, cabinet, this.wines);
+            const here = this.wines
+                .filter((w) => w.cabinet_id === cabinet.id && !w.zone && w.row === row && w.col === col)
+                .sort((a, b) => (a.depth || 0) - (b.depth || 0));
+            const type = here[0]?.type;
+            const selected = picked && selRow === row && selCol === col;
+            const isNext = !!next && next.row === row && next.col === col;
+            const label = here.length
+                ? this._t("ui.addWine.slotUsed", {
+                    row: row + 1, col: col + 1, used: usage.used, depth,
+                    names: here.map((w) => w.name).join(", "),
+                })
+                : this._t("ui.addWine.slotFree", { row: row + 1, col: col + 1 });
+            const color = type ? WINE_TYPE_COLORS[type] || WINE_TYPE_COLORS.red : "";
+            const ink = type ? WINE_TYPE_INK[type] || WINE_TYPE_INK.red : "";
+            return b$1 `
+        <button
+          type="button"
+          class="slot-cell ${here.length ? "filled" : ""} ${selected ? "selected" : ""} ${isNext ? "next" : ""}"
+          style=${color ? `--slot-color:${color};--slot-ink:${ink}` : ""}
+          ?disabled=${usage.full}
+          aria-pressed=${selected ? "true" : "false"}
+          aria-label=${label}
+          title=${label}
+          @click=${() => {
+                this._error = "";
+                this._wineData = { ...this._wineData, row, col, zone: "", depth: usage.nextDepth };
+            }}
+        >${selected ? "✓" : depth > 1 && usage.used ? `${usage.used}/${depth}` : ""}</button>
+      `;
+        };
+        return b$1 `
+      <div class="slot-picker" role="group" aria-label=${this._t("ui.addWine.slotGridLabel", { cabinet: cabinet.name })}>
+        <div class="slot-rows" style="--slot-cols:${cabinet.cols}">
+          ${Array.from({ length: cabinet.rows }, (_, row) => {
+            const sr = zoneByRow.get(row);
+            if (sr) {
+                const usage = this._zoneUsage(sr);
+                const selected = selZone === `storage-${sr.row}`;
+                return b$1 `
+                <button
+                  type="button"
+                  class="slot-zone ${selected ? "selected" : ""}"
+                  ?disabled=${usage.full && !selected}
+                  aria-pressed=${selected ? "true" : "false"}
+                  title=${usage.full ? this._t("ui.addWine.fullTitle") : ""}
+                  @click=${() => this._selectZone(sr)}
+                >
+                  ${selected ? "✓ " : ""}${this._zoneShortLabel(sr)}
+                  <span class="slot-zone-count">${usage.used}/${usage.capacity}</span>
+                </button>
+              `;
+            }
+            return b$1 `
+              <div class="slot-row">
+                ${Array.from({ length: rowSlotCount(cabinet, row) }, (_, col) => cell(row, col))}
+              </div>
+            `;
+        })}
+        </div>
+      </div>
+      ${status ? b$1 `<div class="slot-status" role="status">${status}</div>` : A$1}
+    `;
+    }
+    _zoneShortLabel(sr) {
+        if (sr.name)
+            return sr.name;
+        if (sr.type === "box")
+            return this._t("ui.addWine.boxShort");
+        if (sr.type === "shelf")
+            return this._t("ui.addWine.shelfShort");
+        return this._t(sr.type === "stepped" ? "storageRowType.stepped" : "storageRowType.bulk");
+    }
     _renderLocationStep() {
         const selectedCabinet = this.cabinets.find((c) => c.id === this._wineData.cabinet_id);
-        const zones = selectedCabinet?.storage_rows || [];
-        const hasZone = !!this._wineData.zone;
-        const nextSlot = selectedCabinet && !hasZone ? nextOpenSlot(selectedCabinet, this.wines) : null;
         return b$1 `
       <div class="dialog-body">
         <div style="font-weight: 500; margin-bottom: 8px">${this._t("ui.addWine.chooseLocation")}</div>
@@ -13301,65 +13399,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
             `)}
         </div>
 
-        ${selectedCabinet && zones.length > 0 ? b$1 `
-          <div style="margin-top:12px">
-            <label style="display:block;font-size:0.8em;color:var(--wc-text-secondary);margin-bottom:6px">${this._t("ui.addWine.bulkBoxZone")}</label>
-            <div style="display:flex;flex-wrap:wrap;gap:6px">
-              <button
-                class="btn ${!hasZone ? "btn-primary" : "btn-outline"}"
-                style="font-size:0.8em;padding:6px 10px"
-                @click=${() => this._updateField("zone", "")}
-              >${this._t("ui.addWine.noneUseGrid")}</button>
-              ${zones.map((sr) => {
-            const usage = this._zoneUsage(sr);
-            const selected = this._wineData.zone === `storage-${sr.row}`;
-            return b$1 `
-                  <button
-                    class="btn ${selected ? "btn-primary" : "btn-outline"}"
-                    style="font-size:0.8em;padding:6px 10px${usage.full ? ";opacity:0.5" : ""}"
-                    title=${usage.full ? this._t("ui.addWine.fullTitle") : ""}
-                    @click=${() => this._selectZone(sr)}
-                  >
-                    ${sr.name || (sr.type === "box" ? this._t("ui.addWine.boxShort") : sr.type === "shelf" ? this._t("ui.addWine.shelfShort") : sr.type === "stepped" ? this._t("storageRowType.stepped") : this._t("storageRowType.bulk"))}
-                    <span style="opacity:0.75">${usage.used}/${usage.capacity}</span>
-                  </button>
-                `;
-        })}
-            </div>
-          </div>
-        ` : A$1}
-
-        ${this._wineData.cabinet_id && !hasZone
-            ? b$1 `
-              <div class="pos-inputs">
-                <div class="form-group">
-                  <label>${this._t("ui.addWine.rowLabel")}</label>
-                  <input
-                    type="number"
-                    min="1"
-                    placeholder=${nextSlot ? (nextSlot.row + 1).toString() : ""}
-                    .value=${this._wineData.row != null && !isNaN(this._wineData.row) ? (this._wineData.row + 1).toString() : ""}
-                    @input=${(e) => this._updateField("row", this._parsePos(e.target.value))}
-                  />
-                </div>
-                <div class="form-group">
-                  <label>${this._t("ui.addWine.columnLabel")}</label>
-                  <input
-                    type="number"
-                    min="1"
-                    placeholder=${nextSlot ? (nextSlot.col + 1).toString() : ""}
-                    .value=${this._wineData.col != null && !isNaN(this._wineData.col) ? (this._wineData.col + 1).toString() : ""}
-                    @input=${(e) => this._updateField("col", this._parsePos(e.target.value))}
-                  />
-                </div>
-              </div>
-              <div style="font-size:0.8em;color:var(--wc-text-secondary);margin-top:4px">
-                ${nextSlot
-                ? this._t("ui.addWine.nextOpenSlotHint", { row: nextSlot.row + 1, col: nextSlot.col + 1 })
-                : this._t("ui.addWine.gridFull")}
-              </div>
-            `
-            : A$1}
+        ${selectedCabinet ? this._renderSlotPicker(selectedCabinet) : A$1}
         ${this._error ? b$1 `<div class="error-msg">${this._error}</div>` : A$1}
       </div>
 
@@ -13372,11 +13412,6 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         </button>
       </div>
     `;
-    }
-    // A cleared input is null, not NaN, so "blank" means one thing.
-    _parsePos(value) {
-        const n = parseInt(value);
-        return isNaN(n) ? null : n - 1;
     }
     _onLocationNext() {
         let d = this._wineData;
@@ -13397,7 +13432,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         // findable position — it silently vanishes (assigned to the cabinet,
         // but rendered nowhere). Catch that here instead of at save time.
         if (d.cabinet_id && !d.zone && (blank(d.row) || blank(d.col))) {
-            this._error = this._t("ui.addWine.pickZoneOrRowCol");
+            this._error = this._t("ui.addWine.pickZoneOrSlot");
             return;
         }
         if (cabinet && !d.zone && d.row != null && d.col != null) {
@@ -13869,14 +13904,97 @@ AddWineDialog.styles = [
         margin-top: 4px;
       }
 
-      .pos-inputs {
-        display: flex;
-        gap: 12px;
+      .slot-picker {
         margin-top: 12px;
+        padding: 8px;
+        border: 1px solid var(--wc-border);
+        border-radius: 10px;
+        overflow-x: auto;
       }
 
-      .pos-inputs .form-group {
-        flex: 1;
+      .slot-rows {
+        --slot-gap: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: var(--slot-gap);
+        /* A wide rack scrolls sideways rather than shrinking past a fingertip. */
+        min-width: calc(var(--slot-cols) * (28px + var(--slot-gap)));
+      }
+
+      .slot-row {
+        display: flex;
+        justify-content: center;
+        gap: var(--slot-gap);
+      }
+
+      .slot-cell {
+        flex: 0 1 calc((100% - (var(--slot-cols) - 1) * var(--slot-gap)) / var(--slot-cols));
+        box-sizing: border-box;
+        min-width: 0;
+        max-width: 56px;
+        height: 32px;
+        padding: 0;
+        border: 1px dashed var(--wc-text-secondary);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--wc-text);
+        font: inherit;
+        font-size: 0.7em;
+        cursor: pointer;
+      }
+
+      .slot-cell.filled {
+        border: 1px solid rgba(0, 0, 0, 0.25);
+        background: var(--slot-color);
+        color: var(--slot-ink);
+      }
+
+      .slot-cell.next {
+        border: 2px solid var(--wc-primary);
+      }
+
+      .slot-cell:disabled,
+      .slot-zone:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .slot-cell.selected,
+      .slot-zone.selected {
+        border: 2px solid var(--wc-primary);
+        background: var(--wc-primary);
+        color: #fff;
+        /* A red bottle is nearly the same colour; the ring tells them apart. */
+        box-shadow: 0 0 0 2px var(--wc-text);
+      }
+
+      .slot-cell:focus-visible,
+      .slot-zone:focus-visible {
+        outline: 2px solid var(--wc-primary);
+        outline-offset: 2px;
+      }
+
+      .slot-zone {
+        min-height: 32px;
+        padding: 4px 10px;
+        border: 1px solid var(--wc-border);
+        border-radius: 6px;
+        background: rgba(114, 47, 55, 0.08);
+        color: var(--wc-text);
+        font: inherit;
+        font-size: 0.8em;
+        cursor: pointer;
+      }
+
+      .slot-zone-count {
+        margin-left: 6px;
+        opacity: 0.75;
+      }
+
+      .slot-status {
+        margin-top: 6px;
+        font-size: 0.8em;
+        color: var(--wc-text-secondary);
       }
 
       .error-msg {
@@ -14242,7 +14360,10 @@ let WineSearchBar = class WineSearchBar extends i$1 {
             { id: "rosé", label: this._t("wineType.rosé") },
             { id: "sparkling", label: this._t("wineType.sparkling") },
             { id: "dessert", label: this._t("wineType.dessert") },
-            ...(this.enableWhisky ? [{ id: "whisky", label: this._t("wineType.whisky") }] : []),
+            ...(this.enableWhisky ? [
+                { id: "whisky", label: this._t("wineType.whisky") },
+                { id: "spirit", label: this._t("wineType.spirit") },
+            ] : []),
             ...(this.enableCider ? [{ id: "cider", label: this._t("wineType.cider") }] : []),
         ];
         return b$1 `
@@ -19114,7 +19235,10 @@ let InventoryDialog = class InventoryDialog extends i$1 {
             { id: "rosé", label: this._t("wineType.rosé") },
             { id: "sparkling", label: this._t("wineType.sparkling") },
             { id: "dessert", label: this._t("wineType.dessert") },
-            ...(this.enableWhisky ? [{ id: "whisky", label: this._t("wineType.whisky") }] : []),
+            ...(this.enableWhisky ? [
+                { id: "whisky", label: this._t("wineType.whisky") },
+                { id: "spirit", label: this._t("wineType.spirit") },
+            ] : []),
             ...(this.enableCider ? [{ id: "cider", label: this._t("wineType.cider") }] : []),
         ];
         const busy = this._importing || this._restoring || this._backingUp || this._serverBackingUp || this._serverRestoring;

@@ -973,8 +973,9 @@ class WineCellarStorage:
                 continue
             if (
                 wine.get("cabinet_id") == cabinet_id
-                and wine.get("row") == row
-                and wine.get("col") == col
+                # In a bin or on a shelf only the zone and depth say where a
+                # bottle is (same rule as containerOf in location.ts).
+                and (zone or (wine.get("row") == row and wine.get("col") == col))
                 and (wine.get("zone") or "") == zone
                 and (wine.get("depth") or 0) == depth
             ):
@@ -1030,7 +1031,7 @@ class WineCellarStorage:
             (r, c)
             for r in range(cabinet.get("rows", 0))
             if r not in bin_rows
-            for c in range(cabinet.get("cols", 0))
+            for c in range(WineCellarStorage.row_slot_count(cabinet, r))
         ]
 
     def next_free_location(
