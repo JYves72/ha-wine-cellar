@@ -266,6 +266,7 @@ class WineCellarStorage:
         reason: str = "other",
         drink_info: dict[str, Any] | None = None,
         archive: bool = True,
+        removed_at: str | None = None,
     ) -> bool:
         """Remove a wine bottle by ID and archive it to history.
 
@@ -273,6 +274,8 @@ class WineCellarStorage:
         collects (personal rating, notes, buy again); the same fields can be
         filled in later through ``update_history_entry``. ``archive=False``
         deletes the bottle outright (mistakes, test entries) with no history.
+        ``removed_at`` (ISO 8601) backdates the removal, e.g. a bottle drunk
+        yesterday and logged today; it defaults to now.
         """
         wines = self._data[CONF_WINES]
         for i, wine in enumerate(wines):
@@ -295,7 +298,7 @@ class WineCellarStorage:
                     "price": wine.get("price"),
                     "image_url": wine.get("image_url", ""),
                     "added_at": wine.get("added_at", ""),
-                    "removed_at": datetime.now(timezone.utc).isoformat(),
+                    "removed_at": removed_at or datetime.now(timezone.utc).isoformat(),
                     "reason": reason,
                     "full_wine": dict(wine),
                     "personal_rating": None,
@@ -970,13 +973,126 @@ class WineCellarStorage:
                 continue
             if (
                 wine.get("cabinet_id") == cabinet_id
-                and wine.get("row") == row
-                and wine.get("col") == col
+                # In a bin or on a shelf only the zone and depth say where a
+                # bottle is (same rule as containerOf in location.ts).
+                and (zone or (wine.get("row") == row and wine.get("col") == col))
                 and (wine.get("zone") or "") == zone
                 and (wine.get("depth") or 0) == depth
             ):
                 return False
         return True
+
+    def placement_problem(
+        self,
+        wine_id: str,
+        cabinet_id: str,
+        row: int | None,
+        col: int | None,
+        zone: str,
+        depth: int,
+    ) -> str | None:
+        """Why a bottle cannot be put at this location, or None if it can.
+
+        An empty `cabinet_id` means unassigned, which is always allowed. A
+        grid slot needs both row and col; a bin (`zone` "storage-<row>")
+        takes neither. The slot must exist on the rack and must not already
+        hold another bottle.
+        """
+        if not cabinet_id:
+            return None
+        if zone:
+            if row is not None or col is not None:
+                return "a bin location takes a zone, not a row and column"
+        elif row is None or col is None:
+            return "a rack slot needs both row and col (or a zone for a bin)"
+        cabinet = next((c for c in self.cabinets if c["id"] == cabinet_id), None)
+        if cabinet is None:
+            return f"there is no rack with id '{cabinet_id}'"
+        candidate = {
+            "cabinet_id": cabinet_id, "row": row, "col": col, "zone": zone, "depth": depth,
+        }
+        # The same test that finds bottles stranded by a rack resize, applied
+        # to the target: any reason at all means the slot is not on the rack.
+        if self._placement_is_lost(candidate):
+            return f"that slot does not exist on {cabinet.get('name') or cabinet_id}"
+        if not self._slot_is_free(cabinet_id, row, col, zone, depth, wine_id):
+            return "another bottle is already in that slot"
+        return None
+
+    @staticmethod
+    def rack_slots(cabinet: dict[str, Any]) -> list[tuple[int, int]]:
+        """Grid slots in reading order, skipping rows that became bins.
+
+        Same order as the card's `getRackSlots` (models.ts), which is what
+        its "Slot N" labels count.
+        """
+        bin_rows = {sr.get("row") for sr in cabinet.get("storage_rows", []) or []}
+        return [
+            (r, c)
+            for r in range(cabinet.get("rows", 0))
+            if r not in bin_rows
+            for c in range(WineCellarStorage.row_slot_count(cabinet, r))
+        ]
+
+    def next_free_location(
+        self,
+        wine_id: str,
+        cabinet_id: str,
+        zone: str = "",
+        row: int | None = None,
+        col: int | None = None,
+    ) -> dict[str, Any]:
+        """The first free place for a bottle, or ValueError when there is none.
+
+        Mirrors the card's `planSlots` (utils/location.ts) so a service call
+        and a drag in the card agree on where "next" is:
+
+        - `zone` given: the bin's first free position, reusing gaps left by
+          removed bottles.
+        - otherwise the rack's grid: starting at (`row`, `col`) when given,
+          else at slot 1, each slot's depths front to back, then on through
+          the remaining slots in reading order, wrapping around. Bins are
+          only used when named.
+
+        `wine_id` is the bottle being placed; its own current position
+        counts as free.
+        """
+        cabinet = next((c for c in self.cabinets if c["id"] == cabinet_id), None)
+        if cabinet is None:
+            raise ValueError(f"there is no rack with id '{cabinet_id}'")
+        name = cabinet.get("name") or cabinet_id
+
+        if zone:
+            if row is not None or col is not None:
+                raise ValueError("a bin location takes a zone, not a row and column")
+            storage_row = next(
+                (s for s in cabinet.get("storage_rows", []) or []
+                 if f"storage-{s.get('row')}" == zone),
+                None,
+            )
+            if storage_row is None:
+                raise ValueError(f"{name} has no bin '{zone}'")
+            for depth in range(self._storage_row_capacity(storage_row)):
+                if self._slot_is_free(cabinet_id, None, None, zone, depth, wine_id):
+                    return {"cabinet_id": cabinet_id, "row": None, "col": None,
+                            "zone": zone, "depth": depth}
+            raise ValueError(f"{storage_row.get('name') or 'that bin'} on {name} is full")
+
+        if (row is None) != (col is None):
+            raise ValueError("give both row and col to start from a slot, or neither")
+        slots = self.rack_slots(cabinet)
+        start = 0
+        if row is not None:
+            if (row, col) not in slots:
+                raise ValueError(f"that slot does not exist on {name}")
+            start = slots.index((row, col))
+        depth_count = cabinet.get("depth", 1) or 1
+        for r, c in slots[start:] + slots[:start]:
+            for depth in range(depth_count):
+                if self._slot_is_free(cabinet_id, r, c, "", depth, wine_id):
+                    return {"cabinet_id": cabinet_id, "row": r, "col": c,
+                            "zone": "", "depth": depth}
+        raise ValueError(f"every rack slot on {name} is full")
 
     def resolve_import_location(
         self, row_data: dict[str, Any], ignore_wine_id: str = ""

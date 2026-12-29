@@ -1700,7 +1700,7 @@ export class WineDetailDialog extends LitElement {
             <label>${this._t("ui.wineDetail.typeLabel")}</label>
             <select .value=${d.type}
               @change=${(e: Event) => this._updateEditField("type", (e.target as HTMLSelectElement).value)}>
-              ${getSelectableWineTypes(this.enableWhisky || d.type === "whisky", this.enableCider || d.type === "cider", this.hass?.language).map(
+              ${getSelectableWineTypes(this.enableWhisky || d.type === "whisky" || d.type === "spirit", this.enableCider || d.type === "cider", this.hass?.language).map(
                 ([value, label]) => html`<option value=${value} ?selected=${d.type === value}>${label}</option>`
               )}
             </select>

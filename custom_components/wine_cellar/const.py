@@ -4,7 +4,7 @@ DOMAIN = "wine_cellar"
 STORAGE_KEY = "wine_cellar"
 STORAGE_VERSION = 1
 
-# "whisky" is the one non-wine type. It reuses the wine fields (winery =
+# "whisky" is a non-wine type. It reuses the wine fields (winery =
 # distillery, grape_variety = cask/maturation, vintage = distillation year)
 # so nothing in the storage shape changes. Vivino has no whisky data at
 # all, so every Vivino path skips it and only the AI enrichment applies.
@@ -12,11 +12,19 @@ STORAGE_VERSION = 1
 # "cider" follows the same pattern (winery = cider house, grape_variety = apple
 # varieties, vintage = harvest year). Unlike whisky, Vivino does list ciders
 # (type id 25), so they go through the normal Vivino lookups.
-WINE_TYPES = ["red", "white", "rosé", "sparkling", "dessert", "whisky", "cider"]
+#
+# "spirit" is the original integration's one type for every distilled drink
+# (rum, gin, cognac... and its whiskies), kept under the same name so data
+# moves between the two. grape_variety holds the style ("Agricole Rum"). We
+# keep "whisky" as a type of its own.
+WINE_TYPES = ["red", "white", "rosé", "sparkling", "dessert", "whisky", "cider", "spirit"]
 
 # Types the wine aging rules and wine-critic scores don't cover: the batch
 # disposition analysis does not ask the AI about them ("Drink Now" by default).
-NON_WINE_TYPES = ("whisky", "cider")
+NON_WINE_TYPES = ("whisky", "cider", "spirit")
+
+# The types Vivino has no data for, so every Vivino path skips them.
+SPIRIT_TYPES = ("whisky", "spirit")
 
 WINE_TYPE_COLORS = {
     "red": "#722F37",
@@ -26,6 +34,7 @@ WINE_TYPE_COLORS = {
     "dessert": "#DAA520",
     "whisky": "#B5651D",
     "cider": "#8DB600",
+    "spirit": "#2E8B9A",
 }
 
 DEFAULT_CABINETS = [
@@ -104,7 +113,7 @@ CONF_AI_FALLBACK_ALWAYS = "ai_fallback_always"
 # which to keep. With this on it never asks: the user's photo always stays.
 CONF_VIVINO_KEEP_PHOTO = "vivino_keep_photo"
 
-# Whether "whisky" is offered as a selectable bottle type in the UI (add-wine
+# Whether "whisky" and "spirit" are offered as a selectable bottle type in the UI (add-wine
 # type dropdown, edit-type dropdown, filter chips). Off by default: most
 # cellars track wine only. Existing whisky-typed bottles keep displaying
 # correctly either way — this only gates what's offered, not what's stored.
@@ -204,4 +213,4 @@ DEFAULT_CHAMBERING_EQUILIBRATION_HOURS = 24
 ATTR_TOTAL_BOTTLES = "total_bottles"
 ATTR_TOTAL_CAPACITY = "total_capacity"
 
-FRONTEND_VERSION = "20261222d"
+FRONTEND_VERSION = "20261229e"

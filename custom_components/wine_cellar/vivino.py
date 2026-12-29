@@ -74,6 +74,19 @@ def _looks_like_cider(text: str) -> bool:
     return any(kw in text for kw in CIDER_KEYWORDS)
 
 
+# Other spirits, as whole words ("gin" must not match "original" or "Virgin").
+_SPIRIT_RE = re.compile(
+    r"\b(rum|rhum|gin|vodka|cognac|armagnac|brandy|calvados|tequila|mezcal"
+    r"|grappa|spirits|spiritueux|eaux?[- ]de[- ]vie|liqueurs?)\b",
+    re.IGNORECASE,
+)
+
+
+def _looks_like_spirit(text: str) -> bool:
+    """True when a barcode-database title/category reads as a spirit other than whisky."""
+    return bool(_SPIRIT_RE.search(text))
+
+
 def _looks_like_whisky(text: str) -> bool:
     text = text.lower()
     return any(kw in text for kw in WHISKY_KEYWORDS)
@@ -1323,7 +1336,8 @@ class VivinoClient:
                 is_wine = any(kw in title_lower for kw in wine_keywords)
                 is_whisky = _looks_like_whisky(title_lower)
                 is_cider = _looks_like_cider(title_lower)
-                if not is_wine and not is_whisky and not is_cider:
+                is_spirit = _looks_like_spirit(title_lower)
+                if not (is_wine or is_whisky or is_cider or is_spirit):
                     _LOGGER.debug(
                         "UPC Item DB result doesn't look like wine: %s", title
                     )
@@ -1335,6 +1349,8 @@ class VivinoClient:
                     wine_type = "whisky"
                 elif is_cider:
                     wine_type = "cider"
+                elif is_spirit:
+                    wine_type = "spirit"
                 elif "white" in title_lower or "chardonnay" in title_lower:
                     wine_type = "white"
                 elif "rosé" in title_lower or "rose" in title_lower:
@@ -1405,6 +1421,8 @@ class VivinoClient:
                         wine_type = "whisky"
                     elif _looks_like_cider(categories) or _looks_like_cider(name):
                         wine_type = "cider"
+                    elif _looks_like_spirit(categories) or _looks_like_spirit(name):
+                        wine_type = "spirit"
                     elif "white" in categories or "blanc" in categories:
                         wine_type = "white"
                     elif "rosé" in categories or "rose" in categories:

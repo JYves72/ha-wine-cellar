@@ -42,6 +42,7 @@ from .const import (
     DOMAIN,
     VIVINO_MODE_SYNC,
     SERVER_BACKUP_KEEP_CHOICES,
+    SPIRIT_TYPES,
     WINE_TYPES,
 )
 from . import photos
@@ -162,15 +163,15 @@ def _get_chambering_equilibration_hours(hass: HomeAssistant) -> int:
     return DEFAULT_CHAMBERING_EQUILIBRATION_HOURS
 
 
-def _is_whisky(wine: dict[str, Any]) -> bool:
-    """True for the one type Vivino has no data for.
+def _is_spirit(wine: dict[str, Any]) -> bool:
+    """True for the types Vivino has no data for: whisky and other spirits.
 
-    A whisky query never matches on Vivino, and because Vivino answers every
+    A spirit query never matches on Vivino, and because Vivino answers every
     query with *something*, the "best match" is a random wine. Every Vivino
-    path skips whisky up front; AI enrichment still applies. (Cider is *not*
+    path skips spirits up front; AI enrichment still applies. (Cider is *not*
     skipped: Vivino lists ciders under its own type id 25.)
     """
-    return wine.get("type") == "whisky"
+    return wine.get("type") in SPIRIT_TYPES
 
 
 def _select_wines(storage: Any, wine_ids: list[str] | None) -> list[dict[str, Any]]:
@@ -193,7 +194,7 @@ async def _vivino_drinking_window(hass: HomeAssistant, wine: dict[str, Any]) -> 
     Vivino just means the caller keeps the AI's window.
     """
     vivino = hass.data.get(DOMAIN, {}).get("vivino")
-    if not vivino or _is_whisky(wine) or not wine.get("vivino_id"):
+    if not vivino or _is_spirit(wine) or not wine.get("vivino_id"):
         return None
     try:
         vintage = int(wine.get("vintage"))
@@ -214,7 +215,7 @@ async def _vivino_drinking_window(hass: HomeAssistant, wine: dict[str, Any]) -> 
 async def _find_vivino_match(hass: HomeAssistant, wine: dict[str, Any]) -> dict[str, Any] | None:
     """Best trustworthy Vivino match for a wine described by name/winery/vintage."""
     vivino = hass.data.get(DOMAIN, {}).get("vivino")
-    if not vivino or _is_whisky(wine):
+    if not vivino or _is_spirit(wine):
         return None
     parts = [str(wine[k]) for k in ("winery", "name", "vintage") if wine.get(k)]
     query = " ".join(parts)
@@ -549,6 +550,9 @@ def _cabinet_shape_error(fields: dict[str, Any]) -> str | None:
             return "row_cols must be a list with one entry per row"
         low, high = _CABINET_LIMITS["cols"]
         for n in row_cols:
+            if n is None:
+                # A full row, as the original integration writes it.
+                continue
             if isinstance(n, bool) or not isinstance(n, int) or not low <= n <= high:
                 return f"each row's slot count must be between {low} and {high}"
 
@@ -635,7 +639,7 @@ async def _auto_enrich_wine(hass: HomeAssistant, wine: dict[str, Any]) -> None:
     """Background task: enrich a newly added wine with Vivino data."""
     try:
         vivino = hass.data[DOMAIN].get("vivino")
-        if not vivino or _is_whisky(wine):
+        if not vivino or _is_spirit(wine):
             return
         parts = []
         if wine.get("winery"):
@@ -730,7 +734,7 @@ async def _auto_enrich_buy_list_item(hass: HomeAssistant, item: dict[str, Any]) 
     """Background task: enrich a buy list item with Vivino data."""
     try:
         vivino = hass.data[DOMAIN].get("vivino")
-        if not vivino or _is_whisky(item):
+        if not vivino or _is_spirit(item):
             return
         parts = []
         if item.get("winery"):
@@ -1723,14 +1727,14 @@ async def ws_refresh_wine(
             connection.send_result(msg["id"], {"error": "Vivino wine not found.", "link_error": "not_found"})
             return
         linking = True
-    elif wine.get("vivino_id") and wine.get("vivino_linked") and not _is_whisky(wine):
+    elif wine.get("vivino_id") and wine.get("vivino_linked") and not _is_spirit(wine):
         # Chosen by the user: no relevance check, and no text-search fallback
         # that could replace it with a guess if Vivino is briefly unreachable.
         lookup = await vivino.get_wine_by_id(wine["vivino_id"], wine.get("vintage"), language)
-    elif wine.get("vivino_id") and not _is_whisky(wine):
+    elif wine.get("vivino_id") and not _is_spirit(wine):
         lookup = await _lookup_known_vivino_id(vivino, wine, language)
 
-    if not lookup and not _is_whisky(wine) and not wine.get("vivino_linked"):
+    if not lookup and not _is_spirit(wine) and not wine.get("vivino_linked"):
         if not query:
             connection.send_result(msg["id"], {"error": "No name/winery to search."})
             return
@@ -1759,8 +1763,8 @@ async def ws_refresh_wine(
         await storage.async_save()
         connection.send_result(msg["id"], {
             "error": (
-                "Vivino has no whisky data."
-                if _is_whisky(wine)
+                "Vivino does not list whisky or other spirits."
+                if _is_spirit(wine)
                 else f"No confident Vivino match for '{query}'."
             ),
             "no_vivino_match": True,
@@ -2232,13 +2236,13 @@ async def ws_batch_refresh_vivino(
             # A whisky skips Vivino altogether and only gets the AI
             # fallback below, if the user opted into it for this run.
             lookup = None
-            if wine.get("vivino_id") and wine.get("vivino_linked") and not _is_whisky(wine):
+            if wine.get("vivino_id") and wine.get("vivino_linked") and not _is_spirit(wine):
                 # User-chosen link: trusted as is, never re-searched.
                 lookup = await vivino.get_wine_by_id(wine["vivino_id"], wine.get("vintage"), language)
-            elif wine.get("vivino_id") and not _is_whisky(wine):
+            elif wine.get("vivino_id") and not _is_spirit(wine):
                 lookup = await _lookup_known_vivino_id(vivino, wine, language)
 
-            if not lookup and not _is_whisky(wine) and not wine.get("vivino_linked"):
+            if not lookup and not _is_spirit(wine) and not wine.get("vivino_linked"):
                 if not query:
                     continue
 
@@ -2472,7 +2476,7 @@ async def ws_enrich_wine_vivino(
         return
 
     wine = msg["wine"]
-    if _is_whisky(wine):
+    if _is_spirit(wine):
         connection.send_result(msg["id"], {"result": None})
         return
 

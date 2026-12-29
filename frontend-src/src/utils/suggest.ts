@@ -135,7 +135,8 @@ function alternativeFor(
   full: Container,
   cabinet: Cabinet,
   wines: Wine[],
-  matchIds: Set<string>
+  matchIds: Set<string>,
+  language?: string
 ): { container: Container; label: string; free: number } | null {
   const all = containersOf(cabinet);
   const fullIdx = all.findIndex((c) => sameContainer(c, full));
@@ -159,7 +160,7 @@ function alternativeFor(
   const best = scored[0];
   return {
     container: best.c,
-    label: containerLabel(best.c, [cabinet]),
+    label: containerLabel(best.c, [cabinet], language),
     free: best.usage.free,
   };
 }
@@ -242,13 +243,13 @@ export function suggestDestinations(
     const matchIds = new Set(entry.matches.map((w) => w.id));
     return {
       container: entry.container,
-      label: containerLabel(entry.container, cabinets),
+      label: containerLabel(entry.container, cabinets, language),
       usage,
       tier: entry.tier,
       reason: reasonFor(entry.tier, draft, entry.matches, language),
       matches: entry.matches,
       alternative:
-        usage.full && cabinet ? alternativeFor(entry.container, cabinet, wines, matchIds) : null,
+        usage.full && cabinet ? alternativeFor(entry.container, cabinet, wines, matchIds, language) : null,
     };
   });
 }

@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { Cabinet, Wine, StorageRow, WINE_TYPE_COLORS, WineType, getShelfSlotGroups, ShelfSlotGroup, getSteppedSlotGroups, SteppedSlotGroup, rowSlotCount } from "../models";
+import { Cabinet, Wine, StorageRow, WINE_TYPE_COLORS, WineType, getShelfSlotGroups, interleaveShelfLanes, ShelfSlotGroup, getSteppedSlotGroups, SteppedSlotGroup, rowSlotCount } from "../models";
 import { sharedStyles } from "../styles";
 import { t } from "../i18n";
 import { MANUAL_SENSOR, cabinetTempUnit, readCabinetHumidity, readCabinetTemp } from "../utils/chambering";
@@ -1114,6 +1114,7 @@ export class CabinetGrid extends LitElement {
       "#DAA520": "#f0c040",  // dessert → brighter gold
       "#B5651D": "#d9843a",  // whisky → brighter amber
       "#8DB600": "#b4d93a",  // cider → brighter apple green
+      "#2E8B9A": "#4fb6c6",  // spirit → brighter teal
     };
     return brightMap[hex] || hex;
   }
@@ -1527,31 +1528,13 @@ export class CabinetGrid extends LitElement {
       >${wine?.image_url ? html`<img class="wine-thumb" src="${wine.image_url}" alt="" />` : nothing}${this._dispositionBadge(dispClass, disp, wine)}</span>`;
     };
 
-    // Whichever lane is longer leads the sequence (its dot comes first at
-    // each position), with the shorter one nested right after — any surplus
-    // of the longer lane tacked on at the end. On a swapped level (back=4,
-    // front=3), that means position 1 is a back dot, not front. Scale
-    // always follows the lane itself (front=1, back=BACK_DOT_SCALE),
-    // regardless of which one leads.
-    // With equal lane lengths there is no longer lane, so the level decides:
-    // even boards (counted from the bottom) start with the front lane, odd
-    // boards with the back one — the same head-to-tail flip a 5/4 rack shows.
+    // Scale follows the lane itself (front=1, back=BACK_DOT_SCALE),
+    // whichever one leads (see interleaveShelfLanes in models.ts).
     const renderInterleavedLane = (
       front: ShelfSlotGroup | undefined, back: ShelfSlotGroup | undefined, level: number
     ) => {
-      const frontSize = front?.size || 0;
-      const backSize = back?.size || 0;
-      const frontLeads = frontSize === backSize ? level % 2 === 0 : frontSize > backSize;
-      const items: TemplateResult[] = [];
-      for (let i = 0; i < Math.max(frontSize, backSize); i++) {
-        if (frontLeads) {
-          if (i < frontSize) items.push(renderDot(front!, i, 1));
-          if (i < backSize) items.push(renderDot(back!, i, BACK_DOT_SCALE));
-        } else {
-          if (i < backSize) items.push(renderDot(back!, i, BACK_DOT_SCALE));
-          if (i < frontSize) items.push(renderDot(front!, i, 1));
-        }
-      }
+      const items = interleaveShelfLanes(front, back, level).map(({ lane, index }) =>
+        lane === "front" ? renderDot(front!, index, 1) : renderDot(back!, index, BACK_DOT_SCALE));
       return html`<div class="zone-shelf-lane">${items}</div>`;
     };
 

@@ -11,8 +11,13 @@ import {
   producerLabel,
   varietyLabel,
   getRackSlots,
+  getShelfSlotGroups,
+  getSteppedSlotGroups,
+  interleaveShelfLanes,
   rowSlotCount,
   isStaggered,
+  WINE_TYPE_COLORS,
+  WINE_TYPE_INK,
 } from "../models";
 import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { t } from "../i18n";
@@ -28,6 +33,7 @@ import {
   planSlots,
   sameContainer,
   storageRowFor,
+  zoneCapacity,
 } from "../utils/location";
 import { Suggestion, suggestDestinations } from "../utils/suggest";
 
@@ -267,6 +273,7 @@ export class AddWineDialog extends LitElement {
 
       .suggest-item {
         display: flex;
+        flex-wrap: wrap;
         align-items: baseline;
         gap: 8px;
         width: 100%;
@@ -303,11 +310,10 @@ export class AddWineDialog extends LitElement {
       .suggest-where {
         font-weight: 600;
         font-size: 0.85em;
-        white-space: nowrap;
       }
 
       .suggest-why {
-        flex: 1;
+        flex: 1 1 130px;
         font-size: 0.78em;
         color: var(--wc-text-secondary);
       }
@@ -368,14 +374,127 @@ export class AddWineDialog extends LitElement {
         margin-top: 4px;
       }
 
-      .pos-inputs {
-        display: flex;
-        gap: 12px;
+      .slot-picker {
         margin-top: 12px;
+        padding: 8px;
+        border: 1px solid var(--wc-border);
+        border-radius: 10px;
+        overflow-x: auto;
       }
 
-      .pos-inputs .form-group {
-        flex: 1;
+      .slot-rows {
+        --slot-gap: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: var(--slot-gap);
+        /* A wide rack scrolls sideways rather than shrinking past a fingertip. */
+        min-width: calc(var(--slot-cols) * (28px + var(--slot-gap)));
+      }
+
+      .slot-row {
+        display: flex;
+        justify-content: center;
+        gap: var(--slot-gap);
+      }
+
+      .slot-cell {
+        flex: 0 1 calc((100% - (var(--slot-cols) - 1) * var(--slot-gap)) / var(--slot-cols));
+        box-sizing: border-box;
+        min-width: 0;
+        max-width: 56px;
+        height: 32px;
+        padding: 0;
+        border: 1px dashed var(--wc-text-secondary);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--wc-text);
+        font: inherit;
+        font-size: 0.7em;
+        cursor: pointer;
+      }
+
+      .slot-cell.filled {
+        border: 1px solid rgba(0, 0, 0, 0.25);
+        background: var(--slot-color);
+        color: var(--slot-ink);
+      }
+
+      .slot-cell.next {
+        border: 2px solid var(--wc-primary);
+      }
+
+      .slot-cell:disabled,
+      .slot-zone:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .slot-cell.selected,
+      .slot-zone.selected {
+        border: 2px solid var(--wc-primary);
+        background: var(--wc-primary);
+        color: #fff;
+        /* A red bottle is nearly the same colour; the ring tells them apart. */
+        box-shadow: 0 0 0 2px var(--wc-text);
+      }
+
+      .slot-cell:focus-visible,
+      .slot-zone:focus-visible {
+        outline: 2px solid var(--wc-primary);
+        outline-offset: 2px;
+      }
+
+      .slot-zone {
+        min-height: 32px;
+        padding: 4px 10px;
+        border: 1px solid var(--wc-border);
+        border-radius: 6px;
+        background: rgba(114, 47, 55, 0.08);
+        color: var(--wc-text);
+        font: inherit;
+        font-size: 0.8em;
+        cursor: pointer;
+      }
+
+      .slot-shelf {
+        padding: 4px 6px 8px;
+        border: 1px solid var(--wc-border);
+        border-radius: 8px;
+      }
+
+      .slot-shelf-label {
+        margin-bottom: 4px;
+        font-size: 0.75em;
+        color: var(--wc-text-secondary);
+        text-align: center;
+      }
+
+      .slot-boards {
+        --slot-gap: 3px;
+        --slot-size: calc((100% - (var(--slot-items) - 1) * var(--slot-gap)) / var(--slot-units));
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: calc(var(--slot-units) * 22px + var(--slot-items) * var(--slot-gap));
+      }
+
+      .slot-boards .slot-cell {
+        flex: 0 0 min(var(--slot-size), 56px);
+      }
+
+      .slot-boards .slot-cell.back {
+        flex-basis: min(calc(var(--slot-size) * 0.75), 42px);
+      }
+
+      .slot-zone-count {
+        margin-left: 6px;
+        opacity: 0.75;
+      }
+
+      .slot-status {
+        margin-top: 6px;
+        font-size: 0.8em;
+        color: var(--wc-text-secondary);
       }
 
       .error-msg {
@@ -951,7 +1070,7 @@ export class AddWineDialog extends LitElement {
     const cabinet = this.cabinets.find((cab) => cab.id === c.cabinetId);
     const patch = placementIn(c, cabinet, this.wines);
     if (!patch) {
-      this._error = this._t("ui.addWine.containerFull", { label: containerLabel(c, this.cabinets) });
+      this._error = this._t("ui.addWine.containerFull", { label: containerLabel(c, this.cabinets, this.hass?.language) });
       return;
     }
     this._error = "";
@@ -1568,11 +1687,202 @@ export class AddWineDialog extends LitElement {
     `;
   }
 
+  // The chosen rack drawn as a small map: tap a slot to put the bottle there,
+  // or a bin/box/shelf row to use that zone. Rows run in the same order as on
+  // the rack itself, and a short (staggered) row is centred the same way.
+  private _renderSlotPicker(cabinet: Cabinet) {
+    const { row: selRow, col: selCol, zone: selZone } = this._wineData;
+    const zoneByRow = new Map((cabinet.storage_rows || []).map((sr) => [sr.row, sr]));
+    const hasGrid = getRackSlots(cabinet).length > 0;
+    const picked = !selZone && selRow != null && selCol != null;
+    const next = selZone || picked ? null : nextOpenSlot(cabinet, this.wines);
+    const depth = cabinet.depth || 1;
+
+    const status = picked
+      ? this._t("ui.addWine.slotSelected", { row: selRow! + 1, col: selCol! + 1 })
+      : selZone
+        ? this._zonePositionLabel(cabinet)
+        : next
+          ? this._t("ui.addWine.nextOpenSlotHint", { row: next.row + 1, col: next.col + 1 })
+          : this._t(hasGrid ? "ui.addWine.gridFull" : "ui.addWine.pickZoneOrSlot");
+
+    const cell = (row: number, col: number) => {
+      const usage = containerUsage(
+        { cabinetId: cabinet.id, kind: "slot", zone: "", row, col }, cabinet, this.wines
+      );
+      const here = this.wines
+        .filter((w) => w.cabinet_id === cabinet.id && !w.zone && w.row === row && w.col === col)
+        .sort((a, b) => (a.depth || 0) - (b.depth || 0));
+      const type = here[0]?.type as WineType | undefined;
+      const selected = picked && selRow === row && selCol === col;
+      const isNext = !!next && next.row === row && next.col === col;
+      const label = here.length
+        ? this._t("ui.addWine.slotUsed", {
+            row: row + 1, col: col + 1, used: usage.used, depth,
+            names: here.map((w) => w.name).join(", "),
+          })
+        : this._t("ui.addWine.slotFree", { row: row + 1, col: col + 1 });
+      const color = type ? WINE_TYPE_COLORS[type] || WINE_TYPE_COLORS.red : "";
+      const ink = type ? WINE_TYPE_INK[type] || WINE_TYPE_INK.red : "";
+      return html`
+        <button
+          type="button"
+          class="slot-cell ${here.length ? "filled" : ""} ${selected ? "selected" : ""} ${isNext ? "next" : ""}"
+          style=${color ? `--slot-color:${color};--slot-ink:${ink}` : ""}
+          ?disabled=${usage.full}
+          aria-pressed=${selected ? "true" : "false"}
+          aria-label=${label}
+          title=${label}
+          @click=${() => {
+            this._error = "";
+            this._wineData = { ...this._wineData, row, col, zone: "", depth: usage.nextDepth };
+          }}
+        >${selected ? "✓" : depth > 1 && usage.used ? `${usage.used}/${depth}` : ""}</button>
+      `;
+    };
+
+    return html`
+      <div class="slot-picker" role="group" aria-label=${this._t("ui.addWine.slotGridLabel", { cabinet: cabinet.name })}>
+        <div class="slot-rows" style="--slot-cols:${cabinet.cols}">
+          ${Array.from({ length: cabinet.rows }, (_, row) => {
+            const sr = zoneByRow.get(row);
+            if (sr && (sr.type === "shelf" || sr.type === "stepped")) return this._renderShelfPicker(cabinet, sr);
+            if (sr) {
+              const usage = this._zoneUsage(sr);
+              const selected = selZone === `storage-${sr.row}`;
+              return html`
+                <button
+                  type="button"
+                  class="slot-zone ${selected ? "selected" : ""}"
+                  ?disabled=${usage.full && !selected}
+                  aria-pressed=${selected ? "true" : "false"}
+                  title=${usage.full ? this._t("ui.addWine.fullTitle") : ""}
+                  @click=${() => this._selectZone(sr)}
+                >
+                  ${selected ? "✓ " : ""}${this._zoneShortLabel(sr)}
+                  <span class="slot-zone-count">${usage.used}/${usage.capacity}</span>
+                </button>
+              `;
+            }
+            return html`
+              <div class="slot-row">
+                ${Array.from({ length: rowSlotCount(cabinet, row) }, (_, col) => cell(row, col))}
+              </div>
+            `;
+          })}
+        </div>
+      </div>
+      ${status ? html`<div class="slot-status" role="status">${status}</div>` : nothing}
+    `;
+  }
+
+  // A shelf or staggered zone, slot by slot: unlike a bin, every position is a
+  // real place. Boards run bottom to top, as on the rack.
+  private _renderShelfPicker(cabinet: Cabinet, sr: StorageRow) {
+    const zone = `storage-${sr.row}`;
+    const usage = this._zoneUsage(sr);
+    const label = this._zoneShortLabel(sr);
+    const byDepth = new Map(
+      this.wines
+        .filter((w) => w.cabinet_id === cabinet.id && w.zone === zone)
+        .map((w) => [w.depth || 0, w])
+    );
+
+    // Each board as a list of { depth, small }, drawn left to right.
+    let boards: { depth: number; small: boolean }[][];
+    if (sr.type === "shelf") {
+      const groups = getShelfSlotGroups(sr.shelf_levels);
+      boards = (sr.shelf_levels || []).map((_, level) => {
+        const front = groups.find((g) => g.level === level && g.lane === "front");
+        const back = groups.find((g) => g.level === level && g.lane === "back");
+        return interleaveShelfLanes(front, back, level).map(({ lane, index }) => ({
+          depth: (lane === "front" ? front! : back!).start + index,
+          small: lane === "back",
+        }));
+      });
+    } else {
+      boards = getSteppedSlotGroups(sr.stepped_levels).map((g) =>
+        Array.from({ length: g.size }, (_, i) => ({ depth: g.start + i, small: false })));
+    }
+    // One slot size for the whole zone, set by its widest board; a back slot
+    // is drawn narrower, like its smaller dot on the rack.
+    const units = Math.max(1, ...boards.map((b) => b.reduce((sum, s) => sum + (s.small ? 0.75 : 1), 0)));
+    const items = Math.max(1, ...boards.map((b) => b.length));
+
+    const cell = ({ depth, small }: { depth: number; small: boolean }) => {
+      const wine = byDepth.get(depth);
+      const selected = this._wineData.zone === zone && (this._wineData.depth || 0) === depth;
+      const where = this._zoneSlotLabel(sr, depth);
+      const title = wine ? `${where} — ${wine.name}` : where;
+      const color = wine ? WINE_TYPE_COLORS[wine.type] || WINE_TYPE_COLORS.red : "";
+      return html`
+        <button
+          type="button"
+          class="slot-cell ${small ? "back" : ""} ${wine ? "filled" : ""} ${selected ? "selected" : ""}"
+          style=${color ? `--slot-color:${color}` : ""}
+          ?disabled=${!!wine}
+          aria-pressed=${selected ? "true" : "false"}
+          aria-label=${title}
+          title=${title}
+          @click=${() => {
+            this._error = "";
+            this._wineData = { ...this._wineData, zone, row: null, col: null, depth };
+          }}
+        >${selected ? "✓" : ""}</button>
+      `;
+    };
+
+    return html`
+      <div class="slot-shelf" role="group" aria-label=${label}>
+        <div class="slot-shelf-label">
+          <span>${label}</span>
+          <span class="slot-zone-count">${usage.used}/${usage.capacity}</span>
+        </div>
+        <div class="slot-boards" style="--slot-units:${units};--slot-items:${items}">
+          ${boards.filter((b) => b.length).reverse().map((b) => html`<div class="slot-row">${b.map(cell)}</div>`)}
+        </div>
+      </div>
+    `;
+  }
+
+  // "Shelf · Front, slot 3" — where one position of a shelf or staggered zone is.
+  private _zoneSlotLabel(sr: StorageRow, depth: number): string {
+    const has = (g: { start: number; size: number }) => depth >= g.start && depth < g.start + g.size;
+    if (sr.type === "shelf") {
+      const groups = getShelfSlotGroups(sr.shelf_levels);
+      const g = groups.find(has);
+      if (g) {
+        const header = this._t("ui.card.shelfGroupHeader", {
+          n: g.level + 1,
+          lane: this._t(g.lane === "front" ? "ui.card.shelfFront" : "ui.card.shelfBack"),
+        });
+        return `${header} · ${this._t("ui.addWine.zoneSlot", { n: depth - g.start + 1 })}`;
+      }
+    } else if (sr.type === "stepped") {
+      const g = getSteppedSlotGroups(sr.stepped_levels).find(has);
+      if (g) {
+        return `${this._t("ui.card.steppedGroupHeader", { n: g.level + 1 })} · ${this._t("ui.addWine.zoneSlot", { n: depth - g.start + 1 })}`;
+      }
+    }
+    return "";
+  }
+
+  // The chosen zone in words, down to the slot where the zone has slots.
+  private _zonePositionLabel(cabinet: Cabinet | undefined): string {
+    const sr = storageRowFor(cabinet, this._wineData.zone || "");
+    if (!sr) return "";
+    return [this._zoneShortLabel(sr), this._zoneSlotLabel(sr, this._wineData.depth || 0)].filter(Boolean).join(" · ");
+  }
+
+  private _zoneShortLabel(sr: StorageRow): string {
+    if (sr.name) return sr.name;
+    if (sr.type === "box") return this._t("ui.addWine.boxShort");
+    if (sr.type === "shelf") return this._t("ui.addWine.shelfShort");
+    return this._t(sr.type === "stepped" ? "storageRowType.stepped" : "storageRowType.bulk");
+  }
+
   private _renderLocationStep() {
     const selectedCabinet = this.cabinets.find((c) => c.id === this._wineData.cabinet_id);
-    const zones = selectedCabinet?.storage_rows || [];
-    const hasZone = !!this._wineData.zone;
-    const nextSlot = selectedCabinet && !hasZone ? nextOpenSlot(selectedCabinet, this.wines) : null;
 
     return html`
       <div class="dialog-body">
@@ -1593,75 +1903,18 @@ export class AddWineDialog extends LitElement {
                 }}
               >
                 <div class="cab-name">${cab.name}</div>
-                <div class="cab-info">${isStaggered(cab)
-                  ? this._t("ui.addWine.slotsTotal", { n: getRackSlots(cab).length })
+                <div class="cab-info">${isStaggered(cab) || cab.storage_rows?.length
+                  ? this._t("ui.addWine.slotsTotal", {
+                      n: getRackSlots(cab).length * (cab.depth || 1)
+                        + (cab.storage_rows || []).reduce((sum, sr) => sum + zoneCapacity(sr), 0),
+                    })
                   : this._t("ui.addWine.slotsCount", { rows: cab.rows, cols: cab.cols })}</div>
               </div>
             `
           )}
         </div>
 
-        ${selectedCabinet && zones.length > 0 ? html`
-          <div style="margin-top:12px">
-            <label style="display:block;font-size:0.8em;color:var(--wc-text-secondary);margin-bottom:6px">${this._t("ui.addWine.bulkBoxZone")}</label>
-            <div style="display:flex;flex-wrap:wrap;gap:6px">
-              <button
-                class="btn ${!hasZone ? "btn-primary" : "btn-outline"}"
-                style="font-size:0.8em;padding:6px 10px"
-                @click=${() => this._updateField("zone", "")}
-              >${this._t("ui.addWine.noneUseGrid")}</button>
-              ${zones.map((sr) => {
-                const usage = this._zoneUsage(sr);
-                const selected = this._wineData.zone === `storage-${sr.row}`;
-                return html`
-                  <button
-                    class="btn ${selected ? "btn-primary" : "btn-outline"}"
-                    style="font-size:0.8em;padding:6px 10px${usage.full ? ";opacity:0.5" : ""}"
-                    title=${usage.full ? this._t("ui.addWine.fullTitle") : ""}
-                    @click=${() => this._selectZone(sr)}
-                  >
-                    ${sr.name || (sr.type === "box" ? this._t("ui.addWine.boxShort") : sr.type === "shelf" ? this._t("ui.addWine.shelfShort") : sr.type === "stepped" ? this._t("storageRowType.stepped") : this._t("storageRowType.bulk"))}
-                    <span style="opacity:0.75">${usage.used}/${usage.capacity}</span>
-                  </button>
-                `;
-              })}
-            </div>
-          </div>
-        ` : nothing}
-
-        ${this._wineData.cabinet_id && !hasZone
-          ? html`
-              <div class="pos-inputs">
-                <div class="form-group">
-                  <label>${this._t("ui.addWine.rowLabel")}</label>
-                  <input
-                    type="number"
-                    min="1"
-                    placeholder=${nextSlot ? (nextSlot.row + 1).toString() : ""}
-                    .value=${this._wineData.row != null && !isNaN(this._wineData.row) ? (this._wineData.row + 1).toString() : ""}
-                    @input=${(e: InputEvent) =>
-                      this._updateField("row", this._parsePos((e.target as HTMLInputElement).value))}
-                  />
-                </div>
-                <div class="form-group">
-                  <label>${this._t("ui.addWine.columnLabel")}</label>
-                  <input
-                    type="number"
-                    min="1"
-                    placeholder=${nextSlot ? (nextSlot.col + 1).toString() : ""}
-                    .value=${this._wineData.col != null && !isNaN(this._wineData.col) ? (this._wineData.col + 1).toString() : ""}
-                    @input=${(e: InputEvent) =>
-                      this._updateField("col", this._parsePos((e.target as HTMLInputElement).value))}
-                  />
-                </div>
-              </div>
-              <div style="font-size:0.8em;color:var(--wc-text-secondary);margin-top:4px">
-                ${nextSlot
-                  ? this._t("ui.addWine.nextOpenSlotHint", { row: nextSlot.row + 1, col: nextSlot.col + 1 })
-                  : this._t("ui.addWine.gridFull")}
-              </div>
-            `
-          : nothing}
+        ${selectedCabinet ? this._renderSlotPicker(selectedCabinet) : nothing}
         ${this._error ? html`<div class="error-msg">${this._error}</div>` : nothing}
       </div>
 
@@ -1674,12 +1927,6 @@ export class AddWineDialog extends LitElement {
         </button>
       </div>
     `;
-  }
-
-  // A cleared input is null, not NaN, so "blank" means one thing.
-  private _parsePos(value: string): number | null {
-    const n = parseInt(value);
-    return isNaN(n) ? null : n - 1;
   }
 
   private _onLocationNext() {
@@ -1703,7 +1950,7 @@ export class AddWineDialog extends LitElement {
     // findable position — it silently vanishes (assigned to the cabinet,
     // but rendered nowhere). Catch that here instead of at save time.
     if (d.cabinet_id && !d.zone && (blank(d.row) || blank(d.col))) {
-      this._error = this._t("ui.addWine.pickZoneOrRowCol");
+      this._error = this._t("ui.addWine.pickZoneOrSlot");
       return;
     }
 
@@ -1794,7 +2041,7 @@ export class AddWineDialog extends LitElement {
       ? zoneCabinet?.storage_rows.find((sr) => `storage-${sr.row}` === this._wineData.zone)
       : undefined;
     const posLabel = zoneRow
-      ? zoneRow.name || (zoneRow.type === "box" ? this._t("ui.addWine.boxShort") : zoneRow.type === "shelf" ? this._t("ui.addWine.shelfShort") : zoneRow.type === "stepped" ? this._t("storageRowType.stepped") : this._t("storageRowType.bulk"))
+      ? this._zonePositionLabel(zoneCabinet)
       : this._wineData.row != null && this._wineData.col != null
         ? this._t("ui.addWine.posRowCol", { row: (this._wineData.row ?? 0) + 1, col: (this._wineData.col ?? 0) + 1 })
         : this._t("ui.addWine.notSpecified");

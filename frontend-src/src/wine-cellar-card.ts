@@ -1,7 +1,7 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { sharedStyles, touchStyles, closeIcon } from "./styles";
-import { Wine, Cabinet, CellarStats, WINE_TYPE_COLORS, WineType, StorageRow, StorageRowType, BOX_SIZES, getRackSlots, getWineLocation, isStaggered, rowSlotCount, getShelfSlotGroups, ShelfSlotGroup, getSteppedSlotGroups, SteppedSlotGroup } from "./models";
+import { Wine, Cabinet, CellarStats, WINE_TYPE_COLORS, WineType, StorageRow, StorageRowType, BOX_SIZES, getStorageRowTypeLabels, getRackSlots, getWineLocation, isStaggered, rowSlotCount, getShelfSlotGroups, ShelfSlotGroup, getSteppedSlotGroups, SteppedSlotGroup } from "./models";
 import { t } from "./i18n";
 import { resizeImageForStorage } from "./utils/image";
 import { matchesQuery } from "./utils/search";
@@ -1264,7 +1264,7 @@ export class WineCellarCard extends LitElement {
     // If we have a copied wine, paste it in this zone instead of opening panel
     if (this._copiedWine) {
       if (!hasRoom) {
-        this._showToast(this._t("toast.zoneFull", { zone: storageRow.name || "Zone" }));
+        this._showToast(this._t("toast.zoneFull", { zone: this._zoneTitle(storageRow) }));
         return;
       }
       this._pasteWine(cabinet.id, null, null, nextDepth, zone);
@@ -1274,7 +1274,7 @@ export class WineCellarCard extends LitElement {
     // If moving wine, drop it in this zone instead of opening panel
     if (this._movingWine) {
       if (!hasRoom) {
-        this._showToast(this._t("toast.zoneFullMove", { zone: storageRow.name || "Zone" }));
+        this._showToast(this._t("toast.zoneFullMove", { zone: this._zoneTitle(storageRow) }));
         return;
       }
       this._executeMoveWine(cabinet.id, null, null, zone);
@@ -1282,7 +1282,7 @@ export class WineCellarCard extends LitElement {
     }
     if (this._movingBuyListItem) {
       if (!hasRoom) {
-        this._showToast(this._t("toast.zoneFullMove", { zone: storageRow.name || "Zone" }));
+        this._showToast(this._t("toast.zoneFullMove", { zone: this._zoneTitle(storageRow) }));
         return;
       }
       this._executeMoveTocellar(cabinet.id, null, null, zone);
@@ -1297,12 +1297,17 @@ export class WineCellarCard extends LitElement {
     this._zonePanelZone = zone;
     this._zonePanelType = storageRow.type || "bulk";
     this._zonePanelCapacity = storageRow.capacity || 20;
-    this._zonePanelName = storageRow.name || "Storage";
+    this._zonePanelName = this._zoneTitle(storageRow);
     this._zonePanelStorageRow = storageRow;
     this._zonePanelWines = this._wines
       .filter((w) => w.cabinet_id === cabinet.id && w.zone === zone)
       .sort((a, b) => (a.depth || 0) - (b.depth || 0));
     this._zonePanelOpen = true;
+  }
+
+  // A zone's own name, or its type in the interface language.
+  private _zoneTitle(sr: StorageRow): string {
+    return sr.name || getStorageRowTypeLabels(this.hass?.language)[sr.type || "bulk"];
   }
 
   private _closeZonePanel() {
@@ -1320,7 +1325,7 @@ export class WineCellarCard extends LitElement {
       if (sr) {
         this._zonePanelType = sr.type || "bulk";
         this._zonePanelCapacity = sr.capacity || 20;
-        this._zonePanelName = sr.name || "Storage";
+        this._zonePanelName = this._zoneTitle(sr);
         this._zonePanelStorageRow = sr;
       }
     }
@@ -2145,7 +2150,7 @@ export class WineCellarCard extends LitElement {
         const capacity = storageRow?.capacity || 20;
         targetDepth = this._firstFreeDepth(d.targetCabinetId, d.targetZone, d.wineId);
         if (storageRow && (occupants.length >= capacity || targetDepth >= capacity)) {
-          this._showToast(this._t("toast.zoneFullMove", { zone: storageRow.name || "Zone" }));
+          this._showToast(this._t("toast.zoneFullMove", { zone: this._zoneTitle(storageRow) }));
           return;
         }
       }
@@ -3416,7 +3421,7 @@ export class WineCellarCard extends LitElement {
                   : filteredWines.map((wine) => {
                       const cabinetName =
                         this._cabinets.find((c) => c.id === wine.cabinet_id)
-                          ?.name || "Unassigned";
+                          ?.name || this._t("wineLocation.unassigned");
                       return html`
                         <div
                           class="wine-list-item"
@@ -3869,7 +3874,7 @@ export class WineCellarCard extends LitElement {
                           title="${this._t("ui.card.renumberTitle")}"
                           @click=${() => (this._confirmZoneSort = true)}
                         >
-                          ${this._zoneSorting ? "Sorting…" : "↕ Sort by date"}
+                          ${this._t(this._zoneSorting ? "ui.card.sorting" : "ui.card.sortByDate")}
                         </button>`
                       : nothing}
                     <button class="depth-panel-close" title="${this._t("ui.common.close")}" aria-label="${this._t("ui.common.close")}" @click=${this._closeZonePanel}>${closeIcon}</button>
@@ -4167,7 +4172,7 @@ export class WineCellarCard extends LitElement {
                             .value=${String(this._zonePanelNewBoxSize)}
                             @change=${(e: Event) => (this._zonePanelNewBoxSize = parseInt((e.target as HTMLSelectElement).value, 10))}
                           >
-                            ${BOX_SIZES.map((s) => html`<option value=${s} ?selected=${s === this._zonePanelNewBoxSize}>${s}-pk</option>`)}
+                            ${BOX_SIZES.map((s) => html`<option value=${s} ?selected=${s === this._zonePanelNewBoxSize}>${this._t("ui.rack.boxSizeOption", { s })}</option>`)}
                           </select>
                           <div class="depth-panel-grow" @click=${this._addBoxSlot}>
                             <span class="depth-slot-plus">+</span> ${this._t("ui.card.addBox")}

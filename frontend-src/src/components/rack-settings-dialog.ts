@@ -10,6 +10,13 @@ type RackStyle = "grid" | "shelf" | "bulk" | "box" | "stepped";
 type SecondarySlot = "primary" | "secondary";
 type SecondaryPosition = "above" | "below";
 
+// Six bottles is the most common wooden case.
+const DEFAULT_BOX_SIZE = 6;
+
+// Styles that make up a whole rack by themselves: a rack built on one of them
+// gets no second zone. They can still be the second zone of another style.
+const isStandalone = (style: RackStyle | "none") => style === "box" || style === "bulk";
+
 @customElement("rack-settings-dialog")
 export class RackSettingsDialog extends LitElement {
   @property({ type: Boolean }) open = false;
@@ -911,7 +918,9 @@ export class RackSettingsDialog extends LitElement {
   // their own, so they show up here as a gap between (or around) the typed
   // rows; grouping the whole row range into contiguous same-type runs
   // (treating each gap as its own "grid" run) recovers at most two runs for
-  // anything this dialog itself could have saved. Older cabinets that
+  // anything this dialog itself could have saved. Bins and crates are one row
+  // each, so two in a row are two zones, not one run: merging them would show
+  // the first and hide the second. Older cabinets that
   // predate the secondary-zone feature are always a single run and fall
   // straight into the "no secondary" branch below, same as before.
   private _startEdit(cabinet: Cabinet) {
@@ -942,10 +951,10 @@ export class RackSettingsDialog extends LitElement {
       } else {
         const type = sr.type as RackStyle;
         const rows: StorageRow[] = [];
-        while (cursor < totalRows && byRow.get(cursor)?.type === type) {
+        do {
           rows.push(byRow.get(cursor)!);
           cursor++;
-        }
+        } while (!isStandalone(type) && cursor < totalRows && byRow.get(cursor)?.type === type);
         clusters.push({ style: type, rows, start, size: cursor - start });
       }
     }
@@ -985,9 +994,12 @@ export class RackSettingsDialog extends LitElement {
       // always the physically higher one. The bigger cluster (by row count)
       // reads as "primary"; on a tie, the one on top does — purely a
       // labeling choice for this dialog, since the rack itself renders and
-      // behaves identically either way.
+      // behaves identically either way. A bin or crate next to another style
+      // is always the secondary one (see isStandalone).
       const [first, second] = clusters;
-      const primaryIsFirst = first.size >= second.size;
+      const primaryIsFirst = isStandalone(first.style) !== isStandalone(second.style)
+        ? isStandalone(second.style)
+        : first.size >= second.size;
       applySlot("primary", primaryIsFirst ? first : second);
       applySlot("secondary", primaryIsFirst ? second : first);
       this._secondaryPosition = primaryIsFirst ? "below" : "above";
@@ -1089,8 +1101,8 @@ export class RackSettingsDialog extends LitElement {
 
   private _updateBoxCount(slot: SecondarySlot, count: number) {
     const existing = this._boxRow(slot);
-    const boxes = [...(existing?.boxes || [12])];
-    while (boxes.length < count) boxes.push(12);
+    const boxes = [...(existing?.boxes || [DEFAULT_BOX_SIZE])];
+    while (boxes.length < count) boxes.push(DEFAULT_BOX_SIZE);
     while (boxes.length > count) boxes.pop();
     const capacity = boxes.reduce((sum, s) => sum + s, 0);
     const row: StorageRow = { row: 0, name: existing?.name || "", type: "box", capacity, boxes };
@@ -1099,7 +1111,7 @@ export class RackSettingsDialog extends LitElement {
 
   private _updateBoxSize(slot: SecondarySlot, boxIndex: number, size: number) {
     const existing = this._boxRow(slot);
-    const boxes = [...(existing?.boxes || [12])];
+    const boxes = [...(existing?.boxes || [DEFAULT_BOX_SIZE])];
     boxes[boxIndex] = size;
     const capacity = boxes.reduce((sum, s) => sum + s, 0);
     const row: StorageRow = { row: 0, name: existing?.name || "", type: "box", capacity, boxes };
@@ -1179,7 +1191,9 @@ export class RackSettingsDialog extends LitElement {
   }
 
   private _setPrimaryStyle(style: RackStyle) {
+    if (style === this._primaryStyle) return;
     this._primaryStyle = style;
+    if (isStandalone(style)) this._secondaryStyle = "none";
     this._lazyInitSlot("primary", style);
   }
 
@@ -1256,7 +1270,7 @@ export class RackSettingsDialog extends LitElement {
       await this.hass.callWS({
         type: "wine_cellar/add_cabinet",
         cabinet: {
-          name: this._editCabinet.name || "New Rack",
+          name: this._editCabinet.name || this._t("ui.rack.newRackName"),
           rows: this._finalRows(),
           cols: this._finalCols(),
           depth: this._finalDepth(),
@@ -1693,7 +1707,7 @@ export class RackSettingsDialog extends LitElement {
 
     // "box"
     const boxRow = this._boxRow(slot);
-    const boxes = boxRow?.boxes || [12];
+    const boxes = boxRow?.boxes || [DEFAULT_BOX_SIZE];
     return html`
       <div class="stepper-row">
         <div class="stepper-wrap">
@@ -1711,10 +1725,10 @@ export class RackSettingsDialog extends LitElement {
             class="row-cap-select"
             @change=${(e: Event) => this._updateBoxSize(slot, bi, parseInt((e.target as HTMLSelectElement).value, 10))}
           >
-            ${BOX_SIZES.map((s) => html`<option value=${s} ?selected=${boxSize === s}>${this._t('ui.rack.boxSizeOption', { s })}</option>`)}
+            ${[...new Set<number>([...BOX_SIZES, boxSize])].sort((a, b) => a - b).map((s) => html`<option value=${s} ?selected=${boxSize === s}>${this._t('ui.rack.boxSizeOption', { s })}</option>`)}
           </select>
         `)}
-        <span style="font-size:0.7em;color:var(--wc-text-secondary);">= ${boxRow?.capacity || 12}</span>
+        <span style="font-size:0.7em;color:var(--wc-text-secondary);">= ${boxes.reduce((sum, b) => sum + b, 0)}</span>
       </div>
     `;
   }
@@ -1726,6 +1740,11 @@ export class RackSettingsDialog extends LitElement {
     const displaced = isEdit ? this._displacedWines() : [];
     const typeLabels = getStorageRowTypeLabels(this.hass?.language);
     const styles: RackStyle[] = ["grid", "stepped", "shelf", "bulk", "box"];
+    // A rack saved earlier with a second zone next to its bin or crates still
+    // shows it, so that it can be removed; nothing else is offered there.
+    const standalone = isStandalone(this._primaryStyle);
+    const showSecondary = !standalone || this._secondaryStyle !== "none";
+    const secondaryStyles = standalone ? styles.filter((s) => s === this._secondaryStyle) : styles;
     const styleLabel = (s: RackStyle) => (s === "grid" ? this._t("ui.rack.styleGrid") : typeLabels[s]);
 
     return html`
@@ -1766,15 +1785,15 @@ export class RackSettingsDialog extends LitElement {
         <div class="grid-editor">${this._renderSlotForm("primary")}</div>
 
         <!-- Secondary zone: optional, stacked above or below the primary
-             style chosen above. -->
-        <div class="form-group">
+             style chosen above. Not offered for bins and crates. -->
+        ${showSecondary ? html`<div class="form-group">
           <label>${this._t("ui.rack.secondaryStyleLabel")}</label>
           <div class="style-toggle">
             <button
               class="style-toggle-btn ${this._secondaryStyle === "none" ? "active" : ""}"
               @click=${() => this._setSecondaryStyle("none")}
             >${this._t("ui.rack.secondaryNone")}</button>
-            ${styles.map((s) => html`
+            ${secondaryStyles.map((s) => html`
               <button
                 class="style-toggle-btn ${this._secondaryStyle === s ? "active" : ""}"
                 @click=${() => this._setSecondaryStyle(s)}
@@ -1782,7 +1801,7 @@ export class RackSettingsDialog extends LitElement {
             `)}
           </div>
           <p style="font-size:0.75em;color:var(--wc-text-secondary);margin:4px 0 0">${this._t("ui.rack.secondaryHint")}</p>
-        </div>
+        </div>` : nothing}
 
         ${this._secondaryStyle !== "none"
           ? html`

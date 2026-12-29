@@ -21,6 +21,7 @@ from homeassistant.components import persistent_notification
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_time_change, async_track_time_interval
+from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_AI_API_KEY,
@@ -479,24 +480,98 @@ async def _async_register_services(
         await storage.async_save()
         hass.bus.async_fire(f"{DOMAIN}_updated")
 
-    async def handle_remove_wine(call: ServiceCall) -> None:
-        """Handle remove wine service call."""
+    async def handle_remove_wine(call: ServiceCall) -> ServiceResponse:
+        """Remove a bottle (archived to history). Fails if the id is unknown."""
         wine_id = call.data["wine_id"]
-        reason = call.data.get("reason", "other")
-        if storage.remove_wine(wine_id, reason=reason):
-            await storage.async_save()
-            hass.bus.async_fire(f"{DOMAIN}_updated")
-
-    async def handle_move_wine(call: ServiceCall) -> None:
-        """Handle move wine service call."""
-        storage.move_wine(
-            call.data["wine_id"],
-            call.data["cabinet_id"],
-            call.data.get("row"),
-            call.data.get("col"),
-        )
+        reason = call.data["reason"]
+        when = call.data.get("removed_at")
+        # A naive time is taken as Home Assistant's local time zone.
+        removed_at = (dt_util.as_utc(when) if when else dt_util.utcnow()).isoformat()
+        if not storage.remove_wine(
+            wine_id,
+            reason=reason,
+            # Our history keeps a removal's note in the tasting log.
+            drink_info={"drink_notes": call.data["notes"]} if call.data["notes"] else None,
+            removed_at=removed_at,
+        ):
+            raise HomeAssistantError(f"No wine with id '{wine_id}' in the cellar")
         await storage.async_save()
         hass.bus.async_fire(f"{DOMAIN}_updated")
+        if call.return_response:
+            return {"wine_id": wine_id, "reason": reason, "removed_at": removed_at}
+        return None
+
+    async def handle_move_wine(call: ServiceCall) -> ServiceResponse:
+        """Move a bottle to a rack slot, a bin, or unassigned.
+
+        Refuses (rather than silently stacking two bottles in one slot) when
+        the wine is unknown, the slot does not exist, or it is taken. With
+        `next_free`, the slot is chosen here instead: the first free place in
+        the named bin, or in the rack starting from the given slot (or slot
+        1). Choosing and moving happen in one step on the event loop, so two
+        calls can never pick the same slot.
+        """
+        wine_id = call.data["wine_id"]
+        if storage.get_wine(wine_id) is None:
+            raise HomeAssistantError(f"No wine with id '{wine_id}' in the cellar")
+        cabinet_id = call.data["cabinet_id"]
+        row, col = call.data.get("row"), call.data.get("col")
+        zone = call.data["zone"]
+        # Optional field; 0 (the front) when not given.
+        depth = call.data.get("depth", 0)
+        if call.data["next_free"]:
+            if not cabinet_id:
+                raise HomeAssistantError("next_free needs a cabinet_id to look in")
+            if "depth" in call.data:
+                raise HomeAssistantError(
+                    "next_free picks the depth itself; leave depth out"
+                )
+            try:
+                spot = storage.next_free_location(wine_id, cabinet_id, zone, row, col)
+            except ValueError as err:
+                raise HomeAssistantError(f"Cannot move wine '{wine_id}': {err}") from err
+            row, col, zone, depth = spot["row"], spot["col"], spot["zone"], spot["depth"]
+        elif not cabinet_id:
+            # Unassigned: no position at all.
+            row = col = None
+            zone, depth = "", 0
+        problem = storage.placement_problem(wine_id, cabinet_id, row, col, zone, depth)
+        if problem:
+            raise HomeAssistantError(f"Cannot move wine '{wine_id}': {problem}")
+        wine = storage.move_wine(wine_id, cabinet_id, row, col, zone, depth)
+        await storage.async_save()
+        hass.bus.async_fire(f"{DOMAIN}_updated")
+        if call.return_response:
+            return {"wine": dict(wine)}
+        return None
+
+    async def handle_get_wines(call: ServiceCall) -> ServiceResponse:
+        """Return the bottles in the cellar, optionally for one rack.
+
+        `cabinet_id` "" selects unassigned bottles. Each wine is the stored
+        record as-is (see the README's integration API section).
+        """
+        wines = storage.wines
+        if "cabinet_id" in call.data:
+            wanted = call.data["cabinet_id"]
+            wines = [w for w in wines if (w.get("cabinet_id") or "") == wanted]
+        return {"wines": [dict(w) for w in wines], "count": len(wines)}
+
+    async def handle_get_cabinets(call: ServiceCall) -> ServiceResponse:
+        """Return every rack with its capacity and current bottle count."""
+        counts: dict[str, int] = {}
+        for wine in storage.wines:
+            key = wine.get("cabinet_id") or ""
+            counts[key] = counts.get(key, 0) + 1
+        cabinets = [
+            {
+                **cabinet,
+                "capacity": storage.cabinet_capacity(cabinet),
+                "bottle_count": counts.get(cabinet["id"], 0),
+            }
+            for cabinet in sorted(storage.cabinets, key=lambda c: c.get("order", 0))
+        ]
+        return {"cabinets": cabinets, "unassigned_count": counts.get("", 0)}
 
     async def handle_scan_barcode(call: ServiceCall) -> None:
         """Handle barcode scan service call."""
@@ -545,7 +620,10 @@ async def _async_register_services(
         schema=vol.Schema({
             vol.Required("wine_id"): cv.string,
             vol.Optional("reason", default="other"): cv.string,
+            vol.Optional("removed_at"): cv.datetime,
+            vol.Optional("notes", default=""): cv.string,
         }),
+        supports_response=SupportsResponse.OPTIONAL,
     )
 
     hass.services.async_register(
@@ -554,10 +632,31 @@ async def _async_register_services(
         handle_move_wine,
         schema=vol.Schema({
             vol.Required("wine_id"): cv.string,
-            vol.Required("cabinet_id"): cv.string,
-            vol.Optional("row"): vol.Coerce(int),
-            vol.Optional("col"): vol.Coerce(int),
+            # "" moves the bottle to Unassigned.
+            vol.Required("cabinet_id"): vol.Any("", cv.string),
+            vol.Optional("row"): vol.All(vol.Coerce(int), vol.Range(min=0)),
+            vol.Optional("col"): vol.All(vol.Coerce(int), vol.Range(min=0)),
+            vol.Optional("zone", default=""): cv.string,
+            vol.Optional("depth"): vol.All(vol.Coerce(int), vol.Range(min=0)),
+            vol.Optional("next_free", default=False): cv.boolean,
         }),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+
+    hass.services.async_register(
+        DOMAIN,
+        "get_wines",
+        handle_get_wines,
+        schema=vol.Schema({vol.Optional("cabinet_id"): vol.Any("", cv.string)}),
+        supports_response=SupportsResponse.ONLY,
+    )
+
+    hass.services.async_register(
+        DOMAIN,
+        "get_cabinets",
+        handle_get_cabinets,
+        schema=vol.Schema({}),
+        supports_response=SupportsResponse.ONLY,
     )
 
     async def handle_sync_vivino(call: ServiceCall) -> ServiceResponse:

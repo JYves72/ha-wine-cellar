@@ -2907,7 +2907,10 @@ export class InventoryDialog extends LitElement {
       { id: "rosé", label: this._t("wineType.rosé") },
       { id: "sparkling", label: this._t("wineType.sparkling") },
       { id: "dessert", label: this._t("wineType.dessert") },
-      ...(this.enableWhisky ? [{ id: "whisky", label: this._t("wineType.whisky") }] : []),
+      ...(this.enableWhisky ? [
+        { id: "whisky", label: this._t("wineType.whisky") },
+        { id: "spirit", label: this._t("wineType.spirit") },
+      ] : []),
       ...(this.enableCider ? [{ id: "cider", label: this._t("wineType.cider") }] : []),
     ];
 

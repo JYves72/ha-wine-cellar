@@ -187,6 +187,28 @@ export function getShelfSlotGroups(levels: { front: number; back: number }[] | u
   return groups;
 }
 
+// One shelf board's slots in the order they are drawn, left to right: the two
+// lanes interleave, the longer one leading. With equal lanes the level decides:
+// even boards (counted from the bottom) start with the front lane, odd boards
+// with the back one — the same head-to-tail flip a 5/4 rack shows.
+export function interleaveShelfLanes(
+  front: ShelfSlotGroup | undefined,
+  back: ShelfSlotGroup | undefined,
+  level: number,
+): { lane: "front" | "back"; index: number }[] {
+  const frontSize = front?.size || 0;
+  const backSize = back?.size || 0;
+  const frontLeads = frontSize === backSize ? level % 2 === 0 : frontSize > backSize;
+  const order: ("front" | "back")[] = frontLeads ? ["front", "back"] : ["back", "front"];
+  const items: { lane: "front" | "back"; index: number }[] = [];
+  for (let index = 0; index < Math.max(frontSize, backSize); index++) {
+    for (const lane of order) {
+      if (index < (lane === "front" ? frontSize : backSize)) items.push({ lane, index });
+    }
+  }
+  return items;
+}
+
 // Vivino taste structure, each on a 1-5 scale.
 export interface VivinoTaste {
   intensity?: number;
@@ -208,7 +230,8 @@ export interface Cabinet {
   storage_rows: StorageRow[];
   // Slots in each row, when rows differ — a staggered (honeycomb) rack
   // alternates e.g. 3/2/3/2. Missing, < 1 or >= cols means a full row.
-  row_cols?: number[];
+  // (null = a full row, as the original integration writes it).
+  row_cols?: (number | null)[];
   order: number;
   // Live temp/humidity sensors of this zone (the whole rack card) — shown in
   // its title banner, and what bottles stored here are assumed to be at
@@ -329,13 +352,14 @@ export function getRemovalReasons(language?: string): { id: string; label: strin
   return REMOVAL_REASONS.map((r) => ({ id: r.id, label: labels[r.id] || r.label }));
 }
 
-// "whisky" is the one non-wine type. It reuses the wine fields (winery =
+// "whisky" is a non-wine type. It reuses the wine fields (winery =
 // distillery, grape_variety = cask/maturation, vintage = distillation year),
 // so nothing in the data shape changes; only the field labels follow the
 // type, see producerLabel/varietyLabel below. Mirrors WINE_TYPES in const.py.
 // "cider" works the same way (winery = cider house, grape_variety = apple
-// varieties, vintage = harvest year).
-export type WineType = "red" | "white" | "rosé" | "sparkling" | "dessert" | "whisky" | "cider";
+// varieties, vintage = harvest year). "spirit" is every other distilled drink
+// (grape_variety = style); the original integration uses the same type name.
+export type WineType = "red" | "white" | "rosé" | "sparkling" | "dessert" | "whisky" | "cider" | "spirit";
 
 export const WINE_TYPE_COLORS: Record<WineType, string> = {
   red: "#722F37",
@@ -345,6 +369,7 @@ export const WINE_TYPE_COLORS: Record<WineType, string> = {
   dessert: "#DAA520",
   whisky: "#B5651D",
   cider: "#8DB600",
+  spirit: "#2E8B9A",
 };
 
 // Text colour that reads on a filled WINE_TYPE_COLORS swatch: white on the
@@ -357,6 +382,7 @@ export const WINE_TYPE_INK: Record<WineType, string> = {
   dessert: "#3d2a00",
   whisky: "#fff",
   cider: "#2f3a00",
+  spirit: "#fff",
 };
 
 // Inline custom properties for a .type-chip (see typeChipStyles in
@@ -375,6 +401,7 @@ export const WINE_TYPE_LABELS: Record<WineType, string> = {
   dessert: "Dessert",
   whisky: "Whisky",
   cider: "Cider",
+  spirit: "Spirit",
 };
 
 // How many slots a grid row has: `cols`, unless `row_cols` gives that row
@@ -408,7 +435,7 @@ export function getWineTypeLabels(language?: string): Record<WineType, string> {
 // (or independent bottler) and the "grape variety" field holds the cask.
 export function producerLabel(type?: string, language?: string): string {
   const t = tGroup("bottleFields", language);
-  if (type === "whisky") return t.distillery;
+  if (type === "whisky" || type === "spirit") return t.distillery;
   if (type === "cider") return t.ciderHouse;
   return t.winery;
 }
@@ -416,12 +443,13 @@ export function producerLabel(type?: string, language?: string): string {
 export function varietyLabel(type?: string, short = false, language?: string): string {
   const t = tGroup("bottleFields", language);
   if (type === "whisky") return t.cask;
+  if (type === "spirit") return t.style;
   if (type === "cider") return t.apples;
   return short ? t.grape : t.grapeVariety;
 }
 
 // The [type, label] pairs to offer in a type dropdown or filter chip list —
-// "whisky" / "cider" only when the cellar has opted in (Vivino/AI Settings),
+// "whisky" and "spirit" (one setting) / "cider" only when the cellar has opted in (Vivino/AI Settings),
 // so a cellar that doesn't track them doesn't see them as options. An
 // existing whisky- or cider-typed bottle keeps displaying correctly either
 // way; this only gates what's *offered*, not what's stored.
@@ -432,7 +460,7 @@ export function getSelectableWineTypes(
 ): [WineType, string][] {
   const entries = Object.entries(getWineTypeLabels(language)) as [WineType, string][];
   return entries.filter(
-    ([value]) => (value !== "whisky" || enableWhisky) && (value !== "cider" || enableCider),
+    ([value]) => ((value !== "whisky" && value !== "spirit") || enableWhisky) && (value !== "cider" || enableCider),
   );
 }
 
