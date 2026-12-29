@@ -1270,7 +1270,7 @@ export class RackSettingsDialog extends LitElement {
       await this.hass.callWS({
         type: "wine_cellar/add_cabinet",
         cabinet: {
-          name: this._editCabinet.name || "New Rack",
+          name: this._editCabinet.name || this._t("ui.rack.newRackName"),
           rows: this._finalRows(),
           cols: this._finalCols(),
           depth: this._finalDepth(),

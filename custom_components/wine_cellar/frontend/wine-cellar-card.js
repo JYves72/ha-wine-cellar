@@ -1814,6 +1814,7 @@ var ui$1 = {
 		depthLabel: "Depth",
 		slotsOption: "Slots",
 		zoneNamePlaceholder: "Zone name",
+		newRackName: "New Rack",
 		boxSizeOption: "{s}-pk",
 		colsCount: "{n} col{plural}",
 		warningBeforeOne: "This leaves 1 bottle without a slot. It will be moved to",
@@ -2808,6 +2809,7 @@ var ui = {
 		depthLabel: "Profondeur",
 		slotsOption: "Emplacements",
 		zoneNamePlaceholder: "Nom de la zone",
+		newRackName: "Nouveau rack",
 		boxSizeOption: "{s} bout.",
 		colsCount: "{n} colonne{plural}",
 		warningBeforeOne: "Cela laisse 1 bouteille sans emplacement. Elle sera déplacée vers",
@@ -15393,7 +15395,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
             await this.hass.callWS({
                 type: "wine_cellar/add_cabinet",
                 cabinet: {
-                    name: this._editCabinet.name || "New Rack",
+                    name: this._editCabinet.name || this._t("ui.rack.newRackName"),
                     rows: this._finalRows(),
                     cols: this._finalCols(),
                     depth: this._finalDepth(),
@@ -22684,7 +22686,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         // If we have a copied wine, paste it in this zone instead of opening panel
         if (this._copiedWine) {
             if (!hasRoom) {
-                this._showToast(this._t("toast.zoneFull", { zone: storageRow.name || "Zone" }));
+                this._showToast(this._t("toast.zoneFull", { zone: this._zoneTitle(storageRow) }));
                 return;
             }
             this._pasteWine(cabinet.id, null, null, nextDepth, zone);
@@ -22693,7 +22695,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         // If moving wine, drop it in this zone instead of opening panel
         if (this._movingWine) {
             if (!hasRoom) {
-                this._showToast(this._t("toast.zoneFullMove", { zone: storageRow.name || "Zone" }));
+                this._showToast(this._t("toast.zoneFullMove", { zone: this._zoneTitle(storageRow) }));
                 return;
             }
             this._executeMoveWine(cabinet.id, null, null, zone);
@@ -22701,7 +22703,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         }
         if (this._movingBuyListItem) {
             if (!hasRoom) {
-                this._showToast(this._t("toast.zoneFullMove", { zone: storageRow.name || "Zone" }));
+                this._showToast(this._t("toast.zoneFullMove", { zone: this._zoneTitle(storageRow) }));
                 return;
             }
             this._executeMoveTocellar(cabinet.id, null, null, zone);
@@ -22714,12 +22716,16 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         this._zonePanelZone = zone;
         this._zonePanelType = storageRow.type || "bulk";
         this._zonePanelCapacity = storageRow.capacity || 20;
-        this._zonePanelName = storageRow.name || "Storage";
+        this._zonePanelName = this._zoneTitle(storageRow);
         this._zonePanelStorageRow = storageRow;
         this._zonePanelWines = this._wines
             .filter((w) => w.cabinet_id === cabinet.id && w.zone === zone)
             .sort((a, b) => (a.depth || 0) - (b.depth || 0));
         this._zonePanelOpen = true;
+    }
+    // A zone's own name, or its type in the interface language.
+    _zoneTitle(sr) {
+        return sr.name || getStorageRowTypeLabels(this.hass?.language)[sr.type || "bulk"];
     }
     _closeZonePanel() {
         this._zonePanelOpen = false;
@@ -22736,7 +22742,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
             if (sr) {
                 this._zonePanelType = sr.type || "bulk";
                 this._zonePanelCapacity = sr.capacity || 20;
-                this._zonePanelName = sr.name || "Storage";
+                this._zonePanelName = this._zoneTitle(sr);
                 this._zonePanelStorageRow = sr;
             }
         }
@@ -23537,7 +23543,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                 const capacity = storageRow?.capacity || 20;
                 targetDepth = this._firstFreeDepth(d.targetCabinetId, d.targetZone, d.wineId);
                 if (storageRow && (occupants.length >= capacity || targetDepth >= capacity)) {
-                    this._showToast(this._t("toast.zoneFullMove", { zone: storageRow.name || "Zone" }));
+                    this._showToast(this._t("toast.zoneFullMove", { zone: this._zoneTitle(storageRow) }));
                     return;
                 }
             }
@@ -24784,7 +24790,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                     `
                 : filteredWines.map((wine) => {
                     const cabinetName = this._cabinets.find((c) => c.id === wine.cabinet_id)
-                        ?.name || "Unassigned";
+                        ?.name || this._t("wineLocation.unassigned");
                     return b$1 `
                         <div
                           class="wine-list-item"
@@ -25233,7 +25239,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                           title="${this._t("ui.card.renumberTitle")}"
                           @click=${() => (this._confirmZoneSort = true)}
                         >
-                          ${this._zoneSorting ? "Sorting…" : "↕ Sort by date"}
+                          ${this._t(this._zoneSorting ? "ui.card.sorting" : "ui.card.sortByDate")}
                         </button>`
                 : A$1}
                     <button class="depth-panel-close" title="${this._t("ui.common.close")}" aria-label="${this._t("ui.common.close")}" @click=${this._closeZonePanel}>${closeIcon}</button>
@@ -25531,7 +25537,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                             .value=${String(this._zonePanelNewBoxSize)}
                             @change=${(e) => (this._zonePanelNewBoxSize = parseInt(e.target.value, 10))}
                           >
-                            ${BOX_SIZES.map((s) => b$1 `<option value=${s} ?selected=${s === this._zonePanelNewBoxSize}>${s}-pk</option>`)}
+                            ${BOX_SIZES.map((s) => b$1 `<option value=${s} ?selected=${s === this._zonePanelNewBoxSize}>${this._t("ui.rack.boxSizeOption", { s })}</option>`)}
                           </select>
                           <div class="depth-panel-grow" @click=${this._addBoxSlot}>
                             <span class="depth-slot-plus">+</span> ${this._t("ui.card.addBox")}

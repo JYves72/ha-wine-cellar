@@ -767,6 +767,7 @@
       "depthLabel": "Depth",
       "slotsOption": "Slots",
       "zoneNamePlaceholder": "Zone name",
+      "newRackName": "New Rack",
       "boxSizeOption": "{s}-pk",
       "colsCount": "{n} col{plural}",
       "warningBeforeOne": "This leaves 1 bottle without a slot. It will be moved to",

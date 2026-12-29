@@ -767,6 +767,7 @@
       "depthLabel": "Profondeur",
       "slotsOption": "Emplacements",
       "zoneNamePlaceholder": "Nom de la zone",
+      "newRackName": "Nouveau rack",
       "boxSizeOption": "{s} bout.",
       "colsCount": "{n} colonne{plural}",
       "warningBeforeOne": "Cela laisse 1 bouteille sans emplacement. Elle sera déplacée vers",
