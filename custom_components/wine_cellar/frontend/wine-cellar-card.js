@@ -14698,6 +14698,11 @@ WineSearchBar = __decorate([
 ], WineSearchBar);
 
 var RackSettingsDialog_1;
+// Six bottles is the most common wooden case.
+const DEFAULT_BOX_SIZE = 6;
+// Styles that make up a whole rack by themselves: a rack built on one of them
+// gets no second zone. They can still be the second zone of another style.
+const isStandalone = (style) => style === "box" || style === "bulk";
 let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends i$1 {
     constructor() {
         super(...arguments);
@@ -15042,7 +15047,9 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
     // their own, so they show up here as a gap between (or around) the typed
     // rows; grouping the whole row range into contiguous same-type runs
     // (treating each gap as its own "grid" run) recovers at most two runs for
-    // anything this dialog itself could have saved. Older cabinets that
+    // anything this dialog itself could have saved. Bins and crates are one row
+    // each, so two in a row are two zones, not one run: merging them would show
+    // the first and hide the second. Older cabinets that
     // predate the secondary-zone feature are always a single run and fall
     // straight into the "no secondary" branch below, same as before.
     _startEdit(cabinet) {
@@ -15075,10 +15082,10 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
             else {
                 const type = sr.type;
                 const rows = [];
-                while (cursor < totalRows && byRow.get(cursor)?.type === type) {
+                do {
                     rows.push(byRow.get(cursor));
                     cursor++;
-                }
+                } while (!isStandalone(type) && cursor < totalRows && byRow.get(cursor)?.type === type);
                 clusters.push({ style: type, rows, start, size: cursor - start });
             }
         }
@@ -15124,9 +15131,12 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
             // always the physically higher one. The bigger cluster (by row count)
             // reads as "primary"; on a tie, the one on top does — purely a
             // labeling choice for this dialog, since the rack itself renders and
-            // behaves identically either way.
+            // behaves identically either way. A bin or crate next to another style
+            // is always the secondary one (see isStandalone).
             const [first, second] = clusters;
-            const primaryIsFirst = first.size >= second.size;
+            const primaryIsFirst = isStandalone(first.style) !== isStandalone(second.style)
+                ? isStandalone(second.style)
+                : first.size >= second.size;
             applySlot("primary", primaryIsFirst ? first : second);
             applySlot("secondary", primaryIsFirst ? second : first);
             this._secondaryPosition = primaryIsFirst ? "below" : "above";
@@ -15217,9 +15227,9 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
     }
     _updateBoxCount(slot, count) {
         const existing = this._boxRow(slot);
-        const boxes = [...(existing?.boxes || [12])];
+        const boxes = [...(existing?.boxes || [DEFAULT_BOX_SIZE])];
         while (boxes.length < count)
-            boxes.push(12);
+            boxes.push(DEFAULT_BOX_SIZE);
         while (boxes.length > count)
             boxes.pop();
         const capacity = boxes.reduce((sum, s) => sum + s, 0);
@@ -15228,7 +15238,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
     }
     _updateBoxSize(slot, boxIndex, size) {
         const existing = this._boxRow(slot);
-        const boxes = [...(existing?.boxes || [12])];
+        const boxes = [...(existing?.boxes || [DEFAULT_BOX_SIZE])];
         boxes[boxIndex] = size;
         const capacity = boxes.reduce((sum, s) => sum + s, 0);
         const row = { row: 0, name: existing?.name || "", type: "box", capacity, boxes };
@@ -15306,7 +15316,11 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         }
     }
     _setPrimaryStyle(style) {
+        if (style === this._primaryStyle)
+            return;
         this._primaryStyle = style;
+        if (isStandalone(style))
+            this._secondaryStyle = "none";
         this._lazyInitSlot("primary", style);
     }
     _setSecondaryStyle(style) {
@@ -15801,7 +15815,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         }
         // "box"
         const boxRow = this._boxRow(slot);
-        const boxes = boxRow?.boxes || [12];
+        const boxes = boxRow?.boxes || [DEFAULT_BOX_SIZE];
         return b$1 `
       <div class="stepper-row">
         <div class="stepper-wrap">
@@ -15819,10 +15833,10 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
             class="row-cap-select"
             @change=${(e) => this._updateBoxSize(slot, bi, parseInt(e.target.value, 10))}
           >
-            ${BOX_SIZES.map((s) => b$1 `<option value=${s} ?selected=${boxSize === s}>${this._t('ui.rack.boxSizeOption', { s })}</option>`)}
+            ${[...new Set([...BOX_SIZES, boxSize])].sort((a, b) => a - b).map((s) => b$1 `<option value=${s} ?selected=${boxSize === s}>${this._t('ui.rack.boxSizeOption', { s })}</option>`)}
           </select>
         `)}
-        <span style="font-size:0.7em;color:var(--wc-text-secondary);">= ${boxRow?.capacity || 12}</span>
+        <span style="font-size:0.7em;color:var(--wc-text-secondary);">= ${boxes.reduce((sum, b) => sum + b, 0)}</span>
       </div>
     `;
     }
@@ -15832,6 +15846,11 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         const displaced = isEdit ? this._displacedWines() : [];
         const typeLabels = getStorageRowTypeLabels(this.hass?.language);
         const styles = ["grid", "stepped", "shelf", "bulk", "box"];
+        // A rack saved earlier with a second zone next to its bin or crates still
+        // shows it, so that it can be removed; nothing else is offered there.
+        const standalone = isStandalone(this._primaryStyle);
+        const showSecondary = !standalone || this._secondaryStyle !== "none";
+        const secondaryStyles = standalone ? styles.filter((s) => s === this._secondaryStyle) : styles;
         const styleLabel = (s) => (s === "grid" ? this._t("ui.rack.styleGrid") : typeLabels[s]);
         return b$1 `
       <div class="dialog-body">
@@ -15870,15 +15889,15 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         <div class="grid-editor">${this._renderSlotForm("primary")}</div>
 
         <!-- Secondary zone: optional, stacked above or below the primary
-             style chosen above. -->
-        <div class="form-group">
+             style chosen above. Not offered for bins and crates. -->
+        ${showSecondary ? b$1 `<div class="form-group">
           <label>${this._t("ui.rack.secondaryStyleLabel")}</label>
           <div class="style-toggle">
             <button
               class="style-toggle-btn ${this._secondaryStyle === "none" ? "active" : ""}"
               @click=${() => this._setSecondaryStyle("none")}
             >${this._t("ui.rack.secondaryNone")}</button>
-            ${styles.map((s) => b$1 `
+            ${secondaryStyles.map((s) => b$1 `
               <button
                 class="style-toggle-btn ${this._secondaryStyle === s ? "active" : ""}"
                 @click=${() => this._setSecondaryStyle(s)}
@@ -15886,7 +15905,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
             `)}
           </div>
           <p style="font-size:0.75em;color:var(--wc-text-secondary);margin:4px 0 0">${this._t("ui.rack.secondaryHint")}</p>
-        </div>
+        </div>` : A$1}
 
         ${this._secondaryStyle !== "none"
             ? b$1 `

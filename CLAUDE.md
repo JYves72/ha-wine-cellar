@@ -142,6 +142,7 @@ Home Assistant custom integration + Lovelace card for managing a wine cellar: ra
   - `spirit` type: the original's single type for every distilled drink. We keep `whisky` beside it; one checkbox (`enable_whisky`) offers both. `SPIRIT_TYPES` = the types Vivino is never asked about.
   - `row_cols` may contain `null` (a full row), as the original writes it.
   - Add Wine: the row/column fields and zone buttons are replaced by a tappable map of the rack (`_renderSlotPicker`), idea from `giom-hermes-agent`'s fork, rewritten for our staggered rows, zones and i18n. Its bottom-up row numbering was not taken. Shelf and staggered zones are drawn slot by slot (`_renderShelfPicker`), in the same order as the rack (`interleaveShelfLanes` in `models.ts`, shared with `cabinet-grid.ts`); bulk bins and boxes stay one bar.
+  - Manage Racks: a rack whose main style is crates or a bulk bin gets no secondary zone (user's request); new crates default to 6 bottles. Reopening a rack with two crate (or bin) zones used to merge them and hide the second ("None" shown, two crates drawn): each is now its own zone in `_startEdit`, and an existing second zone stays visible until removed.
 
 ## Key technical findings from recent work (don't re-discover these)
 
