@@ -1,0 +1,70 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Cork Dork",
+        "description": "Stel Cork Dork in. Hiermee wordt een wijninventaris met standaard kastsecties aangemaakt. Je kunt de indeling na de installatie aanpassen.",
+        "data": {}
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Cork Dork is al geconfigureerd."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cork Dork-opties",
+        "description": "Om je Vivino-kelder te synchroniseren, meld je je aan met je Vivino-e-mailadres en -wachtwoord (aanbevolen — de verbinding vernieuwt zichzelf dan), of plak je de URL van je kelderpagina en een Vivino-sessiecookie (zie docs/vivino-import.md). Het wachtwoord wordt alleen gebruikt om aan te melden en nooit opgeslagen.",
+        "data": {
+          "ai_provider": "AI-provider",
+          "gemini_api_key": "Google Gemini API-sleutel (gebruikt als de provider Google Gemini is)",
+          "gemini_model": "Naam van het Gemini-model",
+          "ai_base_url": "Basis-URL van de AI (gebruikt als de provider OpenAI-compatibel is)",
+          "ai_api_key": "AI API-sleutel (Bearer-token)",
+          "ai_model": "Naam van het AI-model",
+          "vivino_email": "Vivino-e-mailadres",
+          "vivino_password": "Vivino-wachtwoord (alleen nodig om (opnieuw) aan te melden)",
+          "vivino_cellar_url": "URL van de Vivino-kelderpagina",
+          "vivino_session_cookie": "Vivino-sessiecookie (uit je ingelogde browser)",
+          "vivino_mode": "Vivino-modus",
+          "vivino_auto_sync": "De Vivino-kelder twee keer per dag automatisch synchroniseren",
+          "chambering_room_sensor": "Temperatuursensor van de ruimte om te chambreren",
+          "chambering_time_constant_minutes": "Tijdconstante voor het opwarmen van een fles (minuten)",
+          "chambering_equilibration_hours": "Wachttijd voordat de zonesensor wordt vertrouwd (uren)"
+        },
+        "data_description": {
+          "gemini_model": "Standaard: gemini-flash-lite-latest (snel, altijd een actueel model). gemini-flash-latest is nauwkeuriger maar trager.",
+          "ai_base_url": "Formaat: https://host of https://host/jouw-pad — met of zonder /v1/chat/completions aan het eind, beide werken",
+          "ai_api_key": "Verzonden als de header Authorization: Bearer gevolgd door deze sleutel",
+          "ai_model": "Formaat: de exacte modelnaam die je provider verwacht, bijv. gemini-2.5-flash",
+          "vivino_email": "Aanmelden zoals in de Vivino-app. Laat leeg om in plaats daarvan de sessiecookie hieronder te gebruiken. Meld je je bij Vivino aan met Google of Apple, stel dan eerst een wachtwoord in via “Wachtwoord vergeten” in de Vivino-app.",
+          "vivino_password": "Eenmalig gebruikt om een sessie te krijgen die zichzelf vernieuwt; wordt nooit opgeslagen. Laat leeg als je andere opties opslaat.",
+          "vivino_cellar_url": "Open je kelder in een browser en kopieer het adres uit de adresbalk. Het eindigt op /cellars/ en je keldernummer.",
+          "vivino_mode": "Importeren spiegelt je Vivino-kelder in Cork Dork en schrijft nooit naar je Vivino-account. Synchroniseren stuurt ook flessen die je in Cork Dork toevoegt of opdrinkt terug naar Vivino — in de importmodus beheer je je flessenaantallen in Vivino.",
+          "chambering_room_sensor": "De ruimte waar flessen op serveertemperatuur komen. Hiermee wordt geschat hoe lang voor het serveren een fles uit de opslagzone moet worden gehaald.",
+          "chambering_time_constant_minutes": "Hoe snel een fles in deze ruimte opwarmt: telkens na dit aantal minuten krimpt het verschil tussen fles en ruimte met ongeveer twee derde. Rond 75 is een ruwe beginwaarde — meet het met een echte fles en pas de waarde aan (groter = trager).",
+          "chambering_equilibration_hours": "Hoe lang een fles in de huidige zone moet hebben gelegen voordat de sensor van die zone als temperatuur van de fles geldt."
+        }
+      }
+    },
+    "error": {
+      "ai_provider_incomplete": "Basis-URL, API-sleutel en model zijn alle drie verplicht voor een OpenAI-compatibele provider.",
+      "ai_provider_invalid_auth": "De AI API-sleutel is door het endpoint geweigerd.",
+      "ai_provider_cannot_connect": "Kan geen verbinding maken met de basis-URL van de AI. Controleer het adres en probeer het opnieuw.",
+      "vivino_invalid_auth": "Vivino heeft de sessiecookie geweigerd — mogelijk is die verlopen of onjuist. Plak een nieuwe uit je ingelogde browser.",
+      "vivino_cannot_connect": "Kan Vivino niet bereiken — controleer je netwerkverbinding en probeer het opnieuw.",
+      "vivino_incomplete": "Vul zowel de kelder-URL als de sessiecookie in, of laat beide leeg om de verbinding uit te schakelen.",
+      "vivino_invalid_login": "Vivino heeft het e-mailadres of wachtwoord geweigerd.",
+      "vivino_password_required": "Voer je Vivino-wachtwoord in om je aan te melden."
+    }
+  },
+  "selector": {
+    "vivino_mode": {
+      "options": {
+        "import": "Importeren (eenrichting — schrijft nooit naar Vivino)",
+        "sync": "Synchroniseren (tweerichting — stuurt je wijzigingen terug naar Vivino)"
+      }
+    }
+  }
+}

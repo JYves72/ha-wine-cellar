@@ -77,7 +77,8 @@
       "editor": {
         "section": "Section",
         "title": "Titre (facultatif)",
-        "showHeader": "Afficher le nombre de bouteilles (et le titre)"
+        "showHeader": "Afficher le nombre de bouteilles (et le titre)",
+        "language": "Langue (par défaut, celle de votre Home Assistant)"
       }
     },
     "common": {
@@ -576,7 +577,17 @@
         "gentle": "Peu pétillant",
         "fizzy": "Pétillant",
         "critic": "Critique",
-        "medals": {"gold": "Or", "double_gold": "Double or", "silver": "Argent", "bronze": "Bronze", "commended": "Mention", "excellent": "Excellent", "remarkable": "Remarquable", "exceptional": "Exceptionnel", "coup_de_coeur": "Coup de cœur"}
+        "medals": {
+          "gold": "Or",
+          "double_gold": "Double or",
+          "silver": "Argent",
+          "bronze": "Bronze",
+          "commended": "Mention",
+          "excellent": "Excellent",
+          "remarkable": "Remarquable",
+          "exceptional": "Exceptionnel",
+          "coup_de_coeur": "Coup de cœur"
+        }
       },
       "backLabelSuffix": " (étiquette arrière)",
       "backLabelBadge": "Étiquette arrière",

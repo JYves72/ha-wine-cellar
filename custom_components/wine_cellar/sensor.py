@@ -15,6 +15,9 @@ from .const import DOMAIN
 _LOGGER = logging.getLogger(__name__)
 
 
+_BOTTLE_UNITS = {"fr": "bouteilles", "de": "Flaschen", "nl": "flessen", "da": "flasker"}
+
+
 def _bottle_unit(hass: HomeAssistant | None) -> str:
     """Localized unit label for a bottle-count sensor.
 
@@ -26,7 +29,7 @@ def _bottle_unit(hass: HomeAssistant | None) -> str:
     frontend viewer's language — a sensor state has no per-viewer context.
     """
     lang = getattr(hass.config, "language", "en") if hass else "en"
-    return "bouteilles" if lang == "fr" else "bottles"
+    return _BOTTLE_UNITS.get(lang.split("-")[0], "bottles")
 
 
 async def async_setup_entry(

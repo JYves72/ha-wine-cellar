@@ -1,0 +1,70 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Cork Dork",
+        "description": "Cork Dork einrichten. Dabei wird ein Weinbestand mit Standard-Regalbereichen angelegt. Den Aufbau kannst du nach der Einrichtung anpassen.",
+        "data": {}
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Cork Dork ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cork Dork-Optionen",
+        "description": "Um deinen Vivino-Keller zu synchronisieren, melde dich entweder mit deiner Vivino-E-Mail und deinem Passwort an (empfohlen — die Verbindung erneuert sich dann selbst), oder füge die URL deiner Kellerseite und ein Vivino-Sitzungscookie ein (siehe docs/vivino-import.md). Das Passwort wird nur zur Anmeldung verwendet und nie gespeichert.",
+        "data": {
+          "ai_provider": "KI-Anbieter",
+          "gemini_api_key": "Google Gemini-API-Schlüssel (wird verwendet, wenn der Anbieter Google Gemini ist)",
+          "gemini_model": "Name des Gemini-Modells",
+          "ai_base_url": "KI-Basis-URL (wird verwendet, wenn der Anbieter OpenAI-kompatibel ist)",
+          "ai_api_key": "KI-API-Schlüssel (Bearer-Token)",
+          "ai_model": "Name des KI-Modells",
+          "vivino_email": "Vivino-E-Mail",
+          "vivino_password": "Vivino-Passwort (nur zum Anmelden oder erneuten Anmelden nötig)",
+          "vivino_cellar_url": "URL der Vivino-Kellerseite",
+          "vivino_session_cookie": "Vivino-Sitzungscookie (aus deinem angemeldeten Browser)",
+          "vivino_mode": "Vivino-Modus",
+          "vivino_auto_sync": "Vivino-Keller automatisch zweimal täglich synchronisieren",
+          "chambering_room_sensor": "Temperatursensor des Raums zum Temperieren",
+          "chambering_time_constant_minutes": "Zeitkonstante für das Erwärmen einer Flasche (Minuten)",
+          "chambering_equilibration_hours": "Wartezeit, bis dem Zonensensor vertraut wird (Stunden)"
+        },
+        "data_description": {
+          "gemini_model": "Standard: gemini-flash-lite-latest (schnell, immer ein aktuelles Modell). gemini-flash-latest ist genauer, aber langsamer.",
+          "ai_base_url": "Format: https://host oder https://host/dein-pfad — mit oder ohne abschließendes /v1/chat/completions, beides funktioniert",
+          "ai_api_key": "Wird als Header Authorization: Bearer gefolgt von diesem Schlüssel gesendet",
+          "ai_model": "Format: der genaue Modellname, den dein Anbieter erwartet, z. B. gemini-2.5-flash",
+          "vivino_email": "Anmeldung wie in der Vivino-App. Leer lassen, um stattdessen das Sitzungscookie unten zu verwenden. Wenn du dich bei Vivino mit Google oder Apple anmeldest, lege zuerst in der Vivino-App über „Passwort vergessen“ ein Passwort fest.",
+          "vivino_password": "Wird einmal verwendet, um eine Sitzung zu erhalten, die sich selbst erneuert; wird nie gespeichert. Leer lassen, wenn du andere Optionen speicherst.",
+          "vivino_cellar_url": "Öffne deinen Keller im Browser und kopiere die Adresse aus der Adressleiste. Sie endet mit /cellars/ und deiner Kellernummer.",
+          "vivino_mode": "Import spiegelt deinen Vivino-Keller in Cork Dork und schreibt nie in dein Vivino-Konto. Synchronisieren überträgt außerdem Flaschen, die du in Cork Dork hinzufügst oder trinkst, zurück an Vivino — im Import-Modus verwaltest du deine Flaschenanzahl in Vivino.",
+          "chambering_room_sensor": "Der Raum, in dem Flaschen auf Serviertemperatur gebracht werden. Damit wird geschätzt, wie lange vor dem Servieren eine Flasche aus ihrer Lagerzone genommen werden sollte.",
+          "chambering_time_constant_minutes": "Wie schnell sich eine Flasche in diesem Raum erwärmt: Jeweils nach dieser Anzahl Minuten schrumpft der Unterschied zwischen Flasche und Raum um etwa zwei Drittel. Rund 75 ist ein grober Startwert — miss es mit einer echten Flasche und passe den Wert an (größer = langsamer).",
+          "chambering_equilibration_hours": "Wie lange eine Flasche in ihrer aktuellen Zone gelegen haben muss, bevor der Sensor dieser Zone als Temperatur der Flasche gilt."
+        }
+      }
+    },
+    "error": {
+      "ai_provider_incomplete": "Basis-URL, API-Schlüssel und Modell sind für einen OpenAI-kompatiblen Anbieter alle erforderlich.",
+      "ai_provider_invalid_auth": "Der KI-API-Schlüssel wurde vom Endpunkt abgelehnt.",
+      "ai_provider_cannot_connect": "Keine Verbindung zur KI-Basis-URL möglich. Prüfe die Adresse und versuch es erneut.",
+      "vivino_invalid_auth": "Vivino hat das Sitzungscookie abgelehnt — es ist möglicherweise abgelaufen oder falsch. Füge ein neues aus deinem angemeldeten Browser ein.",
+      "vivino_cannot_connect": "Vivino ist nicht erreichbar — prüfe deine Netzwerkverbindung und versuch es erneut.",
+      "vivino_incomplete": "Gib sowohl die Keller-URL als auch das Sitzungscookie ein, oder lass beide leer, um die Verbindung zu deaktivieren.",
+      "vivino_invalid_login": "Vivino hat die E-Mail-Adresse oder das Passwort abgelehnt.",
+      "vivino_password_required": "Gib dein Vivino-Passwort ein, um dich anzumelden."
+    }
+  },
+  "selector": {
+    "vivino_mode": {
+      "options": {
+        "import": "Import (einseitig — schreibt nie in Vivino)",
+        "sync": "Synchronisieren (beidseitig — überträgt deine Änderungen zurück an Vivino)"
+      }
+    }
+  }
+}

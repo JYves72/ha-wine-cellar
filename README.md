@@ -26,7 +26,7 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **Search & Filter** — Filter by wine type or search by name, winery, region, or grape variety
 - **Drinking Status** — *Drink now / Hold / Past peak* chips under the search bar filter the main view; on the racks the status can be shown as a letter badge, a text label, a coloured ring, or hidden
 - **Tidy-up Suggestions** — The card points out arrangement issues and proposes moves, applied only when you tick them
-- **Interface Languages** — The card is translated into English and French and follows your Home Assistant language
+- **Interface Languages** — The card and the integration's settings are available in English, French, German, Dutch and Danish, and follow your Home Assistant language; set `language:` on a card to pick another one
 - **Statistics Dashboard** — Total bottles, capacity, available slots, total cellar value, and gain/loss at a glance
 - **Responsive Design** — Optimized layouts for phone, tablet, and desktop with full dark mode support
 
@@ -107,6 +107,7 @@ A custom Home Assistant integration for managing your wine collection. Track bot
   section: Kitchen        # rack name or id
   title: Wine fridge      # optional
   show_header: true       # optional, bottle count line
+  language: de            # optional, defaults to your Home Assistant language
   ```
 - **Pairings shortcut** — Give the main card `pairings_hash: "#winepairing"` and it opens the Pairings finder whenever the page's address ends with that hash, so a dashboard button (for example a Bubble Card pop-up) can jump straight to "what are you eating?".
 
@@ -182,6 +183,7 @@ After any update, restart Home Assistant, then hard-refresh the browser tab (Ctr
 ```yaml
 type: custom:wine-cellar-card
 title: Cork Dork
+# language: nl   # optional: en, fr, de, nl or da; defaults to your Home Assistant language
 ```
 
 ### AI Features (Optional)
