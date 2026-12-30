@@ -1659,7 +1659,7 @@ export class CabinetGrid extends LitElement {
               @dragleave=${(e: DragEvent) => this._onDragLeave(e)}
               @drop=${(e: DragEvent) => this._onDrop(e, row, col)}
               title=${frontWine
-                ? `${frontWine.name} (${frontWine.vintage || "NV"})${frontWine.rating ? ` ★${frontWine.rating}` : ""}${wineCount > 1 ? ` [${wineCount}/${cabinetDepth} deep]` : ""}`
+                ? `${frontWine.name} (${frontWine.vintage || "NV"})${frontWine.rating ? ` ★${frontWine.rating}` : ""}${wineCount > 1 ? ` [${this._t("ui.card.depthPanelDeepCount", { n: wineCount, max: cabinetDepth })}]` : ""}`
                 : this._t("ui.card.emptyCellTitle", { row: row + 1, col: col + 1 })}
             >
               ${frontWine
@@ -1733,7 +1733,7 @@ export class CabinetGrid extends LitElement {
         @dragleave=${(e: DragEvent) => this._onDragLeave(e)}
         @drop=${(e: DragEvent) => this._onDrop(e, row, col)}
         title=${frontWine
-          ? `${frontWine.name} (${frontWine.vintage || "NV"})${frontWine.rating ? ` ★${frontWine.rating}` : ""}${wineCount > 1 ? ` [${wineCount}/${cabinetDepth} deep]` : ""}`
+          ? `${frontWine.name} (${frontWine.vintage || "NV"})${frontWine.rating ? ` ★${frontWine.rating}` : ""}${wineCount > 1 ? ` [${this._t("ui.card.depthPanelDeepCount", { n: wineCount, max: cabinetDepth })}]` : ""}`
           : this._t("ui.card.emptyCellTitle", { row: row + 1, col: col + 1 })}
       >
         ${frontWine

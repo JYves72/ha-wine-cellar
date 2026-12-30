@@ -77,7 +77,8 @@
       "editor": {
         "section": "Section",
         "title": "Title (optional)",
-        "showHeader": "Show bottle count (and title)"
+        "showHeader": "Show bottle count (and title)",
+        "language": "Language (defaults to your Home Assistant language)"
       }
     },
     "common": {
@@ -576,7 +577,17 @@
         "gentle": "Gentle",
         "fizzy": "Fizzy",
         "critic": "Critic",
-        "medals": {"gold": "Gold", "double_gold": "Double gold", "silver": "Silver", "bronze": "Bronze", "commended": "Commended", "excellent": "Excellent", "remarkable": "Remarkable", "exceptional": "Exceptional", "coup_de_coeur": "Coup de cœur"}
+        "medals": {
+          "gold": "Gold",
+          "double_gold": "Double gold",
+          "silver": "Silver",
+          "bronze": "Bronze",
+          "commended": "Commended",
+          "excellent": "Excellent",
+          "remarkable": "Remarkable",
+          "exceptional": "Exceptional",
+          "coup_de_coeur": "Coup de cœur"
+        }
       },
       "backLabelSuffix": " (back label)",
       "backLabelBadge": "Back label",

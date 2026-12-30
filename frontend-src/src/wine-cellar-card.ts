@@ -2,7 +2,7 @@ import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { sharedStyles, touchStyles, closeIcon } from "./styles";
 import { Wine, Cabinet, CellarStats, WINE_TYPE_COLORS, WineType, StorageRow, StorageRowType, BOX_SIZES, getStorageRowTypeLabels, getRackSlots, getWineLocation, isStaggered, rowSlotCount, getShelfSlotGroups, ShelfSlotGroup, getSteppedSlotGroups, SteppedSlotGroup } from "./models";
-import { t } from "./i18n";
+import { t, withLanguage } from "./i18n";
 import { resizeImageForStorage } from "./utils/image";
 import { matchesQuery } from "./utils/search";
 import { formatMoney } from "./utils/money";
@@ -32,11 +32,23 @@ interface WineCellarCardConfig {
   // to "what are you eating?" — typically a Bubble Card pop-up whose own
   // hash is this value, holding this card.
   pairings_hash?: string;
+  // Card language ("en", "fr", "de", "nl", "da"); defaults to the language of
+  // the viewer's Home Assistant profile.
+  language?: string;
 }
 
 @customElement("wine-cellar-card")
 export class WineCellarCard extends LitElement {
-  @property({ attribute: false }) hass: any;
+  // `language:` in the card's config overrides the viewer's own language, for
+  // this card and everything it passes hass to.
+  private _hass: any;
+  @property({ attribute: false })
+  get hass(): any {
+    return withLanguage(this._hass, this._config?.language);
+  }
+  set hass(value: any) {
+    this._hass = value;
+  }
 
   // HA's frontend can reject an in-flight unsubscribe with this specific
   // error when the websocket connection already dropped underneath it

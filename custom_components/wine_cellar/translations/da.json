@@ -1,0 +1,77 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Cork Dork",
+        "description": "Opsæt Cork Dork. Dette opretter en vinbeholdning med standardsektioner i skabet. Du kan tilpasse layoutet efter opsætningen.",
+        "data": {}
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Cork Dork er allerede konfigureret."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cork Dork-indstillinger",
+        "description": "For at synkronisere din Vivino-kælder kan du enten logge ind med din Vivino-e-mail og adgangskode (anbefales — forbindelsen fornyer så sig selv) eller indsætte URL'en til din kælderside og en Vivino-sessionscookie (se docs/vivino-import.md). Adgangskoden bruges kun til at logge ind og gemmes aldrig.",
+        "data": {
+          "ai_provider": "AI-udbyder",
+          "gemini_api_key": "Google Gemini API-nøgle (bruges, når udbyderen er Google Gemini)",
+          "gemini_model": "Navn på Gemini-model",
+          "ai_base_url": "AI-basis-URL (bruges, når udbyderen er OpenAI-kompatibel)",
+          "ai_api_key": "AI API-nøgle (Bearer-token)",
+          "ai_model": "Navn på AI-model",
+          "vivino_email": "Vivino-e-mail",
+          "vivino_password": "Vivino-adgangskode (kun nødvendig for at logge ind eller logge ind igen)",
+          "vivino_cellar_url": "URL til Vivino-kældersiden",
+          "vivino_session_cookie": "Vivino-sessionscookie (fra din browser, hvor du er logget ind)",
+          "vivino_mode": "Vivino-tilstand",
+          "vivino_auto_sync": "Synkroniser automatisk Vivino-kælderen to gange om dagen",
+          "chambering_room_sensor": "Temperatursensor i rummet til temperering",
+          "chambering_time_constant_minutes": "Tidskonstant for opvarmning af en flaske (minutter)",
+          "chambering_equilibration_hours": "Ventetid, før zonens sensor bruges (timer)"
+        },
+        "data_description": {
+          "gemini_model": "Standard: gemini-flash-lite-latest (hurtig, altid en aktuel model). gemini-flash-latest er mere præcis, men langsommere.",
+          "ai_base_url": "Format: https://host eller https://host/din-sti — med eller uden /v1/chat/completions til sidst, begge virker",
+          "ai_api_key": "Sendes som headeren Authorization: Bearer efterfulgt af denne nøgle",
+          "ai_model": "Format: det præcise modelnavn, din udbyder forventer, f.eks. gemini-2.5-flash",
+          "vivino_email": "Log ind som i Vivino-appen. Lad feltet være tomt for at bruge sessionscookien nedenfor i stedet. Hvis du logger ind på Vivino med Google eller Apple, skal du først vælge en adgangskode via “Glemt adgangskode” i Vivino-appen.",
+          "vivino_password": "Bruges én gang til at få en session, der fornyer sig selv; gemmes aldrig. Lad feltet være tomt, når du gemmer andre indstillinger.",
+          "vivino_cellar_url": "Åbn din kælder i en browser, og kopier adressen fra adresselinjen. Den slutter med /cellars/ og dit kældernummer.",
+          "vivino_mode": "Import spejler din Vivino-kælder i Cork Dork og skriver aldrig til din Vivino-konto. Synkronisering sender også flasker, du tilføjer eller drikker i Cork Dork, tilbage til Vivino — i Import-tilstand administrerer du antallet af flasker i Vivino.",
+          "chambering_room_sensor": "Rummet, hvor flasker bringes op på serveringstemperatur. Bruges til at anslå, hvor længe før servering en flaske skal tages ud af sin zone.",
+          "chambering_time_constant_minutes": "Hvor hurtigt en flaske varmes op i rummet: for hver gang dette antal minutter går, mindskes forskellen mellem flaske og rum med omkring to tredjedele. Cirka 75 er et groft udgangspunkt — mål med en rigtig flaske, og justér (større = langsommere).",
+          "chambering_equilibration_hours": "Hvor længe en flaske skal have ligget i sin nuværende zone, før zonens sensor regnes for flaskens egen temperatur."
+        }
+      }
+    },
+    "error": {
+      "ai_provider_incomplete": "Basis-URL, API-nøgle og model er alle påkrævet for en OpenAI-kompatibel udbyder.",
+      "ai_provider_invalid_auth": "AI API-nøglen blev afvist af endpointet.",
+      "ai_provider_cannot_connect": "Kunne ikke oprette forbindelse til AI-basis-URL’en. Tjek adressen, og prøv igen.",
+      "vivino_invalid_auth": "Vivino afviste sessionscookien — den er muligvis udløbet eller forkert. Indsæt en ny fra din browser, hvor du er logget ind.",
+      "vivino_cannot_connect": "Kunne ikke nå Vivino — tjek din netværksforbindelse, og prøv igen.",
+      "vivino_incomplete": "Angiv både kælder-URL og sessionscookie, eller lad begge være tomme for at slå forbindelsen fra.",
+      "vivino_invalid_login": "Vivino afviste e-mailen eller adgangskoden.",
+      "vivino_password_required": "Indtast din Vivino-adgangskode for at logge ind."
+    }
+  },
+  "selector": {
+    "vivino_mode": {
+      "options": {
+        "import": "Import (envejs — skriver aldrig til Vivino)",
+        "sync": "Synkronisering (tovejs — sender dine ændringer tilbage til Vivino)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "bottle_count": {
+        "unit_of_measurement": "flasker"
+      }
+    }
+  }
+}

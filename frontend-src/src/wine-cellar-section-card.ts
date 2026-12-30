@@ -2,7 +2,7 @@ import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { sharedStyles } from "./styles";
 import { Wine, Cabinet, StorageRow } from "./models";
-import { t, tGroup } from "./i18n";
+import { t, tGroup, withLanguage, CARD_LANGUAGES } from "./i18n";
 import { containersOf, containerCapacity, containerUsage, storageRowFor } from "./utils/location";
 import "./components/cabinet-grid";
 import "./components/wine-detail-dialog";
@@ -19,6 +19,8 @@ interface SectionCardConfig {
   section?: string;
   title?: string;
   show_header?: boolean;
+  // Overrides the viewer's Home Assistant language for this card.
+  language?: string;
 }
 
 interface Picker {
@@ -39,7 +41,16 @@ export function findSection(cabinets: Cabinet[], section?: string): Cabinet | un
 
 @customElement("wine-cellar-section-card")
 export class WineCellarSectionCard extends LitElement {
-  @property({ attribute: false }) hass: any;
+  // `language:` in the card's config overrides the viewer's own language, for
+  // this card and everything it passes hass to.
+  private _hass: any;
+  @property({ attribute: false })
+  get hass(): any {
+    return withLanguage(this._hass, this._config?.language);
+  }
+  set hass(value: any) {
+    this._hass = value;
+  }
 
   @state() private _config: SectionCardConfig = { type: "" };
   @state() private _cabinets: Cabinet[] = [];
@@ -522,6 +533,15 @@ export class WineCellarSectionCard extends LitElement {
   }
 }
 
+// A language's own name for itself ("Deutsch"), or its code without Intl support.
+function languageName(code: string): string {
+  try {
+    return new Intl.DisplayNames([code], { type: "language" }).of(code) || code;
+  } catch {
+    return code;
+  }
+}
+
 // Visual editor: pick the section from the cellar's racks.
 @customElement("wine-cellar-section-card-editor")
 export class WineCellarSectionCardEditor extends LitElement {
@@ -560,11 +580,20 @@ export class WineCellarSectionCardEditor extends LitElement {
       },
       { name: "title", selector: { text: {} } },
       { name: "show_header", selector: { boolean: {} } },
+      {
+        name: "language",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: CARD_LANGUAGES.map((code) => ({ value: code, label: languageName(code) })),
+          },
+        },
+      },
     ];
   }
 
   private _label = (s: { name: string }) => {
-    const key = ({ section: "section", title: "title", show_header: "showHeader" } as Record<string, string>)[s.name];
+    const key = ({ section: "section", title: "title", show_header: "showHeader", language: "language" } as Record<string, string>)[s.name];
     return key ? t(`ui.sectionCard.editor.${key}`, this.hass?.language) : s.name;
   };
 
@@ -579,6 +608,7 @@ export class WineCellarSectionCardEditor extends LitElement {
         @value-changed=${(e: CustomEvent) => {
           const config = { ...this._config, ...e.detail.value };
           if (!config.title) delete config.title;
+          if (!config.language) delete config.language;
           this.dispatchEvent(
             new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true })
           );
