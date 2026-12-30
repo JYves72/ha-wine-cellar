@@ -142,6 +142,7 @@ Home Assistant custom integration + Lovelace card for managing a wine cellar: ra
   - **Every new card string goes into all five catalogs**: `npm run check:i18n` (also a CI job) fails on a missing or extra key, a changed `{placeholder}`, or a key used in the code but absent from English. It covers `custom_components/wine_cellar/translations/` too.
   - Plurals: `{plural?Flaschen:Flasche}` picks the first form when `plural` is non-empty; English and French keep the appended `{plural}`.
   - `language:` on either card: `withLanguage()` hands every child a copy of `hass` with that language, so components keep reading `hass.language`. The section card's visual editor offers it; the main card has no visual editor.
+  - Bottle sensors take their unit from `entity.sensor.bottle_count` in `translations/`, so tiles show it in each user's language (Home Assistant 2024.12 or later). The state attribute is always "bottles", whatever the server's language; a `native_unit_of_measurement` beside that key makes Home Assistant reject the sensor. Sensor names stay untranslated.
   - Food pairings are still grouped into categories for French and English texts only.
 
 - **v2.29.0** (2026-12-29) — the user tried the Add Wine map on his Home Assistant; the rack settings were checked in the local preview, the Vivino cookie fix only on a simulated page. It is the first step of staying compatible with the original repo (now `ionflarelabs/ha-wine-cellar`, ex `BaconWappedBitcoin`): take its features one by one under its own names, keep all of ours.

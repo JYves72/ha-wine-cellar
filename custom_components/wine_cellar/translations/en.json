@@ -66,5 +66,12 @@
         "sync": "Synchronize (two-way — pushes your changes back to Vivino)"
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "bottle_count": {
+        "unit_of_measurement": "bottles"
+      }
+    }
   }
 }

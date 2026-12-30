@@ -66,5 +66,12 @@
         "sync": "Synkronisering (tovejs — sender dine ændringer tilbage til Vivino)"
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "bottle_count": {
+        "unit_of_measurement": "flasker"
+      }
+    }
   }
 }

@@ -66,5 +66,12 @@
         "sync": "Synchroniseren (tweerichting — stuurt je wijzigingen terug naar Vivino)"
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "bottle_count": {
+        "unit_of_measurement": "flessen"
+      }
+    }
   }
 }
