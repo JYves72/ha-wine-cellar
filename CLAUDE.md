@@ -137,7 +137,7 @@ Home Assistant custom integration + Lovelace card for managing a wine cellar: ra
   - Round buttons (`.dialog-close`, `.depth-panel-close`, `.photo-action-btn`) are out of the touch minimum sizes, which made ovals of them; an `::after` margin takes the finger instead.
   - CI: hassfest and HACS validation pass (no placeholder inside single quotes in `translations/`, manifest `categories`, icons under `brand/`, repository topic).
 
-- **v2.30.0** (2026-12-29) — German, Dutch and Danish; checked in the local preview only so far. Second step of staying compatible with the original.
+- **v2.30.0** (2026-12-30) — German, Dutch and Danish; tested OK by the user on their Home Assistant. Second step of staying compatible with the original.
   - Our own catalogs and French wording stay (`frontend-src/src/i18n/{lang}.json`, `t()`); the original uses other key names, `.ts` files and `tn()`. 576 of its de/nl/da texts were reused because the English was identical (credit: `ionflarelabs`), the rest was written here. No native speaker has reviewed them.
   - **Every new card string goes into all five catalogs**: `npm run check:i18n` (also a CI job) fails on a missing or extra key, a changed `{placeholder}`, or a key used in the code but absent from English. It covers `custom_components/wine_cellar/translations/` too.
   - Plurals: `{plural?Flaschen:Flasche}` picks the first form when `plural` is non-empty; English and French keep the appended `{plural}`.
