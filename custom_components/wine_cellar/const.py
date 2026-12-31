@@ -122,6 +122,13 @@ CONF_ENABLE_WHISKY = "enable_whisky"
 # Same opt-in for "cider" (off by default, only gates what the UI offers).
 CONF_ENABLE_CIDER = "enable_cider"
 
+# Bottle sizes (see bottle_sizes.py), off by default: whether the card offers
+# them and racks refuse the sizes they do not take, the size list with the
+# user's changes, and the unit volumes are shown in ("" = by country).
+CONF_BOTTLE_SIZES_ENABLED = "bottle_sizes_enabled"
+CONF_BOTTLE_SIZES = "bottle_sizes"
+CONF_VOLUME_UNIT = "volume_unit"
+
 # Show competition medals in the Vivino profile (off by default).
 CONF_SHOW_VIVINO_AWARDS = "show_vivino_awards"
 

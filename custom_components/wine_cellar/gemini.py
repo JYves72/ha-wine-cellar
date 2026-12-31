@@ -754,11 +754,15 @@ class BaseAIClient:
         storage_temp: float | None = None,
         storage_since: str | None = None,
         vivino_window: dict[str, str] | None = None,
+        bottle_size: str | None = None,
     ) -> dict[str, Any]:
         """Analyze a single wine with AI — disposition, drink dates, and ratings.
 
         `vivino_window` is Vivino's recommended drinking window for this exact
         vintage when the wine is tied to Vivino: the answer must agree with it.
+
+        `bottle_size` describes the bottle when it is not a standard 75 cl one
+        (e.g. "Magnum, 1500 ml"), so the estimated price is for that size.
 
         If the wine has a stored photo (front and/or back label, from the
         user's own capture), it's sent along so the AI can read the label
@@ -930,6 +934,13 @@ Examples (current year {current_year}):
                 current_year, name, winery, "" if vintage == "NV" else vintage,
                 region, country, grape, currency, bool(front_photo), bool(back_photo),
             ) + _language_suffix(language)
+
+        if bottle_size:
+            prompt += (
+                f"\n\nBOTTLE SIZE: this bottle is not the usual 75 cl one, it is: {bottle_size}. "
+                "\"estimated_price\" must be the retail price of one bottle of that size. "
+                "The size changes nothing else in your answer."
+            )
 
         result = await self._call_ai(
             prompt, front_photo, timeout_s=90, temperature=0.1,

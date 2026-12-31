@@ -9,10 +9,13 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
+from .bottle_sizes import accepted_sizes, find_size, size_id, size_name
 from .const import (
     VINTAGE_ID_SOURCES,
     BARCODE_CACHE_MAX,
     CONF_BARCODE_CACHE,
+    CONF_BOTTLE_SIZES,
+    CONF_BOTTLE_SIZES_ENABLED,
     CONF_BUY_LIST,
     CONF_CABINETS,
     CONF_SETTINGS,
@@ -211,6 +214,7 @@ class WineCellarStorage:
             "retail_price_currency": wine_data.get("retail_price_currency"),
             "purchase_date": wine_data.get("purchase_date", ""),
             "gift": bool(wine_data.get("gift", False)),
+            "bottle_size": wine_data.get("bottle_size") or "",
             "drink_by": wine_data.get("drink_by", ""),
             "notes": wine_data.get("notes", ""),
             "description": wine_data.get("description", ""),
@@ -474,6 +478,7 @@ class WineCellarStorage:
             "storage_rows": cabinet_data.get("storage_rows", []),
             "row_cols": cabinet_data.get("row_cols", []),
             "layout": cabinet_data.get("layout") or "auto",
+            "accepted_sizes": cabinet_data.get("accepted_sizes") or [],
             "order": cabinet_data.get("order", len(self.cabinets)),
             "temp_sensor_entity_id": cabinet_data.get("temp_sensor_entity_id", ""),
             "humidity_sensor_entity_id": cabinet_data.get("humidity_sensor_entity_id", ""),
@@ -731,6 +736,7 @@ class WineCellarStorage:
             "description": wine_data.get("description", ""),
             "food_pairings": wine_data.get("food_pairings", ""),
             "alcohol": wine_data.get("alcohol", ""),
+            "bottle_size": wine_data.get("bottle_size") or "",
             "serving_temp": wine_data.get("serving_temp", ""),
             "ratings_count": wine_data.get("ratings_count"),
             "ai_ratings": wine_data.get("ai_ratings"),
@@ -1018,7 +1024,38 @@ class WineCellarStorage:
             return f"that slot does not exist on {cabinet.get('name') or cabinet_id}"
         if not self._slot_is_free(cabinet_id, row, col, zone, depth, wine_id):
             return "another bottle is already in that slot"
-        return None
+        wine = self.get_wine(wine_id)
+        return self.size_problem({**wine, **candidate}, wine) if wine else None
+
+    def size_problem(
+        self, wine: dict[str, Any], before: dict[str, Any] | None = None
+    ) -> str | None:
+        """Why a bottle's size keeps it out of its place, or None.
+
+        `wine` is the bottle as it would be, `before` as it is now. A bottle
+        that stays in the same zone with the same size is never refused, so
+        restricting a zone leaves what is already there alone. With the
+        option off, every place takes every bottle.
+        """
+        if not self.settings.get(CONF_BOTTLE_SIZES_ENABLED) or not wine.get("cabinet_id"):
+            return None
+
+        def key(w: dict[str, Any]) -> tuple:
+            return (w.get("cabinet_id") or "", w.get("zone") or "", size_id(w))
+
+        if before is not None and key(before) == key(wine):
+            return None
+        cabinet = next((c for c in self.cabinets if c["id"] == wine["cabinet_id"]), None)
+        if cabinet is None:
+            return None
+        accepted = accepted_sizes(cabinet, wine.get("zone"))
+        size = find_size(self.settings.get(CONF_BOTTLE_SIZES), wine)
+        if not accepted or size["id"] in accepted:
+            return None
+        return (
+            f"that place on {cabinet.get('name') or cabinet['id']} does not take "
+            f"this bottle size ({size_name(size)}, {size['ml']} ml)"
+        )
 
     @staticmethod
     def rack_slots(cabinet: dict[str, Any]) -> list[tuple[int, int]]:
@@ -1217,6 +1254,9 @@ class WineCellarStorage:
             )
 
             location = self.resolve_import_location(wd, wine_id if is_update else "")
+            before = self.get_wine(wine_id) if is_update else None
+            if location and self.size_problem({**(before or {}), **wd, **location}, before):
+                location = None
             if names_location and location is None:
                 location_skipped += 1
 
