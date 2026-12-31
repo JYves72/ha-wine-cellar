@@ -35,6 +35,10 @@ export class CabinetGrid extends LitElement {
   @property({ type: String, reflect: true, attribute: "disposition-display" })
   dispositionDisplay: "letter" | "label" | "dot" | "off" = "letter";
 
+  // The vintage strip on every bottle, and the vintages of a crate. Reflected:
+  // the stylesheet gives the strip's room back to the photo without it.
+  @property({ type: Boolean, reflect: true, attribute: "show-vintage" }) showVintage = false;
+
   @state() private _dragOverCell: string | null = null;
   @state() private _quickEdit = false;
   @state() private _quickTemp = "";
@@ -629,14 +633,12 @@ export class CabinetGrid extends LitElement {
           height: 42cqi;
           font-size: clamp(6px, 32cqi, 9px);
         }
-        .cell .disposition,
-        .zone-shelf-dot .disposition,
-        .cell .disposition.as-label,
-        .zone-shelf-dot .disposition.as-label {
+        :host([show-vintage]) .cell .disposition,
+        :host([show-vintage]) .zone-shelf-dot .disposition {
           --vintage-height: 42cqi;
           --badge-size: 50cqi;
         }
-        .cell .depth-dots {
+        :host([show-vintage]) .cell .depth-dots {
           --vintage-height: 42cqi;
         }
       }
@@ -648,25 +650,39 @@ export class CabinetGrid extends LitElement {
         .zone-shelf-dot .zone-vintage {
           display: none;
         }
-        .cell .disposition,
-        .zone-shelf-dot .disposition,
-        .cell .disposition.as-label,
-        .zone-shelf-dot .disposition.as-label {
+        :host([show-vintage]) .cell .disposition,
+        :host([show-vintage]) .zone-shelf-dot .disposition {
           --vintage-height: 6cqi;
           --badge-size: 68cqi;
         }
-        .cell .depth-dots {
+        :host([show-vintage]) .cell .depth-dots {
           --vintage-height: 10cqi;
         }
       }
 
       /* Room for the depth dots between the badge and the vintage. */
-      .cell.deep .disposition:not(.as-label) {
+      :host([show-vintage]) .cell.deep .disposition:not(.as-label) {
         top: 28cqi;
         --badge-size: 44cqi;
       }
       :host([disposition-display="label"]) .cell .depth-dots {
         bottom: calc(var(--vintage-height) + clamp(7px, 16cqi, 11px) + 8px);
+      }
+
+      /* No vintage: the badge and dots go back to the whole bottle. */
+      :host(:not([show-vintage])) .cell,
+      :host(:not([show-vintage])) .zone-shelf-dot {
+        --vintage-height: 6cqi;
+        --badge-size: 72cqi;
+      }
+      :host(:not([show-vintage])) .cell .depth-dots {
+        --vintage-height: 10cqi;
+      }
+      :host(:not([show-vintage])) .zone-bottle {
+        --vintage-height: 0px;
+      }
+      :host(:not([show-vintage])) .zone-box-shape {
+        height: 36px;
       }
 
       .zone-bottle:hover {
@@ -1485,12 +1501,13 @@ export class CabinetGrid extends LitElement {
   }
 
   private _vintageMark(wine: Wine) {
+    if (!this.showVintage) return nothing;
     return html`<span class="zone-vintage">${wine.vintage || this._t("ui.common.nonVintage")}</span>`;
   }
 
   // A closed crate shows no bottle: the vintage they share, or the range.
   private _boxVintage(wines: Wine[]): string {
-    if (!wines.length) return "";
+    if (!this.showVintage || !wines.length) return "";
     const years = wines.map((w) => Number(w.vintage)).filter((y) => y > 0);
     if (!years.length) return this._t("ui.common.nonVintage");
     const min = Math.min(...years);

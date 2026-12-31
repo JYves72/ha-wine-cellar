@@ -140,6 +140,7 @@ export class WineCellarCard extends LitElement {
   @state() private _bottleSizes: BottleSizesConfig = NO_BOTTLE_SIZES;
   @state() private _showVivinoAwards = false;
   @state() private _defaultWineType: WineType = "red";
+  @state() private _showVintage = false;
   @state() private _dispositionDisplay: "letter" | "label" | "dot" | "off" = "letter";
   // Main view filter on the drinking status: "" (any), "D", "H" or "P".
   @state() private _drinkFilter = "";
@@ -1002,6 +1003,7 @@ export class WineCellarCard extends LitElement {
       this._bottleSizes = bottleSizesConfig(capResult, this.hass);
       this._showVivinoAwards = capResult?.show_vivino_awards || false;
       this._defaultWineType = capResult?.default_wine_type || "red";
+      this._showVintage = capResult?.show_vintage || false;
       this._dispositionDisplay = capResult?.disposition_display || "letter";
       this._cardBackground = capResult?.card_background || null;
       this._chamberingRoomSensor = capResult?.chambering_room_sensor || "";
@@ -2713,6 +2715,21 @@ export class WineCellarCard extends LitElement {
     }
   }
 
+  private async _setShowVintage(value: boolean) {
+    if (value === this._showVintage) return;
+    const previous = this._showVintage;
+    this._showVintage = value;
+    try {
+      await this.hass.callWS({
+        type: "wine_cellar/update_settings",
+        updates: { show_vintage: value },
+      });
+    } catch (err) {
+      this._showVintage = previous;
+      this._showToast(this._t("toast.changeShowVintageFailed"));
+    }
+  }
+
   private async _setDispositionDisplay(value: "letter" | "label" | "dot" | "off") {
     if (value === this._dispositionDisplay) return;
     const previous = this._dispositionDisplay;
@@ -3339,6 +3356,7 @@ export class WineCellarCard extends LitElement {
                           .removalHighlightIds=${this._removalHighlightIds}
                           .movingWineId=${this._movingWine?.id || null}
                           .dispositionDisplay=${this._dispositionDisplay}
+                          .showVintage=${this._showVintage}
                           .bottleSizes=${this._bottleSizes}
                           @cell-click=${this._onCellClick}
                           @zone-click=${this._onZoneClick}
@@ -3365,6 +3383,7 @@ export class WineCellarCard extends LitElement {
                             .removalHighlightIds=${this._removalHighlightIds}
                             .movingWineId=${this._movingWine?.id || null}
                             .dispositionDisplay=${this._dispositionDisplay}
+                            .showVintage=${this._showVintage}
                             .bottleSizes=${this._bottleSizes}
                             @cell-click=${this._onCellClick}
                             @zone-click=${this._onZoneClick}
@@ -3895,6 +3914,7 @@ export class WineCellarCard extends LitElement {
           .bottleSizes=${this._bottleSizes}
           .defaultWineType=${this._defaultWineType}
           .dispositionDisplay=${this._dispositionDisplay}
+          .showVintage=${this._showVintage}
           .metadataLanguage=${this._metadataLanguageSetting}
           .haLanguage=${this._haLanguage}
           .supportedLanguages=${this._supportedLanguages}
@@ -3911,6 +3931,7 @@ export class WineCellarCard extends LitElement {
           @set-bottle-sizes=${(e: CustomEvent) => this._setBottleSizes(e.detail.updates)}
           @set-show-vivino-awards=${(e: CustomEvent) => this._setShowVivinoAwards(e.detail.value)}
           @set-default-wine-type=${(e: CustomEvent) => this._setDefaultWineType(e.detail.value)}
+          @set-show-vintage=${(e: CustomEvent) => this._setShowVintage(e.detail.value)}
           @set-disposition-display=${(e: CustomEvent) => this._setDispositionDisplay(e.detail.value)}
           @set-metadata-language=${(e: CustomEvent) => this._setMetadataLanguage(e.detail.value)}
           @set-metadata-currency=${(e: CustomEvent) => this._setMetadataCurrency(e.detail.value)}

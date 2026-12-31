@@ -1884,6 +1884,7 @@ var ui$4 = {
 		keepMyPhoto: "Behold altid mit billede, når Vivino tilbyder et andet",
 		enableWhisky: "Registrér whisky og anden spiritus (tilbyd \"Whisky\" og \"Spiritus\" som typer)",
 		enableCider: "Registrér ciderflasker (tilbyd \"Cider\" som type)",
+		showVintage: "Vis årgang på flaskerne i reolvisningen",
 		showVivinoAwards: "Vis konkurrencemedaljer i Vivino-profilen",
 		defaultWineTypeLabel: "Standardvintype",
 		dispositionDisplayLabel: "Modenhed vist på flaskerne i reolvisningen",
@@ -2036,6 +2037,7 @@ var toast$4 = {
 	changeAiFallbackFailed: "Kunne ikke ændre indstillingen for AI-reserve",
 	changeEnableWhiskyFailed: "Kunne ikke ændre whisky-indstillingen",
 	changeEnableCiderFailed: "Kunne ikke ændre cider-indstillingen",
+	changeShowVintageFailed: "Kunne ikke ændre visningen af årgang",
 	changeShowVivinoAwardsFailed: "Kunne ikke ændre medalje-indstillingen",
 	changeDispositionDisplayFailed: "Kunne ikke ændre visningen af modenhed",
 	changeDefaultWineTypeFailed: "Kunne ikke ændre standardvintypen",
@@ -2942,6 +2944,7 @@ var ui$3 = {
 		keepMyPhoto: "Immer mein Foto behalten, wenn Vivino ein anderes anbietet",
 		enableWhisky: "Whisky und andere Spirituosen erfassen („Whisky“ und „Spirituose“ als Typ anbieten)",
 		enableCider: "Cidre-Flaschen erfassen („Cidre“ als Typ anbieten)",
+		showVintage: "Jahrgang auf den Flaschen in der Regalansicht anzeigen",
 		showVivinoAwards: "Wettbewerbsmedaillen im Vivino-Profil anzeigen",
 		defaultWineTypeLabel: "Standard-Weinart",
 		dispositionDisplayLabel: "Anzeige der Trinkreife auf den Flaschen in der Regalansicht",
@@ -3094,6 +3097,7 @@ var toast$3 = {
 	changeAiFallbackFailed: "KI-Ausweichoption konnte nicht geändert werden",
 	changeEnableWhiskyFailed: "Whisky-Einstellung konnte nicht geändert werden",
 	changeEnableCiderFailed: "Cidre-Einstellung konnte nicht geändert werden",
+	changeShowVintageFailed: "Jahrgangsanzeige konnte nicht geändert werden",
 	changeShowVivinoAwardsFailed: "Medaillen-Einstellung konnte nicht geändert werden",
 	changeDispositionDisplayFailed: "Anzeige der Trinkreife konnte nicht geändert werden",
 	changeDefaultWineTypeFailed: "Standard-Weinart konnte nicht geändert werden",
@@ -4000,6 +4004,7 @@ var ui$2 = {
 		keepMyPhoto: "Always keep my photo when Vivino offers a different one",
 		enableWhisky: "Track whisky and other spirits (offer \"Whisky\" and \"Spirit\" as types)",
 		enableCider: "Track cider bottles (offer \"Cider\" as a type)",
+		showVintage: "Show the vintage on the bottles in the rack view",
 		showVivinoAwards: "Show competition medals in the Vivino profile",
 		defaultWineTypeLabel: "Default wine type",
 		dispositionDisplayLabel: "Maturity shown on the bottles in the rack view",
@@ -4152,6 +4157,7 @@ var toast$2 = {
 	changeAiFallbackFailed: "Failed to change AI fallback setting",
 	changeEnableWhiskyFailed: "Failed to change the whisky setting",
 	changeEnableCiderFailed: "Failed to change the cider setting",
+	changeShowVintageFailed: "Failed to change the vintage setting",
 	changeShowVivinoAwardsFailed: "Failed to change the medals setting",
 	changeDispositionDisplayFailed: "Failed to change the disposition badge setting",
 	changeDefaultWineTypeFailed: "Failed to change the default wine type",
@@ -5058,6 +5064,7 @@ var ui$1 = {
 		keepMyPhoto: "Toujours garder ma photo quand Vivino en propose une autre",
 		enableWhisky: "Suivre le whisky et les autres spiritueux (proposer \"Whisky\" et \"Spiritueux\" comme types)",
 		enableCider: "Suivre les bouteilles de cidre (proposer \"Cidre\" comme type)",
+		showVintage: "Afficher le millésime sur les bouteilles en vue par sections",
 		showVivinoAwards: "Afficher les médailles de concours dans le profil Vivino",
 		defaultWineTypeLabel: "Type de vin par défaut",
 		dispositionDisplayLabel: "Affichage de la maturité sur les pastilles en vue par sections",
@@ -5210,6 +5217,7 @@ var toast$1 = {
 	changeAiFallbackFailed: "Échec du changement du paramètre de secours IA",
 	changeEnableWhiskyFailed: "Échec du changement du paramètre whisky",
 	changeEnableCiderFailed: "Échec du changement du paramètre cidre",
+	changeShowVintageFailed: "Échec du changement d'affichage du millésime",
 	changeShowVivinoAwardsFailed: "Échec du changement du paramètre des médailles",
 	changeDispositionDisplayFailed: "Échec du changement d'affichage de la pastille",
 	changeDefaultWineTypeFailed: "Échec du changement du type de vin par défaut",
@@ -6116,6 +6124,7 @@ var ui = {
 		keepMyPhoto: "Altijd mijn foto behouden als Vivino een andere aanbiedt",
 		enableWhisky: "Whisky en andere sterkedrank bijhouden ('Whisky' en 'Gedistilleerd' als type aanbieden)",
 		enableCider: "Ciderflessen bijhouden ('Cider' als type aanbieden)",
+		showVintage: "Oogstjaar op de flessen in de rekweergave tonen",
 		showVivinoAwards: "Wedstrijdmedailles in het Vivino-profiel tonen",
 		defaultWineTypeLabel: "Standaardwijntype",
 		dispositionDisplayLabel: "Drinkrijpheid op de flessen in de rekweergave",
@@ -6268,6 +6277,7 @@ var toast = {
 	changeAiFallbackFailed: "AI-terugvalinstelling wijzigen mislukt",
 	changeEnableWhiskyFailed: "Whisky-instelling wijzigen mislukt",
 	changeEnableCiderFailed: "Cider-instelling wijzigen mislukt",
+	changeShowVintageFailed: "Weergave van het oogstjaar wijzigen mislukt",
 	changeShowVivinoAwardsFailed: "Medaille-instelling wijzigen mislukt",
 	changeDispositionDisplayFailed: "Weergave van drinkrijpheid wijzigen mislukt",
 	changeDefaultWineTypeFailed: "Standaardwijntype wijzigen mislukt",
@@ -8255,6 +8265,9 @@ let CabinetGrid = class CabinetGrid extends i$1 {
         // not per-bottle.
         // Reflected so the stylesheet can make room for the "label" mode's pill.
         this.dispositionDisplay = "letter";
+        // The vintage strip on every bottle, and the vintages of a crate. Reflected:
+        // the stylesheet gives the strip's room back to the photo without it.
+        this.showVintage = false;
         this._dragOverCell = null;
         this._quickEdit = false;
         this._quickTemp = "";
@@ -8703,11 +8716,13 @@ let CabinetGrid = class CabinetGrid extends i$1 {
             : A$1}${this._vintageMark(wine)}`;
     }
     _vintageMark(wine) {
+        if (!this.showVintage)
+            return A$1;
         return b$1 `<span class="zone-vintage">${wine.vintage || this._t("ui.common.nonVintage")}</span>`;
     }
     // A closed crate shows no bottle: the vintage they share, or the range.
     _boxVintage(wines) {
-        if (!wines.length)
+        if (!this.showVintage || !wines.length)
             return "";
         const years = wines.map((w) => Number(w.vintage)).filter((y) => y > 0);
         if (!years.length)
@@ -9687,14 +9702,12 @@ CabinetGrid.styles = [
           height: 42cqi;
           font-size: clamp(6px, 32cqi, 9px);
         }
-        .cell .disposition,
-        .zone-shelf-dot .disposition,
-        .cell .disposition.as-label,
-        .zone-shelf-dot .disposition.as-label {
+        :host([show-vintage]) .cell .disposition,
+        :host([show-vintage]) .zone-shelf-dot .disposition {
           --vintage-height: 42cqi;
           --badge-size: 50cqi;
         }
-        .cell .depth-dots {
+        :host([show-vintage]) .cell .depth-dots {
           --vintage-height: 42cqi;
         }
       }
@@ -9706,25 +9719,39 @@ CabinetGrid.styles = [
         .zone-shelf-dot .zone-vintage {
           display: none;
         }
-        .cell .disposition,
-        .zone-shelf-dot .disposition,
-        .cell .disposition.as-label,
-        .zone-shelf-dot .disposition.as-label {
+        :host([show-vintage]) .cell .disposition,
+        :host([show-vintage]) .zone-shelf-dot .disposition {
           --vintage-height: 6cqi;
           --badge-size: 68cqi;
         }
-        .cell .depth-dots {
+        :host([show-vintage]) .cell .depth-dots {
           --vintage-height: 10cqi;
         }
       }
 
       /* Room for the depth dots between the badge and the vintage. */
-      .cell.deep .disposition:not(.as-label) {
+      :host([show-vintage]) .cell.deep .disposition:not(.as-label) {
         top: 28cqi;
         --badge-size: 44cqi;
       }
       :host([disposition-display="label"]) .cell .depth-dots {
         bottom: calc(var(--vintage-height) + clamp(7px, 16cqi, 11px) + 8px);
+      }
+
+      /* No vintage: the badge and dots go back to the whole bottle. */
+      :host(:not([show-vintage])) .cell,
+      :host(:not([show-vintage])) .zone-shelf-dot {
+        --vintage-height: 6cqi;
+        --badge-size: 72cqi;
+      }
+      :host(:not([show-vintage])) .cell .depth-dots {
+        --vintage-height: 10cqi;
+      }
+      :host(:not([show-vintage])) .zone-bottle {
+        --vintage-height: 0px;
+      }
+      :host(:not([show-vintage])) .zone-box-shape {
+        height: 36px;
       }
 
       .zone-bottle:hover {
@@ -10091,6 +10118,9 @@ __decorate([
 __decorate([
     n$1({ type: String, reflect: true, attribute: "disposition-display" })
 ], CabinetGrid.prototype, "dispositionDisplay", void 0);
+__decorate([
+    n$1({ type: Boolean, reflect: true, attribute: "show-vintage" })
+], CabinetGrid.prototype, "showVintage", void 0);
 __decorate([
     r$1()
 ], CabinetGrid.prototype, "_dragOverCell", void 0);
@@ -25712,6 +25742,7 @@ let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i$1 {
         this.enableWhisky = false;
         this.enableCider = false;
         this.showVivinoAwards = false;
+        this.showVintage = false;
         this.bottleSizes = NO_BOTTLE_SIZES;
         this.defaultWineType = "red";
         this.dispositionDisplay = "letter";
@@ -25880,6 +25911,21 @@ let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i$1 {
                 @click=${() => this._setDispositionDisplay("off")}
               >${this._t("ui.vivinoAiSettings.dispositionDisplayOff")}</button>
             </div>
+          </div>
+
+          <div class="settings-row">
+            <label class="fallback-label">
+              <input
+                type="checkbox"
+                .checked=${this.showVintage}
+                @change=${(e) => this.dispatchEvent(new CustomEvent("set-show-vintage", {
+            detail: { value: e.target.checked },
+            bubbles: true,
+            composed: true,
+        }))}
+              />
+              ${this._t("ui.vivinoAiSettings.showVintage")}
+            </label>
           </div>
 
           <div class="settings-row">
@@ -26141,6 +26187,9 @@ __decorate([
     n$1({ type: Boolean })
 ], VivinoAiSettingsDialog.prototype, "showVivinoAwards", void 0);
 __decorate([
+    n$1({ type: Boolean })
+], VivinoAiSettingsDialog.prototype, "showVintage", void 0);
+__decorate([
     n$1({ attribute: false })
 ], VivinoAiSettingsDialog.prototype, "bottleSizes", void 0);
 __decorate([
@@ -26197,6 +26246,7 @@ let WineCellarSectionCard = class WineCellarSectionCard extends i$1 {
         this._bottleSizes = NO_BOTTLE_SIZES;
         this._showVivinoAwards = false;
         this._defaultWineType = "red";
+        this._showVintage = false;
         this._dispositionDisplay = "letter";
         this._chamberingRoomSensor = "";
         this._chamberingTimeConstantMinutes = 75;
@@ -26279,6 +26329,7 @@ let WineCellarSectionCard = class WineCellarSectionCard extends i$1 {
             this._bottleSizes = bottleSizesConfig(caps, this.hass);
             this._showVivinoAwards = !!caps?.show_vivino_awards;
             this._defaultWineType = caps?.default_wine_type || "red";
+            this._showVintage = !!caps?.show_vintage;
             this._dispositionDisplay = caps?.disposition_display || "letter";
             this._chamberingRoomSensor = caps?.chambering_room_sensor || "";
             this._chamberingTimeConstantMinutes = caps?.chambering_time_constant_minutes ?? 75;
@@ -26465,6 +26516,7 @@ let WineCellarSectionCard = class WineCellarSectionCard extends i$1 {
             .cabinet=${cab}
             .wines=${wines}
             .dispositionDisplay=${this._dispositionDisplay}
+            .showVintage=${this._showVintage}
             .bottleSizes=${this._bottleSizes}
             @cell-click=${this._onCellClick}
             @zone-click=${this._onZoneClick}
@@ -26693,6 +26745,9 @@ __decorate([
 ], WineCellarSectionCard.prototype, "_defaultWineType", void 0);
 __decorate([
     r$1()
+], WineCellarSectionCard.prototype, "_showVintage", void 0);
+__decorate([
+    r$1()
 ], WineCellarSectionCard.prototype, "_dispositionDisplay", void 0);
 __decorate([
     r$1()
@@ -26907,6 +26962,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         this._bottleSizes = NO_BOTTLE_SIZES;
         this._showVivinoAwards = false;
         this._defaultWineType = "red";
+        this._showVintage = false;
         this._dispositionDisplay = "letter";
         // Main view filter on the drinking status: "" (any), "D", "H" or "P".
         this._drinkFilter = "";
@@ -27172,6 +27228,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
             this._bottleSizes = bottleSizesConfig(capResult, this.hass);
             this._showVivinoAwards = capResult?.show_vivino_awards || false;
             this._defaultWineType = capResult?.default_wine_type || "red";
+            this._showVintage = capResult?.show_vintage || false;
             this._dispositionDisplay = capResult?.disposition_display || "letter";
             this._cardBackground = capResult?.card_background || null;
             this._chamberingRoomSensor = capResult?.chambering_room_sensor || "";
@@ -28813,6 +28870,22 @@ let WineCellarCard = class WineCellarCard extends i$1 {
             this._showToast(this._t("toast.changeDefaultWineTypeFailed"));
         }
     }
+    async _setShowVintage(value) {
+        if (value === this._showVintage)
+            return;
+        const previous = this._showVintage;
+        this._showVintage = value;
+        try {
+            await this.hass.callWS({
+                type: "wine_cellar/update_settings",
+                updates: { show_vintage: value },
+            });
+        }
+        catch (err) {
+            this._showVintage = previous;
+            this._showToast(this._t("toast.changeShowVintageFailed"));
+        }
+    }
     async _setDispositionDisplay(value) {
         if (value === this._dispositionDisplay)
             return;
@@ -29428,6 +29501,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                           .removalHighlightIds=${this._removalHighlightIds}
                           .movingWineId=${this._movingWine?.id || null}
                           .dispositionDisplay=${this._dispositionDisplay}
+                          .showVintage=${this._showVintage}
                           .bottleSizes=${this._bottleSizes}
                           @cell-click=${this._onCellClick}
                           @zone-click=${this._onZoneClick}
@@ -29452,6 +29526,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                             .removalHighlightIds=${this._removalHighlightIds}
                             .movingWineId=${this._movingWine?.id || null}
                             .dispositionDisplay=${this._dispositionDisplay}
+                            .showVintage=${this._showVintage}
                             .bottleSizes=${this._bottleSizes}
                             @cell-click=${this._onCellClick}
                             @zone-click=${this._onZoneClick}
@@ -29973,6 +30048,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
           .bottleSizes=${this._bottleSizes}
           .defaultWineType=${this._defaultWineType}
           .dispositionDisplay=${this._dispositionDisplay}
+          .showVintage=${this._showVintage}
           .metadataLanguage=${this._metadataLanguageSetting}
           .haLanguage=${this._haLanguage}
           .supportedLanguages=${this._supportedLanguages}
@@ -29989,6 +30065,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
           @set-bottle-sizes=${(e) => this._setBottleSizes(e.detail.updates)}
           @set-show-vivino-awards=${(e) => this._setShowVivinoAwards(e.detail.value)}
           @set-default-wine-type=${(e) => this._setDefaultWineType(e.detail.value)}
+          @set-show-vintage=${(e) => this._setShowVintage(e.detail.value)}
           @set-disposition-display=${(e) => this._setDispositionDisplay(e.detail.value)}
           @set-metadata-language=${(e) => this._setMetadataLanguage(e.detail.value)}
           @set-metadata-currency=${(e) => this._setMetadataCurrency(e.detail.value)}
@@ -31302,6 +31379,9 @@ __decorate([
 __decorate([
     r$1()
 ], WineCellarCard.prototype, "_defaultWineType", void 0);
+__decorate([
+    r$1()
+], WineCellarCard.prototype, "_showVintage", void 0);
 __decorate([
     r$1()
 ], WineCellarCard.prototype, "_dispositionDisplay", void 0);

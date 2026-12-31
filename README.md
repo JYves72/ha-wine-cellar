@@ -16,6 +16,7 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 
 ### Visual Cellar Management
 - **Interactive Cabinet Grid** — Color-coded bottles by type (red, white, rosé, sparkling, dessert, whisky, spirit, cider) with thumbnail images, scalable disposition badges (Drink/Hold/Past Peak), and Vivino ratings
+- **Vintage on the Bottles** — Off by default, enabled with its checkbox in the Vivino/AI settings. Every bottle then carries its vintage, in every rack type, and a crate shows the vintage or range of its bottles
 - **Deep Rack Support** — Racks can be 1-6 bottles deep; click any deep cell to open the depth side panel showing every bottle stacked front-to-back
 - **Depth Side Panel** — Slide-out panel reveals all bottles in a deep cell, click any wine for its detail or tap an empty slot to add a bottle at that specific depth
 - **Visual Rack Editor** — Create and edit racks with a live preview and stepper controls for rows, columns and depth. Racks can be any size up to 50×50 (type the number or use the steppers); wide ones scroll sideways. **Position on the card** puts a rack on a new line or gives it a full-width line of its own, and `cabinets_per_row: 3` on the card fixes the number of racks per line (phones always show one).
@@ -48,7 +49,7 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **Cider Type** — Off by default, enabled with its own checkbox in the Vivino/AI settings. A cider reuses the wine fields: *Winery* becomes *Cider house*, *Grape Variety* becomes *Apples*, *Vintage* is the harvest year. Unlike whisky, Vivino does list ciders, so lookups, ratings and refreshes work as for wine; the AI analysis uses its own cider rules (mostly *Drink Now*, chilled serving range, no wine-critic scores).
 
 ### Storage Zone Types
-- **Bulk Bins** — Open storage for loosely grouped bottles (e.g., daily drinkers, pending sort). Each bottle shows its label photo and its full vintage; configurable capacity.
+- **Bulk Bins** — Open storage for loosely grouped bottles (e.g., daily drinkers, pending sort). Each bottle shows its label photo; configurable capacity.
 - **Wine Boxes** — Multi-box rows with configurable box sizes (e.g., [6, 12, 3]). CSS-drawn box shapes with wine count displayed inside each box (e.g., "2/6") and pack size labels.
 - **Zone Side Panel** — Click any storage zone container to open a slide-out panel (same UX as the depth panel) showing all wines in that zone with add/remove capability.
 - **Shelves and Staggered Shelves** — Shelf zones with front and back lanes, and staggered ("quinconce") stacks where each row nests into the one below

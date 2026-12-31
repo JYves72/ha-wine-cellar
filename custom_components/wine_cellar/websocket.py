@@ -31,6 +31,7 @@ from .const import (
     CONF_METADATA_CURRENCY,
     CONF_METADATA_LANGUAGE,
     CONF_SERVER_BACKUP_KEEP,
+    CONF_SHOW_VINTAGE,
     CONF_SHOW_VIVINO_AWARDS,
     CONF_VIVINO_MODE,
     CONF_VOLUME_UNIT,
@@ -1654,6 +1655,9 @@ def ws_get_capabilities(
             "volume_unit": hass.data[DOMAIN]["storage"].settings.get(CONF_VOLUME_UNIT, ""),
             "show_vivino_awards": bool(
                 hass.data[DOMAIN]["storage"].settings.get(CONF_SHOW_VIVINO_AWARDS, False)
+            ),
+            "show_vintage": bool(
+                hass.data[DOMAIN]["storage"].settings.get(CONF_SHOW_VINTAGE, False)
             ),
             "default_wine_type": hass.data[DOMAIN]["storage"].settings.get(
                 CONF_DEFAULT_WINE_TYPE, DEFAULT_WINE_TYPE

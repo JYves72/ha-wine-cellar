@@ -15,6 +15,7 @@ export class VivinoAiSettingsDialog extends LitElement {
   @property({ type: Boolean }) enableWhisky = false;
   @property({ type: Boolean }) enableCider = false;
   @property({ type: Boolean }) showVivinoAwards = false;
+  @property({ type: Boolean }) showVintage = false;
   @property({ attribute: false }) bottleSizes: BottleSizesConfig = NO_BOTTLE_SIZES;
   @property({ type: String }) defaultWineType: WineType = "red";
   @property({ type: String }) dispositionDisplay: "letter" | "label" | "dot" | "off" = "letter";
@@ -344,6 +345,21 @@ export class VivinoAiSettingsDialog extends LitElement {
                 @click=${() => this._setDispositionDisplay("off")}
               >${this._t("ui.vivinoAiSettings.dispositionDisplayOff")}</button>
             </div>
+          </div>
+
+          <div class="settings-row">
+            <label class="fallback-label">
+              <input
+                type="checkbox"
+                .checked=${this.showVintage}
+                @change=${(e: Event) => this.dispatchEvent(new CustomEvent("set-show-vintage", {
+                  detail: { value: (e.target as HTMLInputElement).checked },
+                  bubbles: true,
+                  composed: true,
+                }))}
+              />
+              ${this._t("ui.vivinoAiSettings.showVintage")}
+            </label>
           </div>
 
           <div class="settings-row">

@@ -214,6 +214,7 @@
               chambering_time_constant_minutes: 75,
               chambering_equilibration_hours: 24,
               show_vivino_awards: true,
+              show_vintage: !!mockSettings.show_vintage,
               card_background: mockSettings.card_background || null,
               bottle_sizes_enabled: !!mockSettings.bottle_sizes_enabled,
               bottle_sizes: (mockSettings.bottle_sizes || mockSizes)
@@ -405,7 +406,7 @@
             if (msg.updates && msg.updates.dismissed_arrangements !== undefined) {
               mockSettings.dismissed_arrangements = msg.updates.dismissed_arrangements;
             }
-            for (const key of ["bottle_sizes_enabled", "bottle_sizes", "volume_unit"]) {
+            for (const key of ["bottle_sizes_enabled", "bottle_sizes", "volume_unit", "show_vintage"]) {
               if (key in (msg.updates || {})) mockSettings[key] = msg.updates[key];
             }
             return { settings: msg.updates || {} };
