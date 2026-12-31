@@ -38,6 +38,22 @@
     "storage": "Ablage",
     "slot": "Platz"
   },
+  "bottleSize": {
+    "quarter": "Viertelflasche",
+    "half": "Halbe Flasche",
+    "half_litre": "Halbliterflasche",
+    "clavelin": "Clavelin",
+    "spirits": "Spirituosenflasche",
+    "standard": "Flasche",
+    "litre": "Literflasche",
+    "magnum": "Magnum",
+    "jeroboam": "Jeroboam",
+    "rehoboam": "Rehoboam",
+    "methuselah": "Methusalem",
+    "salmanazar": "Salmanazar",
+    "balthazar": "Balthazar",
+    "nebuchadnezzar": "Nebukadnezar"
+  },
   "foodCategory": {
     "aperitif": "Aperitif & Häppchen",
     "charcuterie": "Wurstwaren",
@@ -918,6 +934,28 @@
       "thisWinery": "diesem Weingut",
       "fromWinery": "{bottles} von {winery} hier",
       "ofKind": "{bottles} hier: {kind}"
+    },
+    "bottleSizes": {
+      "enable": "Flaschengrößen verwalten (halbe Flasche, Magnum…)",
+      "unitLabel": "Volumeneinheit",
+      "unitAuto": "Nach Land ({unit})",
+      "listLabel": "Angebotene Größen",
+      "nameLabel": "Name",
+      "quantityLabel": "Menge ({unit})",
+      "add": "Größe hinzufügen",
+      "edit": "Diese Größe bearbeiten",
+      "remove": "Diese Größe löschen",
+      "save": "Speichern",
+      "invalid": "Bitte einen Namen und eine Menge zwischen {min} und {max} angeben.",
+      "inUse": "Diese Größe wird noch von einer Flasche oder einem Regal verwendet: schalten Sie sie stattdessen aus",
+      "changeFailed": "Flaschengrößen konnten nicht geändert werden",
+      "fieldLabel": "Flaschengröße",
+      "acceptedLabel": "Akzeptierte Flaschengrößen",
+      "acceptedAll": "Alle",
+      "acceptedWarnOne": "1 Flasche, die schon dort liegt, hat eine andere Größe. Sie bleibt an ihrem Platz.",
+      "acceptedWarnMany": "{n} Flaschen, die schon dort liegen, haben eine andere Größe. Sie bleiben an ihrem Platz.",
+      "refused": "{size} passt dort nicht: dieser Platz nimmt nur {accepted}",
+      "noPlace": "Dieser Platz nimmt diese Flaschengröße nicht"
     }
   },
   "toast": {

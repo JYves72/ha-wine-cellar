@@ -20,7 +20,7 @@ BUILTIN_SIZES: dict[str, tuple[int, str]] = {
     "half": (375, "Half bottle"),
     "half_litre": (500, "Half litre"),
     "clavelin": (620, "Clavelin"),
-    "spirits": (700, "70 cl bottle"),
+    "spirits": (700, "Spirits bottle"),
     STANDARD_SIZE: (STANDARD_ML, "Bottle"),
     "litre": (1000, "Litre"),
     "magnum": (1500, "Magnum"),

@@ -38,6 +38,22 @@
     "storage": "Opbevaring",
     "slot": "plads"
   },
+  "bottleSize": {
+    "quarter": "Kvartflaske",
+    "half": "Halvflaske",
+    "half_litre": "Halvliterflaske",
+    "clavelin": "Clavelin",
+    "spirits": "Spiritusflaske",
+    "standard": "Flaske",
+    "litre": "Literflaske",
+    "magnum": "Magnum",
+    "jeroboam": "Jeroboam",
+    "rehoboam": "Rehoboam",
+    "methuselah": "Methusalem",
+    "salmanazar": "Salmanazar",
+    "balthazar": "Balthazar",
+    "nebuchadnezzar": "Nebukadnezar"
+  },
   "foodCategory": {
     "aperitif": "Aperitif & snacks",
     "charcuterie": "Charcuteri",
@@ -918,6 +934,28 @@
       "thisWinery": "denne vingård",
       "fromWinery": "{bottles} fra {winery} her",
       "ofKind": "{bottles} her: {kind}"
+    },
+    "bottleSizes": {
+      "enable": "Administrér flaskestørrelser (halvflaske, magnum…)",
+      "unitLabel": "Volumenenhed",
+      "unitAuto": "Efter land ({unit})",
+      "listLabel": "Størrelser, der tilbydes",
+      "nameLabel": "Navn",
+      "quantityLabel": "Mængde ({unit})",
+      "add": "Tilføj en størrelse",
+      "edit": "Rediger denne størrelse",
+      "remove": "Slet denne størrelse",
+      "save": "Gem",
+      "invalid": "Angiv et navn og en mængde mellem {min} og {max}.",
+      "inUse": "Størrelsen bruges stadig af en flaske eller en reol: slå den fra i stedet",
+      "changeFailed": "Kunne ikke ændre flaskestørrelserne",
+      "fieldLabel": "Flaskestørrelse",
+      "acceptedLabel": "Accepterede flaskestørrelser",
+      "acceptedAll": "Alle",
+      "acceptedWarnOne": "1 flaske, der allerede ligger der, har en anden størrelse. Den bliver liggende.",
+      "acceptedWarnMany": "{n} flasker, der allerede ligger der, har en anden størrelse. De bliver liggende.",
+      "refused": "{size} passer ikke der: pladsen tager kun {accepted}",
+      "noPlace": "Pladsen tager ikke denne flaskestørrelse"
     }
   },
   "toast": {

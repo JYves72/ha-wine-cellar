@@ -14,6 +14,16 @@ import {
 } from "../utils/search";
 import { categorizeFoodPairing, FOOD_CATEGORY_IDS, isFoodCategoryId } from "../utils/foodCategories";
 import { formatMoney } from "../utils/money";
+import {
+  BottleSizesConfig,
+  NO_BOTTLE_SIZES,
+  findSize,
+  matchSize,
+  offeredSizes,
+  sizeCsvLabel,
+  sizeLabel,
+  specialSizeLabel,
+} from "../utils/bottle-sizes";
 import { CsvError, CsvParseResult, MAX_BOTTLES_PER_ROW, decodeCsvBytes, parseWineCsv } from "../utils/csv-import";
 
 // One icon per food category, for the Pairings chooser.
@@ -77,6 +87,7 @@ const DEFAULT_FILTERS = {
   grapeFilter: "all",
   foodFilter: "all",
   cabinetFilter: "all",
+  sizeFilter: "all",
   minRating: 0,
   maxPrice: null as number | null,
   vintageMin: null as number | null,
@@ -93,6 +104,7 @@ export class InventoryDialog extends LitElement {
   @property({ type: Boolean }) hasGemini = false;
   @property({ type: Boolean }) enableWhisky = false;
   @property({ type: Boolean }) enableCider = false;
+  @property({ attribute: false }) bottleSizes: BottleSizesConfig = NO_BOTTLE_SIZES;
   @property({ type: Boolean }) showVivinoAwards = false;
   @property({ type: Boolean }) aiFallbackAlways = false;
   @property({ type: String }) currency = "USD";
@@ -116,6 +128,7 @@ export class InventoryDialog extends LitElement {
   @state() private _grapeFilter = DEFAULT_FILTERS.grapeFilter;
   @state() private _foodFilter = DEFAULT_FILTERS.foodFilter;
   @state() private _cabinetFilter = DEFAULT_FILTERS.cabinetFilter;
+  @state() private _sizeFilter = DEFAULT_FILTERS.sizeFilter;
   @state() private _minRating = DEFAULT_FILTERS.minRating;
   @state() private _maxPrice: number | null = DEFAULT_FILTERS.maxPrice;
   @state() private _vintageMin: number | null = DEFAULT_FILTERS.vintageMin;
@@ -1372,6 +1385,7 @@ export class InventoryDialog extends LitElement {
         this._foodFilter = p.foodFilter;
       }
       if (p.cabinetFilter) this._cabinetFilter = p.cabinetFilter;
+      if (p.sizeFilter) this._sizeFilter = p.sizeFilter;
       if (typeof p.minRating === "number") this._minRating = p.minRating;
       if (p.maxPrice !== undefined) this._maxPrice = p.maxPrice;
       if (p.vintageMin !== undefined) this._vintageMin = p.vintageMin;
@@ -1396,6 +1410,7 @@ export class InventoryDialog extends LitElement {
           grapeFilter: this._grapeFilter,
           foodFilter: this._foodFilter,
           cabinetFilter: this._cabinetFilter,
+          sizeFilter: this._sizeFilter,
           minRating: this._minRating,
           maxPrice: this._maxPrice,
           vintageMin: this._vintageMin,
@@ -1415,6 +1430,7 @@ export class InventoryDialog extends LitElement {
     this._grapeFilter = DEFAULT_FILTERS.grapeFilter;
     this._foodFilter = DEFAULT_FILTERS.foodFilter;
     this._cabinetFilter = DEFAULT_FILTERS.cabinetFilter;
+    this._sizeFilter = DEFAULT_FILTERS.sizeFilter;
     this._minRating = DEFAULT_FILTERS.minRating;
     this._maxPrice = DEFAULT_FILTERS.maxPrice;
     this._vintageMin = DEFAULT_FILTERS.vintageMin;
@@ -1426,6 +1442,12 @@ export class InventoryDialog extends LitElement {
 
   // Everything that is currently narrowing the list, so a persisted filter
   // can never silently hide half the cellar.
+  // The saved size filter only counts while its field is on screen: not with
+  // the option off, nor for a size that has since been deleted.
+  private _filtersBySize(): boolean {
+    return this.bottleSizes.enabled && this.bottleSizes.sizes.some((s) => s.id === this._sizeFilter);
+  }
+
   private _activeFilterCount(): number {
     let n = 0;
     if (this._typeFilter !== "all") n++;
@@ -1434,6 +1456,7 @@ export class InventoryDialog extends LitElement {
     if (this._grapeFilter !== "all") n++;
     if (this._foodFilter !== "all") n++;
     if (this._cabinetFilter !== "all") n++;
+    if (this._filtersBySize()) n++;
     if (this._minRating > 0) n++;
     if (this._maxPrice !== null) n++;
     if (this._vintageMin !== null) n++;
@@ -1669,6 +1692,10 @@ export class InventoryDialog extends LitElement {
           ? !w.cabinet_id || !known.has(w.cabinet_id)
           : w.cabinet_id === this._cabinetFilter
       );
+    }
+
+    if (this._filtersBySize()) {
+      wines = wines.filter((w) => findSize(this.bottleSizes, w.bottle_size).id === this._sizeFilter);
     }
 
     if (this._minRating > 0) {
@@ -2168,7 +2195,7 @@ export class InventoryDialog extends LitElement {
     const headers = [
       "ID",
       "Name", "Winery", "Vintage", "Type", "Region", "Country",
-      "Grape Variety", "Rating", "Ratings Count", "Purchase Price",
+      "Grape Variety", "Size", "Rating", "Ratings Count", "Purchase Price",
       "Retail Price", "Purchase Date", "Gift", "Drink By", "Drink Window",
       "Disposition", "Notes", "Description", "Food Pairings",
       "Alcohol", "Cabinet", "Row", "Col", "Zone", "Depth",
@@ -2188,7 +2215,7 @@ export class InventoryDialog extends LitElement {
       [
         w.id,
         w.name, w.winery, w.vintage, w.type, w.region, w.country,
-        w.grape_variety, w.rating, w.ratings_count, w.price,
+        w.grape_variety, sizeCsvLabel(this.bottleSizes, w), w.rating, w.ratings_count, w.price,
         w.retail_price, w.purchase_date, w.gift ? "yes" : "no", w.drink_by, w.drink_window,
         w.disposition, w.notes, w.description, w.food_pairings,
         w.alcohol,
@@ -2256,7 +2283,11 @@ export class InventoryDialog extends LitElement {
         location: this._t("ui.inventory.importNoteLocation"),
         bin: this._t("ui.inventory.importNoteBin"),
         size: this._t("ui.inventory.importNoteSize"),
-      });
+      }, (raw) =>
+        // With the option off, sizes stay in the notes as before, except the
+        // ones our own export wrote.
+        this.bottleSizes.enabled || /\(\d+ ml\)$/.test(raw) ? matchSize(this.bottleSizes, raw) : null
+      );
     } catch (err: any) {
       this._statusMsg = this._t("ui.inventory.importFailed", { error: this._logStatus("CSV parse failed", err) });
       return;
@@ -2613,6 +2644,25 @@ export class InventoryDialog extends LitElement {
           </select>
         </label>
 
+        ${this.bottleSizes.enabled
+          ? html`<label class="inv-filter-field">
+              <span>${this._t("ui.bottleSizes.fieldLabel")}</span>
+              <select
+                @change=${(e: Event) => {
+                  this._sizeFilter = (e.target as HTMLSelectElement).value;
+                  this._savePrefs();
+                }}
+              >
+                <option value="all" ?selected=${!this._filtersBySize()}>${this._t("ui.common.any")}</option>
+                ${offeredSizes(this.bottleSizes, [this._sizeFilter, ...this.wines.map((w) => w.bottle_size)]).map(
+                  (s) => html`<option value=${s.id} ?selected=${this._sizeFilter === s.id}>
+                    ${sizeLabel(s, this.bottleSizes, this.hass?.language)}
+                  </option>`
+                )}
+              </select>
+            </label>`
+          : nothing}
+
         <label class="inv-filter-field">
           <span>${this._t("ui.inventory.minRating")}</span>
           <select
@@ -2678,6 +2728,7 @@ export class InventoryDialog extends LitElement {
     // Sorting by drink-by is useless if the value stays invisible.
     const drinkBy = drinkByYear(wine);
     const displayPrice = wine.retail_price || wine.price;
+    const sizeTag = specialSizeLabel(this.bottleSizes, wine, this.hass?.language);
     // A retail_price keeps the currency it was actually captured in — show
     // that instead of the globally selected one, or a stale price ends up
     // mislabeled as if it were in the new currency.
@@ -2698,7 +2749,7 @@ export class InventoryDialog extends LitElement {
         <div class="inv-info">
           <div class="inv-name">${wine.name}</div>
           <div class="inv-meta">
-            ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}${wine.rating
+            ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}${sizeTag ? ` · ${sizeTag}` : ""}${wine.rating
               ? ` · ★${wine.rating.toFixed(1)}`
               : ""}${wine.disposition
               ? html` ·
@@ -3211,6 +3262,7 @@ export class InventoryDialog extends LitElement {
         .currency=${this.currency}
         .enableWhisky=${this.enableWhisky}
         .enableCider=${this.enableCider}
+        .bottleSizes=${this.bottleSizes}
         .showVivinoAwards=${this.showVivinoAwards}
         .aiFallbackAlways=${this.aiFallbackAlways}
         .chamberingRoomSensor=${this.chamberingRoomSensor}

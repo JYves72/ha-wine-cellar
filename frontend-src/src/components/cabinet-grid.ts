@@ -3,6 +3,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import { Cabinet, Wine, StorageRow, WINE_TYPE_COLORS, WineType, getShelfSlotGroups, interleaveShelfLanes, ShelfSlotGroup, getSteppedSlotGroups, SteppedSlotGroup, rowSlotCount } from "../models";
 import { sharedStyles } from "../styles";
 import { t } from "../i18n";
+import { BottleSizesConfig, NO_BOTTLE_SIZES, specialSizeLabel } from "../utils/bottle-sizes";
 import { MANUAL_SENSOR, cabinetTempUnit, readCabinetHumidity, readCabinetTemp } from "../utils/chambering";
 
 @customElement("cabinet-grid")
@@ -10,6 +11,7 @@ export class CabinetGrid extends LitElement {
   @property({ attribute: false }) hass: any;
   @property({ attribute: false }) cabinet!: Cabinet;
   @property({ attribute: false }) wines: Wine[] = [];
+  @property({ attribute: false }) bottleSizes: BottleSizesConfig = NO_BOTTLE_SIZES;
   // Set briefly by "locate" so the bottle is marked on the rack drawing too,
   // not just in the side panel's slot list.
   @property({ attribute: false }) highlightWineId: string | null = null;
@@ -962,6 +964,12 @@ export class CabinetGrid extends LitElement {
   }
 
   // Live temperature/humidity of the zone, shown in its title banner.
+  // Tooltip of a bottle: name, vintage and its size when it isn't 75 cl.
+  private _bottleTitle(wine: Wine): string {
+    const size = specialSizeLabel(this.bottleSizes, wine, this.hass?.language);
+    return `${wine.name} (${wine.vintage || "NV"})${size ? ` · ${size}` : ""}`;
+  }
+
   private _renderSensorBadge() {
     const temp = readCabinetTemp(this.hass, this.cabinet);
     const humidity = readCabinetHumidity(this.hass, this.cabinet);
@@ -1407,7 +1415,7 @@ export class CabinetGrid extends LitElement {
               @touchstart=${(e: TouchEvent) => { e.stopPropagation(); this._onTouchStart(wine); }}
               @touchend=${(e: TouchEvent) => this._onTouchEnd(e)}
               @touchmove=${(e: TouchEvent) => this._onTouchMove(e)}
-              title="${wine.name} (${wine.vintage || "NV"})"
+              title="${this._bottleTitle(wine)}"
             >
               ${(wine.vintage || "NV").toString().slice(-2)}
               ${this._dispositionBadge(dispClass, disp, wine)}
@@ -1526,7 +1534,7 @@ export class CabinetGrid extends LitElement {
       return html`<span
         class="zone-shelf-dot ${wine ? "filled" : ""} ${this._dragOverCell === dotKey ? "drag-over" : ""} ${wine && wine.id === this.highlightWineId ? "locate-highlight" : ""} ${wine && this.removalHighlightIds.includes(wine.id) ? "removal-highlight" : ""} ${wine && wine.id === this.movingWineId ? "move-source" : ""}"
         style="flex-basis:${basis};max-width:${basis}${wine ? `;background:${bg};--bottle-type-color:${ring};${this._dispositionRingStyle(dispClass, ring, wine)}` : ""}"
-        title="${wine ? `${wine.name} (${wine.vintage || "NV"})` : ""}"
+        title="${wine ? this._bottleTitle(wine) : ""}"
         draggable=${wine ? "true" : "false"}
         @click=${(e: Event) => { e.stopPropagation(); this._onZoneClick(wine, zoneId, depth); }}
         @dragstart=${wine ? (e: DragEvent) => { e.stopPropagation(); this._onDragStart(e, wine, undefined, undefined, zoneId); } : nothing}
@@ -1593,7 +1601,7 @@ export class CabinetGrid extends LitElement {
           return html`<span
             class="zone-shelf-dot ${wine ? "filled" : ""} ${this._dragOverCell === dotKey ? "drag-over" : ""} ${wine && wine.id === this.highlightWineId ? "locate-highlight" : ""} ${wine && this.removalHighlightIds.includes(wine.id) ? "removal-highlight" : ""} ${wine && wine.id === this.movingWineId ? "move-source" : ""}"
             style="flex-basis:${dotBasis};max-width:${dotBasis}${wine ? `;background:${bg};--bottle-type-color:${ring};${this._dispositionRingStyle(dispClass, ring, wine)}` : ""}"
-            title="${wine ? `${wine.name} (${wine.vintage || "NV"})` : ""}"
+            title="${wine ? this._bottleTitle(wine) : ""}"
             draggable=${wine ? "true" : "false"}
             @click=${(e: Event) => { e.stopPropagation(); this._onZoneClick(wine, zoneId, depth); }}
             @dragstart=${wine ? (e: DragEvent) => { e.stopPropagation(); this._onDragStart(e, wine, undefined, undefined, zoneId); } : nothing}
@@ -1671,7 +1679,7 @@ export class CabinetGrid extends LitElement {
               @dragleave=${(e: DragEvent) => this._onDragLeave(e)}
               @drop=${(e: DragEvent) => this._onDrop(e, row, col)}
               title=${frontWine
-                ? `${frontWine.name} (${frontWine.vintage || "NV"})${frontWine.rating ? ` ★${frontWine.rating}` : ""}${wineCount > 1 ? ` [${this._t("ui.card.depthPanelDeepCount", { n: wineCount, max: cabinetDepth })}]` : ""}`
+                ? `${this._bottleTitle(frontWine)}${frontWine.rating ? ` ★${frontWine.rating}` : ""}${wineCount > 1 ? ` [${this._t("ui.card.depthPanelDeepCount", { n: wineCount, max: cabinetDepth })}]` : ""}`
                 : this._t("ui.card.emptyCellTitle", { row: row + 1, col: col + 1 })}
             >
               ${frontWine
@@ -1745,7 +1753,7 @@ export class CabinetGrid extends LitElement {
         @dragleave=${(e: DragEvent) => this._onDragLeave(e)}
         @drop=${(e: DragEvent) => this._onDrop(e, row, col)}
         title=${frontWine
-          ? `${frontWine.name} (${frontWine.vintage || "NV"})${frontWine.rating ? ` ★${frontWine.rating}` : ""}${wineCount > 1 ? ` [${this._t("ui.card.depthPanelDeepCount", { n: wineCount, max: cabinetDepth })}]` : ""}`
+          ? `${this._bottleTitle(frontWine)}${frontWine.rating ? ` ★${frontWine.rating}` : ""}${wineCount > 1 ? ` [${this._t("ui.card.depthPanelDeepCount", { n: wineCount, max: cabinetDepth })}]` : ""}`
           : this._t("ui.card.emptyCellTitle", { row: row + 1, col: col + 1 })}
       >
         ${frontWine

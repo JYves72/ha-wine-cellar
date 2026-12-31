@@ -38,6 +38,22 @@
     "storage": "Opslag",
     "slot": "vak"
   },
+  "bottleSize": {
+    "quarter": "Kwartfles",
+    "half": "Halve fles",
+    "half_litre": "Halveliterfles",
+    "clavelin": "Clavelin",
+    "spirits": "Sterkedrankfles",
+    "standard": "Fles",
+    "litre": "Literfles",
+    "magnum": "Magnum",
+    "jeroboam": "Jeroboam",
+    "rehoboam": "Rehoboam",
+    "methuselah": "Methusalem",
+    "salmanazar": "Salmanazar",
+    "balthazar": "Balthazar",
+    "nebuchadnezzar": "Nebukadnezar"
+  },
   "foodCategory": {
     "aperitif": "Aperitief & hapjes",
     "charcuterie": "Charcuterie",
@@ -918,6 +934,28 @@
       "thisWinery": "dit wijnhuis",
       "fromWinery": "{bottles} van {winery} hier",
       "ofKind": "{bottles} hier: {kind}"
+    },
+    "bottleSizes": {
+      "enable": "Flesformaten beheren (halve fles, magnum…)",
+      "unitLabel": "Volume-eenheid",
+      "unitAuto": "Volgens land ({unit})",
+      "listLabel": "Aangeboden formaten",
+      "nameLabel": "Naam",
+      "quantityLabel": "Inhoud ({unit})",
+      "add": "Formaat toevoegen",
+      "edit": "Dit formaat bewerken",
+      "remove": "Dit formaat verwijderen",
+      "save": "Opslaan",
+      "invalid": "Vul een naam en een inhoud tussen {min} en {max} in.",
+      "inUse": "Dit formaat wordt nog gebruikt door een fles of rek: zet het in plaats daarvan uit",
+      "changeFailed": "Flesformaten wijzigen mislukt",
+      "fieldLabel": "Flesformaat",
+      "acceptedLabel": "Toegestane flesformaten",
+      "acceptedAll": "Alle",
+      "acceptedWarnOne": "1 fles die er al ligt, heeft een ander formaat. Die blijft op zijn plaats.",
+      "acceptedWarnMany": "{n} flessen die er al liggen, hebben een ander formaat. Die blijven op hun plaats.",
+      "refused": "{size} past daar niet: deze plek neemt alleen {accepted}",
+      "noPlace": "Deze plek neemt dit flesformaat niet"
     }
   },
   "toast": {

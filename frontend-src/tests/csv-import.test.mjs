@@ -220,3 +220,12 @@ test("tasting notes stay text, and note labels can be translated", () => {
   assert.equal(r.wines[0].notes, "Fruity\nAcheté chez: Chez Paul\nEmplacement: casier B2");
   assert.equal(r.wines[0].tasting_notes, undefined);
 });
+
+test("a size the card knows becomes the bottle's size, others stay in the notes", () => {
+  const known = (raw) => ({ "Magnum (1500 ml)": "magnum", "Bottle (750 ml)": "standard" })[raw] ?? null;
+  const { wines } = parseWineCsv(
+    "Name,Size\nA,Magnum (1500 ml)\nB,Bottle (750 ml)\nC,2.25L\nD,\n", undefined, known
+  );
+  assert.deepEqual(wines.map((w) => w.bottle_size), ["magnum", "standard", undefined, undefined]);
+  assert.deepEqual(wines.map((w) => w.notes), [undefined, undefined, "Bottle size: 2.25L", undefined]);
+});

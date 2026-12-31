@@ -4,6 +4,7 @@ import { Cabinet, Wine } from "../models";
 import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { Finding, FindingKind, Move, analyzeArrangement } from "../utils/arrange";
 import { placementIn } from "../utils/location";
+import { BottleSizesConfig, NO_BOTTLE_SIZES } from "../utils/bottle-sizes";
 import { t } from "../i18n";
 
 function getSections(language?: string): { kind: FindingKind; title: string; blurb: string }[] {
@@ -40,6 +41,7 @@ export class ArrangementDialog extends LitElement {
   @property({ attribute: false }) wines: Wine[] = [];
   @property({ attribute: false }) cabinets: Cabinet[] = [];
   @property({ attribute: false }) dismissed: string[] = [];
+  @property({ attribute: false }) bottleSizes: BottleSizesConfig = NO_BOTTLE_SIZES;
 
   @state() private _busy = "";
   @state() private _error = "";
@@ -139,7 +141,7 @@ export class ArrangementDialog extends LitElement {
   }
 
   private get _findings(): Finding[] {
-    return analyzeArrangement(this.wines, this.cabinets, this.dismissed, this.hass?.language);
+    return analyzeArrangement(this.wines, this.cabinets, this.dismissed, this.hass?.language, this.bottleSizes);
   }
 
   // Apply every move in a finding, then tell the card to reload. Moves are

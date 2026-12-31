@@ -32,6 +32,14 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 
 ![Depth Side Panel](docs/screenshot-depth-panel.png)
 
+### Bottle Sizes
+
+- **Optional** — Off by default, enabled with a checkbox in the ⚙️ settings (Vivino/AI). Until then nothing changes, and every bottle counts as a standard 75 cl one
+- **Sizes to choose from** — Pick the ones you own, from quarter bottle to Nebuchadnezzar (half bottle, 75 cl and magnum to start with). Each has a name and a quantity you can change, and you can add your own
+- **Unit by country** — Volumes show in cl, ml or litres depending on Home Assistant's country, or in the unit you choose (fl oz too). From one litre up they read in litres: *Magnum 1.5 L*
+- **Sizes a zone accepts** — In Manage Racks, tick the sizes each part of a rack takes. A bottle that does not fit is refused when adding, moving, swapping or pasting, and is no longer suggested there. Bottles already in place stay where they are
+- **Prices** — Vivino's prices are for 75 cl, so other sizes never take them; the AI estimates the price of the actual size. Identical wines share their details, not their size or their price
+
 ### Whisky, Spirits and Cider
 
 - **Whisky Type** — Off by default, enabled with its checkbox in the Vivino/AI settings. Bottles can then be typed as *Whisky* alongside the five wine types, with their own colour, filter chip and inventory count. A whisky reuses the wine fields: the *Winery* field becomes *Distillery*, *Grape Variety* becomes *Cask* (maturation info), and *Vintage* is the distillation year if the bottle has one.
@@ -67,7 +75,7 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **Gifts** — A 🎁 Gift box beside the purchase price marks a bottle you were given: no purchase price, and the date reads "Received"
 - **Summary Stats** — Total bottles, estimated collection value, and type breakdown with colored indicators
 - **Disposition Search** — Search by "Drink", "Hold", or "Past Peak" to filter by disposition; also searches drink window field
-- **CSV Export** — Download your filtered/sorted inventory as a date-stamped CSV file with 27 data columns (including Gift)
+- **CSV Export** — Download your filtered/sorted inventory as a date-stamped CSV file with 28 data columns (including Gift and Size)
 - **Server Backup** — Save timestamped backups to the HA server (config/wine_cellar_backups/) with one click
 - **Server Restore** — Browse and restore from any previous server backup with a date/size picker
 - **Download/Upload** — Download the full cellar as JSON or upload a JSON backup to restore
@@ -303,6 +311,7 @@ records). The fields most integrations need:
 | `id` | Bottle ID, used by `remove_wine` / `move_wine` |
 | `name`, `winery`, `vintage`, `type` | `type` is red, white, rosé, sparkling, dessert, whisky, cider or spirit |
 | `region`, `country`, `grape_variety`, `alcohol` | Text |
+| `bottle_size` | Bottle size id (`half`, `standard`, `magnum`…); empty is a standard 75 cl bottle |
 | `cabinet_id` | Cabinet the bottle is in; empty when unassigned |
 | `row`, `col` | 0-indexed rack slot; `null` in a bin or when unassigned |
 | `zone` | `""` for a rack slot, `storage-<row>` for a bin, box or shelf |
@@ -322,7 +331,8 @@ Records can carry further fields; ignore any you don't recognise.
 
 **Cabinet record**: `id`, `name`, `type` (`grid`), `rows`, `cols`, `depth`
 (bottles per slot, front to back), `storage_rows` (rows replaced by a bin or
-boxes: `row`, `name`, `type`, `capacity` or `boxes`), `order`, plus
+boxes: `row`, `name`, `type`, `capacity` or `boxes`), `accepted_sizes` (bottle size ids, empty for all;
+also possible on each storage row), `order`, plus
 `capacity` and `bottle_count` added by `get_cabinets`.
 
 ## Sensors

@@ -15,6 +15,17 @@ import "./components/add-wine-dialog";
 import "./components/search-bar";
 import "./components/rack-settings-dialog";
 import "./components/wine-list-dialog";
+import {
+  BottleSize,
+  BottleSizesConfig,
+  NO_BOTTLE_SIZES,
+  acceptedLabel,
+  bottleSizesConfig,
+  canMoveTo,
+  findSize,
+  sizeName,
+  specialSizeLabel,
+} from "./utils/bottle-sizes";
 import "./components/inventory-dialog";
 import "./components/vivino-ai-settings-dialog";
 
@@ -126,6 +137,7 @@ export class WineCellarCard extends LitElement {
   @state() private _vivinoKeepPhoto = false;
   @state() private _enableWhisky = false;
   @state() private _enableCider = false;
+  @state() private _bottleSizes: BottleSizesConfig = NO_BOTTLE_SIZES;
   @state() private _showVivinoAwards = false;
   @state() private _defaultWineType: WineType = "red";
   @state() private _dispositionDisplay: "letter" | "label" | "dot" | "off" = "letter";
@@ -143,6 +155,7 @@ export class WineCellarCard extends LitElement {
     wines: Wine[];
     cabinets: Cabinet[];
     dismissed: string[];
+    sizes: BottleSizesConfig;
     findings: Finding[];
   } | null = null;
   private _unsubscribe: (() => void) | null = null;
@@ -986,6 +999,7 @@ export class WineCellarCard extends LitElement {
       this._vivinoKeepPhoto = capResult?.vivino_keep_photo || false;
       this._enableWhisky = capResult?.enable_whisky || false;
       this._enableCider = capResult?.enable_cider || false;
+      this._bottleSizes = bottleSizesConfig(capResult, this.hass);
       this._showVivinoAwards = capResult?.show_vivino_awards || false;
       this._defaultWineType = capResult?.default_wine_type || "red";
       this._dispositionDisplay = capResult?.disposition_display || "letter";
@@ -1818,6 +1832,8 @@ export class WineCellarCard extends LitElement {
     const draggedWine = this._wines.find((w) => w.id === draggedId);
     if (!draggedWine) return;
     if (draggedWine.zone === targetZone && (draggedWine.depth ?? null) === targetDepth) return;
+    if (this._sizeBlocked(draggedWine, this._shelfPanelCabinet.id, targetZone)) return;
+    if (this._sizeBlocked(targetWine, this._shelfPanelCabinet.id, draggedWine.zone)) return;
 
     try {
       if (targetWine) {
@@ -2045,6 +2061,7 @@ export class WineCellarCard extends LitElement {
 
   private async _executeMoveWine(cabinetId: string, row: number | null, col: number | null, zone: string, depth = 0, exactPosition = false) {
     if (!this._movingWine) return;
+    if (this._sizeBlocked(this._movingWine, cabinetId, zone)) return;
     try {
       await this.hass.callWS({
         type: "wine_cellar/move_wine",
@@ -2139,6 +2156,9 @@ export class WineCellarCard extends LitElement {
           (w) => w.cabinet_id === d.targetCabinetId && w.row === d.targetRow && w.col === d.targetCol
         );
       }
+
+      if (this._sizeBlocked(this._wines.find((w) => w.id === d.wineId), d.targetCabinetId, d.targetZone)) return;
+      if (this._sizeBlocked(targetWine, d.sourceCabinetId, d.sourceZone)) return;
 
       if (targetWine) {
         // Swap: move target wine to source position first
@@ -2247,6 +2267,9 @@ export class WineCellarCard extends LitElement {
     try {
       const targetWine = d.targetWineId ? this._wines.find((w) => w.id === d.targetWineId) : undefined;
 
+      if (this._sizeBlocked(this._wines.find((w) => w.id === d.wineId), d.targetCabinetId, d.targetZone)) return;
+      if (this._sizeBlocked(targetWine, d.sourceCabinetId, d.sourceZone)) return;
+
       if (targetWine) {
         // Swap: move the occupant to the dragged bottle's old slot first.
         await this.hass.callWS({
@@ -2313,6 +2336,8 @@ export class WineCellarCard extends LitElement {
   ) {
     const movingWine = this._movingWine;
     if (!movingWine || movingWine.id === targetWine.id) return;
+    if (this._sizeBlocked(movingWine, target.cabinetId, target.zone)) return;
+    if (this._sizeBlocked(targetWine, movingWine.cabinet_id, movingWine.zone)) return;
 
     const targetPayload: Record<string, unknown> = { cabinet_id: target.cabinetId, zone: target.zone || "" };
     if (target.row != null) targetPayload.row = target.row;
@@ -2368,6 +2393,7 @@ export class WineCellarCard extends LitElement {
 
   private async _pasteWine(cabinetId: string, row: number | null, col: number | null, depth = 0, zone = "", exactPosition = false) {
     if (!this._copiedWine) return;
+    if (this._sizeBlocked({ bottle_size: this._copiedWine.bottle_size }, cabinetId, zone)) return;
     try {
       const result = await this.hass.callWS({
         type: "wine_cellar/add_wine",
@@ -2392,6 +2418,7 @@ export class WineCellarCard extends LitElement {
           description: this._copiedWine.description,
           food_pairings: this._copiedWine.food_pairings,
           alcohol: this._copiedWine.alcohol,
+          bottle_size: this._copiedWine.bottle_size,
           ratings_count: this._copiedWine.ratings_count,
           cabinet_id: cabinetId,
           row,
@@ -2470,7 +2497,8 @@ export class WineCellarCard extends LitElement {
       this._findingsCache &&
       this._findingsCache.wines === this._wines &&
       this._findingsCache.cabinets === this._cabinets &&
-      this._findingsCache.dismissed === this._dismissedArrangements
+      this._findingsCache.dismissed === this._dismissedArrangements &&
+      this._findingsCache.sizes === this._bottleSizes
     ) {
       return this._findingsCache.findings;
     }
@@ -2478,12 +2506,14 @@ export class WineCellarCard extends LitElement {
       this._wines,
       this._cabinets,
       this._dismissedArrangements,
-      this.hass?.language
+      this.hass?.language,
+      this._bottleSizes
     );
     this._findingsCache = {
       wines: this._wines,
       cabinets: this._cabinets,
       dismissed: this._dismissedArrangements,
+      sizes: this._bottleSizes,
       findings,
     };
     return findings;
@@ -2600,6 +2630,57 @@ export class WineCellarCard extends LitElement {
       this._enableCider = previous;
       this._showToast(this._t("toast.changeEnableCiderFailed"));
     }
+  }
+
+  // One change of the "bottle sizes" settings (option, unit or size list).
+  private async _setBottleSizes(updates: Record<string, unknown>) {
+    const previous = this._bottleSizes;
+    // Shown at once; the backend's answer below is what counts.
+    this._bottleSizes = bottleSizesConfig(
+      {
+        bottle_sizes_enabled: updates.bottle_sizes_enabled ?? previous.enabled,
+        volume_unit: updates.volume_unit ?? previous.unitSetting,
+        bottle_sizes: updates.bottle_sizes
+          ? (updates.bottle_sizes as BottleSize[])
+              .map((s) => ({ ...s, builtin: previous.sizes.find((x) => x.id === s.id)?.builtin ?? false }))
+              .sort((a, b) => a.ml - b.ml)
+          : previous.sizes,
+      },
+      this.hass
+    );
+    try {
+      const result = await this.hass.callWS({ type: "wine_cellar/update_settings", updates });
+      if (result?.error) {
+        this._bottleSizes = previous;
+        const removed = (updates.bottle_sizes as BottleSize[] | undefined)?.length ?? previous.sizes.length;
+        this._showToast(this._t(removed < previous.sizes.length ? "ui.bottleSizes.inUse" : "ui.bottleSizes.changeFailed"));
+      }
+    } catch (err) {
+      this._bottleSizes = previous;
+      this._showToast(this._t("ui.bottleSizes.changeFailed"));
+    }
+  }
+
+  // " · Magnum 1,5 L" after a bottle's vintage, nothing for a standard bottle.
+  private _sizeTag(wine: Wine): string {
+    const label = specialSizeLabel(this._bottleSizes, wine, this.hass?.language);
+    return label ? ` · ${label}` : "";
+  }
+
+  // Says so and returns true when a zone does not take the bottle's size.
+  // Checked before a move, and for both bottles of a swap, so that nothing
+  // is left half done; the backend refuses the same moves.
+  private _sizeBlocked(wine: Partial<Wine> | undefined, cabinetId: string, zone: string | null | undefined): boolean {
+    const cabinet = this._cabinets.find((c) => c.id === cabinetId);
+    if (!wine || canMoveTo(this._bottleSizes, cabinet, zone, wine)) return false;
+    const language = this.hass?.language;
+    this._showToast(
+      this._t("ui.bottleSizes.refused", {
+        size: sizeName(findSize(this._bottleSizes, wine.bottle_size), language),
+        accepted: acceptedLabel(this._bottleSizes, cabinet, zone, language),
+      })
+    );
+    return true;
   }
 
   private async _setShowVivinoAwards(value: boolean) {
@@ -2889,6 +2970,7 @@ export class WineCellarCard extends LitElement {
 
   private async _executeMoveTocellar(cabinetId: string, row: number | null, col: number | null, zone: string, depth = 0, exactPosition = false) {
     if (!this._movingBuyListItem) return;
+    if (this._sizeBlocked({ bottle_size: this._movingBuyListItem.bottle_size }, cabinetId, zone)) return;
     try {
       const result = await this.hass.callWS({
         type: "wine_cellar/move_to_cellar",
@@ -3257,6 +3339,7 @@ export class WineCellarCard extends LitElement {
                           .removalHighlightIds=${this._removalHighlightIds}
                           .movingWineId=${this._movingWine?.id || null}
                           .dispositionDisplay=${this._dispositionDisplay}
+                          .bottleSizes=${this._bottleSizes}
                           @cell-click=${this._onCellClick}
                           @zone-click=${this._onZoneClick}
                           @zone-container-click=${this._onZoneContainerClick}
@@ -3282,6 +3365,7 @@ export class WineCellarCard extends LitElement {
                             .removalHighlightIds=${this._removalHighlightIds}
                             .movingWineId=${this._movingWine?.id || null}
                             .dispositionDisplay=${this._dispositionDisplay}
+                            .bottleSizes=${this._bottleSizes}
                             @cell-click=${this._onCellClick}
                             @zone-click=${this._onZoneClick}
                             @zone-container-click=${this._onZoneContainerClick}
@@ -3324,7 +3408,7 @@ export class WineCellarCard extends LitElement {
                               <div class="wine-list-info">
                                 <div class="wine-list-name">${wine.name}</div>
                                 <div class="wine-list-meta">
-                                  ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}
+                                  ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}${this._sizeTag(wine)}
                                   ${wine.rating ? ` · ★${wine.rating}` : ""}
                                 </div>
                               </div>
@@ -3364,7 +3448,7 @@ export class WineCellarCard extends LitElement {
                           <div class="bl-info">
                             <div class="bl-name">${item.name}</div>
                             <div class="bl-meta">
-                              ${item.winery}${item.vintage ? ` · ${item.vintage}` : ""}
+                              ${item.winery}${item.vintage ? ` · ${item.vintage}` : ""}${this._sizeTag(item)}
                               ${item.rating ? ` · ★${item.rating.toFixed(1)}` : ""}
                               ${item.retail_price ? ` · ${this._money(item.retail_price)}` : ""}
                             </div>
@@ -3419,7 +3503,7 @@ export class WineCellarCard extends LitElement {
                         <div class="wine-list-info">
                           <div class="wine-list-name">${wine.name}</div>
                           <div class="wine-list-meta">
-                            ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}
+                            ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}${this._sizeTag(wine)}
                             ${wine.rating ? ` · ★${wine.rating}` : ""}
                             ${wine.disposition
                               ? html` · <span style="color: ${
@@ -3474,7 +3558,7 @@ export class WineCellarCard extends LitElement {
                           <div class="wine-list-info">
                             <div class="wine-list-name">${wine.name}</div>
                             <div class="wine-list-meta">
-                              ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}
+                              ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}${this._sizeTag(wine)}
                               ${wine.rating ? ` · ★${wine.rating}` : ""}
                               ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                               ${wine.disposition
@@ -3580,6 +3664,7 @@ export class WineCellarCard extends LitElement {
           .showVivinoAwards=${this._showVivinoAwards}
           .enableWhisky=${this._enableWhisky}
           .enableCider=${this._enableCider}
+          .bottleSizes=${this._bottleSizes}
           .currency=${this._metadataCurrency}
           .mode=${this._detailMode}
           .chamberingRoomSensor=${this._chamberingRoomSensor}
@@ -3622,6 +3707,7 @@ export class WineCellarCard extends LitElement {
           .buyListMode=${this._addToBuyListMode}
           .enableWhisky=${this._enableWhisky}
           .enableCider=${this._enableCider}
+          .bottleSizes=${this._bottleSizes}
           .defaultWineType=${this._defaultWineType}
           @close=${() => { this._showAddDialog = false; this._addToBuyListMode = false; }}
           @scan-list=${() => (this._showWineList = true)}
@@ -3642,6 +3728,7 @@ export class WineCellarCard extends LitElement {
 
         <!-- Arrangement report -->
         <arrangement-dialog
+          .bottleSizes=${this._bottleSizes}
           .open=${this._showArrangement}
           .hass=${this.hass}
           .wines=${this._wines}
@@ -3662,6 +3749,7 @@ export class WineCellarCard extends LitElement {
           .showVivinoAwards=${this._showVivinoAwards}
           .enableWhisky=${this._enableWhisky}
           .enableCider=${this._enableCider}
+          .bottleSizes=${this._bottleSizes}
           .currency=${this._metadataCurrency}
           .metadataLanguage=${this._metadataLanguage}
           .chamberingRoomSensor=${this._chamberingRoomSensor}
@@ -3787,6 +3875,7 @@ export class WineCellarCard extends LitElement {
 
         <!-- Rack Settings Dialog -->
         <rack-settings-dialog
+          .bottleSizes=${this._bottleSizes}
           .open=${this._showRackSettings}
           .hass=${this.hass}
           .cabinets=${this._cabinets}
@@ -3803,6 +3892,7 @@ export class WineCellarCard extends LitElement {
           .showVivinoAwards=${this._showVivinoAwards}
           .enableWhisky=${this._enableWhisky}
           .enableCider=${this._enableCider}
+          .bottleSizes=${this._bottleSizes}
           .defaultWineType=${this._defaultWineType}
           .dispositionDisplay=${this._dispositionDisplay}
           .metadataLanguage=${this._metadataLanguageSetting}
@@ -3818,6 +3908,7 @@ export class WineCellarCard extends LitElement {
           @set-vivino-keep-photo=${(e: CustomEvent) => this._setVivinoKeepPhoto(e.detail.value)}
           @set-enable-whisky=${(e: CustomEvent) => this._setEnableWhisky(e.detail.value)}
           @set-enable-cider=${(e: CustomEvent) => this._setEnableCider(e.detail.value)}
+          @set-bottle-sizes=${(e: CustomEvent) => this._setBottleSizes(e.detail.updates)}
           @set-show-vivino-awards=${(e: CustomEvent) => this._setShowVivinoAwards(e.detail.value)}
           @set-default-wine-type=${(e: CustomEvent) => this._setDefaultWineType(e.detail.value)}
           @set-disposition-display=${(e: CustomEvent) => this._setDispositionDisplay(e.detail.value)}
@@ -3863,7 +3954,7 @@ export class WineCellarCard extends LitElement {
                                 <div class="depth-slot-info">
                                   <div class="depth-slot-name">${wine.name}</div>
                                   <div class="depth-slot-meta">
-                                    ${wine.vintage || "NV"}
+                                    ${wine.vintage || "NV"}${this._sizeTag(wine)}
                                     ${wine.rating ? html` · ★${wine.rating}` : nothing}
                                     ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                   </div>
@@ -3981,7 +4072,7 @@ export class WineCellarCard extends LitElement {
                                       <div class="depth-slot-info">
                                         <div class="depth-slot-name">${wine.name}</div>
                                         <div class="depth-slot-meta">
-                                          ${wine.vintage || "NV"}
+                                          ${wine.vintage || "NV"}${this._sizeTag(wine)}
                                           ${wine.rating ? html` · ★${wine.rating}` : nothing}
                                           ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                         </div>
@@ -4049,7 +4140,7 @@ export class WineCellarCard extends LitElement {
                                         <div class="depth-slot-info">
                                           <div class="depth-slot-name">${wine.name}</div>
                                           <div class="depth-slot-meta">
-                                            ${wine.vintage || "NV"}
+                                            ${wine.vintage || "NV"}${this._sizeTag(wine)}
                                             ${wine.rating ? html` · ★${wine.rating}` : nothing}
                                             ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                           </div>
@@ -4112,7 +4203,7 @@ export class WineCellarCard extends LitElement {
                                         <div class="depth-slot-info">
                                           <div class="depth-slot-name">${wine.name}</div>
                                           <div class="depth-slot-meta">
-                                            ${wine.vintage || "NV"}
+                                            ${wine.vintage || "NV"}${this._sizeTag(wine)}
                                             ${wine.rating ? html` · ★${wine.rating}` : nothing}
                                             ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                           </div>
@@ -4182,7 +4273,7 @@ export class WineCellarCard extends LitElement {
                                             <div class="depth-slot-info">
                                               <div class="depth-slot-name">${wine.name}</div>
                                               <div class="depth-slot-meta">
-                                                ${wine.vintage || "NV"}
+                                                ${wine.vintage || "NV"}${this._sizeTag(wine)}
                                                 ${wine.rating ? html` · ★${wine.rating}` : nothing}
                                                 ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                               </div>
@@ -4275,7 +4366,7 @@ export class WineCellarCard extends LitElement {
                                 <div class="depth-slot-info">
                                   <div class="depth-slot-name">${wine.name}</div>
                                   <div class="depth-slot-meta">
-                                    ${wine.vintage || "NV"}
+                                    ${wine.vintage || "NV"}${this._sizeTag(wine)}
                                     ${wine.rating ? html` · ★${wine.rating}` : nothing}
                                     ${wines.length > 1 ? html` · ${this._t("ui.card.deepSuffix", { n: wines.length })}` : nothing}
                                   </div>
@@ -4366,7 +4457,7 @@ export class WineCellarCard extends LitElement {
                                       <div class="depth-slot-info">
                                         <div class="depth-slot-name">${wine.name}</div>
                                         <div class="depth-slot-meta">
-                                          ${wine.vintage || "NV"}
+                                          ${wine.vintage || "NV"}${this._sizeTag(wine)}
                                           ${wine.rating ? html` · ★${wine.rating}` : nothing}
                                           ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                         </div>

@@ -3,6 +3,8 @@ import { customElement, property } from "lit/decorators.js";
 import { WineType, getSelectableWineTypes } from "../models";
 import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { t } from "../i18n";
+import { BottleSizesConfig, NO_BOTTLE_SIZES } from "../utils/bottle-sizes";
+import "./bottle-sizes-editor";
 
 @customElement("vivino-ai-settings-dialog")
 export class VivinoAiSettingsDialog extends LitElement {
@@ -13,6 +15,7 @@ export class VivinoAiSettingsDialog extends LitElement {
   @property({ type: Boolean }) enableWhisky = false;
   @property({ type: Boolean }) enableCider = false;
   @property({ type: Boolean }) showVivinoAwards = false;
+  @property({ attribute: false }) bottleSizes: BottleSizesConfig = NO_BOTTLE_SIZES;
   @property({ type: String }) defaultWineType: WineType = "red";
   @property({ type: String }) dispositionDisplay: "letter" | "label" | "dot" | "off" = "letter";
   // The stored choices: "" follows Home Assistant.
@@ -286,6 +289,12 @@ export class VivinoAiSettingsDialog extends LitElement {
               ${this._t("ui.vivinoAiSettings.enableCider")}
             </label>
           </div>
+
+          <bottle-sizes-editor
+            style="display:block;border-bottom:1px solid var(--wc-border)"
+            .hass=${this.hass}
+            .config=${this.bottleSizes}
+          ></bottle-sizes-editor>
 
           <div class="settings-row">
             <label class="fallback-label">

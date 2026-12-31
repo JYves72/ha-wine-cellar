@@ -430,7 +430,10 @@ function joinLines(...parts: (string | undefined)[]): string {
 /** Parse CSV/TSV text into wines ready for `wine_cellar/import_wines`. */
 export function parseWineCsv(
   text: string,
-  labels: NoteLabels = DEFAULT_NOTE_LABELS
+  labels: NoteLabels = DEFAULT_NOTE_LABELS,
+  // Turns a size cell into a bottle size id, null when it matches none (the
+  // size is then kept in the notes).
+  matchSize?: (raw: string) => string | null
 ): CsvParseResult {
   const result = (error: CsvError | null, wines: ImportedWine[] = [], skipped = 0, capped = 0): CsvParseResult => ({
     wines,
@@ -557,7 +560,9 @@ export function parseWineCsv(
 
     // Details with no field of their own are kept in the notes rather than
     // dropped: where it sat in CellarTracker, purchase note, store, odd sizes.
-    const size = row.size && !/^750\s*ml$/i.test(row.size.replace(/\s+/g, " ")) ? row.size : "";
+    const sizeId = row.size ? matchSize?.(row.size) : null;
+    if (sizeId) wine.bottle_size = sizeId;
+    const size = row.size && !sizeId && !/^750\s*ml$/i.test(row.size.replace(/\s+/g, " ")) ? row.size : "";
     const where = [row.location, row.bin && `${labels.bin} ${row.bin}`].filter(Boolean).join(", ");
     const notes = joinLines(
       row.notes,

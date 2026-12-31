@@ -38,6 +38,22 @@
     "storage": "Storage",
     "slot": "Slot"
   },
+  "bottleSize": {
+    "quarter": "Quarter bottle",
+    "half": "Half bottle",
+    "half_litre": "Half litre",
+    "clavelin": "Clavelin",
+    "spirits": "Spirits bottle",
+    "standard": "Bottle",
+    "litre": "Litre",
+    "magnum": "Magnum",
+    "jeroboam": "Jeroboam",
+    "rehoboam": "Rehoboam",
+    "methuselah": "Methuselah",
+    "salmanazar": "Salmanazar",
+    "balthazar": "Balthazar",
+    "nebuchadnezzar": "Nebuchadnezzar"
+  },
   "foodCategory": {
     "aperitif": "Aperitif & snacks",
     "charcuterie": "Charcuterie",
@@ -918,6 +934,28 @@
       "thisWinery": "this winery",
       "fromWinery": "{bottles} from {winery} here",
       "ofKind": "{bottles} of {kind} here"
+    },
+    "bottleSizes": {
+      "enable": "Manage bottle sizes (half bottle, magnum…)",
+      "unitLabel": "Unit of volume",
+      "unitAuto": "By country ({unit})",
+      "listLabel": "Sizes to offer",
+      "nameLabel": "Name",
+      "quantityLabel": "Quantity ({unit})",
+      "add": "Add a size",
+      "edit": "Edit this size",
+      "remove": "Delete this size",
+      "save": "Save",
+      "invalid": "Enter a name and a quantity between {min} and {max}.",
+      "inUse": "This size is still used by a bottle or a rack: turn it off instead",
+      "changeFailed": "Failed to change the bottle sizes",
+      "fieldLabel": "Bottle size",
+      "acceptedLabel": "Accepted bottle sizes",
+      "acceptedAll": "All",
+      "acceptedWarnOne": "1 bottle already there is of another size. It stays where it is.",
+      "acceptedWarnMany": "{n} bottles already there are of another size. They stay where they are.",
+      "refused": "{size} does not fit there: this place takes {accepted}",
+      "noPlace": "This zone does not take this bottle size"
     }
   },
   "toast": {

@@ -38,6 +38,16 @@ import {
   zoneCapacity,
 } from "../utils/location";
 import { Suggestion, suggestDestinations } from "../utils/suggest";
+import {
+  BottleSizesConfig,
+  NO_BOTTLE_SIZES,
+  acceptsSize,
+  findSize,
+  isStandardSize,
+  offeredSizes,
+  sizeId,
+  sizeLabel,
+} from "../utils/bottle-sizes";
 
 import "./barcode-scanner";
 import "./label-camera";
@@ -69,6 +79,7 @@ export class AddWineDialog extends LitElement {
   @property({ type: Boolean }) buyListMode = false;
   @property({ type: Boolean }) enableWhisky = false;
   @property({ type: Boolean }) enableCider = false;
+  @property({ attribute: false }) bottleSizes: BottleSizesConfig = NO_BOTTLE_SIZES;
   @property({ type: String }) defaultWineType: WineType = "red";
 
   @state() private _step: Step = "scan";
@@ -376,6 +387,13 @@ export class AddWineDialog extends LitElement {
       .location-cabinet:hover {
         border-color: var(--wc-primary);
         background: rgba(114, 47, 55, 0.05);
+      }
+
+      .slot-cell.refused:disabled,
+      .slot-zone.refused:disabled,
+      .location-cabinet.refused {
+        opacity: 0.3;
+        cursor: not-allowed;
       }
 
       .location-cabinet.selected {
@@ -953,7 +971,9 @@ export class AddWineDialog extends LitElement {
   // Vivino's current selling price for the wine in the form, once its Vivino
   // page is known, and again when the vintage changes.
   private async _fetchVivinoPrice() {
-    const { vivino_id: vivinoId, vintage } = this._wineData;
+    const { vintage } = this._wineData;
+    // Vivino sells 75 cl bottles: its price says nothing about a magnum's.
+    const vivinoId = isStandardSize(this._wineData) ? this._wineData.vivino_id : undefined;
     const key = vivinoId ? `${vivinoId}/${vintage || ""}` : "";
     if (key === this._vivinoPriceKey) return;
     this._vivinoPriceKey = key;
@@ -1156,6 +1176,34 @@ export class AddWineDialog extends LitElement {
     this._step = step;
   }
 
+  // Whether the bottle being added may go to this zone ("" = the rack's grid).
+  private _fits(cabinet: Cabinet | undefined, zone = ""): boolean {
+    return acceptsSize(this.bottleSizes, cabinet, zone, this._wineData);
+  }
+
+  // Whether any part of the rack takes the bottle being added.
+  private _fitsSomewhere(cabinet: Cabinet): boolean {
+    return (
+      (getRackSlots(cabinet).length > 0 && this._fits(cabinet)) ||
+      (cabinet.storage_rows || []).some((sr) => this._fits(cabinet, `storage-${sr.row}`))
+    );
+  }
+
+  private _setBottleSize(id: string) {
+    const updates: Partial<Wine> = { bottle_size: id };
+    // A value filled in by a lookup was for the previous size.
+    if (this._wineData.retail_price && this._wineData.retail_price === this._filledPrices.retail_price) {
+      updates.retail_price = null;
+    }
+    this._wineData = { ...this._wineData, ...updates };
+    // The place tapped on the rack may not take that size: choose again.
+    const cabinet = this.cabinets.find((c) => c.id === this._wineData.cabinet_id);
+    if (cabinet && !this._fits(cabinet, this._wineData.zone)) {
+      this._wineData = { ...this._wineData, cabinet_id: "", row: null, col: null, zone: "", depth: 0 };
+    }
+    this._fetchVivinoPrice();
+  }
+
   private _updateField(field: string, value: any) {
     this._wineData = { ...this._wineData, [field]: value };
   }
@@ -1293,8 +1341,14 @@ export class AddWineDialog extends LitElement {
         );
       }
       this._close();
-    } catch (err) {
-      this._error = this.buyListMode ? this._t("ui.addWine.addToBuyListFailed") : this._t("ui.addWine.addWineFailed");
+    } catch (err: any) {
+      this._error = this._t(
+        err?.code === "size_not_accepted"
+          ? "ui.bottleSizes.noPlace"
+          : this.buyListMode
+            ? "ui.addWine.addToBuyListFailed"
+            : "ui.addWine.addWineFailed"
+      );
     }
     this._addProgress = 0;
     this._loading = false;
@@ -1659,6 +1713,18 @@ export class AddWineDialog extends LitElement {
                 this._updateField("country", (e.target as HTMLInputElement).value)}
             />
           </div>
+          ${this.bottleSizes.enabled
+            ? html`<div class="form-group">
+                <label>${this._t("ui.bottleSizes.fieldLabel")}</label>
+                <select @change=${(e: Event) => this._setBottleSize((e.target as HTMLSelectElement).value)}>
+                  ${offeredSizes(this.bottleSizes, [this._wineData.bottle_size]).map(
+                    (s) => html`<option value=${s.id} ?selected=${s.id === sizeId(this._wineData)}>
+                      ${sizeLabel(s, this.bottleSizes, this.hass?.language)}
+                    </option>`
+                  )}
+                </select>
+              </div>`
+            : nothing}
         </div>
 
         <div class="form-group">
@@ -1787,7 +1853,7 @@ export class AddWineDialog extends LitElement {
   // cellar has no declared zone rules, so its own layout is the only signal:
   // every suggestion says which bottles are already there and why they match.
   private _renderSuggestions() {
-    const suggestions = suggestDestinations(this._wineData, this.wines, this.cabinets, 3, this.hass?.language);
+    const suggestions = suggestDestinations(this._wineData, this.wines, this.cabinets, 3, this.hass?.language, this.bottleSizes);
     if (!suggestions.length) return nothing;
     const current = containerOf(this._wineData as Wine);
     // The same-type fallback only appears alone, so one tier says it all.
@@ -1843,7 +1909,8 @@ export class AddWineDialog extends LitElement {
     const zoneByRow = new Map((cabinet.storage_rows || []).map((sr) => [sr.row, sr]));
     const hasGrid = getRackSlots(cabinet).length > 0;
     const picked = !selZone && selRow != null && selCol != null;
-    const next = selZone || picked ? null : nextOpenSlot(cabinet, this.wines);
+    const gridFits = this._fits(cabinet);
+    const next = selZone || picked || !gridFits ? null : nextOpenSlot(cabinet, this.wines);
     const depth = cabinet.depth || 1;
 
     const status = picked
@@ -1852,7 +1919,7 @@ export class AddWineDialog extends LitElement {
         ? this._zonePositionLabel(cabinet)
         : next
           ? this._t("ui.addWine.nextOpenSlotHint", { row: next.row + 1, col: next.col + 1 })
-          : this._t(hasGrid ? "ui.addWine.gridFull" : "ui.addWine.pickZoneOrSlot");
+          : this._t(hasGrid && gridFits ? "ui.addWine.gridFull" : "ui.addWine.pickZoneOrSlot");
 
     const cell = (row: number, col: number) => {
       const usage = containerUsage(
@@ -1875,12 +1942,12 @@ export class AddWineDialog extends LitElement {
       return html`
         <button
           type="button"
-          class="slot-cell ${here.length ? "filled" : ""} ${selected ? "selected" : ""} ${isNext ? "next" : ""}"
+          class="slot-cell ${gridFits ? "" : "refused"} ${here.length ? "filled" : ""} ${selected ? "selected" : ""} ${isNext ? "next" : ""}"
           style=${color ? `--slot-color:${color};--slot-ink:${ink}` : ""}
-          ?disabled=${usage.full}
+          ?disabled=${usage.full || !gridFits}
           aria-pressed=${selected ? "true" : "false"}
           aria-label=${label}
-          title=${label}
+          title=${gridFits ? label : `${label} — ${this._t("ui.bottleSizes.noPlace")}`}
           @click=${() => {
             this._error = "";
             this._wineData = { ...this._wineData, row, col, zone: "", depth: usage.nextDepth };
@@ -1897,14 +1964,15 @@ export class AddWineDialog extends LitElement {
             if (sr && (sr.type === "shelf" || sr.type === "stepped")) return this._renderShelfPicker(cabinet, sr);
             if (sr) {
               const usage = this._zoneUsage(sr);
+              const fits = this._fits(cabinet, `storage-${sr.row}`);
               const selected = selZone === `storage-${sr.row}`;
               return html`
                 <button
                   type="button"
-                  class="slot-zone ${selected ? "selected" : ""}"
-                  ?disabled=${usage.full && !selected}
+                  class="slot-zone ${fits ? "" : "refused"} ${selected ? "selected" : ""}"
+                  ?disabled=${(usage.full || !fits) && !selected}
                   aria-pressed=${selected ? "true" : "false"}
-                  title=${usage.full ? this._t("ui.addWine.fullTitle") : ""}
+                  title=${!fits ? this._t("ui.bottleSizes.noPlace") : usage.full ? this._t("ui.addWine.fullTitle") : ""}
                   @click=${() => this._selectZone(sr)}
                 >
                   ${selected ? "✓ " : ""}${this._zoneShortLabel(sr)}
@@ -1930,6 +1998,7 @@ export class AddWineDialog extends LitElement {
     const zone = `storage-${sr.row}`;
     const usage = this._zoneUsage(sr);
     const label = this._zoneShortLabel(sr);
+    const fits = this._fits(cabinet, zone);
     const byDepth = new Map(
       this.wines
         .filter((w) => w.cabinet_id === cabinet.id && w.zone === zone)
@@ -1966,12 +2035,12 @@ export class AddWineDialog extends LitElement {
       return html`
         <button
           type="button"
-          class="slot-cell ${small ? "back" : ""} ${wine ? "filled" : ""} ${selected ? "selected" : ""}"
+          class="slot-cell ${fits ? "" : "refused"} ${small ? "back" : ""} ${wine ? "filled" : ""} ${selected ? "selected" : ""}"
           style=${color ? `--slot-color:${color}` : ""}
-          ?disabled=${!!wine}
+          ?disabled=${!!wine || !fits}
           aria-pressed=${selected ? "true" : "false"}
           aria-label=${title}
-          title=${title}
+          title=${fits ? title : `${title} — ${this._t("ui.bottleSizes.noPlace")}`}
           @click=${() => {
             this._error = "";
             this._wineData = { ...this._wineData, zone, row: null, col: null, depth };
@@ -2045,8 +2114,11 @@ export class AddWineDialog extends LitElement {
           ${this.cabinets.map(
             (cab) => html`
               <div
-                class="location-cabinet ${this._wineData.cabinet_id === cab.id ? "selected" : ""}"
+                class="location-cabinet ${this._wineData.cabinet_id === cab.id ? "selected" : ""} ${this._fitsSomewhere(cab) ? "" : "refused"}"
+                title=${this._fitsSomewhere(cab) ? "" : this._t("ui.bottleSizes.noPlace")}
                 @click=${() => {
+                  if (!this._fitsSomewhere(cab)) return;
+                  this._error = "";
                   this._wineData = { ...this._wineData, cabinet_id: cab.id, row: null, col: null, zone: "" };
                 }}
               >
@@ -2081,6 +2153,13 @@ export class AddWineDialog extends LitElement {
     let d = this._wineData;
     const cabinet = this.cabinets.find((c) => c.id === d.cabinet_id);
     const blank = (v: number | null | undefined) => v == null || isNaN(v);
+
+    const placed = !!d.zone || !blank(d.row);
+    if (cabinet && !this._fits(cabinet, d.zone)) {
+      // Nothing tapped yet, and another part of the rack takes this size.
+      this._error = this._t(!placed && this._fitsSomewhere(cabinet) ? "ui.addWine.pickZoneOrSlot" : "ui.bottleSizes.noPlace");
+      return;
+    }
 
     // Rack picked but no position given: take the next open grid slot,
     // since the user has no way to see from here which ones are free.
@@ -2225,6 +2304,16 @@ export class AddWineDialog extends LitElement {
               ${getWineTypeLabels(this.hass?.language)[(this._wineData.type as WineType) || "red"]}
             </span>
           </div>
+          ${this.bottleSizes.enabled
+            ? html`
+                <div class="summary-row">
+                  <span class="summary-label">${this._t("ui.bottleSizes.fieldLabel")}</span>
+                  <span class="summary-value">
+                    ${sizeLabel(findSize(this.bottleSizes, this._wineData.bottle_size), this.bottleSizes, this.hass?.language)}
+                  </span>
+                </div>
+              `
+            : nothing}
           ${this.buyListMode
             ? nothing
             : html`

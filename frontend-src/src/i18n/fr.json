@@ -38,6 +38,22 @@
     "storage": "Stockage",
     "slot": "Emplacement"
   },
+  "bottleSize": {
+    "quarter": "Quart",
+    "half": "Demi-bouteille",
+    "half_litre": "Demi-litre",
+    "clavelin": "Clavelin",
+    "spirits": "Bouteille de spiritueux",
+    "standard": "Bouteille",
+    "litre": "Litre",
+    "magnum": "Magnum",
+    "jeroboam": "Jéroboam",
+    "rehoboam": "Réhoboam",
+    "methuselah": "Mathusalem",
+    "salmanazar": "Salmanazar",
+    "balthazar": "Balthazar",
+    "nebuchadnezzar": "Nabuchodonosor"
+  },
   "foodCategory": {
     "aperitif": "Apéritif & tapas",
     "charcuterie": "Charcuterie",
@@ -918,6 +934,28 @@
       "thisWinery": "ce domaine",
       "fromWinery": "{bottles} de {winery} ici",
       "ofKind": "{bottles} de {kind} ici"
+    },
+    "bottleSizes": {
+      "enable": "Gérer les tailles de bouteilles (demi-bouteille, magnum…)",
+      "unitLabel": "Unité de volume",
+      "unitAuto": "Selon le pays ({unit})",
+      "listLabel": "Tailles à proposer",
+      "nameLabel": "Nom",
+      "quantityLabel": "Quantité ({unit})",
+      "add": "Ajouter une taille",
+      "edit": "Modifier cette taille",
+      "remove": "Supprimer cette taille",
+      "save": "Enregistrer",
+      "invalid": "Indiquez un nom et une quantité entre {min} et {max}.",
+      "inUse": "Cette taille est encore utilisée par une bouteille ou une zone : décochez-la plutôt",
+      "changeFailed": "Échec du changement des tailles de bouteilles",
+      "fieldLabel": "Taille de bouteille",
+      "acceptedLabel": "Tailles de bouteilles acceptées",
+      "acceptedAll": "Toutes",
+      "acceptedWarnOne": "1 bouteille déjà rangée ici est d'une autre taille. Elle reste à sa place.",
+      "acceptedWarnMany": "{n} bouteilles déjà rangées ici sont d'une autre taille. Elles restent à leur place.",
+      "refused": "{size} : cette zone n'accepte que {accepted}",
+      "noPlace": "Cette zone n'accepte pas cette taille de bouteille"
     }
   },
   "toast": {
