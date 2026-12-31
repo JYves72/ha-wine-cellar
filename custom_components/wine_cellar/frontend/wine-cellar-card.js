@@ -1077,6 +1077,7 @@ var wineLocation$4 = {
 };
 var bottleSize$4 = {
 	quarter: "Kvartflaske",
+	chopine: "Chopine",
 	half: "Halvflaske",
 	half_litre: "Halvliterflaske",
 	clavelin: "Clavelin",
@@ -2133,6 +2134,7 @@ var wineLocation$3 = {
 };
 var bottleSize$3 = {
 	quarter: "Viertelflasche",
+	chopine: "Chopine",
 	half: "Halbe Flasche",
 	half_litre: "Halbliterflasche",
 	clavelin: "Clavelin",
@@ -3189,6 +3191,7 @@ var wineLocation$2 = {
 };
 var bottleSize$2 = {
 	quarter: "Quarter bottle",
+	chopine: "Chopine",
 	half: "Half bottle",
 	half_litre: "Half litre",
 	clavelin: "Clavelin",
@@ -4245,6 +4248,7 @@ var wineLocation$1 = {
 };
 var bottleSize$1 = {
 	quarter: "Quart",
+	chopine: "Chopine",
 	half: "Demi-bouteille",
 	half_litre: "Demi-litre",
 	clavelin: "Clavelin",
@@ -5301,6 +5305,7 @@ var wineLocation = {
 };
 var bottleSize = {
 	quarter: "Kwartfles",
+	chopine: "Chopine",
 	half: "Halve fles",
 	half_litre: "Halveliterfles",
 	clavelin: "Clavelin",
@@ -25409,7 +25414,7 @@ let BottleSizesEditor = class BottleSizesEditor extends i$1 {
         const old = sizes.find((s) => s.id === this._editing);
         let name = this._name.trim();
         let ml = unitToMl(Number(this._quantity.replace(",", ".")), unit);
-        // Showing 187 ml as 18.7 cl or 6.3 fl oz rounds it: an untouched number
+        // Showing 200 ml as 6.8 fl oz rounds it: an untouched number
         // keeps the exact volume.
         if (old && this._quantity === String(mlToUnit(old.ml, unit)))
             ml = old.ml;

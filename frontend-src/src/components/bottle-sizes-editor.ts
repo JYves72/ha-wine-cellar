@@ -144,7 +144,7 @@ export class BottleSizesEditor extends LitElement {
     const old = sizes.find((s) => s.id === this._editing);
     let name = this._name.trim();
     let ml = unitToMl(Number(this._quantity.replace(",", ".")), unit);
-    // Showing 187 ml as 18.7 cl or 6.3 fl oz rounds it: an untouched number
+    // Showing 200 ml as 6.8 fl oz rounds it: an untouched number
     // keeps the exact volume.
     if (old && this._quantity === String(mlToUnit(old.ml, unit))) ml = old.ml;
     if ((!name && !old?.builtin) || !(ml >= MIN_SIZE_ML && ml <= MAX_SIZE_ML)) {

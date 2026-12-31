@@ -16,7 +16,8 @@ STANDARD_ML = 750
 
 # id -> (volume in ml, English name)
 BUILTIN_SIZES: dict[str, tuple[int, str]] = {
-    "quarter": (187, "Quarter bottle"),
+    "quarter": (200, "Quarter bottle"),
+    "chopine": (250, "Chopine"),
     "half": (375, "Half bottle"),
     "half_litre": (500, "Half litre"),
     "clavelin": (620, "Clavelin"),

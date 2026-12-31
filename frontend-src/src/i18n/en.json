@@ -40,6 +40,7 @@
   },
   "bottleSize": {
     "quarter": "Quarter bottle",
+    "chopine": "Chopine",
     "half": "Half bottle",
     "half_litre": "Half litre",
     "clavelin": "Clavelin",
