@@ -38,6 +38,23 @@
     "storage": "Storage",
     "slot": "Slot"
   },
+  "bottleSize": {
+    "quarter": "Quarter bottle",
+    "chopine": "Chopine",
+    "half": "Half bottle",
+    "half_litre": "Half litre",
+    "clavelin": "Clavelin",
+    "spirits": "Spirits bottle",
+    "standard": "Bottle",
+    "litre": "Litre",
+    "magnum": "Magnum",
+    "jeroboam": "Jeroboam",
+    "rehoboam": "Rehoboam",
+    "methuselah": "Methuselah",
+    "salmanazar": "Salmanazar",
+    "balthazar": "Balthazar",
+    "nebuchadnezzar": "Nebuchadnezzar"
+  },
   "foodCategory": {
     "aperitif": "Aperitif & snacks",
     "charcuterie": "Charcuterie",
@@ -82,6 +99,7 @@
       }
     },
     "common": {
+      "nonVintage": "NV",
       "cancel": "Cancel",
       "empty": "Empty",
       "edit": "Edit",
@@ -312,7 +330,6 @@
       "backupSaved": "Backup saved — {wines} wines, {cabinets} racks, {buyList} buy list",
       "backupFailed": "Backup failed: {error}",
       "importFailed": "Import failed: {error}",
-      "noWinesInCsv": "No wines found in CSV file.",
       "importUpdated": "Updated {updated} wines{addedPart}.",
       "importAddedPart": ", added {n} new",
       "importSuccess": "Imported {n} wines successfully!",
@@ -409,7 +426,7 @@
       "downloadBtn": "Download",
       "restoreFromFileTitle": "Restore cellar from a JSON backup file",
       "uploadBtn": "Upload",
-      "importCsvTitle": "Import wines from a CSV file",
+      "importCsvTitle": "Import wines from a CSV or TSV file: a Cork Dork export, a CellarTracker export, or any spreadsheet with a Name column",
       "importingEllipsis": "Importing…",
       "importCsvBtn": "Import CSV",
       "exportCsvTitle": "Export wines as CSV",
@@ -453,7 +470,19 @@
       "deleteBtn": "Delete",
       "deleteConfirmBtn": "Tap to confirm",
       "historyEntryDeleted": "Entry deleted",
-      "deleteHistoryEntryFailed": "Failed to delete entry"
+      "deleteHistoryEntryFailed": "Failed to delete entry",
+      "csvNoRows": "The file needs a header row and at least one row of wines.",
+      "csvNoNameColumn": "No wine name column found. Name it \"Name\", \"Wine Name\" or \"Wine\".",
+      "csvAllConsumed": "Every row is marked as consumed or has no bottles left, so there is nothing to import.",
+      "csvNoWines": "No wines found in the file.",
+      "importDrunkOne": "{n} row skipped as already drunk or with no bottles left.",
+      "importDrunkMany": "{n} rows skipped as already drunk or with no bottles left.",
+      "importCappedOne": "{n} row listed more than {max} bottles; {max} were imported for it.",
+      "importCappedMany": "{n} rows listed more than {max} bottles; {max} were imported for each.",
+      "importNoteStore": "Purchased from",
+      "importNoteLocation": "Location",
+      "importNoteBin": "bin",
+      "importNoteSize": "Bottle size"
     },
     "addWine": {
       "title": "Add Wine",
@@ -561,7 +590,13 @@
       "thisBin": "This bin",
       "thisShelf": "This shelf",
       "thisStepped": "This staggered zone",
-      "posRowCol": "Row {row}, Col {col}"
+      "posRowCol": "Row {row}, Col {col}",
+      "vivinoPriceLoading": "Looking up the price on Vivino...",
+      "vivinoPrice": "Current price on Vivino: {price}.",
+      "vivinoPriceOfVintage": "Current price on Vivino: {price} for the {vintage}.",
+      "vivinoPriceOtherVintage": "Vivino only sells another vintage: {price} for the {vintage}.",
+      "vivinoPriceUnknownVintage": "Vivino price, vintage not stated: {price}.",
+      "vivinoPriceUse": "Use this price"
     },
     "wineDetail": {
       "vivinoProfile": {
@@ -800,7 +835,11 @@
       "manualLastEntry": "Last entered: {date}",
       "manualReadingTitle": "Manual reading, entered {date} — tap to update",
       "quickEditTitle": "Update the reading",
-      "quickEditSave": "Save"
+      "quickEditSave": "Save",
+      "positionLabel": "Position on the card",
+      "positionAuto": "Automatic: next to the previous rack when there is room",
+      "positionNewLine": "Start on a new line",
+      "positionFullWidth": "Full width: a line of its own"
     },
     "vivinoAiSettings": {
       "title": "Settings",
@@ -808,6 +847,7 @@
       "keepMyPhoto": "Always keep my photo when Vivino offers a different one",
       "enableWhisky": "Track whisky and other spirits (offer \"Whisky\" and \"Spirit\" as types)",
       "enableCider": "Track cider bottles (offer \"Cider\" as a type)",
+      "showVintage": "Show the vintage on the bottles in the rack view",
       "showVivinoAwards": "Show competition medals in the Vivino profile",
       "defaultWineTypeLabel": "Default wine type",
       "dispositionDisplayLabel": "Maturity shown on the bottles in the rack view",
@@ -897,6 +937,28 @@
       "thisWinery": "this winery",
       "fromWinery": "{bottles} from {winery} here",
       "ofKind": "{bottles} of {kind} here"
+    },
+    "bottleSizes": {
+      "enable": "Manage bottle sizes (half bottle, magnum…)",
+      "unitLabel": "Unit of volume",
+      "unitAuto": "By country ({unit})",
+      "listLabel": "Sizes to offer",
+      "nameLabel": "Name",
+      "quantityLabel": "Quantity ({unit})",
+      "add": "Add a size",
+      "edit": "Edit this size",
+      "remove": "Delete this size",
+      "save": "Save",
+      "invalid": "Enter a name and a quantity between {min} and {max}.",
+      "inUse": "This size is still used by a bottle or a rack: turn it off instead",
+      "changeFailed": "Failed to change the bottle sizes",
+      "fieldLabel": "Bottle size",
+      "acceptedLabel": "Accepted bottle sizes",
+      "acceptedAll": "All",
+      "acceptedWarnOne": "1 bottle already there is of another size. It stays where it is.",
+      "acceptedWarnMany": "{n} bottles already there are of another size. They stay where they are.",
+      "refused": "{size} does not fit there: this place takes {accepted}",
+      "noPlace": "This zone does not take this bottle size"
     }
   },
   "toast": {
@@ -938,6 +1000,7 @@
     "changeAiFallbackFailed": "Failed to change AI fallback setting",
     "changeEnableWhiskyFailed": "Failed to change the whisky setting",
     "changeEnableCiderFailed": "Failed to change the cider setting",
+    "changeShowVintageFailed": "Failed to change the vintage setting",
     "changeShowVivinoAwardsFailed": "Failed to change the medals setting",
     "changeDispositionDisplayFailed": "Failed to change the disposition badge setting",
     "changeDefaultWineTypeFailed": "Failed to change the default wine type",

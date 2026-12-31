@@ -3,6 +3,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import { Wine, WineListItem, WineType, WINE_TYPE_COLORS, WINE_TYPE_LABELS } from "../models";
 import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { t } from "../i18n";
+import { localToday } from "../utils/date";
 import "./label-camera";
 import "./wine-detail-dialog";
 import { formatMoney } from "../utils/money";
@@ -479,6 +480,7 @@ export class WineListDialog extends LitElement {
           ratings_count: wine.vivino_ratings_count,
           image_url: wine.vivino_image_url,
           price: wine.list_price,
+          purchase_date: localToday(),
           retail_price: wine.vivino_price || wine.ai_estimated_price,
           description: wine.ai_description,
           ai_ratings: wine.ai_ratings,
@@ -639,7 +641,7 @@ export class WineListDialog extends LitElement {
             ${cellarMatch ? html`<span class="wl-cellar-badge">${this._t("ui.wineList.inCellarBadge")}</span>` : nothing}
           </div>
           <div class="wl-meta">
-            ${wine.vintage || "NV"} ${wine.region ? `\u2022 ${wine.region}` : ""}
+            ${wine.vintage || this._t("ui.common.nonVintage")} ${wine.region ? `\u2022 ${wine.region}` : ""}
             ${wine.grape_variety ? `\u2022 ${wine.grape_variety}` : ""}
           </div>
 

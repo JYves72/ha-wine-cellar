@@ -1,6 +1,7 @@
 import { Cabinet, Wine, getWineTypeLabels } from "../models";
 import { t } from "../i18n";
 import { normalizeText } from "./search";
+import { BottleSizesConfig, acceptsSize } from "./bottle-sizes";
 import {
   Container,
   ContainerUsage,
@@ -136,13 +137,14 @@ function alternativeFor(
   cabinet: Cabinet,
   wines: Wine[],
   matchIds: Set<string>,
+  accepts: (c: Container) => boolean,
   language?: string
 ): { container: Container; label: string; free: number } | null {
   const all = containersOf(cabinet);
   const fullIdx = all.findIndex((c) => sameContainer(c, full));
   const scored = all
     .map((c, idx) => ({ c, idx, usage: containerUsage(c, cabinet, wines) }))
-    .filter((x) => !sameContainer(x.c, full) && !x.usage.full)
+    .filter((x) => !sameContainer(x.c, full) && !x.usage.full && accepts(x.c))
     .map((x) => ({
       ...x,
       relatives: wines.filter((w) => {
@@ -172,8 +174,11 @@ export function suggestDestinations(
   wines: Wine[],
   cabinets: Cabinet[],
   limit = 3,
-  language?: string
+  language?: string,
+  sizes?: BottleSizesConfig
 ): Suggestion[] {
+  const accepts = (c: Container) =>
+    acceptsSize(sizes, cabinets.find((x) => x.id === c.cabinetId), c.zone, draft);
   const byContainer = new Map<string, { container: Container; tier: MatchTier; matches: Wine[] }>();
   // Everything each live container holds, for the same-type fallback.
   const contents = new Map<string, { container: Container; bottles: Wine[] }>();
@@ -188,6 +193,7 @@ export function suggestDestinations(
     if (!cabinet) continue;
     if (container.kind === "zone" && !storageRowFor(cabinet, container.zone)) continue;
     if (container.kind === "bottom" && !cabinet.has_bottom_zone) continue;
+    if (!accepts(container)) continue;
     const ck = containerKey(container);
     const held = contents.get(ck);
     if (held) held.bottles.push(wine);
@@ -249,7 +255,7 @@ export function suggestDestinations(
       reason: reasonFor(entry.tier, draft, entry.matches, language),
       matches: entry.matches,
       alternative:
-        usage.full && cabinet ? alternativeFor(entry.container, cabinet, wines, matchIds, language) : null,
+        usage.full && cabinet ? alternativeFor(entry.container, cabinet, wines, matchIds, accepts, language) : null,
     };
   });
 }

@@ -12,6 +12,7 @@ import {
   TYPE_DOMINANCE,
 } from "./location";
 import { cuveeKey } from "./suggest";
+import { BottleSizesConfig, acceptsSize } from "./bottle-sizes";
 import { t } from "../i18n";
 
 // Reading the cellar's current state back as advice.
@@ -103,7 +104,8 @@ function findScatter(
   live: ReturnType<typeof liveContainers>,
   cabinets: Cabinet[],
   wines: Wine[],
-  language?: string
+  language?: string,
+  sizes?: BottleSizesConfig
 ): Finding[] {
   const groups = new Map<string, { wine: Wine; container: Container }[]>();
   for (const entry of placed) {
@@ -131,16 +133,20 @@ function findScatter(
     const candidates = [...byContainer.entries()]
       .map(([ck, held]) => {
         const entry = live.get(ck)!;
-        const strays = entries.length - held.length;
+        // Bottles too big (or too small) for this place cannot be gathered here.
+        const strays = entries.filter(
+          (e) => containerKey(e.container) !== ck && acceptsSize(sizes, entry.cabinet, entry.container.zone, e.wine)
+        );
         const usage = containerUsage(entry.container, entry.cabinet, wines);
         return { ck, held, strays, free: usage.free, container: entry.container };
       })
-      .sort((a, b) => (b.free >= b.strays ? 1 : 0) - (a.free >= a.strays ? 1 : 0) || b.held.length - a.held.length || b.free - a.free);
+      .filter((c) => c.strays.length > 0)
+      .sort((a, b) => (b.free >= b.strays.length ? 1 : 0) - (a.free >= a.strays.length ? 1 : 0) || b.held.length - a.held.length || b.free - a.free);
 
     const target = candidates[0];
     if (!target || target.free < 1) continue;
 
-    const strays = entries.filter((e) => containerKey(e.container) !== target.ck);
+    const strays = target.strays;
     const movable = strays.slice(0, Number.isFinite(target.free) ? target.free : strays.length);
     if (!movable.length) continue;
 
@@ -190,7 +196,8 @@ function findOutliers(
   live: ReturnType<typeof liveContainers>,
   cabinets: Cabinet[],
   wines: Wine[],
-  language?: string
+  language?: string,
+  sizes?: BottleSizesConfig
 ): Finding[] {
   const byContainer = new Map<string, Wine[]>();
   for (const e of placed) {
@@ -223,7 +230,7 @@ function findOutliers(
     const moves: Move[] = [];
     for (const wine of intruders) {
       const better = (homes.get(wine.type) || [])
-        .filter((h) => containerKey(h.container) !== ck)
+        .filter((h) => containerKey(h.container) !== ck && acceptsSize(sizes, h.cabinet, h.container.zone, wine))
         .map((h) => ({ ...h, free: containerUsage(h.container, h.cabinet, wines).free }))
         .filter((h) => h.free > 0)
         .sort((a, b) => b.count - a.count || b.free - a.free)[0];
@@ -427,14 +434,15 @@ export function analyzeArrangement(
   wines: Wine[],
   cabinets: Cabinet[],
   dismissed: string[] = [],
-  language?: string
+  language?: string,
+  sizes?: BottleSizesConfig
 ): Finding[] {
   const live = liveContainers(cabinets);
   const placed = placedWines(wines, live);
   const hidden = new Set(dismissed);
   return [
-    ...findScatter(placed, live, cabinets, wines, language),
-    ...findOutliers(placed, live, cabinets, wines, language),
+    ...findScatter(placed, live, cabinets, wines, language, sizes),
+    ...findOutliers(placed, live, cabinets, wines, language, sizes),
     ...findBuried(placed, cabinets, language),
     ...findWrongLevel(placed, cabinets, language),
   ]

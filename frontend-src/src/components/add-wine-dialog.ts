@@ -22,6 +22,8 @@ import {
 import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { t } from "../i18n";
 import { resizeImageForStorage } from "../utils/image";
+import { formatMoney } from "../utils/money";
+import { localToday } from "../utils/date";
 import {
   Container,
   containerLabel,
@@ -36,10 +38,29 @@ import {
   zoneCapacity,
 } from "../utils/location";
 import { Suggestion, suggestDestinations } from "../utils/suggest";
+import {
+  BottleSizesConfig,
+  NO_BOTTLE_SIZES,
+  acceptsSize,
+  findSize,
+  isStandardSize,
+  offeredSizes,
+  sizeId,
+  sizeLabel,
+} from "../utils/bottle-sizes";
 
 import "./barcode-scanner";
 import "./label-camera";
 import "./star-rating";
+
+// What wine_cellar/get_vivino_price answers. "exact" is false when Vivino only
+// sells another vintage than the bottle's.
+interface VivinoOffer {
+  price: number;
+  currency: string;
+  vintage: number | null;
+  exact: boolean;
+}
 
 type Step = "scan" | "details" | "location" | "confirm";
 type ScanMode = "idle" | "barcode" | "label";
@@ -58,6 +79,7 @@ export class AddWineDialog extends LitElement {
   @property({ type: Boolean }) buyListMode = false;
   @property({ type: Boolean }) enableWhisky = false;
   @property({ type: Boolean }) enableCider = false;
+  @property({ attribute: false }) bottleSizes: BottleSizesConfig = NO_BOTTLE_SIZES;
   @property({ type: String }) defaultWineType: WineType = "red";
 
   @state() private _step: Step = "scan";
@@ -84,6 +106,15 @@ export class AddWineDialog extends LitElement {
   // bottle's form with the previous one's reading and jump to the details
   // step. Every async handler here checks the session it started in.
   private _session = 0;
+
+  @state() private _vivinoOffer: VivinoOffer | null = null;
+  @state() private _vivinoPriceLoading = false;
+  // Which wine and vintage the last price request was for.
+  private _vivinoPriceKey = "";
+  // The prices we put in the form ourselves (Vivino's, or the AI's estimate).
+  // A field is only refilled while it still holds one of those: what the user
+  // typed is never replaced.
+  private _filledPrices: { price?: number | null; retail_price?: number | null } = {};
 
   static styles = [
     sharedStyles,
@@ -358,6 +389,13 @@ export class AddWineDialog extends LitElement {
         background: rgba(114, 47, 55, 0.05);
       }
 
+      .slot-cell.refused:disabled,
+      .slot-zone.refused:disabled,
+      .location-cabinet.refused {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+
       .location-cabinet.selected {
         border-color: var(--wc-primary);
         background: rgba(114, 47, 55, 0.1);
@@ -495,6 +533,24 @@ export class AddWineDialog extends LitElement {
         margin-top: 6px;
         font-size: 0.8em;
         color: var(--wc-text-secondary);
+      }
+
+      .price-hint {
+        margin-top: 6px;
+        font-size: 0.8em;
+        color: var(--wc-text-secondary);
+      }
+
+      .price-hint-btn {
+        display: block;
+        margin-top: 6px;
+        padding: 4px 10px;
+        border: 1px solid var(--wc-primary);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--wc-primary);
+        font: inherit;
+        cursor: pointer;
       }
 
       .error-msg {
@@ -722,6 +778,10 @@ export class AddWineDialog extends LitElement {
         this._quantity = 1;
         this._addProgress = 0;
         this._session++;
+        this._vivinoOffer = null;
+        this._vivinoPriceLoading = false;
+        this._vivinoPriceKey = "";
+        this._filledPrices = {};
         this._labelLoading = false;
         this._searchResults = [];
         this._captureStage = "front";
@@ -737,6 +797,9 @@ export class AddWineDialog extends LitElement {
           grape_variety: "",
           price: null,
           retail_price: null,
+          // Most bottles are entered the day they come home; a buy-list wine
+          // gets its date when it moves to the cellar.
+          purchase_date: this.buyListMode ? "" : localToday(),
           notes: "",
           user_rating: null,
           tasting_notes: null,
@@ -818,6 +881,7 @@ export class AddWineDialog extends LitElement {
           vivino_checked_at: result.result.source === "vivino" ? new Date().toISOString() : this._wineData.vivino_checked_at,
         };
         this._step = "details";
+        this._fetchVivinoPrice();
       } else {
         this._wineData = { ...this._wineData, barcode: this._barcode.trim() };
         this._onBarcodeLookupFailed(this._t("ui.addWine.noBarcodeMatch"));
@@ -901,6 +965,105 @@ export class AddWineDialog extends LitElement {
     };
     this._searchResults = [];
     this._step = "details";
+    this._fetchVivinoPrice();
+  }
+
+  // Vivino's current selling price for the wine in the form, once its Vivino
+  // page is known, and again when the vintage changes.
+  private async _fetchVivinoPrice() {
+    const { vintage } = this._wineData;
+    // Vivino sells 75 cl bottles: its price says nothing about a magnum's.
+    const vivinoId = isStandardSize(this._wineData) ? this._wineData.vivino_id : undefined;
+    const key = vivinoId ? `${vivinoId}/${vintage || ""}` : "";
+    if (key === this._vivinoPriceKey) return;
+    this._vivinoPriceKey = key;
+    this._vivinoOffer = null;
+    this._vivinoPriceLoading = false;
+    this._clearFilledPrices();
+    if (!vivinoId) return;
+    const session = this._session;
+    this._vivinoPriceLoading = true;
+    let offer: VivinoOffer | null = null;
+    try {
+      const result = await this.hass.callWS({
+        type: "wine_cellar/get_vivino_price",
+        vivino_id: Number(vivinoId),
+        vintage: vintage || null,
+      });
+      offer = result?.offer || null;
+    } catch (err) {
+      console.debug("Wine Cellar: no Vivino price", err);
+    }
+    // The dialog was reopened, or another vintage was typed meanwhile.
+    if (session !== this._session || key !== this._vivinoPriceKey) return;
+    this._vivinoPriceLoading = false;
+    this._vivinoOffer = offer;
+    // Another vintage's price can be far off: shown, but only used on request.
+    if (offer?.exact) this._useVivinoPrice();
+  }
+
+  // Drops a price we filled in for the previous vintage.
+  private _clearFilledPrices() {
+    const updates: Partial<Wine> = {};
+    if (this._offerFilled("price")) updates.price = null;
+    if (this._offerFilled("retail_price")) updates.retail_price = null;
+    if (Object.keys(updates).length) this._wineData = { ...this._wineData, ...updates };
+  }
+
+  // True while a field still holds the Vivino price we put there.
+  private _offerFilled(field: "price" | "retail_price"): boolean {
+    const filled = this._filledPrices[field];
+    return this._vivinoFilled && filled != null && this._wineData[field] === filled;
+  }
+  private _vivinoFilled = false;
+
+  private _canFill(field: "price" | "retail_price"): boolean {
+    const current = this._wineData[field];
+    return !current || current === this._filledPrices[field];
+  }
+
+  // Purchase price and current value; the buy list has no purchase yet, and a
+  // gift has no purchase price.
+  private _useVivinoPrice() {
+    const offer = this._vivinoOffer;
+    if (!offer) return;
+    const updates: Partial<Wine> = {};
+    if (!this.buyListMode && !this._wineData.gift && this._canFill("price")) {
+      updates.price = offer.price;
+    }
+    if (this._canFill("retail_price")) {
+      updates.retail_price = offer.price;
+      updates.retail_price_currency = offer.currency;
+    }
+    this._filledPrices = { ...this._filledPrices, ...updates };
+    this._vivinoFilled = true;
+    this._wineData = { ...this._wineData, ...updates };
+  }
+
+  private _renderVivinoPrice() {
+    if (this._vivinoPriceLoading) {
+      return html`<div class="price-hint" role="status">${this._t("ui.addWine.vivinoPriceLoading")}</div>`;
+    }
+    const offer = this._vivinoOffer;
+    if (!offer) return nothing;
+    const price = formatMoney(offer.price, offer.currency, this.hass?.language);
+    const usable =
+      (!this.buyListMode && !this._wineData.gift && this._canFill("price") && this._wineData.price !== offer.price) ||
+      (this._canFill("retail_price") && this._wineData.retail_price !== offer.price);
+    return html`
+      <div class="price-hint" role="status">
+        ${offer.exact
+          ? this._t("ui.addWine.vivinoPrice", { price })
+          : offer.vintage
+            ? this._t(this._wineData.vintage ? "ui.addWine.vivinoPriceOtherVintage" : "ui.addWine.vivinoPriceOfVintage", { price, vintage: offer.vintage })
+            : this._t("ui.addWine.vivinoPriceUnknownVintage", { price })}
+        ${usable
+          ? html`<button type="button" class="price-hint-btn" @click=${this._useVivinoPrice}>
+              ${this._t("ui.addWine.vivinoPriceUse")}
+            </button>`
+          : nothing}
+      </div>
+    `;
   }
 
   private _onBarcodeDetected(e: CustomEvent) {
@@ -981,8 +1144,11 @@ export class AddWineDialog extends LitElement {
               }
             : {}),
         };
+        this._filledPrices = { retail_price: this._wineData.retail_price };
+        this._vivinoFilled = false;
         this._scanMode = "idle";
         this._step = "details";
+        this._fetchVivinoPrice();
         this._captureStage = "front";
         this._frontImageRaw = "";
       } else {
@@ -1008,6 +1174,34 @@ export class AddWineDialog extends LitElement {
 
   private _goToStep(step: Step) {
     this._step = step;
+  }
+
+  // Whether the bottle being added may go to this zone ("" = the rack's grid).
+  private _fits(cabinet: Cabinet | undefined, zone = ""): boolean {
+    return acceptsSize(this.bottleSizes, cabinet, zone, this._wineData);
+  }
+
+  // Whether any part of the rack takes the bottle being added.
+  private _fitsSomewhere(cabinet: Cabinet): boolean {
+    return (
+      (getRackSlots(cabinet).length > 0 && this._fits(cabinet)) ||
+      (cabinet.storage_rows || []).some((sr) => this._fits(cabinet, `storage-${sr.row}`))
+    );
+  }
+
+  private _setBottleSize(id: string) {
+    const updates: Partial<Wine> = { bottle_size: id };
+    // A value filled in by a lookup was for the previous size.
+    if (this._wineData.retail_price && this._wineData.retail_price === this._filledPrices.retail_price) {
+      updates.retail_price = null;
+    }
+    this._wineData = { ...this._wineData, ...updates };
+    // The place tapped on the rack may not take that size: choose again.
+    const cabinet = this.cabinets.find((c) => c.id === this._wineData.cabinet_id);
+    if (cabinet && !this._fits(cabinet, this._wineData.zone)) {
+      this._wineData = { ...this._wineData, cabinet_id: "", row: null, col: null, zone: "", depth: 0 };
+    }
+    this._fetchVivinoPrice();
   }
 
   private _updateField(field: string, value: any) {
@@ -1147,8 +1341,14 @@ export class AddWineDialog extends LitElement {
         );
       }
       this._close();
-    } catch (err) {
-      this._error = this.buyListMode ? this._t("ui.addWine.addToBuyListFailed") : this._t("ui.addWine.addWineFailed");
+    } catch (err: any) {
+      this._error = this._t(
+        err?.code === "size_not_accepted"
+          ? "ui.bottleSizes.noPlace"
+          : this.buyListMode
+            ? "ui.addWine.addToBuyListFailed"
+            : "ui.addWine.addWineFailed"
+      );
     }
     this._addProgress = 0;
     this._loading = false;
@@ -1438,6 +1638,7 @@ export class AddWineDialog extends LitElement {
               .value=${this._wineData.vintage?.toString() || ""}
               @input=${(e: InputEvent) =>
                 this._updateField("vintage", parseInt((e.target as HTMLInputElement).value) || null)}
+              @change=${() => this._fetchVivinoPrice()}
             />
           </div>
         </div>
@@ -1489,6 +1690,7 @@ export class AddWineDialog extends LitElement {
               @input=${(e: InputEvent) =>
                 this._updateField("retail_price", parseFloat((e.target as HTMLInputElement).value) || null)}
             />
+            ${this._renderVivinoPrice()}
           </div>
           <div class="form-group">
             <label>${this._t("ui.addWine.regionLabel")}</label>
@@ -1511,6 +1713,18 @@ export class AddWineDialog extends LitElement {
                 this._updateField("country", (e.target as HTMLInputElement).value)}
             />
           </div>
+          ${this.bottleSizes.enabled
+            ? html`<div class="form-group">
+                <label>${this._t("ui.bottleSizes.fieldLabel")}</label>
+                <select @change=${(e: Event) => this._setBottleSize((e.target as HTMLSelectElement).value)}>
+                  ${offeredSizes(this.bottleSizes, [this._wineData.bottle_size]).map(
+                    (s) => html`<option value=${s.id} ?selected=${s.id === sizeId(this._wineData)}>
+                      ${sizeLabel(s, this.bottleSizes, this.hass?.language)}
+                    </option>`
+                  )}
+                </select>
+              </div>`
+            : nothing}
         </div>
 
         <div class="form-group">
@@ -1639,7 +1853,7 @@ export class AddWineDialog extends LitElement {
   // cellar has no declared zone rules, so its own layout is the only signal:
   // every suggestion says which bottles are already there and why they match.
   private _renderSuggestions() {
-    const suggestions = suggestDestinations(this._wineData, this.wines, this.cabinets, 3, this.hass?.language);
+    const suggestions = suggestDestinations(this._wineData, this.wines, this.cabinets, 3, this.hass?.language, this.bottleSizes);
     if (!suggestions.length) return nothing;
     const current = containerOf(this._wineData as Wine);
     // The same-type fallback only appears alone, so one tier says it all.
@@ -1695,7 +1909,8 @@ export class AddWineDialog extends LitElement {
     const zoneByRow = new Map((cabinet.storage_rows || []).map((sr) => [sr.row, sr]));
     const hasGrid = getRackSlots(cabinet).length > 0;
     const picked = !selZone && selRow != null && selCol != null;
-    const next = selZone || picked ? null : nextOpenSlot(cabinet, this.wines);
+    const gridFits = this._fits(cabinet);
+    const next = selZone || picked || !gridFits ? null : nextOpenSlot(cabinet, this.wines);
     const depth = cabinet.depth || 1;
 
     const status = picked
@@ -1704,7 +1919,7 @@ export class AddWineDialog extends LitElement {
         ? this._zonePositionLabel(cabinet)
         : next
           ? this._t("ui.addWine.nextOpenSlotHint", { row: next.row + 1, col: next.col + 1 })
-          : this._t(hasGrid ? "ui.addWine.gridFull" : "ui.addWine.pickZoneOrSlot");
+          : this._t(hasGrid && gridFits ? "ui.addWine.gridFull" : "ui.addWine.pickZoneOrSlot");
 
     const cell = (row: number, col: number) => {
       const usage = containerUsage(
@@ -1727,12 +1942,12 @@ export class AddWineDialog extends LitElement {
       return html`
         <button
           type="button"
-          class="slot-cell ${here.length ? "filled" : ""} ${selected ? "selected" : ""} ${isNext ? "next" : ""}"
+          class="slot-cell ${gridFits ? "" : "refused"} ${here.length ? "filled" : ""} ${selected ? "selected" : ""} ${isNext ? "next" : ""}"
           style=${color ? `--slot-color:${color};--slot-ink:${ink}` : ""}
-          ?disabled=${usage.full}
+          ?disabled=${usage.full || !gridFits}
           aria-pressed=${selected ? "true" : "false"}
           aria-label=${label}
-          title=${label}
+          title=${gridFits ? label : `${label} — ${this._t("ui.bottleSizes.noPlace")}`}
           @click=${() => {
             this._error = "";
             this._wineData = { ...this._wineData, row, col, zone: "", depth: usage.nextDepth };
@@ -1749,14 +1964,15 @@ export class AddWineDialog extends LitElement {
             if (sr && (sr.type === "shelf" || sr.type === "stepped")) return this._renderShelfPicker(cabinet, sr);
             if (sr) {
               const usage = this._zoneUsage(sr);
+              const fits = this._fits(cabinet, `storage-${sr.row}`);
               const selected = selZone === `storage-${sr.row}`;
               return html`
                 <button
                   type="button"
-                  class="slot-zone ${selected ? "selected" : ""}"
-                  ?disabled=${usage.full && !selected}
+                  class="slot-zone ${fits ? "" : "refused"} ${selected ? "selected" : ""}"
+                  ?disabled=${(usage.full || !fits) && !selected}
                   aria-pressed=${selected ? "true" : "false"}
-                  title=${usage.full ? this._t("ui.addWine.fullTitle") : ""}
+                  title=${!fits ? this._t("ui.bottleSizes.noPlace") : usage.full ? this._t("ui.addWine.fullTitle") : ""}
                   @click=${() => this._selectZone(sr)}
                 >
                   ${selected ? "✓ " : ""}${this._zoneShortLabel(sr)}
@@ -1782,6 +1998,7 @@ export class AddWineDialog extends LitElement {
     const zone = `storage-${sr.row}`;
     const usage = this._zoneUsage(sr);
     const label = this._zoneShortLabel(sr);
+    const fits = this._fits(cabinet, zone);
     const byDepth = new Map(
       this.wines
         .filter((w) => w.cabinet_id === cabinet.id && w.zone === zone)
@@ -1818,12 +2035,12 @@ export class AddWineDialog extends LitElement {
       return html`
         <button
           type="button"
-          class="slot-cell ${small ? "back" : ""} ${wine ? "filled" : ""} ${selected ? "selected" : ""}"
+          class="slot-cell ${fits ? "" : "refused"} ${small ? "back" : ""} ${wine ? "filled" : ""} ${selected ? "selected" : ""}"
           style=${color ? `--slot-color:${color}` : ""}
-          ?disabled=${!!wine}
+          ?disabled=${!!wine || !fits}
           aria-pressed=${selected ? "true" : "false"}
           aria-label=${title}
-          title=${title}
+          title=${fits ? title : `${title} — ${this._t("ui.bottleSizes.noPlace")}`}
           @click=${() => {
             this._error = "";
             this._wineData = { ...this._wineData, zone, row: null, col: null, depth };
@@ -1897,8 +2114,11 @@ export class AddWineDialog extends LitElement {
           ${this.cabinets.map(
             (cab) => html`
               <div
-                class="location-cabinet ${this._wineData.cabinet_id === cab.id ? "selected" : ""}"
+                class="location-cabinet ${this._wineData.cabinet_id === cab.id ? "selected" : ""} ${this._fitsSomewhere(cab) ? "" : "refused"}"
+                title=${this._fitsSomewhere(cab) ? "" : this._t("ui.bottleSizes.noPlace")}
                 @click=${() => {
+                  if (!this._fitsSomewhere(cab)) return;
+                  this._error = "";
                   this._wineData = { ...this._wineData, cabinet_id: cab.id, row: null, col: null, zone: "" };
                 }}
               >
@@ -1933,6 +2153,13 @@ export class AddWineDialog extends LitElement {
     let d = this._wineData;
     const cabinet = this.cabinets.find((c) => c.id === d.cabinet_id);
     const blank = (v: number | null | undefined) => v == null || isNaN(v);
+
+    const placed = !!d.zone || !blank(d.row);
+    if (cabinet && !this._fits(cabinet, d.zone)) {
+      // Nothing tapped yet, and another part of the rack takes this size.
+      this._error = this._t(!placed && this._fitsSomewhere(cabinet) ? "ui.addWine.pickZoneOrSlot" : "ui.bottleSizes.noPlace");
+      return;
+    }
 
     // Rack picked but no position given: take the next open grid slot,
     // since the user has no way to see from here which ones are free.
@@ -2077,6 +2304,16 @@ export class AddWineDialog extends LitElement {
               ${getWineTypeLabels(this.hass?.language)[(this._wineData.type as WineType) || "red"]}
             </span>
           </div>
+          ${this.bottleSizes.enabled
+            ? html`
+                <div class="summary-row">
+                  <span class="summary-label">${this._t("ui.bottleSizes.fieldLabel")}</span>
+                  <span class="summary-value">
+                    ${sizeLabel(findSize(this.bottleSizes, this._wineData.bottle_size), this.bottleSizes, this.hass?.language)}
+                  </span>
+                </div>
+              `
+            : nothing}
           ${this.buyListMode
             ? nothing
             : html`

@@ -84,6 +84,51 @@ def clamp_peak_window(peak: str, window: str) -> str:
     return str(start) if start == hi else f"{start}-{hi}"
 
 
+def _bought_year(wine: dict[str, Any], current_year: int) -> int:
+    """The year the bottle was bought: known to be on sale by then."""
+    for key in ("purchase_date", "added_at"):
+        match = _YEAR_RE.match(str(wine.get(key) or ""))
+        if match:
+            return min(int(match.group(0)), current_year)
+    return current_year
+
+
+def is_non_vintage_sparkling(wine: dict[str, Any], *, current_year: int | None = None) -> bool:
+    """A sparkling wine without a vintage, or with one it cannot have.
+
+    A vintage Champagne ages three years before it may be sold, so a Champagne
+    bought in 2026 is not a 2025: that year was guessed by a lookup, and the
+    bottle is an ordinary non-vintage one.
+    """
+    if wine.get("type") != "sparkling":
+        return False
+    try:
+        vintage = int(wine.get("vintage") or 0)
+    except (TypeError, ValueError):
+        vintage = 0
+    if not vintage:
+        return True
+    place = f"{wine.get('region') or ''} {wine.get('name') or ''}".lower()
+    bought = _bought_year(wine, current_year or datetime.now().year)
+    return "champagne" in place and vintage > bought - 3
+
+
+def ready_when_sold(
+    wine: dict[str, Any], window: str, *, current_year: int | None = None
+) -> str:
+    """A sparkling wine's window, starting no later than the year it was bought.
+
+    Producers age sparkling wine before they sell it, so there is nothing to
+    wait for; Vivino's generic windows for vintage Champagne start some eight
+    years after the harvest. Other wines are returned unchanged.
+    """
+    years = re.findall(r"\d{4}", window or "")
+    if wine.get("type") != "sparkling" or len(years) != 2:
+        return window
+    start = min(int(years[0]), _bought_year(wine, current_year or datetime.now().year))
+    return f"{start}-{years[1]}"
+
+
 def compute_disposition(wine: dict[str, Any], *, current_year: int | None = None) -> str:
     """Return 'D', 'H', or 'P' for a single wine, based on its drink window.
 

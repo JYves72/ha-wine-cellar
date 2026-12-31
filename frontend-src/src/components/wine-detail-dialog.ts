@@ -5,6 +5,7 @@ import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { resizeImageForStorage } from "../utils/image";
 import { formatMoney } from "../utils/money";
 import { t } from "../i18n";
+import { BottleSizesConfig, NO_BOTTLE_SIZES, findSize, isStandardSize, offeredSizes, sizeId, sizeLabel, specialSizeLabel } from "../utils/bottle-sizes";
 import { getChamberingAdvice, formatDuration, formatServingTemp, usesFahrenheit } from "../utils/chambering";
 import "./star-rating";
 import "./label-camera";
@@ -66,6 +67,9 @@ export class WineDetailDialog extends LitElement {
   @property({ type: Boolean }) aiFallbackAlways = false;
   @property({ type: Boolean }) enableWhisky = false;
   @property({ type: Boolean }) enableCider = false;
+  @property({ attribute: false }) bottleSizes: BottleSizesConfig = NO_BOTTLE_SIZES;
+  // Why the edit form could not be saved.
+  @state() private _saveError = "";
   @property({ type: Boolean }) showVivinoAwards = false;
   @property({ type: String }) currency = "USD";
   @property({ type: String }) chamberingRoomSensor = "";
@@ -866,6 +870,7 @@ export class WineDetailDialog extends LitElement {
     if (!this.wine) return;
     this._editData = this._editDataFor(this.wine);
     this._editDrinkFrom = this._drinkFromYear(this.wine);
+    this._saveError = "";
     this._editingFields = true;
   }
 
@@ -882,6 +887,7 @@ export class WineDetailDialog extends LitElement {
       retail_price: wine.retail_price,
       purchase_date: wine.purchase_date || "",
       gift: !!wine.gift,
+      bottle_size: wine.bottle_size || "",
       drink_by: wine.drink_by || "",
       drink_window: wine.drink_window || "",
       peak_window: wine.peak_window || "",
@@ -959,6 +965,7 @@ export class WineDetailDialog extends LitElement {
     const wineId = this.wine?.id ?? "";
     if (!this.wine || !this.hass) return;
     this._saving = true;
+    this._saveError = "";
     try {
       const updates: Record<string, any> = { ...this._editData };
       // Convert empty strings to null for numeric fields
@@ -1023,8 +1030,9 @@ export class WineDetailDialog extends LitElement {
         this._editData = {};
         this.dispatchEvent(new CustomEvent("wine-updated", { bubbles: true, composed: true }));
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Failed to save wine fields", err);
+      if (err?.code === "size_not_accepted") this._saveError = this._t("ui.bottleSizes.noPlace");
     }
     this._saving = false;
   }
@@ -1596,7 +1604,8 @@ export class WineDetailDialog extends LitElement {
       if (r.country) updates.country = r.country;
       if (r.grape_variety) updates.grape_variety = r.grape_variety;
       if (r.description) updates.description = r.description;
-      if (r.estimated_price) updates.retail_price = r.estimated_price;
+      // The label reading estimates the price of a 75 cl bottle.
+      if (r.estimated_price && isStandardSize(this.wine)) updates.retail_price = r.estimated_price;
       await this.hass.callWS({
         type: "wine_cellar/update_wine",
         wine_id: this.wine.id,
@@ -1705,6 +1714,18 @@ export class WineDetailDialog extends LitElement {
               )}
             </select>
           </div>
+          ${this.bottleSizes.enabled
+            ? html`<div class="form-group">
+                <label>${this._t("ui.bottleSizes.fieldLabel")}</label>
+                <select @change=${(e: Event) => this._updateEditField("bottle_size", (e.target as HTMLSelectElement).value)}>
+                  ${offeredSizes(this.bottleSizes, [d.bottle_size, this.wine?.bottle_size]).map(
+                    (s) => html`<option value=${s.id} ?selected=${s.id === sizeId(d)}>
+                      ${sizeLabel(s, this.bottleSizes, this.hass?.language)}
+                    </option>`
+                  )}
+                </select>
+              </div>`
+            : nothing}
           <div class="form-group">
             ${this.mode === "cellar"
               ? html`<div class="label-row">
@@ -1789,6 +1810,7 @@ export class WineDetailDialog extends LitElement {
         </div>
       </div>
 
+      ${this._saveError ? html`<div role="alert" style="color:#ef5350;font-size:0.85em;margin-top:8px">${this._saveError}</div>` : nothing}
       <div class="edit-actions">
         <button class="btn btn-outline" @click=${this._cancelEditingFields}>${this._t("ui.common.cancel")}</button>
         <button class="btn btn-primary" ?disabled=${this._saving} @click=${this._saveFields}>
@@ -2149,6 +2171,9 @@ export class WineDetailDialog extends LitElement {
                   ${wine.vintage
                     ? html`<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.vintageLabel")}</span><span class="detail-value">${wine.vintage}</span></div>`
                     : nothing}
+                  ${this.bottleSizes.enabled && this.mode !== "winelist"
+                    ? html`<div class="detail-item"><span class="detail-label">${this._t("ui.bottleSizes.fieldLabel")}</span><span class="detail-value">${sizeLabel(findSize(this.bottleSizes, wine.bottle_size), this.bottleSizes, this.hass?.language)}</span></div>`
+                    : nothing}
                   ${wine.region
                     ? html`<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.regionLabel")}</span><span class="detail-value">${wine.region}</span></div>`
                     : nothing}
@@ -2159,7 +2184,7 @@ export class WineDetailDialog extends LitElement {
                     ? html`<div class="detail-item"><span class="detail-label">${this.mode === "winelist" ? this._t("ui.wineDetail.priceLabel") : this._t("ui.wineDetail.purchasePriceLabel")}</span><span class="detail-value">${formatMoney(wine.price, this.currency, this.hass?.language)}</span></div>`
                     : nothing}
                   ${wine.retail_price
-                    ? html`<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.currentValueLabel")}</span><span class="detail-value">${formatMoney(wine.retail_price, wine.retail_price_currency || this.currency, this.hass?.language)}
+                    ? html`<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.currentValueLabel")}${specialSizeLabel(this.bottleSizes, wine, this.hass?.language) ? ` · ${specialSizeLabel(this.bottleSizes, wine, this.hass?.language)}` : ""}</span><span class="detail-value">${formatMoney(wine.retail_price, wine.retail_price_currency || this.currency, this.hass?.language)}
                         <label style="display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:0.8em;font-weight:normal;cursor:pointer" title="${this._t("ui.wineDetail.priceLockTitle")}">
                           <input type="checkbox" .checked=${!!wine.price_locked} @change=${this._togglePriceLock} />
                           🔒 ${this._t("ui.wineDetail.priceLockLabel")}

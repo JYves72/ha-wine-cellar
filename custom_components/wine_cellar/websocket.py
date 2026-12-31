@@ -12,6 +12,7 @@ import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_AI_FALLBACK_ALWAYS,
@@ -20,6 +21,8 @@ from .const import (
     CONF_CHAMBERING_TIME_CONSTANT_MINUTES,
     CONF_CHAMBERING_ROOM_SENSOR,
     CONF_DEFAULT_WINE_TYPE,
+    CONF_BOTTLE_SIZES,
+    CONF_BOTTLE_SIZES_ENABLED,
     CONF_CARD_BACKGROUND,
     CONF_DISMISSED_ARRANGEMENTS,
     CONF_DISPOSITION_DISPLAY,
@@ -28,8 +31,10 @@ from .const import (
     CONF_METADATA_CURRENCY,
     CONF_METADATA_LANGUAGE,
     CONF_SERVER_BACKUP_KEEP,
+    CONF_SHOW_VINTAGE,
     CONF_SHOW_VIVINO_AWARDS,
     CONF_VIVINO_MODE,
+    CONF_VOLUME_UNIT,
     CONF_WINE_HISTORY,
     CONF_WINES,
     DEFAULT_CHAMBERING_EQUILIBRATION_HOURS,
@@ -46,7 +51,23 @@ from .const import (
     WINE_TYPES,
 )
 from . import photos
-from .disposition import clamp_peak_window, compute_disposition
+from .bottle_sizes import (
+    STANDARD_SIZE,
+    VOLUME_UNITS,
+    accepted_sizes_error,
+    clean_sizes,
+    find_size,
+    price_factor,
+    merged_sizes,
+    size_id,
+    size_name,
+)
+from .disposition import (
+    clamp_peak_window,
+    compute_disposition,
+    is_non_vintage_sparkling,
+    ready_when_sold,
+)
 from .locales import CURRENCIES, LANGUAGE_NAMES, match_language
 from .vivino import _search_significant_words
 from .vivino_reconcile import sync_id
@@ -196,6 +217,8 @@ async def _vivino_drinking_window(hass: HomeAssistant, wine: dict[str, Any]) -> 
     vivino = hass.data.get(DOMAIN, {}).get("vivino")
     if not vivino or _is_spirit(wine) or not wine.get("vivino_id"):
         return None
+    if is_non_vintage_sparkling(wine):
+        return None
     try:
         vintage = int(wine.get("vintage"))
     except (TypeError, ValueError):
@@ -205,8 +228,12 @@ async def _vivino_drinking_window(hass: HomeAssistant, wine: dict[str, Any]) -> 
             lookup = await _lookup_known_vivino_id(vivino, wine, _get_metadata_language(hass))
             if not lookup or not lookup.get("drink_window"):
                 return None
-            return {"drink_window": lookup["drink_window"], "drink_by": lookup["drink_by"]}
-        return await vivino.get_drinking_window(wine["vivino_id"], vintage)
+            window = {"drink_window": lookup["drink_window"], "drink_by": lookup["drink_by"]}
+        else:
+            window = await vivino.get_drinking_window(wine["vivino_id"], vintage)
+        if window:
+            window["drink_window"] = ready_when_sold(wine, window["drink_window"])
+        return window
     except Exception as err:  # noqa: BLE001
         _LOGGER.debug("Vivino drinking window failed for wine %s: %s", wine.get("id"), err)
         return None
@@ -241,8 +268,9 @@ def _apply_vivino_window(
     updates: dict[str, Any], wine: dict[str, Any], window: dict[str, str] | None
 ) -> None:
     """Make Vivino's window the wine's window (in place), peak kept inside it."""
-    if not window:
+    if not window or is_non_vintage_sparkling(wine):
         return
+    window = {**window, "drink_window": ready_when_sold(wine, window["drink_window"])}
     updates["drink_window"] = window["drink_window"]
     updates["drink_by"] = window["drink_by"]
     peak = updates.get("peak_window") or wine.get("peak_window") or ""
@@ -377,7 +405,17 @@ def _build_ai_updates(
 _INSTANCE_ONLY_FIELDS = {
     "id", "cabinet_id", "row", "col", "zone", "depth",
     "price", "purchase_date", "gift", "added_at", "notes", "vivino_sync_id",
+    "bottle_size",
 }
+
+# Another size of the same wine has its own price and its own barcode.
+_SIZE_FIELDS = {"retail_price", "retail_price_currency", "price_locked", "barcode"}
+
+
+def _price_factor(hass: HomeAssistant, wine: dict[str, Any]) -> float:
+    """What this bottle's size costs compared with the usual 75 cl one."""
+    sizes = hass.data[DOMAIN]["storage"].settings.get(CONF_BOTTLE_SIZES)
+    return price_factor(find_size(sizes, wine), wine.get("type"))
 
 
 def _propagate_to_duplicates(
@@ -411,15 +449,14 @@ def _propagate_to_duplicates(
             and other.get("winery") == winery
             and other.get("vintage") == vintage
         ):
+            skip: set[str] = set()
             if respect_price_lock and other.get("price_locked"):
-                kept = {
-                    k: v for k, v in shared.items()
-                    if k not in ("retail_price", "retail_price_currency")
-                }
-                if kept:
-                    storage.update_wine(other["id"], kept)
-            else:
-                storage.update_wine(other["id"], shared)
+                skip |= {"retail_price", "retail_price_currency"}
+            if size_id(other) != size_id(wine):
+                skip |= _SIZE_FIELDS
+            kept = {k: v for k, v in shared.items() if k not in skip}
+            if kept:
+                storage.update_wine(other["id"], kept)
 
 
 def _is_rejected_match(wine: dict[str, Any], lookup: dict[str, Any]) -> bool:
@@ -532,6 +569,10 @@ def _apply_vivino_text_fields(
 # at the edge rather than repaired later.
 _CABINET_LIMITS = {"rows": (1, 50), "cols": (1, 50), "depth": (1, 20)}
 
+# Where the card puts a rack: after the previous one if there is room, always
+# at the start of a new line, or alone on a full-width line.
+_CABINET_LAYOUTS = ("auto", "new_line", "full_width")
+
 
 def _cabinet_shape_error(fields: dict[str, Any]) -> str | None:
     """Say what is wrong with a cabinet's dimensions, or None if nothing is."""
@@ -543,6 +584,13 @@ def _cabinet_shape_error(fields: dict[str, Any]) -> str | None:
             return f"{key} must be a whole number"
         if not low <= value <= high:
             return f"{key} must be between {low} and {high}"
+
+    layout = fields.get("layout")
+    if layout is not None and layout not in _CABINET_LAYOUTS:
+        return f"layout must be one of {', '.join(_CABINET_LAYOUTS)}"
+
+    if problem := accepted_sizes_error(fields.get("accepted_sizes")):
+        return problem
 
     row_cols = fields.get("row_cols")
     if row_cols is not None:
@@ -566,6 +614,8 @@ def _cabinet_shape_error(fields: dict[str, Any]) -> str | None:
             row = entry.get("row")
             if isinstance(row, bool) or not isinstance(row, int) or row < 0:
                 return "each storage row needs a row index of 0 or more"
+            if problem := accepted_sizes_error(entry.get("accepted_sizes")):
+                return problem
             capacity = entry.get("capacity")
             if capacity is not None and (
                 isinstance(capacity, bool) or not isinstance(capacity, int) or capacity < 0
@@ -635,6 +685,33 @@ async def _lookup_known_vivino_id(
     return None
 
 
+async def _vivino_page_price(
+    hass: HomeAssistant, wine: dict[str, Any], wine_id: Any
+) -> dict[str, Any]:
+    """retail_price updates from the wine's Vivino page, or {}.
+
+    `wine_id` is Vivino's wine id (what a lookup returns), not a synced
+    bottle's vintage id. An offer for the bottle's own vintage replaces the
+    stored price; one for another vintage only fills an empty field. Vivino's
+    prices are for 75 cl bottles: another size's is worked out from it.
+    """
+    if not wine_id or wine.get("price_locked") or _is_spirit(wine):
+        return {}
+    currency = _get_metadata_currency(hass)
+    offer = await hass.data[DOMAIN]["vivino"].get_vintage_price(
+        wine_id, wine.get("vintage"), currency
+    )
+    if not offer:
+        return {}
+    has_price = wine.get("retail_price") and wine.get("retail_price_currency") in (None, "", currency)
+    if has_price and not offer["exact"]:
+        return {}
+    return {
+        "retail_price": round(offer["price"] * _price_factor(hass, wine), 2),
+        "retail_price_currency": offer["currency"],
+    }
+
+
 async def _auto_enrich_wine(hass: HomeAssistant, wine: dict[str, Any]) -> None:
     """Background task: enrich a newly added wine with Vivino data."""
     try:
@@ -696,9 +773,14 @@ async def _auto_enrich_wine(hass: HomeAssistant, wine: dict[str, Any]) -> None:
         # other field here fills gaps rather than overwriting; this one used to
         # replace whatever was there, including an AI estimate the user had
         # already seen on screen.
-        if lookup.get("price") and not wine.get("retail_price") and not wine.get("price_locked"):
-            updates["retail_price"] = lookup["price"]
+        if (
+            lookup.get("price")
+            and not wine.get("retail_price") and not wine.get("price_locked")
+        ):
+            updates["retail_price"] = round(lookup["price"] * _price_factor(hass, wine), 2)
             updates["retail_price_currency"] = currency
+        elif not wine.get("retail_price"):
+            updates.update(await _vivino_page_price(hass, wine, lookup.get("vivino_id")))
 
         # Fill empty fields
         for key in ("region", "country", "type"):
@@ -773,8 +855,10 @@ async def _auto_enrich_buy_list_item(hass: HomeAssistant, item: dict[str, Any]) 
                 updates[key] = val
 
         if lookup.get("price"):
-            updates["retail_price"] = lookup["price"]
+            updates["retail_price"] = round(lookup["price"] * _price_factor(hass, item), 2)
             updates["retail_price_currency"] = currency
+        elif not item.get("retail_price"):
+            updates.update(await _vivino_page_price(hass, item, lookup.get("vivino_id")))
 
         for key in ("region", "country", "type"):
             val = lookup.get(key)
@@ -806,6 +890,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_move_wine)
     websocket_api.async_register_command(hass, ws_lookup_barcode)
     websocket_api.async_register_command(hass, ws_search_wine)
+    websocket_api.async_register_command(hass, ws_get_vivino_price)
     websocket_api.async_register_command(hass, ws_get_stats)
     websocket_api.async_register_command(hass, ws_update_cabinet)
     websocket_api.async_register_command(hass, ws_add_cabinet)
@@ -910,6 +995,10 @@ async def ws_add_wine(
     """Add a new wine, then auto-enrich with Vivino data."""
     storage = hass.data[DOMAIN]["storage"]
     wine_data = dict(msg["wine"])
+    problem = storage.size_problem(wine_data)
+    if problem:
+        connection.send_error(msg["id"], "size_not_accepted", problem)
+        return
     # A wine tied to Vivino starts with Vivino's own drinking window, whatever
     # route brought it here (barcode, name search, label photo).
     window_updates: dict[str, Any] = {}
@@ -1148,6 +1237,22 @@ async def ws_update_wine(
     """Update a wine's details."""
     storage = hass.data[DOMAIN]["storage"]
     updates = msg["updates"]
+    before = storage.get_wine(msg["wine_id"])
+    problem = before and storage.size_problem({**before, **updates}, before)
+    if problem:
+        connection.send_error(msg["id"], "size_not_accepted", problem)
+        return
+    # The value was worked out for the previous size, unless it was typed in or
+    # locked just now: bring it to the new one.
+    if before and "bottle_size" in updates and before.get("retail_price"):
+        old_price = before["retail_price"]
+        ratio = _price_factor(hass, {**before, **updates}) / _price_factor(hass, before)
+        if (
+            ratio != 1
+            and updates.get("retail_price", old_price) == old_price
+            and not updates.get("price_locked", before.get("price_locked"))
+        ):
+            updates = {**updates, "retail_price": round(old_price * ratio, 2)}
     wine = storage.update_wine(msg["wine_id"], updates)
     if wine:
         await photos.store_wine_photos(hass, wine)
@@ -1220,6 +1325,12 @@ async def ws_move_wine(
 ) -> None:
     """Move a wine to a new location."""
     storage = hass.data[DOMAIN]["storage"]
+    before = storage.get_wine(msg["wine_id"])
+    target = {"cabinet_id": msg["cabinet_id"], "zone": msg.get("zone", "")}
+    problem = before and storage.size_problem({**before, **target}, before)
+    if problem:
+        connection.send_error(msg["id"], "size_not_accepted", problem)
+        return
     wine = storage.move_wine(
         msg["wine_id"],
         msg["cabinet_id"],
@@ -1281,6 +1392,26 @@ async def ws_search_wine(
         msg["query"], _get_metadata_language(hass), _get_metadata_currency(hass), strict=True
     )
     connection.send_result(msg["id"], {"results": results})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "wine_cellar/get_vivino_price",
+        vol.Required("vivino_id"): vol.All(vol.Coerce(int), vol.Range(min=1)),
+        vol.Optional("vintage"): vol.Any(None, int),
+    }
+)
+@websocket_api.async_response
+async def ws_get_vivino_price(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Current Vivino price of a wine being added, in the configured currency."""
+    offer = await hass.data[DOMAIN]["vivino"].get_vintage_price(
+        msg["vivino_id"], msg.get("vintage"), _get_metadata_currency(hass)
+    )
+    connection.send_result(msg["id"], {"offer": offer})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "wine_cellar/get_stats"})
@@ -1515,8 +1646,18 @@ def ws_get_capabilities(
             "enable_cider": bool(
                 hass.data[DOMAIN]["storage"].settings.get(CONF_ENABLE_CIDER, False)
             ),
+            "bottle_sizes_enabled": bool(
+                hass.data[DOMAIN]["storage"].settings.get(CONF_BOTTLE_SIZES_ENABLED, False)
+            ),
+            "bottle_sizes": merged_sizes(
+                hass.data[DOMAIN]["storage"].settings.get(CONF_BOTTLE_SIZES)
+            ),
+            "volume_unit": hass.data[DOMAIN]["storage"].settings.get(CONF_VOLUME_UNIT, ""),
             "show_vivino_awards": bool(
                 hass.data[DOMAIN]["storage"].settings.get(CONF_SHOW_VIVINO_AWARDS, False)
+            ),
+            "show_vintage": bool(
+                hass.data[DOMAIN]["storage"].settings.get(CONF_SHOW_VINTAGE, False)
             ),
             "default_wine_type": hass.data[DOMAIN]["storage"].settings.get(
                 CONF_DEFAULT_WINE_TYPE, DEFAULT_WINE_TYPE
@@ -1537,6 +1678,22 @@ def ws_get_capabilities(
             "card_background": hass.data[DOMAIN]["storage"].settings.get(CONF_CARD_BACKGROUND),
         },
     )
+
+
+def _removed_size_in_use(storage: Any, sizes: list[dict[str, Any]]) -> str | None:
+    """Refuse to drop one of the user's sizes while something still has it."""
+    kept = {s["id"] for s in merged_sizes(sizes)}
+    for size in merged_sizes(storage.settings.get(CONF_BOTTLE_SIZES)):
+        if size["id"] in kept:
+            continue
+        in_use = any(size_id(w) == size["id"] for w in [*storage.wines, *storage.buy_list]) or any(
+            size["id"] in (holder.get("accepted_sizes") or [])
+            for cabinet in storage.cabinets
+            for holder in (cabinet, *(cabinet.get("storage_rows") or []))
+        )
+        if in_use:
+            return f"{size_name(size)} is still used by a bottle or a rack"
+    return None
 
 
 @websocket_api.websocket_command(
@@ -1595,6 +1752,19 @@ async def ws_update_settings(
         # Deduplicate and cap: this list only ever grows, and a finding id the
         # cellar can no longer produce would otherwise sit there forever.
         updates[CONF_DISMISSED_ARRANGEMENTS] = list(dict.fromkeys(dismissed))[-500:]
+    if CONF_BOTTLE_SIZES in updates:
+        sizes, problem = clean_sizes(updates[CONF_BOTTLE_SIZES])
+        if not problem:
+            problem = _removed_size_in_use(storage, sizes)
+        if problem:
+            connection.send_result(msg["id"], {"error": problem})
+            return
+        updates[CONF_BOTTLE_SIZES] = sizes
+    if updates.get(CONF_VOLUME_UNIT, "") not in VOLUME_UNITS:
+        connection.send_result(
+            msg["id"], {"error": f"Unsupported unit: {updates[CONF_VOLUME_UNIT]}"}
+        )
+        return
     # Only set_card_background may change this: it owns the file on disk.
     updates.pop(CONF_CARD_BACKGROUND, None)
     settings = storage.update_settings(updates)
@@ -1806,8 +1976,10 @@ async def ws_refresh_wine(
     if wine.get("price_locked"):
         pass  # the user froze this price: no scan may change it
     elif lookup.get("price"):
-        updates["retail_price"] = lookup["price"]
+        updates["retail_price"] = round(lookup["price"] * _price_factor(hass, wine), 2)
         updates["retail_price_currency"] = currency
+    elif page_price := await _vivino_page_price(hass, wine, lookup.get("vivino_id")):
+        updates.update(page_price)
     elif not wine.get("retail_price") or wine.get("retail_price_currency") != currency:
         # No usable Vivino price — also true when the stored price was
         # captured in a different currency, since an unconverted number in
@@ -1815,7 +1987,7 @@ async def ws_refresh_wine(
         gemini = hass.data[DOMAIN].get("gemini")
         if ai_fallback_always and gemini:
             try:
-                ai_result = await gemini.analyze_single_wine(wine, language, currency)
+                ai_result = await gemini.analyze_single_wine(wine, language, currency, price_factor=_price_factor(hass, wine))
                 ai_price = ai_result.get("estimated_price")
                 if ai_price:
                     _LOGGER.debug("Using Gemini estimated price: %s", ai_price)
@@ -2005,7 +2177,7 @@ async def ws_analyze_single_wine(
     language = _get_metadata_language(hass)
     vivino_window = await _vivino_drinking_window(hass, wine)
     result = await gemini.analyze_single_wine(
-        wine, language, currency, storage_temp=_wine_storage_temp(hass, wine),
+        wine, language, currency, price_factor=_price_factor(hass, wine), storage_temp=_wine_storage_temp(hass, wine),
         storage_since=_wine_storage_since(wine), vivino_window=vivino_window,
     )
     if "error" in result:
@@ -2110,7 +2282,9 @@ async def ws_batch_analyze_wines(
     # Counters stay per bottle so they add up to `total`.
     groups: dict[tuple, list[dict[str, Any]]] = {}
     for wine in wines:
-        key = (wine.get("name", ""), wine.get("winery", ""), wine.get("vintage"))
+        key = (
+            wine.get("name", ""), wine.get("winery", ""), wine.get("vintage"), size_id(wine),
+        )
         groups.setdefault(key, []).append(wine)
 
     for members in groups.values():
@@ -2119,7 +2293,7 @@ async def ws_batch_analyze_wines(
         try:
             vivino_window = await _vivino_drinking_window(hass, wine)
             result = await gemini.analyze_single_wine(
-                wine, language, currency, storage_temp=_wine_storage_temp(hass, wine),
+                wine, language, currency, price_factor=_price_factor(hass, wine), storage_temp=_wine_storage_temp(hass, wine),
                 storage_since=_wine_storage_since(wine), vivino_window=vivino_window,
             )
             if "error" in result:
@@ -2213,7 +2387,9 @@ async def ws_batch_refresh_vivino(
     # per bottle so they add up to `total`.
     groups: dict[tuple, list[dict[str, Any]]] = {}
     for wine in wines:
-        key = (wine.get("name", ""), wine.get("winery", ""), wine.get("vintage"))
+        key = (
+            wine.get("name", ""), wine.get("winery", ""), wine.get("vintage"), size_id(wine),
+        )
         groups.setdefault(key, []).append(wine)
 
     for members in groups.values():
@@ -2272,7 +2448,7 @@ async def ws_batch_refresh_vivino(
                     try:
                         fb_window = await _vivino_drinking_window(hass, wine)
                         ai_result = await gemini.analyze_single_wine(
-                            wine, language, currency, storage_temp=_wine_storage_temp(hass, wine),
+                            wine, language, currency, price_factor=_price_factor(hass, wine), storage_temp=_wine_storage_temp(hass, wine),
                             storage_since=_wine_storage_since(wine), vivino_window=fb_window,
                         )
                         if "error" not in ai_result:
@@ -2337,7 +2513,7 @@ async def ws_batch_refresh_vivino(
             if wine.get("price_locked"):
                 pass  # the user froze this price: no scan may change it
             elif lookup.get("price"):
-                updates["retail_price"] = lookup["price"]
+                updates["retail_price"] = round(lookup["price"] * _price_factor(hass, wine), 2)
                 updates["retail_price_currency"] = currency
             elif ai_fallback_mode == "use" and (
                 not wine.get("retail_price") or wine.get("retail_price_currency") != currency
@@ -2349,7 +2525,7 @@ async def ws_batch_refresh_vivino(
                 if gemini:
                     try:
                         ai_result = await gemini.analyze_single_wine(
-                            wine, language, currency, storage_temp=_wine_storage_temp(hass, wine), storage_since=_wine_storage_since(wine)
+                            wine, language, currency, price_factor=_price_factor(hass, wine), storage_temp=_wine_storage_temp(hass, wine), storage_since=_wine_storage_since(wine)
                         )
                         ai_price = ai_result.get("estimated_price")
                         if ai_price:
@@ -2530,7 +2706,7 @@ async def ws_analyze_wine_transient(
         return
 
     try:
-        result = await gemini.analyze_single_wine(msg["wine"], _get_metadata_language(hass), _get_metadata_currency(hass))
+        result = await gemini.analyze_single_wine(msg["wine"], _get_metadata_language(hass), _get_metadata_currency(hass), price_factor=_price_factor(hass, msg["wine"]))
         if "error" in result:
             connection.send_result(msg["id"], {"result": None, "error": result["error"]})
         else:
@@ -2655,6 +2831,12 @@ async def ws_move_to_cellar(
     wine_data["col"] = msg.get("col")
     wine_data["zone"] = msg.get("zone", "")
     wine_data["depth"] = msg.get("depth", 0)
+    problem = storage.size_problem(wine_data)
+    if problem:
+        connection.send_error(msg["id"], "size_not_accepted", problem)
+        return
+    # Bought now, as far as we know; editable on the bottle afterwards.
+    wine_data["purchase_date"] = item.get("purchase_date") or dt_util.now().date().isoformat()
 
     wine = storage.add_wine(wine_data)
     storage.remove_buy_list_item(msg["item_id"])

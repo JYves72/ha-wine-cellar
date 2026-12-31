@@ -3,6 +3,8 @@ import { customElement, property } from "lit/decorators.js";
 import { WineType, getSelectableWineTypes } from "../models";
 import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { t } from "../i18n";
+import { BottleSizesConfig, NO_BOTTLE_SIZES } from "../utils/bottle-sizes";
+import "./bottle-sizes-editor";
 
 @customElement("vivino-ai-settings-dialog")
 export class VivinoAiSettingsDialog extends LitElement {
@@ -13,6 +15,8 @@ export class VivinoAiSettingsDialog extends LitElement {
   @property({ type: Boolean }) enableWhisky = false;
   @property({ type: Boolean }) enableCider = false;
   @property({ type: Boolean }) showVivinoAwards = false;
+  @property({ type: Boolean }) showVintage = false;
+  @property({ attribute: false }) bottleSizes: BottleSizesConfig = NO_BOTTLE_SIZES;
   @property({ type: String }) defaultWineType: WineType = "red";
   @property({ type: String }) dispositionDisplay: "letter" | "label" | "dot" | "off" = "letter";
   // The stored choices: "" follows Home Assistant.
@@ -287,6 +291,12 @@ export class VivinoAiSettingsDialog extends LitElement {
             </label>
           </div>
 
+          <bottle-sizes-editor
+            style="display:block;border-bottom:1px solid var(--wc-border)"
+            .hass=${this.hass}
+            .config=${this.bottleSizes}
+          ></bottle-sizes-editor>
+
           <div class="settings-row">
             <label class="fallback-label">
               <input
@@ -335,6 +345,21 @@ export class VivinoAiSettingsDialog extends LitElement {
                 @click=${() => this._setDispositionDisplay("off")}
               >${this._t("ui.vivinoAiSettings.dispositionDisplayOff")}</button>
             </div>
+          </div>
+
+          <div class="settings-row">
+            <label class="fallback-label">
+              <input
+                type="checkbox"
+                .checked=${this.showVintage}
+                @change=${(e: Event) => this.dispatchEvent(new CustomEvent("set-show-vintage", {
+                  detail: { value: (e.target as HTMLInputElement).checked },
+                  bubbles: true,
+                  composed: true,
+                }))}
+              />
+              ${this._t("ui.vivinoAiSettings.showVintage")}
+            </label>
           </div>
 
           <div class="settings-row">

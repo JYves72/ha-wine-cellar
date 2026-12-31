@@ -122,8 +122,18 @@ CONF_ENABLE_WHISKY = "enable_whisky"
 # Same opt-in for "cider" (off by default, only gates what the UI offers).
 CONF_ENABLE_CIDER = "enable_cider"
 
+# Bottle sizes (see bottle_sizes.py), off by default: whether the card offers
+# them and racks refuse the sizes they do not take, the size list with the
+# user's changes, and the unit volumes are shown in ("" = by country).
+CONF_BOTTLE_SIZES_ENABLED = "bottle_sizes_enabled"
+CONF_BOTTLE_SIZES = "bottle_sizes"
+CONF_VOLUME_UNIT = "volume_unit"
+
 # Show competition medals in the Vivino profile (off by default).
 CONF_SHOW_VIVINO_AWARDS = "show_vivino_awards"
+
+# Write the vintage on every bottle of the racks (off by default).
+CONF_SHOW_VINTAGE = "show_vintage"
 
 # Which wine type the add-wine form starts on. Moved here (an in-card
 # setting) from Home Assistant's own config/options flow, which is a
@@ -213,4 +223,4 @@ DEFAULT_CHAMBERING_EQUILIBRATION_HOURS = 24
 ATTR_TOTAL_BOTTLES = "total_bottles"
 ATTR_TOTAL_CAPACITY = "total_capacity"
 
-FRONTEND_VERSION = "20261229g"
+FRONTEND_VERSION = "20261231h"

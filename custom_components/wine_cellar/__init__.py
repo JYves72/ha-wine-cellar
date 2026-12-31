@@ -23,11 +23,13 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_time_change, async_track_time_interval
 from homeassistant.util import dt as dt_util
 
+from .bottle_sizes import merged_sizes
 from .const import (
     CONF_AI_API_KEY,
     CONF_AI_BASE_URL,
     CONF_AI_MODEL,
     CONF_AI_PROVIDER,
+    CONF_BOTTLE_SIZES,
     CONF_GEMINI_API_KEY,
     CONF_GEMINI_MODEL,
     CONF_VIVINO_AUTO_SYNC,
@@ -475,7 +477,16 @@ async def _async_register_services(
             "row": call.data.get("row"),
             "col": call.data.get("col"),
             "barcode": call.data.get("barcode", ""),
+            "bottle_size": call.data.get("bottle_size", ""),
         }
+        known = {s["id"] for s in merged_sizes(storage.settings.get(CONF_BOTTLE_SIZES))}
+        if wine_data["bottle_size"] and wine_data["bottle_size"] not in known:
+            raise HomeAssistantError(
+                f"Unknown bottle size '{wine_data['bottle_size']}'; use one of: "
+                + ", ".join(sorted(known))
+            )
+        if problem := storage.size_problem(wine_data):
+            raise HomeAssistantError(f"Cannot add wine: {problem}")
         storage.add_wine(wine_data)
         await storage.async_save()
         hass.bus.async_fire(f"{DOMAIN}_updated")
@@ -610,6 +621,7 @@ async def _async_register_services(
             vol.Optional("row"): vol.Coerce(int),
             vol.Optional("col"): vol.Coerce(int),
             vol.Optional("barcode", default=""): cv.string,
+            vol.Optional("bottle_size", default=""): cv.string,
         }),
     )
 

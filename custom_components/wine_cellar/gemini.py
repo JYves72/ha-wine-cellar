@@ -22,7 +22,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import NON_WINE_TYPES, SPIRIT_TYPES, WINE_TYPES
-from .disposition import clamp_peak_window
+from .disposition import clamp_peak_window, is_non_vintage_sparkling, ready_when_sold
 from .locales import LANGUAGE_NAMES
 
 _LOGGER = logging.getLogger(__name__)
@@ -754,11 +754,16 @@ class BaseAIClient:
         storage_temp: float | None = None,
         storage_since: str | None = None,
         vivino_window: dict[str, str] | None = None,
+        price_factor: float = 1.0,
     ) -> dict[str, Any]:
         """Analyze a single wine with AI — disposition, drink dates, and ratings.
 
         `vivino_window` is Vivino's recommended drinking window for this exact
         vintage when the wine is tied to Vivino: the answer must agree with it.
+
+        `price_factor` is what the bottle's size costs compared with the usual
+        75 cl one. Told about a half bottle, the model still answers with the
+        75 cl price, so it is asked for that one and the size is applied here.
 
         If the wine has a stored photo (front and/or back label, from the
         user's own capture), it's sent along so the AI can read the label
@@ -825,12 +830,17 @@ class BaseAIClient:
             ) + storage_rule
         vintage = wine.get("vintage") or "NV"
         wine_type = wine.get("type", "red")
+        # A guessed year (or the window that came of it) must not make the
+        # model treat an ordinary Champagne as one to lay down.
+        non_vintage_sparkling = is_non_vintage_sparkling(wine)
+        if non_vintage_sparkling:
+            vintage = "NV"
         name = wine.get("name", "Unknown")
         winery = wine.get("winery", "")
         region = wine.get("region", "")
         country = wine.get("country", "")
         grape = wine.get("grape_variety", "")
-        drink_by = wine.get("drink_by", "")
+        drink_by = "" if non_vintage_sparkling else wine.get("drink_by", "")
 
         front_photo = _extract_base64_from_data_url(wine.get("image_url"))
         back_photo = _extract_base64_from_data_url(wine.get("back_image_url"))
@@ -882,10 +892,11 @@ Rules:
   - Rosé: drink within 1-2 years, peak immediately. Always "D" (Drink Now).
   - Most whites (Sauvignon Blanc, Pinot Grigio): drink within 1-3 years, peak ~1 year in. "D".
   - Quality Chardonnay/Riesling: drink 3-5 years, peak ~3 years in. "H".
-  - Sparkling/Champagne NV: drink 2-3 years, peak immediately. "D".
-  - Vintage Champagne: drink 5-10 years, peak ~6 years in. "H" or "D".
+  - Sparkling wines are aged by the producer and ready when sold: the window never starts after {current_year}, always "D" or "P".
+  - Champagne NV: drink_window "{current_year}-{current_year + 3}", peak immediately. Other sparkling NV: "{current_year}-{next_year}", peak immediately.
+  - Vintage Champagne: drink 5-15 years from vintage, peak ~7 years in.
   - Dessert wines (Sauternes, Port): drink 10-20+ years, peak ~10 years in. "H".
-  - NV (non-vintage) wines: assume current year, drink_window "{current_year}-{next_year}", peak_window "{current_year}-{next_year}", disposition "D".
+  - Other NV (non-vintage) wines: assume current year, drink_window "{current_year}-{next_year}", peak_window "{current_year}-{next_year}", disposition "D".
 - The stored drink_by date, if any, is only a prior (possibly generic) assessment: replace it whenever your knowledge of this wine gives a different, better-founded window.
 {storage_rule}- CRITICAL: Your answer must be stable: analyzing the same wine again must give the same drink_window and peak_window. Do not vary them based on mood or context; derive them from what you know about the wine, falling back on vintage, type, price tier and region.
 - CRITICAL: If the wine is already past its intended drinking window (current year {current_year} is AFTER the drink_by year you would normally assign), the drink_window MUST end in a year BEFORE {current_year}, and disposition MUST be "P" (Past Peak). Do not backdate the window to a future year just because it seems safer to drink it now — if the vintage has already aged past its prime, show that honestly.
@@ -931,6 +942,13 @@ Examples (current year {current_year}):
                 region, country, grape, currency, bool(front_photo), bool(back_photo),
             ) + _language_suffix(language)
 
+        if price_factor != 1:
+            usual = "70 cl" if wine_type in SPIRIT_TYPES else "75 cl"
+            prompt += (
+                f"\n\nBOTTLE SIZE: \"estimated_price\" must be the retail price of the usual {usual} bottle "
+                "of this wine or drink, even if the photo shows a smaller or larger bottle."
+            )
+
         result = await self._call_ai(
             prompt, front_photo, timeout_s=90, temperature=0.1,
             extra_image_base64=back_photo,
@@ -950,16 +968,20 @@ Examples (current year {current_year}):
                     est_price = None
             except (ValueError, TypeError):
                 est_price = None
+        if est_price:
+            est_price = round(est_price * price_factor, 2)
+
+        drink_window = ready_when_sold(wine, str(result.get("drink_window") or "").strip())
 
         return {
             "disposition": disp,
             # `or ""`: the whisky prompt asks for empty windows and models
             # answer null as often as "" — str(None) would store "None".
             "drink_by": str(result.get("drink_by") or "").strip(),
-            "drink_window": str(result.get("drink_window") or "").strip(),
+            "drink_window": drink_window,
             "peak_window": clamp_peak_window(
                 str(result.get("peak_window") or "").strip(),
-                str(result.get("drink_window") or "").strip(),
+                drink_window,
             ),
             "description": str(result.get("description") or "").strip(),
             "food_pairings": str(result.get("food_pairings") or "").strip(),

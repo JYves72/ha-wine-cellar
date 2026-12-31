@@ -1,9 +1,10 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { Cabinet, Wine, StorageRow, getStorageRowTypeLabels, BOX_SIZES, getSteppedLevels, rowSlotCount, isStaggered } from "../models";
+import { Cabinet, CabinetLayout, Wine, StorageRow, getStorageRowTypeLabels, BOX_SIZES, getSteppedLevels, rowSlotCount, isStaggered } from "../models";
 import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { t } from "../i18n";
 import { MANUAL_SENSOR, usesFahrenheit } from "../utils/chambering";
+import { BottleSizesConfig, NO_BOTTLE_SIZES, acceptsSize, offeredSizes, sizeLabel } from "../utils/bottle-sizes";
 
 type Mode = "list" | "add" | "edit" | "delete-confirm";
 type RackStyle = "grid" | "shelf" | "bulk" | "box" | "stepped";
@@ -12,6 +13,9 @@ type SecondaryPosition = "above" | "below";
 
 // Six bottles is the most common wooden case.
 const DEFAULT_BOX_SIZE = 6;
+
+// Largest rack the editor offers; matches the backend's _CABINET_LIMITS.
+const MAX_GRID = 50;
 
 // Styles that make up a whole rack by themselves: a rack built on one of them
 // gets no second zone. They can still be the second zone of another style.
@@ -23,6 +27,7 @@ export class RackSettingsDialog extends LitElement {
   @property({ attribute: false }) hass: any;
   @property({ attribute: false }) cabinets: Cabinet[] = [];
   @property({ attribute: false }) wines: Wine[] = [];
+  @property({ attribute: false }) bottleSizes: BottleSizesConfig = NO_BOTTLE_SIZES;
 
   @state() private _mode: Mode = "list";
   @state() private _editCabinet: Partial<Cabinet> = {};
@@ -50,6 +55,8 @@ export class RackSettingsDialog extends LitElement {
   @state() private _secondaryGridRows = 1;
   // Slots per row of the primary grid, for a staggered rack (empty: all full).
   @state() private _rowCols: number[] = [];
+  // Bottle sizes each zone takes (ids); an empty list means all of them.
+  @state() private _slotSizes: Record<SecondarySlot, string[]> = { primary: [], secondary: [] };
   @state() private _deleteCabinet: Cabinet | null = null;
   @state() private _loading = false;
   @state() private _error = "";
@@ -175,6 +182,10 @@ export class RackSettingsDialog extends LitElement {
         transition: all 0.15s;
       }
 
+      .size-toggle .style-toggle-btn {
+        flex: 0 1 auto;
+      }
+
       .style-toggle-btn.active {
         border-color: var(--wc-primary);
         color: var(--wc-primary);
@@ -282,6 +293,23 @@ export class RackSettingsDialog extends LitElement {
         color: var(--wc-text);
         padding: 6px 0;
         min-width: 40px;
+      }
+
+      input.stepper-value {
+        width: 40px;
+        box-sizing: border-box;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        font-family: inherit;
+        appearance: textfield;
+        -moz-appearance: textfield;
+      }
+
+      input.stepper-value::-webkit-inner-spin-button,
+      input.stepper-value::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
       }
 
       /* Visual grid preview */
@@ -770,6 +798,30 @@ export class RackSettingsDialog extends LitElement {
   // being reshaped anyway (see _displacedWines), so the exact index only
   // needs to be internally consistent at save time.
   private _slotFinalRows(slot: SecondarySlot, offset: number): StorageRow[] {
+    const rows = this._slotShapeRows(slot, offset);
+    if (!this._savesSizes()) return rows;
+    return rows.map((sr) => ({ ...sr, accepted_sizes: this._slotSizes[slot] }));
+  }
+
+  // Racks of a cellar that never used bottle sizes are saved without them.
+  private _savesSizes(): boolean {
+    return this.bottleSizes.enabled || this._slotSizes.primary.length > 0 || this._slotSizes.secondary.length > 0;
+  }
+
+  // The rack's own list is the one its plain grid follows; bins, crates and
+  // shelves each carry theirs (see _slotFinalRows).
+  private _finalAcceptedSizes(): string[] {
+    const slot = this._primaryStyle !== "grid" && this._secondaryStyle === "grid" ? "secondary" : "primary";
+    return this._slotSizes[slot];
+  }
+
+  private _toggleSize(slot: SecondarySlot, id: string) {
+    const current = this._slotSizes[slot];
+    const next = current.includes(id) ? current.filter((s) => s !== id) : [...current, id];
+    this._slotSizes = { ...this._slotSizes, [slot]: next };
+  }
+
+  private _slotShapeRows(slot: SecondarySlot, offset: number): StorageRow[] {
     const style = this._styleFor(slot);
     if (style === "none" || style === "grid") return [];
     if (style === "shelf") {
@@ -911,6 +963,7 @@ export class RackSettingsDialog extends LitElement {
     this._secondaryPosition = "below";
     this._secondaryGridRows = 1;
     this._rowCols = [];
+    this._slotSizes = { primary: [], secondary: [] };
   }
 
   // Re-derives (primary style, secondary style + position) from a saved
@@ -960,7 +1013,12 @@ export class RackSettingsDialog extends LitElement {
     }
 
     this._rowCols = [];
+    this._slotSizes = { primary: [...(cabinet.accepted_sizes || [])], secondary: [] };
     const applySlot = (slot: SecondarySlot, cluster: Cluster | undefined) => {
+      if (cluster) {
+        const sizes = cluster.rows[0]?.accepted_sizes ?? cabinet.accepted_sizes ?? [];
+        this._slotSizes = { ...this._slotSizes, [slot]: [...sizes] };
+      }
       if (slot === "primary" && cluster?.style === "grid") {
         // The rows stepper counts the primary grid's own rows, not the whole
         // rack's: keeping the total would add the second zone's rows again.
@@ -1221,7 +1279,7 @@ export class RackSettingsDialog extends LitElement {
   // _slotRowCount) and is never affected by these.
   private _addRow() {
     const current = this._editCabinet.rows || 1;
-    if (current >= 20) return;
+    if (current >= MAX_GRID || this._finalRows() >= MAX_GRID) return;
     // A staggered rack keeps alternating: the new row copies two rows up.
     if (this._primaryStaggered()) {
       this._rowCols = [
@@ -1241,7 +1299,7 @@ export class RackSettingsDialog extends LitElement {
 
   private _addCol() {
     const current = this._editCabinet.cols || 1;
-    if (current >= 20) return;
+    if (current >= MAX_GRID) return;
     this._editCabinet = { ...this._editCabinet, cols: current + 1 };
   }
 
@@ -1249,6 +1307,25 @@ export class RackSettingsDialog extends LitElement {
     const current = this._editCabinet.cols || 1;
     if (current <= 1) return;
     this._editCabinet = { ...this._editCabinet, cols: current - 1 };
+  }
+
+  // Typed sizes: going to 40 columns one tap at a time is no fun.
+  private _typeRows(e: Event) {
+    const input = e.target as HTMLInputElement;
+    const wanted = Math.min(MAX_GRID, Math.max(1, Math.round(Number(input.value)) || 1));
+    for (let last = -1; this._editCabinet.rows !== last && (this._editCabinet.rows || 1) !== wanted; ) {
+      last = this._editCabinet.rows || 1;
+      if (last < wanted) this._addRow();
+      else this._removeRow();
+    }
+    input.value = String(this._editCabinet.rows || 1);
+  }
+
+  private _typeCols(e: Event) {
+    const input = e.target as HTMLInputElement;
+    const cols = Math.min(MAX_GRID, Math.max(1, Math.round(Number(input.value)) || 1));
+    this._editCabinet = { ...this._editCabinet, cols };
+    input.value = String(cols);
   }
 
   private _addDepth() {
@@ -1267,7 +1344,7 @@ export class RackSettingsDialog extends LitElement {
     this._loading = true;
     this._error = "";
     try {
-      await this.hass.callWS({
+      const result = await this.hass.callWS({
         type: "wine_cellar/add_cabinet",
         cabinet: {
           name: this._editCabinet.name || this._t("ui.rack.newRackName"),
@@ -1280,14 +1357,19 @@ export class RackSettingsDialog extends LitElement {
           row_cols: this._finalRowCols(),
           order: this.cabinets.length,
           orientation: "vertical",
+          layout: this._editCabinet.layout || "auto",
           temp_sensor_entity_id: this._editCabinet.temp_sensor_entity_id || "",
           humidity_sensor_entity_id: this._editCabinet.humidity_sensor_entity_id || "",
           temp_manual_value:
             this._editCabinet.temp_sensor_entity_id === MANUAL_SENSOR ? this._editCabinet.temp_manual_value ?? null : null,
           humidity_manual_value:
             this._editCabinet.humidity_sensor_entity_id === MANUAL_SENSOR ? this._editCabinet.humidity_manual_value ?? null : null,
+          ...(this._savesSizes() || this._editCabinet.accepted_sizes?.length
+            ? { accepted_sizes: this._finalAcceptedSizes() }
+            : {}),
         },
       });
+      if (result?.error) throw new Error(result.error);
       this._notifyUpdate();
       this._mode = "list";
     } catch {
@@ -1306,7 +1388,7 @@ export class RackSettingsDialog extends LitElement {
       // is unrecoverable, and this is the same list the warning showed.
       const displaced = this._displacedWines();
 
-      await this.hass.callWS({
+      const result = await this.hass.callWS({
         type: "wine_cellar/update_cabinet",
         cabinet_id: cabinetId,
         updates: {
@@ -1319,14 +1401,21 @@ export class RackSettingsDialog extends LitElement {
           storage_rows: this._finalStorageRows(),
           row_cols: this._finalRowCols(),
           orientation: "vertical",
+          layout: this._editCabinet.layout || "auto",
           temp_sensor_entity_id: this._editCabinet.temp_sensor_entity_id || "",
           humidity_sensor_entity_id: this._editCabinet.humidity_sensor_entity_id || "",
           temp_manual_value:
             this._editCabinet.temp_sensor_entity_id === MANUAL_SENSOR ? this._editCabinet.temp_manual_value ?? null : null,
           humidity_manual_value:
             this._editCabinet.humidity_sensor_entity_id === MANUAL_SENSOR ? this._editCabinet.humidity_manual_value ?? null : null,
+          ...(this._savesSizes() || this._editCabinet.accepted_sizes?.length
+            ? { accepted_sizes: this._finalAcceptedSizes() }
+            : {}),
         },
       });
+
+      // A refused shape must not unassign the bottles it would have displaced.
+      if (result?.error) throw new Error(result.error);
 
       for (const wine of displaced) {
         await this.hass.callWS({
@@ -1515,16 +1604,18 @@ export class RackSettingsDialog extends LitElement {
             <div class="stepper-label">${this._t("ui.rack.rowsLabel")}</div>
             <div class="stepper">
               <button class="stepper-btn" @click=${this._removeRow} ?disabled=${numRows <= 1}>−</button>
-              <span class="stepper-value">${numRows}</span>
-              <button class="stepper-btn" @click=${this._addRow} ?disabled=${numRows >= 20}>+</button>
+              <input class="stepper-value" type="number" inputmode="numeric" min="1" max=${MAX_GRID}
+                aria-label=${this._t("ui.rack.rowsLabel")} .value=${String(numRows)} @change=${this._typeRows} />
+              <button class="stepper-btn" @click=${this._addRow} ?disabled=${this._finalRows() >= MAX_GRID}>+</button>
             </div>
           </div>
           <div class="stepper-wrap">
             <div class="stepper-label">${this._t("ui.rack.columnsLabel")}</div>
             <div class="stepper">
               <button class="stepper-btn" @click=${this._removeCol} ?disabled=${numCols <= 1}>−</button>
-              <span class="stepper-value">${numCols}</span>
-              <button class="stepper-btn" @click=${this._addCol} ?disabled=${numCols >= 20}>+</button>
+              <input class="stepper-value" type="number" inputmode="numeric" min="1" max=${MAX_GRID}
+                aria-label=${this._t("ui.rack.columnsLabel")} .value=${String(numCols)} @change=${this._typeCols} />
+              <button class="stepper-btn" @click=${this._addCol} ?disabled=${numCols >= MAX_GRID}>+</button>
             </div>
           </div>
           <div class="stepper-wrap">
@@ -1733,11 +1824,52 @@ export class RackSettingsDialog extends LitElement {
     `;
   }
 
+  // Bottles already in a zone that this edit closes to their size. They stay
+  // where they are, so this is only a heads-up.
+  private _misfits(displaced: Wine[]): Wine[] {
+    if (!this.bottleSizes.enabled || !this._editCabinet.id) return [];
+    const edited = {
+      ...this._editCabinet,
+      accepted_sizes: this._finalAcceptedSizes(),
+      storage_rows: this._finalStorageRows(),
+    } as Cabinet;
+    return this.wines.filter(
+      (w) => w.cabinet_id === edited.id && !displaced.includes(w) && !acceptsSize(this.bottleSizes, edited, w.zone, w)
+    );
+  }
+
+  private _renderAcceptedSizes(slot: SecondarySlot) {
+    if (!this.bottleSizes.enabled) return nothing;
+    // Two plain grids are one and the same zone: one list.
+    if (slot === "secondary" && this._primaryStyle === "grid" && this._secondaryStyle === "grid") return nothing;
+    const chosen = this._slotSizes[slot];
+    return html`
+      <div class="form-group">
+        <label>${this._t("ui.bottleSizes.acceptedLabel")}</label>
+        <div class="style-toggle size-toggle">
+          <button
+            class="style-toggle-btn ${chosen.length ? "" : "active"}"
+            aria-pressed=${chosen.length ? "false" : "true"}
+            @click=${() => (this._slotSizes = { ...this._slotSizes, [slot]: [] })}
+          >${this._t("ui.bottleSizes.acceptedAll")}</button>
+          ${offeredSizes(this.bottleSizes, chosen).map((s) => html`
+            <button
+              class="style-toggle-btn ${chosen.includes(s.id) ? "active" : ""}"
+              aria-pressed=${chosen.includes(s.id) ? "true" : "false"}
+              @click=${() => this._toggleSize(slot, s.id)}
+            >${sizeLabel(s, this.bottleSizes, this.hass?.language)}</button>
+          `)}
+        </div>
+      </div>
+    `;
+  }
+
   private _renderForm() {
     const isEdit = this._mode === "edit";
 
     // Which bottles this edit would displace, whichever way it shrinks.
     const displaced = isEdit ? this._displacedWines() : [];
+    const misfits = isEdit ? this._misfits(displaced) : [];
     const typeLabels = getStorageRowTypeLabels(this.hass?.language);
     const styles: RackStyle[] = ["grid", "stepped", "shelf", "bulk", "box"];
     // A rack saved earlier with a second zone next to its bin or crates still
@@ -1762,6 +1894,28 @@ export class RackSettingsDialog extends LitElement {
           />
         </div>
 
+        <div class="form-group">
+          <label>${this._t("ui.rack.positionLabel")}</label>
+          <select
+            @change=${(e: Event) =>
+              (this._editCabinet = {
+                ...this._editCabinet,
+                layout: (e.target as HTMLSelectElement).value as CabinetLayout,
+              })}
+          >
+            ${([
+              ["auto", "ui.rack.positionAuto"],
+              ["new_line", "ui.rack.positionNewLine"],
+              ["full_width", "ui.rack.positionFullWidth"],
+            ] as const).map(
+              ([value, key]) => html`<option
+                value=${value}
+                ?selected=${(this._editCabinet.layout || "auto") === value}
+              >${this._t(key)}</option>`
+            )}
+          </select>
+        </div>
+
         <!-- Whole-cabinet sensors: used as-is by a plain grid rack, and as
              the fallback for any zone below that doesn't set its own. -->
         <div class="form-group">
@@ -1783,6 +1937,7 @@ export class RackSettingsDialog extends LitElement {
         </div>
 
         <div class="grid-editor">${this._renderSlotForm("primary")}</div>
+        ${this._renderAcceptedSizes("primary")}
 
         <!-- Secondary zone: optional, stacked above or below the primary
              style chosen above. Not offered for bins and crates. -->
@@ -1819,9 +1974,17 @@ export class RackSettingsDialog extends LitElement {
                 </div>
               </div>
               <div class="grid-editor">${this._renderSlotForm("secondary")}</div>
+              ${this._renderAcceptedSizes("secondary")}
             `
           : nothing}
 
+        ${misfits.length > 0
+          ? html`<div class="warning-msg">
+              ${misfits.length > 1
+                ? this._t("ui.bottleSizes.acceptedWarnMany", { n: misfits.length })
+                : this._t("ui.bottleSizes.acceptedWarnOne")}
+            </div>`
+          : nothing}
         ${displaced.length > 0
           ? html`
               <div class="warning-msg">

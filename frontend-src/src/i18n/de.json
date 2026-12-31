@@ -38,6 +38,23 @@
     "storage": "Ablage",
     "slot": "Platz"
   },
+  "bottleSize": {
+    "quarter": "Viertelflasche",
+    "chopine": "Chopine",
+    "half": "Halbe Flasche",
+    "half_litre": "Halbliterflasche",
+    "clavelin": "Clavelin",
+    "spirits": "Spirituosenflasche",
+    "standard": "Flasche",
+    "litre": "Literflasche",
+    "magnum": "Magnum",
+    "jeroboam": "Jeroboam",
+    "rehoboam": "Rehoboam",
+    "methuselah": "Methusalem",
+    "salmanazar": "Salmanazar",
+    "balthazar": "Balthazar",
+    "nebuchadnezzar": "Nebukadnezar"
+  },
   "foodCategory": {
     "aperitif": "Aperitif & Häppchen",
     "charcuterie": "Wurstwaren",
@@ -82,6 +99,7 @@
       }
     },
     "common": {
+      "nonVintage": "o. J.",
       "cancel": "Abbrechen",
       "empty": "Leer",
       "edit": "Bearbeiten",
@@ -312,7 +330,6 @@
       "backupSaved": "Backup gespeichert — {wines} Weine, {cabinets} Regale, {buyList} auf der Einkaufsliste",
       "backupFailed": "Backup fehlgeschlagen: {error}",
       "importFailed": "Import fehlgeschlagen: {error}",
-      "noWinesInCsv": "Keine Weine in der CSV-Datei gefunden.",
       "importUpdated": "{updated} Weine aktualisiert{addedPart}.",
       "importAddedPart": ", {n} neu hinzugefügt",
       "importSuccess": "{n} Weine erfolgreich importiert!",
@@ -409,7 +426,7 @@
       "downloadBtn": "Herunterladen",
       "restoreFromFileTitle": "Keller aus einer JSON-Backup-Datei wiederherstellen",
       "uploadBtn": "Hochladen",
-      "importCsvTitle": "Weine aus einer CSV-Datei importieren",
+      "importCsvTitle": "Weine aus einer CSV- oder TSV-Datei importieren: ein Cork-Dork-Export, ein CellarTracker-Export oder jede Tabelle mit einer Spalte Name",
       "importingEllipsis": "Wird importiert…",
       "importCsvBtn": "CSV importieren",
       "exportCsvTitle": "Weine als CSV exportieren",
@@ -453,7 +470,19 @@
       "deleteBtn": "Löschen",
       "deleteConfirmBtn": "Zum Bestätigen tippen",
       "historyEntryDeleted": "Eintrag gelöscht",
-      "deleteHistoryEntryFailed": "Eintrag konnte nicht gelöscht werden"
+      "deleteHistoryEntryFailed": "Eintrag konnte nicht gelöscht werden",
+      "csvNoRows": "Die Datei braucht eine Kopfzeile und mindestens eine Zeile mit Weinen.",
+      "csvNoNameColumn": "Keine Spalte mit dem Weinnamen gefunden. Nenne sie „Name“, „Wine Name“ oder „Wine“.",
+      "csvAllConsumed": "Jede Zeile ist als getrunken markiert oder hat keine Flaschen mehr, es gibt also nichts zu importieren.",
+      "csvNoWines": "Keine Weine in der Datei gefunden.",
+      "importDrunkOne": "{n} Zeile übersprungen, da bereits getrunken oder ohne verbleibende Flaschen.",
+      "importDrunkMany": "{n} Zeilen übersprungen, da bereits getrunken oder ohne verbleibende Flaschen.",
+      "importCappedOne": "{n} Zeile enthielt mehr als {max} Flaschen; {max} wurden dafür importiert.",
+      "importCappedMany": "{n} Zeilen enthielten mehr als {max} Flaschen; jeweils {max} wurden importiert.",
+      "importNoteStore": "Gekauft bei",
+      "importNoteLocation": "Lagerort",
+      "importNoteBin": "Fach",
+      "importNoteSize": "Flaschengröße"
     },
     "addWine": {
       "title": "Wein hinzufügen",
@@ -561,7 +590,13 @@
       "thisBin": "Dieses Fach",
       "thisShelf": "Dieser Boden",
       "thisStepped": "Diese versetzte Zone",
-      "posRowCol": "Reihe {row}, Spalte {col}"
+      "posRowCol": "Reihe {row}, Spalte {col}",
+      "vivinoPriceLoading": "Preis wird auf Vivino gesucht...",
+      "vivinoPrice": "Aktueller Preis auf Vivino: {price}.",
+      "vivinoPriceOfVintage": "Aktueller Preis auf Vivino: {price} für den {vintage}er.",
+      "vivinoPriceOtherVintage": "Vivino verkauft nur einen anderen Jahrgang: {price} für den {vintage}er.",
+      "vivinoPriceUnknownVintage": "Vivino-Preis ohne Angabe des Jahrgangs: {price}.",
+      "vivinoPriceUse": "Diesen Preis verwenden"
     },
     "wineDetail": {
       "vivinoProfile": {
@@ -800,7 +835,11 @@
       "manualLastEntry": "Zuletzt eingegeben: {date}",
       "manualReadingTitle": "Manueller Messwert, eingegeben am {date} — zum Aktualisieren tippen",
       "quickEditTitle": "Messwert aktualisieren",
-      "quickEditSave": "Speichern"
+      "quickEditSave": "Speichern",
+      "positionLabel": "Position auf der Karte",
+      "positionAuto": "Automatisch: neben dem vorherigen Regal, wenn Platz ist",
+      "positionNewLine": "In neuer Zeile beginnen",
+      "positionFullWidth": "Volle Breite: eine eigene Zeile"
     },
     "vivinoAiSettings": {
       "title": "Einstellungen",
@@ -808,6 +847,7 @@
       "keepMyPhoto": "Immer mein Foto behalten, wenn Vivino ein anderes anbietet",
       "enableWhisky": "Whisky und andere Spirituosen erfassen („Whisky“ und „Spirituose“ als Typ anbieten)",
       "enableCider": "Cidre-Flaschen erfassen („Cidre“ als Typ anbieten)",
+      "showVintage": "Jahrgang auf den Flaschen in der Regalansicht anzeigen",
       "showVivinoAwards": "Wettbewerbsmedaillen im Vivino-Profil anzeigen",
       "defaultWineTypeLabel": "Standard-Weinart",
       "dispositionDisplayLabel": "Anzeige der Trinkreife auf den Flaschen in der Regalansicht",
@@ -897,6 +937,28 @@
       "thisWinery": "diesem Weingut",
       "fromWinery": "{bottles} von {winery} hier",
       "ofKind": "{bottles} hier: {kind}"
+    },
+    "bottleSizes": {
+      "enable": "Flaschengrößen verwalten (halbe Flasche, Magnum…)",
+      "unitLabel": "Volumeneinheit",
+      "unitAuto": "Nach Land ({unit})",
+      "listLabel": "Angebotene Größen",
+      "nameLabel": "Name",
+      "quantityLabel": "Menge ({unit})",
+      "add": "Größe hinzufügen",
+      "edit": "Diese Größe bearbeiten",
+      "remove": "Diese Größe löschen",
+      "save": "Speichern",
+      "invalid": "Bitte einen Namen und eine Menge zwischen {min} und {max} angeben.",
+      "inUse": "Diese Größe wird noch von einer Flasche oder einem Regal verwendet: schalten Sie sie stattdessen aus",
+      "changeFailed": "Flaschengrößen konnten nicht geändert werden",
+      "fieldLabel": "Flaschengröße",
+      "acceptedLabel": "Akzeptierte Flaschengrößen",
+      "acceptedAll": "Alle",
+      "acceptedWarnOne": "1 Flasche, die schon dort liegt, hat eine andere Größe. Sie bleibt an ihrem Platz.",
+      "acceptedWarnMany": "{n} Flaschen, die schon dort liegen, haben eine andere Größe. Sie bleiben an ihrem Platz.",
+      "refused": "{size} passt dort nicht: dieser Platz nimmt nur {accepted}",
+      "noPlace": "Dieser Platz nimmt diese Flaschengröße nicht"
     }
   },
   "toast": {
@@ -938,6 +1000,7 @@
     "changeAiFallbackFailed": "KI-Ausweichoption konnte nicht geändert werden",
     "changeEnableWhiskyFailed": "Whisky-Einstellung konnte nicht geändert werden",
     "changeEnableCiderFailed": "Cidre-Einstellung konnte nicht geändert werden",
+    "changeShowVintageFailed": "Jahrgangsanzeige konnte nicht geändert werden",
     "changeShowVivinoAwardsFailed": "Medaillen-Einstellung konnte nicht geändert werden",
     "changeDispositionDisplayFailed": "Anzeige der Trinkreife konnte nicht geändert werden",
     "changeDefaultWineTypeFailed": "Standard-Weinart konnte nicht geändert werden",

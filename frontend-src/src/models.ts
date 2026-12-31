@@ -31,6 +31,8 @@ export interface Wine {
   purchase_date: string;
   // Received as a gift: no purchase price, and the date is when it was received.
   gift?: boolean;
+  // Bottle size id (see utils/bottle-sizes.ts); empty or missing: 75 cl.
+  bottle_size?: string;
   drink_by: string;
   notes: string;
   description: string;
@@ -126,6 +128,8 @@ export interface StorageRow {
   // area above a fridge's compressor bump, where bottles lie one-deep and
   // each row above the bottom one nests into the gaps of the row below.
   stepped_levels?: number[];
+  // Bottle size ids this zone takes. Missing: same as the rack; empty: all.
+  accepted_sizes?: string[];
 }
 
 // A true quinconce alternates: the bottom row holds `firstRow` bottles: the
@@ -233,6 +237,12 @@ export interface Cabinet {
   // (null = a full row, as the original integration writes it).
   row_cols?: (number | null)[];
   order: number;
+  // Where the rack sits among the others on the card. "auto" flows with the
+  // screen width; "new_line" starts a new line; "full_width" takes a whole
+  // line, for long racks.
+  layout?: CabinetLayout;
+  // Bottle size ids the rack takes; missing or empty: all of them.
+  accepted_sizes?: string[];
   // Live temp/humidity sensors of this zone (the whole rack card) — shown in
   // its title banner, and what bottles stored here are assumed to be at
   // (see utils/chambering.ts).
@@ -245,6 +255,8 @@ export interface Cabinet {
   humidity_manual_value?: number | null;
   humidity_manual_at?: string | null;
 }
+
+export type CabinetLayout = "auto" | "new_line" | "full_width";
 
 export interface CellarStats {
   total_bottles: number;

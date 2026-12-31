@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { Wine, Cabinet, WineType, WINE_TYPE_COLORS, WINE_TYPE_LABELS, getWineTypeLabels, typeChipStyle, WineHistoryItem, getWineLocation, getRemovalReasons } from "../models";
+import { Wine, Cabinet, WineType, WINE_TYPE_COLORS, getWineTypeLabels, typeChipStyle, WineHistoryItem, getWineLocation, getRemovalReasons } from "../models";
 import { t } from "../i18n";
 import { sharedStyles, touchStyles, typeChipStyles, dialogClose } from "../styles";
 import "./star-rating";
@@ -14,6 +14,17 @@ import {
 } from "../utils/search";
 import { categorizeFoodPairing, FOOD_CATEGORY_IDS, isFoodCategoryId } from "../utils/foodCategories";
 import { formatMoney } from "../utils/money";
+import {
+  BottleSizesConfig,
+  NO_BOTTLE_SIZES,
+  findSize,
+  matchSize,
+  offeredSizes,
+  sizeCsvLabel,
+  sizeLabel,
+  specialSizeLabel,
+} from "../utils/bottle-sizes";
+import { CsvError, CsvParseResult, MAX_BOTTLES_PER_ROW, decodeCsvBytes, parseWineCsv } from "../utils/csv-import";
 
 // One icon per food category, for the Pairings chooser.
 const FOOD_ICONS: Record<string, string> = {
@@ -40,6 +51,13 @@ const FOOD_ICONS: Record<string, string> = {
   other: "🍽️",
 };
 import "./wine-detail-dialog";
+
+const CSV_ERROR_KEYS: Record<CsvError, string> = {
+  no_rows: "ui.inventory.csvNoRows",
+  no_name_column: "ui.inventory.csvNoNameColumn",
+  all_consumed: "ui.inventory.csvAllConsumed",
+  no_wines: "ui.inventory.csvNoWines",
+};
 
 type SortField =
   | "name"
@@ -69,6 +87,7 @@ const DEFAULT_FILTERS = {
   grapeFilter: "all",
   foodFilter: "all",
   cabinetFilter: "all",
+  sizeFilter: "all",
   minRating: 0,
   maxPrice: null as number | null,
   vintageMin: null as number | null,
@@ -85,6 +104,7 @@ export class InventoryDialog extends LitElement {
   @property({ type: Boolean }) hasGemini = false;
   @property({ type: Boolean }) enableWhisky = false;
   @property({ type: Boolean }) enableCider = false;
+  @property({ attribute: false }) bottleSizes: BottleSizesConfig = NO_BOTTLE_SIZES;
   @property({ type: Boolean }) showVivinoAwards = false;
   @property({ type: Boolean }) aiFallbackAlways = false;
   @property({ type: String }) currency = "USD";
@@ -108,6 +128,7 @@ export class InventoryDialog extends LitElement {
   @state() private _grapeFilter = DEFAULT_FILTERS.grapeFilter;
   @state() private _foodFilter = DEFAULT_FILTERS.foodFilter;
   @state() private _cabinetFilter = DEFAULT_FILTERS.cabinetFilter;
+  @state() private _sizeFilter = DEFAULT_FILTERS.sizeFilter;
   @state() private _minRating = DEFAULT_FILTERS.minRating;
   @state() private _maxPrice: number | null = DEFAULT_FILTERS.maxPrice;
   @state() private _vintageMin: number | null = DEFAULT_FILTERS.vintageMin;
@@ -126,6 +147,8 @@ export class InventoryDialog extends LitElement {
   @state() private _confirmImport = false;
   @state() private _pendingImport: any[] | null = null;
   @state() private _importMatches = 0;
+  // Rows the parser skipped or cut, shown with the import's result.
+  private _importNotes = "";
   @state() private _statusMsg = "";
   @state() private _serverBackingUp = false;
   @state() private _serverBackupLabel = "";
@@ -1362,6 +1385,7 @@ export class InventoryDialog extends LitElement {
         this._foodFilter = p.foodFilter;
       }
       if (p.cabinetFilter) this._cabinetFilter = p.cabinetFilter;
+      if (p.sizeFilter) this._sizeFilter = p.sizeFilter;
       if (typeof p.minRating === "number") this._minRating = p.minRating;
       if (p.maxPrice !== undefined) this._maxPrice = p.maxPrice;
       if (p.vintageMin !== undefined) this._vintageMin = p.vintageMin;
@@ -1386,6 +1410,7 @@ export class InventoryDialog extends LitElement {
           grapeFilter: this._grapeFilter,
           foodFilter: this._foodFilter,
           cabinetFilter: this._cabinetFilter,
+          sizeFilter: this._sizeFilter,
           minRating: this._minRating,
           maxPrice: this._maxPrice,
           vintageMin: this._vintageMin,
@@ -1405,6 +1430,7 @@ export class InventoryDialog extends LitElement {
     this._grapeFilter = DEFAULT_FILTERS.grapeFilter;
     this._foodFilter = DEFAULT_FILTERS.foodFilter;
     this._cabinetFilter = DEFAULT_FILTERS.cabinetFilter;
+    this._sizeFilter = DEFAULT_FILTERS.sizeFilter;
     this._minRating = DEFAULT_FILTERS.minRating;
     this._maxPrice = DEFAULT_FILTERS.maxPrice;
     this._vintageMin = DEFAULT_FILTERS.vintageMin;
@@ -1416,6 +1442,12 @@ export class InventoryDialog extends LitElement {
 
   // Everything that is currently narrowing the list, so a persisted filter
   // can never silently hide half the cellar.
+  // The saved size filter only counts while its field is on screen: not with
+  // the option off, nor for a size that has since been deleted.
+  private _filtersBySize(): boolean {
+    return this.bottleSizes.enabled && this.bottleSizes.sizes.some((s) => s.id === this._sizeFilter);
+  }
+
   private _activeFilterCount(): number {
     let n = 0;
     if (this._typeFilter !== "all") n++;
@@ -1424,6 +1456,7 @@ export class InventoryDialog extends LitElement {
     if (this._grapeFilter !== "all") n++;
     if (this._foodFilter !== "all") n++;
     if (this._cabinetFilter !== "all") n++;
+    if (this._filtersBySize()) n++;
     if (this._minRating > 0) n++;
     if (this._maxPrice !== null) n++;
     if (this._vintageMin !== null) n++;
@@ -1659,6 +1692,10 @@ export class InventoryDialog extends LitElement {
           ? !w.cabinet_id || !known.has(w.cabinet_id)
           : w.cabinet_id === this._cabinetFilter
       );
+    }
+
+    if (this._filtersBySize()) {
+      wines = wines.filter((w) => findSize(this.bottleSizes, w.bottle_size).id === this._sizeFilter);
     }
 
     if (this._minRating > 0) {
@@ -2158,7 +2195,7 @@ export class InventoryDialog extends LitElement {
     const headers = [
       "ID",
       "Name", "Winery", "Vintage", "Type", "Region", "Country",
-      "Grape Variety", "Rating", "Ratings Count", "Purchase Price",
+      "Grape Variety", "Size", "Rating", "Ratings Count", "Purchase Price",
       "Retail Price", "Purchase Date", "Gift", "Drink By", "Drink Window",
       "Disposition", "Notes", "Description", "Food Pairings",
       "Alcohol", "Cabinet", "Row", "Col", "Zone", "Depth",
@@ -2178,7 +2215,7 @@ export class InventoryDialog extends LitElement {
       [
         w.id,
         w.name, w.winery, w.vintage, w.type, w.region, w.country,
-        w.grape_variety, w.rating, w.ratings_count, w.price,
+        w.grape_variety, sizeCsvLabel(this.bottleSizes, w), w.rating, w.ratings_count, w.price,
         w.retail_price, w.purchase_date, w.gift ? "yes" : "no", w.drink_by, w.drink_window,
         w.disposition, w.notes, w.description, w.food_pairings,
         w.alcohol,
@@ -2237,25 +2274,46 @@ export class InventoryDialog extends LitElement {
 
     this._statusMsg = "";
 
-    let wines: any[];
+    let parsed: CsvParseResult;
     try {
-      wines = this._parseCSV(await file.text());
+      // Bytes, not file.text(): CellarTracker and Excel often write
+      // Windows-1252, which text() would turn into replacement characters.
+      parsed = parseWineCsv(decodeCsvBytes(await file.arrayBuffer()), {
+        store: this._t("ui.inventory.importNoteStore"),
+        location: this._t("ui.inventory.importNoteLocation"),
+        bin: this._t("ui.inventory.importNoteBin"),
+        size: this._t("ui.inventory.importNoteSize"),
+      }, (raw) =>
+        // With the option off, sizes stay in the notes as before, except the
+        // ones our own export wrote.
+        this.bottleSizes.enabled || /\(\d+ ml\)$/.test(raw) ? matchSize(this.bottleSizes, raw) : null
+      );
     } catch (err: any) {
       this._statusMsg = this._t("ui.inventory.importFailed", { error: this._logStatus("CSV parse failed", err) });
       return;
     }
 
-    if (wines.length === 0) {
-      this._statusMsg = this._t("ui.inventory.noWinesInCsv");
+    if (parsed.error) {
+      this._statusMsg = this._t("ui.inventory.importFailed", { error: this._t(CSV_ERROR_KEYS[parsed.error]) });
       return;
     }
+    const wines = parsed.wines;
+    const { skippedConsumed: drunk, cappedRows: capped } = parsed;
+    this._importNotes = [
+      drunk
+        ? this._t(drunk > 1 ? "ui.inventory.importDrunkMany" : "ui.inventory.importDrunkOne", { n: drunk })
+        : "",
+      capped
+        ? this._t(capped > 1 ? "ui.inventory.importCappedMany" : "ui.inventory.importCappedOne", { n: capped, max: MAX_BOTTLES_PER_ROW })
+        : "",
+    ].filter(Boolean).join(" ");
 
     // A CSV exported from here carries each bottle's ID. When those IDs match
     // wines already in the cellar the user almost certainly edited an export
     // (bulk price or drinking-window changes) and wants those bottles
     // updated, not duplicated — so ask instead of silently doubling the cellar.
     const knownIds = new Set(this.wines.map((w) => w.id));
-    this._importMatches = wines.filter((w) => w.id && knownIds.has(w.id)).length;
+    this._importMatches = wines.filter((w) => w.id && knownIds.has(String(w.id))).length;
 
     if (this._importMatches > 0) {
       this._pendingImport = wines;
@@ -2285,169 +2343,17 @@ export class InventoryDialog extends LitElement {
       const base = updated
         ? this._t("ui.inventory.importUpdated", { updated, addedPart: added ? this._t("ui.inventory.importAddedPart", { n: added }) : "" })
         : this._t("ui.inventory.importSuccess", { n: added });
-      this._statusMsg = skipped
-        ? `${base} ${skipped > 1
-            ? this._t("ui.inventory.importSkippedNoteMany", { skipped })
-            : this._t("ui.inventory.importSkippedNoteOne", { skipped })}`
-        : base;
+      const skippedNote = !skipped
+        ? ""
+        : skipped > 1
+          ? this._t("ui.inventory.importSkippedNoteMany", { skipped })
+          : this._t("ui.inventory.importSkippedNoteOne", { skipped });
+      this._statusMsg = [base, skippedNote, this._importNotes].filter(Boolean).join(" ");
       this.dispatchEvent(new CustomEvent("wine-updated", { bubbles: true, composed: true }));
     } catch (err: any) {
       this._statusMsg = this._t("ui.inventory.importFailed", { error: this._logStatus("wine import failed", err) });
     }
     this._importing = false;
-  }
-
-  private _parseCSV(text: string): any[] {
-    const rows = this._parseCSVRows(text.replace(/^\ufeff/, ""));
-    if (rows.length < 2) return [];
-
-    // Parse header row
-    const headers = rows[0].map((h) => h.trim().toLowerCase());
-
-    // Map CSV headers to wine fields
-    const fieldMap: Record<string, string> = {
-      name: "name",
-      winery: "winery",
-      vintage: "vintage",
-      type: "type",
-      region: "region",
-      country: "country",
-      "grape variety": "grape_variety",
-      grape_variety: "grape_variety",
-      rating: "rating",
-      "ratings count": "ratings_count",
-      ratings_count: "ratings_count",
-      "purchase price": "price",
-      price: "price",
-      "retail price": "retail_price",
-      retail_price: "retail_price",
-      "purchase date": "purchase_date",
-      purchase_date: "purchase_date",
-      gift: "gift",
-      cadeau: "gift",
-      "drink by": "drink_by",
-      drink_by: "drink_by",
-      "drink window": "drink_window",
-      drink_window: "drink_window",
-      disposition: "disposition",
-      notes: "notes",
-      description: "description",
-      "food pairings": "food_pairings",
-      food_pairings: "food_pairings",
-      alcohol: "alcohol",
-      zone: "zone",
-      "user rating": "user_rating",
-      user_rating: "user_rating",
-      barcode: "barcode",
-      id: "id",
-      depth: "depth",
-      cabinet: "cabinet",
-      row: "row",
-      col: "col",
-      "added at": "added_at",
-      added_at: "added_at",
-    };
-
-    const numericFields = new Set([
-      "vintage", "rating", "ratings_count", "price",
-      "retail_price", "user_rating", "depth", "row", "col",
-    ]);
-
-    const wines: any[] = [];
-    for (let i = 1; i < rows.length; i++) {
-      const values = rows[i];
-      if (values.length === 0) continue;
-
-      const wine: any = {};
-      for (let j = 0; j < headers.length && j < values.length; j++) {
-        const field = fieldMap[headers[j]];
-        if (!field) continue;
-        let val: any = values[j].trim();
-        if (!val) continue;
-
-        if (numericFields.has(field)) {
-          const num = parseFloat(val);
-          if (!isNaN(num)) val = num;
-          else continue;
-        }
-
-        // "yes"/"no" as exported; a few spreadsheet spellings too. Anything
-        // else leaves the stored value alone, like a blank cell.
-        if (field === "gift") {
-          const v = val.toLowerCase();
-          if (["yes", "y", "true", "1", "x", "oui", "o"].includes(v)) val = true;
-          else if (["no", "n", "false", "0", "non"].includes(v)) val = false;
-          else continue;
-        }
-
-        wine[field] = val;
-      }
-
-      // Validate wine type
-      if (wine.type) {
-        const validTypes = Object.keys(WINE_TYPE_LABELS);
-        const lt = wine.type.toLowerCase();
-        if (validTypes.includes(lt)) {
-          wine.type = lt;
-        } else {
-          wine.type = "red";
-        }
-      }
-
-      if (wine.name) {
-        wines.push(wine);
-      }
-    }
-
-    return wines;
-  }
-
-  // Quote-aware: a comma or newline inside a quoted field (as produced by
-  // escapeCSV for multi-line Notes/Description) does not end the field/row.
-  private _parseCSVRows(text: string): string[][] {
-    const rows: string[][] = [];
-    let row: string[] = [];
-    let field = "";
-    let inQuotes = false;
-
-    const endField = () => {
-      row.push(field);
-      field = "";
-    };
-    const endRow = () => {
-      endField();
-      if (row.some((v) => v.trim() !== "")) rows.push(row);
-      row = [];
-    };
-
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      if (inQuotes) {
-        if (ch === '"') {
-          if (text[i + 1] === '"') {
-            field += '"';
-            i++;
-          } else {
-            inQuotes = false;
-          }
-        } else {
-          field += ch;
-        }
-      } else if (ch === '"') {
-        inQuotes = true;
-      } else if (ch === ",") {
-        endField();
-      } else if (ch === "\r") {
-        // skip, \n (or end of text) closes the row
-      } else if (ch === "\n") {
-        endRow();
-      } else {
-        field += ch;
-      }
-    }
-    if (field !== "" || row.length > 0) endRow();
-
-    return rows;
   }
 
   // ── Restore JSON ──────────────────────────────────────────────
@@ -2738,6 +2644,25 @@ export class InventoryDialog extends LitElement {
           </select>
         </label>
 
+        ${this.bottleSizes.enabled
+          ? html`<label class="inv-filter-field">
+              <span>${this._t("ui.bottleSizes.fieldLabel")}</span>
+              <select
+                @change=${(e: Event) => {
+                  this._sizeFilter = (e.target as HTMLSelectElement).value;
+                  this._savePrefs();
+                }}
+              >
+                <option value="all" ?selected=${!this._filtersBySize()}>${this._t("ui.common.any")}</option>
+                ${offeredSizes(this.bottleSizes, [this._sizeFilter, ...this.wines.map((w) => w.bottle_size)]).map(
+                  (s) => html`<option value=${s.id} ?selected=${this._sizeFilter === s.id}>
+                    ${sizeLabel(s, this.bottleSizes, this.hass?.language)}
+                  </option>`
+                )}
+              </select>
+            </label>`
+          : nothing}
+
         <label class="inv-filter-field">
           <span>${this._t("ui.inventory.minRating")}</span>
           <select
@@ -2803,6 +2728,7 @@ export class InventoryDialog extends LitElement {
     // Sorting by drink-by is useless if the value stays invisible.
     const drinkBy = drinkByYear(wine);
     const displayPrice = wine.retail_price || wine.price;
+    const sizeTag = specialSizeLabel(this.bottleSizes, wine, this.hass?.language);
     // A retail_price keeps the currency it was actually captured in — show
     // that instead of the globally selected one, or a stale price ends up
     // mislabeled as if it were in the new currency.
@@ -2823,7 +2749,7 @@ export class InventoryDialog extends LitElement {
         <div class="inv-info">
           <div class="inv-name">${wine.name}</div>
           <div class="inv-meta">
-            ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}${wine.rating
+            ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}${sizeTag ? ` · ${sizeTag}` : ""}${wine.rating
               ? ` · ★${wine.rating.toFixed(1)}`
               : ""}${wine.disposition
               ? html` ·
@@ -3175,7 +3101,7 @@ export class InventoryDialog extends LitElement {
           <input
             type="file"
             id="inv-csv-input"
-            accept=".csv"
+            accept=".csv,.tsv,.txt"
             style="display:none"
             @change=${this._handleImportCSV}
           />
@@ -3336,6 +3262,7 @@ export class InventoryDialog extends LitElement {
         .currency=${this.currency}
         .enableWhisky=${this.enableWhisky}
         .enableCider=${this.enableCider}
+        .bottleSizes=${this.bottleSizes}
         .showVivinoAwards=${this.showVivinoAwards}
         .aiFallbackAlways=${this.aiFallbackAlways}
         .chamberingRoomSensor=${this.chamberingRoomSensor}

@@ -59,6 +59,11 @@ add_wine:
       description: Wine barcode
       selector:
         text:
+    bottle_size:
+      name: Bottle size
+      description: Size id such as half, standard or magnum (standard, 75 cl, when empty)
+      selector:
+        text:
 
 remove_wine:
   name: Remove Wine

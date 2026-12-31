@@ -4,6 +4,7 @@ import { sharedStyles } from "./styles";
 import { Wine, Cabinet, StorageRow } from "./models";
 import { t, tGroup, withLanguage, CARD_LANGUAGES } from "./i18n";
 import { containersOf, containerCapacity, containerUsage, storageRowFor } from "./utils/location";
+import { BottleSizesConfig, NO_BOTTLE_SIZES, bottleSizesConfig } from "./utils/bottle-sizes";
 import "./components/cabinet-grid";
 import "./components/wine-detail-dialog";
 import "./components/add-wine-dialog";
@@ -62,8 +63,10 @@ export class WineCellarSectionCard extends LitElement {
   @state() private _currency = "USD";
   @state() private _enableWhisky = false;
   @state() private _enableCider = false;
+  @state() private _bottleSizes: BottleSizesConfig = NO_BOTTLE_SIZES;
   @state() private _showVivinoAwards = false;
   @state() private _defaultWineType = "red";
+  @state() private _showVintage = false;
   @state() private _dispositionDisplay = "letter";
   @state() private _chamberingRoomSensor = "";
   @state() private _chamberingTimeConstantMinutes = 75;
@@ -252,8 +255,10 @@ export class WineCellarSectionCard extends LitElement {
       // Same settings as the full card passes, so the dialogs behave alike.
       this._enableWhisky = !!caps?.enable_whisky;
       this._enableCider = !!caps?.enable_cider;
+      this._bottleSizes = bottleSizesConfig(caps, this.hass);
       this._showVivinoAwards = !!caps?.show_vivino_awards;
       this._defaultWineType = caps?.default_wine_type || "red";
+      this._showVintage = !!caps?.show_vintage;
       this._dispositionDisplay = caps?.disposition_display || "letter";
       this._chamberingRoomSensor = caps?.chambering_room_sensor || "";
       this._chamberingTimeConstantMinutes = caps?.chambering_time_constant_minutes ?? 75;
@@ -451,6 +456,8 @@ export class WineCellarSectionCard extends LitElement {
             .cabinet=${cab}
             .wines=${wines}
             .dispositionDisplay=${this._dispositionDisplay}
+            .showVintage=${this._showVintage}
+            .bottleSizes=${this._bottleSizes}
             @cell-click=${this._onCellClick}
             @zone-click=${this._onZoneClick}
             @zone-container-click=${this._onZoneContainerClick}
@@ -473,6 +480,7 @@ export class WineCellarSectionCard extends LitElement {
         .showVivinoAwards=${this._showVivinoAwards}
         .enableWhisky=${this._enableWhisky}
         .enableCider=${this._enableCider}
+        .bottleSizes=${this._bottleSizes}
         .currency=${this._currency}
         .mode=${"cellar"}
         .chamberingRoomSensor=${this._chamberingRoomSensor}
@@ -499,6 +507,7 @@ export class WineCellarSectionCard extends LitElement {
         .preselectedDepth=${this._addAt?.depth || 0}
         .enableWhisky=${this._enableWhisky}
         .enableCider=${this._enableCider}
+        .bottleSizes=${this._bottleSizes}
         .defaultWineType=${this._defaultWineType}
         @close=${() => (this._showAdd = false)}
         @wine-added=${() => this._load()}

@@ -16,9 +16,10 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 
 ### Visual Cellar Management
 - **Interactive Cabinet Grid** — Color-coded bottles by type (red, white, rosé, sparkling, dessert, whisky, spirit, cider) with thumbnail images, scalable disposition badges (Drink/Hold/Past Peak), and Vivino ratings
+- **Vintage on the Bottles** — Off by default, enabled with a checkbox in the ⚙️ settings, for everyone using the card. Every bottle then carries its vintage (*NV* without one) under its maturity badge, in every rack type, and a wine box shows the vintage or range of its bottles
 - **Deep Rack Support** — Racks can be 1-6 bottles deep; click any deep cell to open the depth side panel showing every bottle stacked front-to-back
 - **Depth Side Panel** — Slide-out panel reveals all bottles in a deep cell, click any wine for its detail or tap an empty slot to add a bottle at that specific depth
-- **Visual Rack Editor** — Create and edit racks with a live preview and stepper controls for rows, columns and depth. Racks can be any size up to 20×20.
+- **Visual Rack Editor** — Create and edit racks with a live preview and stepper controls for rows, columns and depth. Racks can be any size up to 50×50 (type the number or use the steppers); wide ones scroll sideways. **Position on the card** puts a rack on a new line or gives it a full-width line of its own, and `cabinets_per_row: 3` on the card fixes the number of racks per line (phones always show one).
 - **Pick the Slot on a Map** — When adding a bottle, tap its slot on a small map of the rack: classic grids, staggered racks, front/back shelves and staggered stacks. Bulk bins and wine boxes are picked as a whole.
 - **Drag & Drop** — Rearrange bottles by dragging on desktop; long-press to move on mobile
 - **Move & Swap** — Move button in wine detail or long-press on mobile; bottles swap automatically if the target cell is occupied
@@ -32,6 +33,14 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 
 ![Depth Side Panel](docs/screenshot-depth-panel.png)
 
+### Bottle Sizes
+
+- **Optional** — Off by default, enabled with a checkbox in the ⚙️ settings (Vivino/AI). Until then nothing changes, and every bottle counts as a standard 75 cl one
+- **Sizes to choose from** — Pick the ones you own, from quarter bottle to Nebuchadnezzar (half bottle, 75 cl and magnum to start with). Each has a name and a quantity you can change, and you can add your own
+- **Unit by country** — Volumes show in cl, ml or litres depending on Home Assistant's country, or in the unit you choose (fl oz too). From one litre up they read in litres: *Magnum 1.5 L*
+- **Sizes a zone accepts** — In Manage Racks, tick the sizes each part of a rack takes. A bottle that does not fit is refused when adding, moving, swapping or pasting, and is no longer suggested there. Bottles already in place stay where they are
+- **Prices** — Vivino's prices and the AI's estimates are for 75 cl; the current value of another size is worked out from them (a half bottle counts 0.6 times the price, a magnum 2.2 times). The wine sheet says which size the value is for. Identical wines share their details, not their size or their price
+
 ### Whisky, Spirits and Cider
 
 - **Whisky Type** — Off by default, enabled with its checkbox in the Vivino/AI settings. Bottles can then be typed as *Whisky* alongside the five wine types, with their own colour, filter chip and inventory count. A whisky reuses the wine fields: the *Winery* field becomes *Distillery*, *Grape Variety* becomes *Cask* (maturation info), and *Vintage* is the distillation year if the bottle has one.
@@ -40,7 +49,7 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **Cider Type** — Off by default, enabled with its own checkbox in the Vivino/AI settings. A cider reuses the wine fields: *Winery* becomes *Cider house*, *Grape Variety* becomes *Apples*, *Vintage* is the harvest year. Unlike whisky, Vivino does list ciders, so lookups, ratings and refreshes work as for wine; the AI analysis uses its own cider rules (mostly *Drink Now*, chilled serving range, no wine-critic scores).
 
 ### Storage Zone Types
-- **Bulk Bins** — Open storage for loosely grouped bottles (e.g., daily drinkers, pending sort). Shows individual wine squares with configurable capacity.
+- **Bulk Bins** — Open storage for loosely grouped bottles (e.g., daily drinkers, pending sort). Each bottle shows its label photo; configurable capacity.
 - **Wine Boxes** — Multi-box rows with configurable box sizes (e.g., [6, 12, 3]). CSS-drawn box shapes with wine count displayed inside each box (e.g., "2/6") and pack size labels.
 - **Zone Side Panel** — Click any storage zone container to open a slide-out panel (same UX as the depth panel) showing all wines in that zone with add/remove capability.
 - **Shelves and Staggered Shelves** — Shelf zones with front and back lanes, and staggered ("quinconce") stacks where each row nests into the one below
@@ -67,11 +76,11 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **Gifts** — A 🎁 Gift box beside the purchase price marks a bottle you were given: no purchase price, and the date reads "Received"
 - **Summary Stats** — Total bottles, estimated collection value, and type breakdown with colored indicators
 - **Disposition Search** — Search by "Drink", "Hold", or "Past Peak" to filter by disposition; also searches drink window field
-- **CSV Export** — Download your filtered/sorted inventory as a date-stamped CSV file with 27 data columns (including Gift)
+- **CSV Export** — Download your filtered/sorted inventory as a date-stamped CSV file with 28 data columns (including Gift and Size)
 - **Server Backup** — Save timestamped backups to the HA server (config/wine_cellar_backups/) with one click
 - **Server Restore** — Browse and restore from any previous server backup with a date/size picker
 - **Download/Upload** — Download the full cellar as JSON or upload a JSON backup to restore
-- **CSV Import** — Import wines from a CSV file
+- **CSV Import** — Import wines from a CSV or TSV file: a Cork Dork export, a [CellarTracker](https://www.cellartracker.com) export (Inventory, Bottles or Available) or any spreadsheet with a *Name* column. CellarTracker scores, drinking windows, prices, purchase dates and notes come along, one record per bottle; bottles already drunk are skipped
 - **Click to Detail** — Tap any wine in the inventory to open the full detail dialog with edit, move, and action capabilities
 
 <img src="docs/screenshot-inventory-bulk-select.png" alt="Inventory filtered on No purchase price, with bottles ticked" width="480"> <img src="docs/screenshot-inventory-bulk-edit.png" alt="Edit details form for the selected bottles" width="360">
@@ -97,6 +106,8 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **AI Batch Scan** — One-click full AI analysis on your entire cellar: disposition, drink windows, descriptions, pricing, and ratings for every bottle
 - **Wine List / Receipt Scanner** — Photograph a restaurant wine list or store receipt and get every wine extracted with AI-powered analysis in a single call: critic scores, disposition, drink window, description, retail price estimates, and markup percentages. Highlights best-value picks and lets you add any wine to your cellar or buy list with one tap. Shows "IN CELLAR" badge and your personal score when a scanned wine matches one already in your collection. Optionally enrich with Vivino ratings and images. Supports long lists (up to 3 minute timeout).
 - **Gemini Price Fallback** — When Vivino has no pricing data, Gemini AI provides estimated retail prices as a fallback for single wine refresh and batch scans
+- **Prices and Date Filled In** — Adding a bottle starts with today as its purchase date and, when Vivino currently sells that vintage in your currency, its price as purchase price and current value. If only another vintage is for sale, its price is shown with a button to use it. Everything stays editable
+- **Sparkling Wines Without a Vintage** — A non-vintage Champagne or sparkling wine is treated as ready to drink when it is sold, instead of being given a recent vintage and a distant drinking window
 - **Auto-Enrich on Add** — When you add a wine, Vivino data (rating, price, description, food pairings) is automatically fetched in the background
 
 ### Dashboard Tiles
@@ -112,7 +123,7 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **Pairings shortcut** — Give the main card `pairings_hash: "#winepairing"` and it opens the Pairings finder whenever the page's address ends with that hash, so a dashboard button (for example a Bubble Card pop-up) can jump straight to "what are you eating?".
 
 ### Vivino Integration
-- **Cellar Connection** — Connect your Vivino cellar by signing in with your Vivino email and password, or by pasting your cellar URL and session cookie (see **[docs/vivino-import.md](docs/vivino-import.md)**). One tap on the card's button then brings in every bottle you own (with ratings, images, region, grape data, and your personal star ratings/notes) as unassigned wines. Bottle counts are respected and already-imported bottles are never duplicated.
+- **Cellar Connection** — Connect your Vivino cellar by signing in with your Vivino email and password, or by pasting your cellar URL and session cookie (see **[docs/vivino-import.md](docs/vivino-import.md)**). One tap on the card's button then brings in every bottle you own (with ratings, images, region, grape data, and your personal star ratings/notes) as unassigned wines. Purchase dates and prices kept in Vivino fill the empty fields of your bottles. Bottle counts are respected and already-imported bottles are never duplicated.
 - **Vivino Mode: Import or Synchronize** — Chosen in the integration's options. **Import** (the default) is a one-way mirror: Vivino is the source of truth and Cork Dork follows it; nothing is ever written to your Vivino account. **Synchronize** is a two-way reconcile: bottles you add or drink in Cork Dork are pushed back to your Vivino cellar as cellar events (visible and undoable in Vivino's history), guarded so a bad fetch can't wipe Cork Dork and corrupt local data can't wipe Vivino. The card's button reflects the mode — ⬇️ Vivino Import or 🔄 Vivino Sync.
 - **You Pick the Bottle** — When Vivino loses a bottle and the choice of which physical bottle to remove is obvious (the wine is gone entirely, or unplaced bottles cover it), Cork Dork handles it and the sync toast reports the count. When a placed bottle would have to go and there are several to choose from, nothing is deleted: the card shows a panel, selecting the wine rings every candidate bottle in your racks in orange, and you click the bottle that is actually gone and confirm. Removed bottles are archived to history either way.
 - **Conflicts Are Yours to Settle** — If both sides changed the same wine between syncs (say a bottle drunk on Vivino while one was added in Cork Dork), the sync changes nothing and the card shows the conflict. Selecting it rings all of your local bottles for review; after correcting anything that's off, one confirmed click declares Cork Dork's count the truth and updates Vivino to match.
@@ -183,6 +194,7 @@ After any update, restart Home Assistant, then hard-refresh the browser tab (Ctr
 ```yaml
 type: custom:wine-cellar-card
 title: Cork Dork
+# cabinets_per_row: 3   # optional: racks per line on tablet/desktop (1 to 12)
 # language: nl   # optional: en, fr, de, nl or da; defaults to your Home Assistant language
 ```
 
@@ -234,7 +246,7 @@ There are two ways to connect your Vivino account:
 
 ## Default Cabinet Layout
 
-The integration ships with 3 cabinet sections, each with 10 rows and 9 columns (90 slots per section, 270 total). The bottom row of each section defaults to a bulk bin storage zone. Rack dimensions (up to 20×20), names, depth (1-6 bottles deep), per-row storage types (Slots, Bulk Bin, Wine Box) and per-row slot counts for staggered racks can all be customized through the **Manage Racks** button in the tab bar.
+The integration ships with 3 cabinet sections, each with 10 rows and 9 columns (90 slots per section, 270 total). The bottom row of each section defaults to a bulk bin storage zone. Rack dimensions (up to 50×50), names, depth (1-6 bottles deep), per-row storage types (Slots, Bulk Bin, Wine Box) and per-row slot counts for staggered racks can all be customized through the **Manage Racks** button in the tab bar.
 
 ## Data Sources
 
@@ -301,6 +313,7 @@ records). The fields most integrations need:
 | `id` | Bottle ID, used by `remove_wine` / `move_wine` |
 | `name`, `winery`, `vintage`, `type` | `type` is red, white, rosé, sparkling, dessert, whisky, cider or spirit |
 | `region`, `country`, `grape_variety`, `alcohol` | Text |
+| `bottle_size` | Bottle size id (`half`, `standard`, `magnum`…); empty is a standard 75 cl bottle |
 | `cabinet_id` | Cabinet the bottle is in; empty when unassigned |
 | `row`, `col` | 0-indexed rack slot; `null` in a bin or when unassigned |
 | `zone` | `""` for a rack slot, `storage-<row>` for a bin, box or shelf |
@@ -320,7 +333,8 @@ Records can carry further fields; ignore any you don't recognise.
 
 **Cabinet record**: `id`, `name`, `type` (`grid`), `rows`, `cols`, `depth`
 (bottles per slot, front to back), `storage_rows` (rows replaced by a bin or
-boxes: `row`, `name`, `type`, `capacity` or `boxes`), `order`, plus
+boxes: `row`, `name`, `type`, `capacity` or `boxes`), `accepted_sizes` (bottle size ids, empty for all;
+also possible on each storage row), `order`, plus
 `capacity` and `bottle_count` added by `get_cabinets`.
 
 ## Sensors

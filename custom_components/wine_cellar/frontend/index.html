@@ -156,6 +156,25 @@
     // Exposed so the event path can be driven from the console.
     window.fireWineCellarUpdated = fireWineCellarUpdated;
 
+    // Same catalogue as bottle_sizes.py; the option starts off, as for real.
+    const mockSizes = [
+      {"id": "quarter", "name": "", "ml": 200, "enabled": false, "builtin": true},
+      {"id": "chopine", "name": "", "ml": 250, "enabled": false, "builtin": true},
+      {"id": "half", "name": "", "ml": 375, "enabled": true, "builtin": true},
+      {"id": "half_litre", "name": "", "ml": 500, "enabled": false, "builtin": true},
+      {"id": "clavelin", "name": "", "ml": 620, "enabled": false, "builtin": true},
+      {"id": "spirits", "name": "", "ml": 700, "enabled": false, "builtin": true},
+      {"id": "standard", "name": "", "ml": 750, "enabled": true, "builtin": true},
+      {"id": "litre", "name": "", "ml": 1000, "enabled": false, "builtin": true},
+      {"id": "magnum", "name": "", "ml": 1500, "enabled": true, "builtin": true},
+      {"id": "jeroboam", "name": "", "ml": 3000, "enabled": false, "builtin": true},
+      {"id": "rehoboam", "name": "", "ml": 4500, "enabled": false, "builtin": true},
+      {"id": "methuselah", "name": "", "ml": 6000, "enabled": false, "builtin": true},
+      {"id": "salmanazar", "name": "", "ml": 9000, "enabled": false, "builtin": true},
+      {"id": "balthazar", "name": "", "ml": 12000, "enabled": false, "builtin": true},
+      {"id": "nebuchadnezzar", "name": "", "ml": 15000, "enabled": false, "builtin": true},
+    ];
+
     const mockHass = {
       // A few fake sensors so the zone sensor pickers (Rack Settings) and
       // the live zone/chambering badges are exercisable without real HA —
@@ -195,12 +214,22 @@
               chambering_time_constant_minutes: 75,
               chambering_equilibration_hours: 24,
               show_vivino_awards: true,
+              show_vintage: !!mockSettings.show_vintage,
               card_background: mockSettings.card_background || null,
+              bottle_sizes_enabled: !!mockSettings.bottle_sizes_enabled,
+              bottle_sizes: (mockSettings.bottle_sizes || mockSizes)
+                .map((s) => ({ ...s, builtin: mockSizes.some((m) => m.id === s.id) }))
+                .sort((a, b) => a.ml - b.ml),
+              volume_unit: mockSettings.volume_unit || "",
             };
           case "wine_cellar/lookup_barcode":
             return { result: { name: "Test Wine", winery: "Test Winery", region: "Test Region", country: "France", vintage: 2020, type: "red", grape_variety: "Merlot", rating: 4.0, ratings_count: 500, image_url: "https://images.vivino.com/thumbs/ApnxEJsiSaCuFadP5WMFKQ_375x500.jpg", price: 30, description: "A rich, full-bodied red.", food_pairings: "Beef, Pasta", alcohol: "13.5%", source: "mock" }, cached: false };
           case "wine_cellar/search_wine":
-            return { results: [{ name: "Search Result Wine", winery: "Found Winery", region: "Found Region", country: "Italy", vintage: 2021, type: "red", grape_variety: "Sangiovese", rating: 3.8, ratings_count: 1200, image_url: "https://images.vivino.com/thumbs/I64BJ-p-T2awMGz0X-nGwQ_375x500.jpg", price: 25, description: "Fresh and fruity with cherry notes.", food_pairings: "Pasta, Pizza, Poultry", alcohol: "13.0%", source: "mock" }] };
+            return { results: [{ name: "Search Result Wine", winery: "Found Winery", region: "Found Region", country: "Italy", vintage: 2021, type: "red", grape_variety: "Sangiovese", rating: 3.8, ratings_count: 1200, vivino_id: 42, image_url: "https://images.vivino.com/thumbs/I64BJ-p-T2awMGz0X-nGwQ_375x500.jpg", price: 25, description: "Fresh and fruity with cherry notes.", food_pairings: "Pasta, Pizza, Poultry", alcohol: "13.0%", source: "mock" }] };
+          case "wine_cellar/get_vivino_price":
+            return { offer: { price: 30, currency: "EUR", vintage: msg.vintage || 2025, exact: !!msg.vintage } };
+          case "wine_cellar/import_wines":
+            return { imported: msg.wines.length, updated: 0, location_skipped: 0 };
           case "wine_cellar/add_cabinet":
             const newCab = { ...msg.cabinet, id: "cabinet-" + Date.now() };
             mockCabinets.push(newCab);
@@ -376,6 +405,9 @@
             }
             if (msg.updates && msg.updates.dismissed_arrangements !== undefined) {
               mockSettings.dismissed_arrangements = msg.updates.dismissed_arrangements;
+            }
+            for (const key of ["bottle_sizes_enabled", "bottle_sizes", "volume_unit", "show_vintage"]) {
+              if (key in (msg.updates || {})) mockSettings[key] = msg.updates[key];
             }
             return { settings: msg.updates || {} };
           case "wine_cellar/server_backup_save":

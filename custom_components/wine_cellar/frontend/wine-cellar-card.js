@@ -1075,6 +1075,23 @@ var wineLocation$4 = {
 	storage: "Opbevaring",
 	slot: "plads"
 };
+var bottleSize$4 = {
+	quarter: "Kvartflaske",
+	chopine: "Chopine",
+	half: "Halvflaske",
+	half_litre: "Halvliterflaske",
+	clavelin: "Clavelin",
+	spirits: "Spiritusflaske",
+	standard: "Flaske",
+	litre: "Literflaske",
+	magnum: "Magnum",
+	jeroboam: "Jeroboam",
+	rehoboam: "Rehoboam",
+	methuselah: "Methusalem",
+	salmanazar: "Salmanazar",
+	balthazar: "Balthazar",
+	nebuchadnezzar: "Nebukadnezar"
+};
 var foodCategory$4 = {
 	aperitif: "Aperitif & snacks",
 	charcuterie: "Charcuteri",
@@ -1119,6 +1136,7 @@ var ui$4 = {
 		}
 	},
 	common: {
+		nonVintage: "NV",
 		cancel: "Annuller",
 		empty: "Tom",
 		edit: "Rediger",
@@ -1349,7 +1367,6 @@ var ui$4 = {
 		backupSaved: "Backup gemt — {wines} vine, {cabinets} reoler, {buyList} på købslisten",
 		backupFailed: "Backup mislykkedes: {error}",
 		importFailed: "Import mislykkedes: {error}",
-		noWinesInCsv: "Ingen vine fundet i CSV-filen.",
 		importUpdated: "{updated} vine opdateret{addedPart}.",
 		importAddedPart: ", {n} nye tilføjet",
 		importSuccess: "{n} vine importeret!",
@@ -1446,7 +1463,7 @@ var ui$4 = {
 		downloadBtn: "Download",
 		restoreFromFileTitle: "Gendan kælderen fra en JSON-backupfil",
 		uploadBtn: "Upload",
-		importCsvTitle: "Importer vine fra en CSV-fil",
+		importCsvTitle: "Importer vine fra en CSV- eller TSV-fil: en Cork Dork-eksport, en CellarTracker-eksport eller et regneark med en Name-kolonne",
 		importingEllipsis: "Importerer…",
 		importCsvBtn: "Importer CSV",
 		exportCsvTitle: "Eksporter vine som CSV",
@@ -1490,7 +1507,19 @@ var ui$4 = {
 		deleteBtn: "Slet",
 		deleteConfirmBtn: "Tryk for at bekræfte",
 		historyEntryDeleted: "Post slettet",
-		deleteHistoryEntryFailed: "Kunne ikke slette posten"
+		deleteHistoryEntryFailed: "Kunne ikke slette posten",
+		csvNoRows: "Filen skal have en overskriftsrække og mindst én række med vine.",
+		csvNoNameColumn: "Ingen kolonne med vinnavn fundet. Kald den \"Name\", \"Wine Name\" eller \"Wine\".",
+		csvAllConsumed: "Alle rækker er markeret som drukket eller har ingen flasker tilbage, så der er intet at importere.",
+		csvNoWines: "Ingen vine fundet i filen.",
+		importDrunkOne: "{n} række sprunget over, fordi den allerede er drukket eller ikke har flere flasker.",
+		importDrunkMany: "{n} rækker sprunget over, fordi de allerede er drukket eller ikke har flere flasker.",
+		importCappedOne: "{n} række angav mere end {max} flasker; der blev importeret {max} for den.",
+		importCappedMany: "{n} rækker angav mere end {max} flasker; der blev importeret {max} for hver.",
+		importNoteStore: "Købt hos",
+		importNoteLocation: "Placering",
+		importNoteBin: "rum",
+		importNoteSize: "Flaskestørrelse"
 	},
 	addWine: {
 		title: "Tilføj vin",
@@ -1598,7 +1627,13 @@ var ui$4 = {
 		thisBin: "Dette rum",
 		thisShelf: "Denne hylde",
 		thisStepped: "Denne forskudte zone",
-		posRowCol: "Række {row}, kol. {col}"
+		posRowCol: "Række {row}, kol. {col}",
+		vivinoPriceLoading: "Slår prisen op på Vivino...",
+		vivinoPrice: "Aktuel pris på Vivino: {price}.",
+		vivinoPriceOfVintage: "Aktuel pris på Vivino: {price} for {vintage}.",
+		vivinoPriceOtherVintage: "Vivino sælger kun en anden årgang: {price} for {vintage}.",
+		vivinoPriceUnknownVintage: "Vivino-pris, årgang ikke oplyst: {price}.",
+		vivinoPriceUse: "Brug denne pris"
 	},
 	wineDetail: {
 		vivinoProfile: {
@@ -1837,7 +1872,11 @@ var ui$4 = {
 		manualLastEntry: "Sidst indtastet: {date}",
 		manualReadingTitle: "Manuel måling, indtastet {date} — tryk for at opdatere",
 		quickEditTitle: "Opdater målingen",
-		quickEditSave: "Gem"
+		quickEditSave: "Gem",
+		positionLabel: "Placering på kortet",
+		positionAuto: "Automatisk: ved siden af den forrige reol, når der er plads",
+		positionNewLine: "Start på en ny linje",
+		positionFullWidth: "Fuld bredde: en linje for sig selv"
 	},
 	vivinoAiSettings: {
 		title: "Indstillinger",
@@ -1845,6 +1884,7 @@ var ui$4 = {
 		keepMyPhoto: "Behold altid mit billede, når Vivino tilbyder et andet",
 		enableWhisky: "Registrér whisky og anden spiritus (tilbyd \"Whisky\" og \"Spiritus\" som typer)",
 		enableCider: "Registrér ciderflasker (tilbyd \"Cider\" som type)",
+		showVintage: "Vis årgang på flaskerne i reolvisningen",
 		showVivinoAwards: "Vis konkurrencemedaljer i Vivino-profilen",
 		defaultWineTypeLabel: "Standardvintype",
 		dispositionDisplayLabel: "Modenhed vist på flaskerne i reolvisningen",
@@ -1934,6 +1974,28 @@ var ui$4 = {
 		thisWinery: "denne vingård",
 		fromWinery: "{bottles} fra {winery} her",
 		ofKind: "{bottles} her: {kind}"
+	},
+	bottleSizes: {
+		enable: "Administrér flaskestørrelser (halvflaske, magnum…)",
+		unitLabel: "Volumenenhed",
+		unitAuto: "Efter land ({unit})",
+		listLabel: "Størrelser, der tilbydes",
+		nameLabel: "Navn",
+		quantityLabel: "Mængde ({unit})",
+		add: "Tilføj en størrelse",
+		edit: "Rediger denne størrelse",
+		remove: "Slet denne størrelse",
+		save: "Gem",
+		invalid: "Angiv et navn og en mængde mellem {min} og {max}.",
+		inUse: "Størrelsen bruges stadig af en flaske eller en reol: slå den fra i stedet",
+		changeFailed: "Kunne ikke ændre flaskestørrelserne",
+		fieldLabel: "Flaskestørrelse",
+		acceptedLabel: "Accepterede flaskestørrelser",
+		acceptedAll: "Alle",
+		acceptedWarnOne: "1 flaske, der allerede ligger der, har en anden størrelse. Den bliver liggende.",
+		acceptedWarnMany: "{n} flasker, der allerede ligger der, har en anden størrelse. De bliver liggende.",
+		refused: "{size} passer ikke der: pladsen tager kun {accepted}",
+		noPlace: "Pladsen tager ikke denne flaskestørrelse"
 	}
 };
 var toast$4 = {
@@ -1975,6 +2037,7 @@ var toast$4 = {
 	changeAiFallbackFailed: "Kunne ikke ændre indstillingen for AI-reserve",
 	changeEnableWhiskyFailed: "Kunne ikke ændre whisky-indstillingen",
 	changeEnableCiderFailed: "Kunne ikke ændre cider-indstillingen",
+	changeShowVintageFailed: "Kunne ikke ændre visningen af årgang",
 	changeShowVivinoAwardsFailed: "Kunne ikke ændre medalje-indstillingen",
 	changeDispositionDisplayFailed: "Kunne ikke ændre visningen af modenhed",
 	changeDefaultWineTypeFailed: "Kunne ikke ændre standardvintypen",
@@ -2027,6 +2090,7 @@ var da = {
 	storageRowType: storageRowType$4,
 	removalReason: removalReason$4,
 	wineLocation: wineLocation$4,
+	bottleSize: bottleSize$4,
 	foodCategory: foodCategory$4,
 	ui: ui$4,
 	toast: toast$4
@@ -2070,6 +2134,23 @@ var wineLocation$3 = {
 	unassigned: "Nicht zugeordnet",
 	storage: "Ablage",
 	slot: "Platz"
+};
+var bottleSize$3 = {
+	quarter: "Viertelflasche",
+	chopine: "Chopine",
+	half: "Halbe Flasche",
+	half_litre: "Halbliterflasche",
+	clavelin: "Clavelin",
+	spirits: "Spirituosenflasche",
+	standard: "Flasche",
+	litre: "Literflasche",
+	magnum: "Magnum",
+	jeroboam: "Jeroboam",
+	rehoboam: "Rehoboam",
+	methuselah: "Methusalem",
+	salmanazar: "Salmanazar",
+	balthazar: "Balthazar",
+	nebuchadnezzar: "Nebukadnezar"
 };
 var foodCategory$3 = {
 	aperitif: "Aperitif & Häppchen",
@@ -2115,6 +2196,7 @@ var ui$3 = {
 		}
 	},
 	common: {
+		nonVintage: "o. J.",
 		cancel: "Abbrechen",
 		empty: "Leer",
 		edit: "Bearbeiten",
@@ -2345,7 +2427,6 @@ var ui$3 = {
 		backupSaved: "Backup gespeichert — {wines} Weine, {cabinets} Regale, {buyList} auf der Einkaufsliste",
 		backupFailed: "Backup fehlgeschlagen: {error}",
 		importFailed: "Import fehlgeschlagen: {error}",
-		noWinesInCsv: "Keine Weine in der CSV-Datei gefunden.",
 		importUpdated: "{updated} Weine aktualisiert{addedPart}.",
 		importAddedPart: ", {n} neu hinzugefügt",
 		importSuccess: "{n} Weine erfolgreich importiert!",
@@ -2442,7 +2523,7 @@ var ui$3 = {
 		downloadBtn: "Herunterladen",
 		restoreFromFileTitle: "Keller aus einer JSON-Backup-Datei wiederherstellen",
 		uploadBtn: "Hochladen",
-		importCsvTitle: "Weine aus einer CSV-Datei importieren",
+		importCsvTitle: "Weine aus einer CSV- oder TSV-Datei importieren: ein Cork-Dork-Export, ein CellarTracker-Export oder jede Tabelle mit einer Spalte Name",
 		importingEllipsis: "Wird importiert…",
 		importCsvBtn: "CSV importieren",
 		exportCsvTitle: "Weine als CSV exportieren",
@@ -2486,7 +2567,19 @@ var ui$3 = {
 		deleteBtn: "Löschen",
 		deleteConfirmBtn: "Zum Bestätigen tippen",
 		historyEntryDeleted: "Eintrag gelöscht",
-		deleteHistoryEntryFailed: "Eintrag konnte nicht gelöscht werden"
+		deleteHistoryEntryFailed: "Eintrag konnte nicht gelöscht werden",
+		csvNoRows: "Die Datei braucht eine Kopfzeile und mindestens eine Zeile mit Weinen.",
+		csvNoNameColumn: "Keine Spalte mit dem Weinnamen gefunden. Nenne sie „Name“, „Wine Name“ oder „Wine“.",
+		csvAllConsumed: "Jede Zeile ist als getrunken markiert oder hat keine Flaschen mehr, es gibt also nichts zu importieren.",
+		csvNoWines: "Keine Weine in der Datei gefunden.",
+		importDrunkOne: "{n} Zeile übersprungen, da bereits getrunken oder ohne verbleibende Flaschen.",
+		importDrunkMany: "{n} Zeilen übersprungen, da bereits getrunken oder ohne verbleibende Flaschen.",
+		importCappedOne: "{n} Zeile enthielt mehr als {max} Flaschen; {max} wurden dafür importiert.",
+		importCappedMany: "{n} Zeilen enthielten mehr als {max} Flaschen; jeweils {max} wurden importiert.",
+		importNoteStore: "Gekauft bei",
+		importNoteLocation: "Lagerort",
+		importNoteBin: "Fach",
+		importNoteSize: "Flaschengröße"
 	},
 	addWine: {
 		title: "Wein hinzufügen",
@@ -2594,7 +2687,13 @@ var ui$3 = {
 		thisBin: "Dieses Fach",
 		thisShelf: "Dieser Boden",
 		thisStepped: "Diese versetzte Zone",
-		posRowCol: "Reihe {row}, Spalte {col}"
+		posRowCol: "Reihe {row}, Spalte {col}",
+		vivinoPriceLoading: "Preis wird auf Vivino gesucht...",
+		vivinoPrice: "Aktueller Preis auf Vivino: {price}.",
+		vivinoPriceOfVintage: "Aktueller Preis auf Vivino: {price} für den {vintage}er.",
+		vivinoPriceOtherVintage: "Vivino verkauft nur einen anderen Jahrgang: {price} für den {vintage}er.",
+		vivinoPriceUnknownVintage: "Vivino-Preis ohne Angabe des Jahrgangs: {price}.",
+		vivinoPriceUse: "Diesen Preis verwenden"
 	},
 	wineDetail: {
 		vivinoProfile: {
@@ -2833,7 +2932,11 @@ var ui$3 = {
 		manualLastEntry: "Zuletzt eingegeben: {date}",
 		manualReadingTitle: "Manueller Messwert, eingegeben am {date} — zum Aktualisieren tippen",
 		quickEditTitle: "Messwert aktualisieren",
-		quickEditSave: "Speichern"
+		quickEditSave: "Speichern",
+		positionLabel: "Position auf der Karte",
+		positionAuto: "Automatisch: neben dem vorherigen Regal, wenn Platz ist",
+		positionNewLine: "In neuer Zeile beginnen",
+		positionFullWidth: "Volle Breite: eine eigene Zeile"
 	},
 	vivinoAiSettings: {
 		title: "Einstellungen",
@@ -2841,6 +2944,7 @@ var ui$3 = {
 		keepMyPhoto: "Immer mein Foto behalten, wenn Vivino ein anderes anbietet",
 		enableWhisky: "Whisky und andere Spirituosen erfassen („Whisky“ und „Spirituose“ als Typ anbieten)",
 		enableCider: "Cidre-Flaschen erfassen („Cidre“ als Typ anbieten)",
+		showVintage: "Jahrgang auf den Flaschen in der Regalansicht anzeigen",
 		showVivinoAwards: "Wettbewerbsmedaillen im Vivino-Profil anzeigen",
 		defaultWineTypeLabel: "Standard-Weinart",
 		dispositionDisplayLabel: "Anzeige der Trinkreife auf den Flaschen in der Regalansicht",
@@ -2930,6 +3034,28 @@ var ui$3 = {
 		thisWinery: "diesem Weingut",
 		fromWinery: "{bottles} von {winery} hier",
 		ofKind: "{bottles} hier: {kind}"
+	},
+	bottleSizes: {
+		enable: "Flaschengrößen verwalten (halbe Flasche, Magnum…)",
+		unitLabel: "Volumeneinheit",
+		unitAuto: "Nach Land ({unit})",
+		listLabel: "Angebotene Größen",
+		nameLabel: "Name",
+		quantityLabel: "Menge ({unit})",
+		add: "Größe hinzufügen",
+		edit: "Diese Größe bearbeiten",
+		remove: "Diese Größe löschen",
+		save: "Speichern",
+		invalid: "Bitte einen Namen und eine Menge zwischen {min} und {max} angeben.",
+		inUse: "Diese Größe wird noch von einer Flasche oder einem Regal verwendet: schalten Sie sie stattdessen aus",
+		changeFailed: "Flaschengrößen konnten nicht geändert werden",
+		fieldLabel: "Flaschengröße",
+		acceptedLabel: "Akzeptierte Flaschengrößen",
+		acceptedAll: "Alle",
+		acceptedWarnOne: "1 Flasche, die schon dort liegt, hat eine andere Größe. Sie bleibt an ihrem Platz.",
+		acceptedWarnMany: "{n} Flaschen, die schon dort liegen, haben eine andere Größe. Sie bleiben an ihrem Platz.",
+		refused: "{size} passt dort nicht: dieser Platz nimmt nur {accepted}",
+		noPlace: "Dieser Platz nimmt diese Flaschengröße nicht"
 	}
 };
 var toast$3 = {
@@ -2971,6 +3097,7 @@ var toast$3 = {
 	changeAiFallbackFailed: "KI-Ausweichoption konnte nicht geändert werden",
 	changeEnableWhiskyFailed: "Whisky-Einstellung konnte nicht geändert werden",
 	changeEnableCiderFailed: "Cidre-Einstellung konnte nicht geändert werden",
+	changeShowVintageFailed: "Jahrgangsanzeige konnte nicht geändert werden",
 	changeShowVivinoAwardsFailed: "Medaillen-Einstellung konnte nicht geändert werden",
 	changeDispositionDisplayFailed: "Anzeige der Trinkreife konnte nicht geändert werden",
 	changeDefaultWineTypeFailed: "Standard-Weinart konnte nicht geändert werden",
@@ -3023,6 +3150,7 @@ var de$1 = {
 	storageRowType: storageRowType$3,
 	removalReason: removalReason$3,
 	wineLocation: wineLocation$3,
+	bottleSize: bottleSize$3,
 	foodCategory: foodCategory$3,
 	ui: ui$3,
 	toast: toast$3
@@ -3066,6 +3194,23 @@ var wineLocation$2 = {
 	unassigned: "Unassigned",
 	storage: "Storage",
 	slot: "Slot"
+};
+var bottleSize$2 = {
+	quarter: "Quarter bottle",
+	chopine: "Chopine",
+	half: "Half bottle",
+	half_litre: "Half litre",
+	clavelin: "Clavelin",
+	spirits: "Spirits bottle",
+	standard: "Bottle",
+	litre: "Litre",
+	magnum: "Magnum",
+	jeroboam: "Jeroboam",
+	rehoboam: "Rehoboam",
+	methuselah: "Methuselah",
+	salmanazar: "Salmanazar",
+	balthazar: "Balthazar",
+	nebuchadnezzar: "Nebuchadnezzar"
 };
 var foodCategory$2 = {
 	aperitif: "Aperitif & snacks",
@@ -3111,6 +3256,7 @@ var ui$2 = {
 		}
 	},
 	common: {
+		nonVintage: "NV",
 		cancel: "Cancel",
 		empty: "Empty",
 		edit: "Edit",
@@ -3341,7 +3487,6 @@ var ui$2 = {
 		backupSaved: "Backup saved — {wines} wines, {cabinets} racks, {buyList} buy list",
 		backupFailed: "Backup failed: {error}",
 		importFailed: "Import failed: {error}",
-		noWinesInCsv: "No wines found in CSV file.",
 		importUpdated: "Updated {updated} wines{addedPart}.",
 		importAddedPart: ", added {n} new",
 		importSuccess: "Imported {n} wines successfully!",
@@ -3438,7 +3583,7 @@ var ui$2 = {
 		downloadBtn: "Download",
 		restoreFromFileTitle: "Restore cellar from a JSON backup file",
 		uploadBtn: "Upload",
-		importCsvTitle: "Import wines from a CSV file",
+		importCsvTitle: "Import wines from a CSV or TSV file: a Cork Dork export, a CellarTracker export, or any spreadsheet with a Name column",
 		importingEllipsis: "Importing…",
 		importCsvBtn: "Import CSV",
 		exportCsvTitle: "Export wines as CSV",
@@ -3482,7 +3627,19 @@ var ui$2 = {
 		deleteBtn: "Delete",
 		deleteConfirmBtn: "Tap to confirm",
 		historyEntryDeleted: "Entry deleted",
-		deleteHistoryEntryFailed: "Failed to delete entry"
+		deleteHistoryEntryFailed: "Failed to delete entry",
+		csvNoRows: "The file needs a header row and at least one row of wines.",
+		csvNoNameColumn: "No wine name column found. Name it \"Name\", \"Wine Name\" or \"Wine\".",
+		csvAllConsumed: "Every row is marked as consumed or has no bottles left, so there is nothing to import.",
+		csvNoWines: "No wines found in the file.",
+		importDrunkOne: "{n} row skipped as already drunk or with no bottles left.",
+		importDrunkMany: "{n} rows skipped as already drunk or with no bottles left.",
+		importCappedOne: "{n} row listed more than {max} bottles; {max} were imported for it.",
+		importCappedMany: "{n} rows listed more than {max} bottles; {max} were imported for each.",
+		importNoteStore: "Purchased from",
+		importNoteLocation: "Location",
+		importNoteBin: "bin",
+		importNoteSize: "Bottle size"
 	},
 	addWine: {
 		title: "Add Wine",
@@ -3590,7 +3747,13 @@ var ui$2 = {
 		thisBin: "This bin",
 		thisShelf: "This shelf",
 		thisStepped: "This staggered zone",
-		posRowCol: "Row {row}, Col {col}"
+		posRowCol: "Row {row}, Col {col}",
+		vivinoPriceLoading: "Looking up the price on Vivino...",
+		vivinoPrice: "Current price on Vivino: {price}.",
+		vivinoPriceOfVintage: "Current price on Vivino: {price} for the {vintage}.",
+		vivinoPriceOtherVintage: "Vivino only sells another vintage: {price} for the {vintage}.",
+		vivinoPriceUnknownVintage: "Vivino price, vintage not stated: {price}.",
+		vivinoPriceUse: "Use this price"
 	},
 	wineDetail: {
 		vivinoProfile: {
@@ -3829,7 +3992,11 @@ var ui$2 = {
 		manualLastEntry: "Last entered: {date}",
 		manualReadingTitle: "Manual reading, entered {date} — tap to update",
 		quickEditTitle: "Update the reading",
-		quickEditSave: "Save"
+		quickEditSave: "Save",
+		positionLabel: "Position on the card",
+		positionAuto: "Automatic: next to the previous rack when there is room",
+		positionNewLine: "Start on a new line",
+		positionFullWidth: "Full width: a line of its own"
 	},
 	vivinoAiSettings: {
 		title: "Settings",
@@ -3837,6 +4004,7 @@ var ui$2 = {
 		keepMyPhoto: "Always keep my photo when Vivino offers a different one",
 		enableWhisky: "Track whisky and other spirits (offer \"Whisky\" and \"Spirit\" as types)",
 		enableCider: "Track cider bottles (offer \"Cider\" as a type)",
+		showVintage: "Show the vintage on the bottles in the rack view",
 		showVivinoAwards: "Show competition medals in the Vivino profile",
 		defaultWineTypeLabel: "Default wine type",
 		dispositionDisplayLabel: "Maturity shown on the bottles in the rack view",
@@ -3926,6 +4094,28 @@ var ui$2 = {
 		thisWinery: "this winery",
 		fromWinery: "{bottles} from {winery} here",
 		ofKind: "{bottles} of {kind} here"
+	},
+	bottleSizes: {
+		enable: "Manage bottle sizes (half bottle, magnum…)",
+		unitLabel: "Unit of volume",
+		unitAuto: "By country ({unit})",
+		listLabel: "Sizes to offer",
+		nameLabel: "Name",
+		quantityLabel: "Quantity ({unit})",
+		add: "Add a size",
+		edit: "Edit this size",
+		remove: "Delete this size",
+		save: "Save",
+		invalid: "Enter a name and a quantity between {min} and {max}.",
+		inUse: "This size is still used by a bottle or a rack: turn it off instead",
+		changeFailed: "Failed to change the bottle sizes",
+		fieldLabel: "Bottle size",
+		acceptedLabel: "Accepted bottle sizes",
+		acceptedAll: "All",
+		acceptedWarnOne: "1 bottle already there is of another size. It stays where it is.",
+		acceptedWarnMany: "{n} bottles already there are of another size. They stay where they are.",
+		refused: "{size} does not fit there: this place takes {accepted}",
+		noPlace: "This zone does not take this bottle size"
 	}
 };
 var toast$2 = {
@@ -3967,6 +4157,7 @@ var toast$2 = {
 	changeAiFallbackFailed: "Failed to change AI fallback setting",
 	changeEnableWhiskyFailed: "Failed to change the whisky setting",
 	changeEnableCiderFailed: "Failed to change the cider setting",
+	changeShowVintageFailed: "Failed to change the vintage setting",
 	changeShowVivinoAwardsFailed: "Failed to change the medals setting",
 	changeDispositionDisplayFailed: "Failed to change the disposition badge setting",
 	changeDefaultWineTypeFailed: "Failed to change the default wine type",
@@ -4019,6 +4210,7 @@ var en = {
 	storageRowType: storageRowType$2,
 	removalReason: removalReason$2,
 	wineLocation: wineLocation$2,
+	bottleSize: bottleSize$2,
 	foodCategory: foodCategory$2,
 	ui: ui$2,
 	toast: toast$2
@@ -4062,6 +4254,23 @@ var wineLocation$1 = {
 	unassigned: "Non assignée",
 	storage: "Stockage",
 	slot: "Emplacement"
+};
+var bottleSize$1 = {
+	quarter: "Quart",
+	chopine: "Chopine",
+	half: "Demi-bouteille",
+	half_litre: "Demi-litre",
+	clavelin: "Clavelin",
+	spirits: "Bouteille de spiritueux",
+	standard: "Bouteille",
+	litre: "Litre",
+	magnum: "Magnum",
+	jeroboam: "Jéroboam",
+	rehoboam: "Réhoboam",
+	methuselah: "Mathusalem",
+	salmanazar: "Salmanazar",
+	balthazar: "Balthazar",
+	nebuchadnezzar: "Nabuchodonosor"
 };
 var foodCategory$1 = {
 	aperitif: "Apéritif & tapas",
@@ -4107,6 +4316,7 @@ var ui$1 = {
 		}
 	},
 	common: {
+		nonVintage: "NM",
 		cancel: "Annuler",
 		empty: "Vide",
 		edit: "Modifier",
@@ -4337,7 +4547,6 @@ var ui$1 = {
 		backupSaved: "Sauvegarde enregistrée — {wines} vins, {cabinets} racks, {buyList} liste d'achat",
 		backupFailed: "Échec de la sauvegarde : {error}",
 		importFailed: "Échec de l'import : {error}",
-		noWinesInCsv: "Aucun vin trouvé dans le fichier CSV.",
 		importUpdated: "{updated} vins mis à jour{addedPart}.",
 		importAddedPart: ", {n} nouveaux ajoutés",
 		importSuccess: "{n} vins importés avec succès !",
@@ -4434,7 +4643,7 @@ var ui$1 = {
 		downloadBtn: "Télécharger",
 		restoreFromFileTitle: "Restaurer la cave depuis un fichier de sauvegarde JSON",
 		uploadBtn: "Importer",
-		importCsvTitle: "Importer des vins depuis un fichier CSV",
+		importCsvTitle: "Importer des vins depuis un fichier CSV ou TSV : un export Cork Dork, un export CellarTracker ou tout tableur avec une colonne Name",
 		importingEllipsis: "Import en cours…",
 		importCsvBtn: "Importer CSV",
 		exportCsvTitle: "Exporter les vins en CSV",
@@ -4478,7 +4687,19 @@ var ui$1 = {
 		deleteBtn: "Supprimer",
 		deleteConfirmBtn: "Confirmer",
 		historyEntryDeleted: "Entrée supprimée",
-		deleteHistoryEntryFailed: "Échec de la suppression"
+		deleteHistoryEntryFailed: "Échec de la suppression",
+		csvNoRows: "Le fichier doit contenir une ligne d'en-tête et au moins une ligne de vins.",
+		csvNoNameColumn: "Aucune colonne de nom de vin trouvée. Nommez-la « Name », « Wine Name » ou « Wine ».",
+		csvAllConsumed: "Chaque ligne est marquée comme consommée ou n'a plus de bouteilles, il n'y a donc rien à importer.",
+		csvNoWines: "Aucun vin trouvé dans le fichier.",
+		importDrunkOne: "{n} ligne ignorée car déjà bue ou sans bouteille restante.",
+		importDrunkMany: "{n} lignes ignorées car déjà bues ou sans bouteille restante.",
+		importCappedOne: "{n} ligne indiquait plus de {max} bouteilles ; {max} ont été importées.",
+		importCappedMany: "{n} lignes indiquaient plus de {max} bouteilles ; {max} ont été importées pour chacune.",
+		importNoteStore: "Acheté chez",
+		importNoteLocation: "Emplacement",
+		importNoteBin: "casier",
+		importNoteSize: "Format"
 	},
 	addWine: {
 		title: "Ajouter un vin",
@@ -4586,7 +4807,13 @@ var ui$1 = {
 		thisBin: "Ce casier",
 		thisShelf: "Ce tête-bêche",
 		thisStepped: "Ce quinconce",
-		posRowCol: "Ligne {row}, Col {col}"
+		posRowCol: "Ligne {row}, Col {col}",
+		vivinoPriceLoading: "Recherche du prix sur Vivino...",
+		vivinoPrice: "Prix actuel sur Vivino : {price}.",
+		vivinoPriceOfVintage: "Prix actuel sur Vivino : {price} pour le {vintage}.",
+		vivinoPriceOtherVintage: "Vivino ne vend qu'un autre millésime : {price} pour le {vintage}.",
+		vivinoPriceUnknownVintage: "Prix Vivino, millésime non précisé : {price}.",
+		vivinoPriceUse: "Utiliser ce prix"
 	},
 	wineDetail: {
 		vivinoProfile: {
@@ -4825,7 +5052,11 @@ var ui$1 = {
 		manualLastEntry: "Dernière saisie : {date}",
 		manualReadingTitle: "Relevé manuel, saisi le {date} — toucher pour mettre à jour",
 		quickEditTitle: "Mettre à jour le relevé",
-		quickEditSave: "Enregistrer"
+		quickEditSave: "Enregistrer",
+		positionLabel: "Position sur la carte",
+		positionAuto: "Automatique : à côté du casier précédent s'il y a la place",
+		positionNewLine: "Commencer sur une nouvelle ligne",
+		positionFullWidth: "Pleine largeur : sur sa propre ligne"
 	},
 	vivinoAiSettings: {
 		title: "Paramètres",
@@ -4833,6 +5064,7 @@ var ui$1 = {
 		keepMyPhoto: "Toujours garder ma photo quand Vivino en propose une autre",
 		enableWhisky: "Suivre le whisky et les autres spiritueux (proposer \"Whisky\" et \"Spiritueux\" comme types)",
 		enableCider: "Suivre les bouteilles de cidre (proposer \"Cidre\" comme type)",
+		showVintage: "Afficher le millésime sur les bouteilles en vue par sections",
 		showVivinoAwards: "Afficher les médailles de concours dans le profil Vivino",
 		defaultWineTypeLabel: "Type de vin par défaut",
 		dispositionDisplayLabel: "Affichage de la maturité sur les pastilles en vue par sections",
@@ -4922,6 +5154,28 @@ var ui$1 = {
 		thisWinery: "ce domaine",
 		fromWinery: "{bottles} de {winery} ici",
 		ofKind: "{bottles} de {kind} ici"
+	},
+	bottleSizes: {
+		enable: "Gérer les tailles de bouteilles (demi-bouteille, magnum…)",
+		unitLabel: "Unité de volume",
+		unitAuto: "Selon le pays ({unit})",
+		listLabel: "Tailles à proposer",
+		nameLabel: "Nom",
+		quantityLabel: "Quantité ({unit})",
+		add: "Ajouter une taille",
+		edit: "Modifier cette taille",
+		remove: "Supprimer cette taille",
+		save: "Enregistrer",
+		invalid: "Indiquez un nom et une quantité entre {min} et {max}.",
+		inUse: "Cette taille est encore utilisée par une bouteille ou une zone : décochez-la plutôt",
+		changeFailed: "Échec du changement des tailles de bouteilles",
+		fieldLabel: "Taille de bouteille",
+		acceptedLabel: "Tailles de bouteilles acceptées",
+		acceptedAll: "Toutes",
+		acceptedWarnOne: "1 bouteille déjà rangée ici est d'une autre taille. Elle reste à sa place.",
+		acceptedWarnMany: "{n} bouteilles déjà rangées ici sont d'une autre taille. Elles restent à leur place.",
+		refused: "{size} : cette zone n'accepte que {accepted}",
+		noPlace: "Cette zone n'accepte pas cette taille de bouteille"
 	}
 };
 var toast$1 = {
@@ -4963,6 +5217,7 @@ var toast$1 = {
 	changeAiFallbackFailed: "Échec du changement du paramètre de secours IA",
 	changeEnableWhiskyFailed: "Échec du changement du paramètre whisky",
 	changeEnableCiderFailed: "Échec du changement du paramètre cidre",
+	changeShowVintageFailed: "Échec du changement d'affichage du millésime",
 	changeShowVivinoAwardsFailed: "Échec du changement du paramètre des médailles",
 	changeDispositionDisplayFailed: "Échec du changement d'affichage de la pastille",
 	changeDefaultWineTypeFailed: "Échec du changement du type de vin par défaut",
@@ -5015,6 +5270,7 @@ var fr = {
 	storageRowType: storageRowType$1,
 	removalReason: removalReason$1,
 	wineLocation: wineLocation$1,
+	bottleSize: bottleSize$1,
 	foodCategory: foodCategory$1,
 	ui: ui$1,
 	toast: toast$1
@@ -5058,6 +5314,23 @@ var wineLocation = {
 	unassigned: "Niet toegewezen",
 	storage: "Opslag",
 	slot: "vak"
+};
+var bottleSize = {
+	quarter: "Kwartfles",
+	chopine: "Chopine",
+	half: "Halve fles",
+	half_litre: "Halveliterfles",
+	clavelin: "Clavelin",
+	spirits: "Sterkedrankfles",
+	standard: "Fles",
+	litre: "Literfles",
+	magnum: "Magnum",
+	jeroboam: "Jeroboam",
+	rehoboam: "Rehoboam",
+	methuselah: "Methusalem",
+	salmanazar: "Salmanazar",
+	balthazar: "Balthazar",
+	nebuchadnezzar: "Nebukadnezar"
 };
 var foodCategory = {
 	aperitif: "Aperitief & hapjes",
@@ -5103,6 +5376,7 @@ var ui = {
 		}
 	},
 	common: {
+		nonVintage: "NV",
 		cancel: "Annuleren",
 		empty: "Leeg",
 		edit: "Bewerken",
@@ -5333,7 +5607,6 @@ var ui = {
 		backupSaved: "Back-up opgeslagen — {wines} wijnen, {cabinets} rekken, {buyList} op de kooplijst",
 		backupFailed: "Back-up mislukt: {error}",
 		importFailed: "Importeren mislukt: {error}",
-		noWinesInCsv: "Geen wijnen gevonden in het CSV-bestand.",
 		importUpdated: "{updated} wijnen bijgewerkt{addedPart}.",
 		importAddedPart: ", {n} nieuw toegevoegd",
 		importSuccess: "{n} wijnen geïmporteerd!",
@@ -5430,7 +5703,7 @@ var ui = {
 		downloadBtn: "Downloaden",
 		restoreFromFileTitle: "Kelder herstellen vanuit een JSON-back-upbestand",
 		uploadBtn: "Uploaden",
-		importCsvTitle: "Wijnen importeren uit een CSV-bestand",
+		importCsvTitle: "Wijnen importeren uit een CSV- of TSV-bestand: een Cork Dork-export, een CellarTracker-export of een spreadsheet met een kolom Name",
 		importingEllipsis: "Importeren…",
 		importCsvBtn: "CSV importeren",
 		exportCsvTitle: "Wijnen exporteren als CSV",
@@ -5474,7 +5747,19 @@ var ui = {
 		deleteBtn: "Verwijderen",
 		deleteConfirmBtn: "Tik om te bevestigen",
 		historyEntryDeleted: "Item verwijderd",
-		deleteHistoryEntryFailed: "Item verwijderen mislukt"
+		deleteHistoryEntryFailed: "Item verwijderen mislukt",
+		csvNoRows: "Het bestand heeft een kopregel en minstens één rij met wijnen nodig.",
+		csvNoNameColumn: "Geen kolom met de wijnnaam gevonden. Noem die \"Name\", \"Wine Name\" of \"Wine\".",
+		csvAllConsumed: "Elke rij is gemarkeerd als gedronken of heeft geen flessen meer, dus er valt niets te importeren.",
+		csvNoWines: "Geen wijnen gevonden in het bestand.",
+		importDrunkOne: "{n} rij overgeslagen omdat die al gedronken is of geen flessen meer heeft.",
+		importDrunkMany: "{n} rijen overgeslagen omdat ze al gedronken zijn of geen flessen meer hebben.",
+		importCappedOne: "{n} rij vermeldde meer dan {max} flessen; daarvan zijn er {max} geïmporteerd.",
+		importCappedMany: "{n} rijen vermeldden meer dan {max} flessen; per rij zijn er {max} geïmporteerd.",
+		importNoteStore: "Gekocht bij",
+		importNoteLocation: "Locatie",
+		importNoteBin: "vak",
+		importNoteSize: "Flesformaat"
 	},
 	addWine: {
 		title: "Wijn toevoegen",
@@ -5582,7 +5867,13 @@ var ui = {
 		thisBin: "Deze bak",
 		thisShelf: "Deze plank",
 		thisStepped: "Deze verspringende zone",
-		posRowCol: "Rij {row}, kol. {col}"
+		posRowCol: "Rij {row}, kol. {col}",
+		vivinoPriceLoading: "Prijs opzoeken op Vivino...",
+		vivinoPrice: "Huidige prijs op Vivino: {price}.",
+		vivinoPriceOfVintage: "Huidige prijs op Vivino: {price} voor de {vintage}.",
+		vivinoPriceOtherVintage: "Vivino verkoopt alleen een andere jaargang: {price} voor de {vintage}.",
+		vivinoPriceUnknownVintage: "Vivino-prijs, jaargang niet vermeld: {price}.",
+		vivinoPriceUse: "Deze prijs gebruiken"
 	},
 	wineDetail: {
 		vivinoProfile: {
@@ -5821,7 +6112,11 @@ var ui = {
 		manualLastEntry: "Laatst ingevoerd: {date}",
 		manualReadingTitle: "Handmatige meting, ingevoerd op {date} — tik om bij te werken",
 		quickEditTitle: "Meting bijwerken",
-		quickEditSave: "Opslaan"
+		quickEditSave: "Opslaan",
+		positionLabel: "Positie op de kaart",
+		positionAuto: "Automatisch: naast het vorige rek als er ruimte is",
+		positionNewLine: "Op een nieuwe regel beginnen",
+		positionFullWidth: "Volle breedte: een eigen regel"
 	},
 	vivinoAiSettings: {
 		title: "Instellingen",
@@ -5829,6 +6124,7 @@ var ui = {
 		keepMyPhoto: "Altijd mijn foto behouden als Vivino een andere aanbiedt",
 		enableWhisky: "Whisky en andere sterkedrank bijhouden ('Whisky' en 'Gedistilleerd' als type aanbieden)",
 		enableCider: "Ciderflessen bijhouden ('Cider' als type aanbieden)",
+		showVintage: "Oogstjaar op de flessen in de rekweergave tonen",
 		showVivinoAwards: "Wedstrijdmedailles in het Vivino-profiel tonen",
 		defaultWineTypeLabel: "Standaardwijntype",
 		dispositionDisplayLabel: "Drinkrijpheid op de flessen in de rekweergave",
@@ -5918,6 +6214,28 @@ var ui = {
 		thisWinery: "dit wijnhuis",
 		fromWinery: "{bottles} van {winery} hier",
 		ofKind: "{bottles} hier: {kind}"
+	},
+	bottleSizes: {
+		enable: "Flesformaten beheren (halve fles, magnum…)",
+		unitLabel: "Volume-eenheid",
+		unitAuto: "Volgens land ({unit})",
+		listLabel: "Aangeboden formaten",
+		nameLabel: "Naam",
+		quantityLabel: "Inhoud ({unit})",
+		add: "Formaat toevoegen",
+		edit: "Dit formaat bewerken",
+		remove: "Dit formaat verwijderen",
+		save: "Opslaan",
+		invalid: "Vul een naam en een inhoud tussen {min} en {max} in.",
+		inUse: "Dit formaat wordt nog gebruikt door een fles of rek: zet het in plaats daarvan uit",
+		changeFailed: "Flesformaten wijzigen mislukt",
+		fieldLabel: "Flesformaat",
+		acceptedLabel: "Toegestane flesformaten",
+		acceptedAll: "Alle",
+		acceptedWarnOne: "1 fles die er al ligt, heeft een ander formaat. Die blijft op zijn plaats.",
+		acceptedWarnMany: "{n} flessen die er al liggen, hebben een ander formaat. Die blijven op hun plaats.",
+		refused: "{size} past daar niet: deze plek neemt alleen {accepted}",
+		noPlace: "Deze plek neemt dit flesformaat niet"
 	}
 };
 var toast = {
@@ -5959,6 +6277,7 @@ var toast = {
 	changeAiFallbackFailed: "AI-terugvalinstelling wijzigen mislukt",
 	changeEnableWhiskyFailed: "Whisky-instelling wijzigen mislukt",
 	changeEnableCiderFailed: "Cider-instelling wijzigen mislukt",
+	changeShowVintageFailed: "Weergave van het oogstjaar wijzigen mislukt",
 	changeShowVivinoAwardsFailed: "Medaille-instelling wijzigen mislukt",
 	changeDispositionDisplayFailed: "Weergave van drinkrijpheid wijzigen mislukt",
 	changeDefaultWineTypeFailed: "Standaardwijntype wijzigen mislukt",
@@ -6011,6 +6330,7 @@ var nl = {
 	storageRowType: storageRowType,
 	removalReason: removalReason,
 	wineLocation: wineLocation,
+	bottleSize: bottleSize,
 	foodCategory: foodCategory,
 	ui: ui,
 	toast: toast
@@ -6214,16 +6534,6 @@ function typeChipStyle(id) {
         return "";
     return `--chip-color:${color};--chip-tint:${color}33;--chip-glow:${color}66;--chip-ink:${WINE_TYPE_INK[id]}`;
 }
-const WINE_TYPE_LABELS = {
-    red: "Red",
-    white: "White",
-    rosé: "Rosé",
-    sparkling: "Sparkling",
-    dessert: "Dessert",
-    whisky: "Whisky",
-    cider: "Cider",
-    spirit: "Spirit",
-};
 // How many slots a grid row has: `cols`, unless `row_cols` gives that row
 // fewer (a staggered rack). Mirrors WineCellarStorage.row_slot_count.
 function rowSlotCount(cabinet, row) {
@@ -6787,6 +7097,152 @@ function dominantType(bottles) {
     return { type: best, count: bestCount, share: bestCount / bottles.length };
 }
 
+// Bottle sizes, mirroring the backend's bottle_sizes.py: a bottle keeps only
+// the id of its size, and no id means the standard 75 cl bottle.
+const STANDARD_SIZE = "standard";
+const MIN_SIZE_ML = 50;
+const MAX_SIZE_ML = 30000;
+const VOLUME_UNITS = ["cl", "ml", "l", "fl_oz"];
+const NO_BOTTLE_SIZES = { enabled: false, sizes: [], unitSetting: "", unit: "cl" };
+const ML_PER = { ml: 1, cl: 10, l: 1000, fl_oz: 29.5735 };
+// How wine labels state the volume where the user lives: ml in the US and
+// Canada, litres in the German-speaking countries, cl elsewhere.
+function countryUnit(hass) {
+    const country = String(hass?.config?.country || "").toUpperCase();
+    if (["US", "CA", "AU", "NZ", "ZA", "CL", "AR", "MX", "JP", "CN", "IN"].includes(country))
+        return "ml";
+    if (["DE", "AT", "CH", "LI"].includes(country))
+        return "l";
+    if (!country && hass?.config?.unit_system?.volume === "gal")
+        return "ml";
+    return "cl";
+}
+function bottleSizesConfig(caps, hass) {
+    const unitSetting = VOLUME_UNITS.includes(caps?.volume_unit) ? caps.volume_unit : "";
+    return {
+        enabled: caps?.bottle_sizes_enabled === true,
+        sizes: Array.isArray(caps?.bottle_sizes) ? caps.bottle_sizes : [],
+        unitSetting,
+        unit: unitSetting || countryUnit(hass),
+    };
+}
+function unitLabel(unit) {
+    return unit === "l" ? "L" : unit === "fl_oz" ? "fl oz" : unit;
+}
+// A volume in the user's unit, for a number field.
+function mlToUnit(ml, unit) {
+    return Number((ml / ML_PER[unit]).toFixed(unit === "l" ? 3 : 1));
+}
+function unitToMl(value, unit) {
+    return Math.round(value * ML_PER[unit]);
+}
+// "75 cl", "1,5 L", "50.7 fl oz". From one litre up, metric sizes read in
+// litres whatever the unit, the way magnums are labelled.
+function formatVolume(ml, unit, language) {
+    const shown = unit !== "fl_oz" && ml >= 1000 ? "l" : unit;
+    const number = mlToUnit(ml, shown).toLocaleString(language || undefined, { maximumFractionDigits: 3 });
+    return `${number} ${unitLabel(shown)}`;
+}
+function sizeId(item) {
+    return item?.bottle_size || STANDARD_SIZE;
+}
+function isStandardSize(item) {
+    return sizeId(item) === STANDARD_SIZE;
+}
+// The size with this id; one that no longer exists reads as standard.
+function findSize(config, id) {
+    return (config.sizes.find((s) => s.id === (id || STANDARD_SIZE)) ||
+        config.sizes.find((s) => s.id === STANDARD_SIZE) || {
+        id: STANDARD_SIZE,
+        name: "",
+        ml: 750,
+        enabled: true,
+        builtin: true,
+    });
+}
+function sizeName(size, language) {
+    return size.name || t$1(`bottleSize.${size.id}`, language);
+}
+// "Magnum 1,5 L"
+function sizeLabel(size, config, language) {
+    return `${sizeName(size, language)} ${formatVolume(size.ml, config.unit, language)}`;
+}
+// The size of a bottle worth pointing out: "" for a standard one, or when the
+// option is off.
+function specialSizeLabel(config, item, language) {
+    if (!config?.enabled)
+        return "";
+    const size = findSize(config, item.bottle_size);
+    return size.id === STANDARD_SIZE ? "" : sizeLabel(size, config, language);
+}
+// Sizes to pick from: the enabled ones, plus `keep` (already chosen ones that
+// were disabled since).
+function offeredSizes(config, keep = []) {
+    return config.sizes.filter((s) => s.enabled || keep.includes(s.id));
+}
+// Size ids a zone takes; empty means all of them. A bin, crate or shelf may
+// have its own list (an empty one lifts the rack's), else it follows the rack.
+function acceptedSizes(cabinet, zone) {
+    const own = zone
+        ? (cabinet?.storage_rows || []).find((sr) => `storage-${sr.row}` === zone)?.accepted_sizes
+        : undefined;
+    return own ?? cabinet?.accepted_sizes ?? [];
+}
+function acceptsSize(config, cabinet, zone, item) {
+    if (!config?.enabled || !cabinet)
+        return true;
+    const accepted = acceptedSizes(cabinet, zone);
+    return !accepted.length || accepted.includes(findSize(config, item.bottle_size).id);
+}
+// Same rule as the backend: a bottle that stays in its zone with the same
+// size is never refused, so restricting a zone leaves its bottles alone.
+function canMoveTo(config, cabinet, zone, wine) {
+    if (cabinet && wine.cabinet_id === cabinet.id && (wine.zone || "") === (zone || ""))
+        return true;
+    return acceptsSize(config, cabinet, zone, wine);
+}
+function acceptedLabel(config, cabinet, zone, language) {
+    return acceptedSizes(cabinet, zone)
+        .map((id) => config.sizes.find((s) => s.id === id))
+        .filter((s) => !!s)
+        .map((s) => sizeName(s, language))
+        .join(", ");
+}
+// CSV cell, in ml and English whatever the screen shows, so a file opened
+// elsewhere or in another language still imports: "Magnum (1500 ml)".
+function sizeCsvLabel(config, item) {
+    if (!config.enabled && !item.bottle_size)
+        return "";
+    const size = findSize(config, item.bottle_size);
+    return `${sizeName(size, "en")} (${size.ml} ml)`;
+}
+const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+// Volume written in a CSV cell ("1.5L", "750ml", "75 cl", "Magnum (1500 ml)").
+function volumeIn(text) {
+    const m = text.match(/(\d+(?:[.,]\d+)?)\s*(ml|cl|l|liters?|litres?|fl\.?\s*oz|oz)\b/i);
+    if (!m)
+        return null;
+    const n = Number(m[1].replace(",", "."));
+    const unit = m[2].toLowerCase();
+    const per = unit === "ml" ? 1 : unit === "cl" ? 10 : unit.includes("oz") ? ML_PER.fl_oz : 1000;
+    return Math.round(n * per);
+}
+// The id a CSV size cell stands for, or null when no known size matches.
+function matchSize(config, raw) {
+    const text = plain(raw);
+    if (!text)
+        return null;
+    const bare = text.replace(/\s*\([^)]*\)\s*$/, "");
+    const ml = volumeIn(text);
+    const named = config.sizes.find((s) => [s.id, s.name, t$1(`bottleSize.${s.id}`, "en")].some((n) => n && plain(n) === bare));
+    if (named && (ml === null || Math.abs(named.ml - ml) <= 5))
+        return named.id;
+    if (ml === null)
+        return null;
+    const same = config.sizes.filter((s) => Math.abs(s.ml - ml) <= 5);
+    return (same.find((s) => s.enabled) || same[0])?.id ?? null;
+}
+
 const TIER_ORDER = ["same-wine", "same-winery", "same-family"];
 const key = (value) => normalizeText(value).trim();
 // Names are free text and a good half of them carry the vintage ("Sassicaia
@@ -6870,12 +7326,12 @@ function reasonFor(tier, draft, matches, language) {
 // The best place to send the bottle instead, when the natural destination is
 // full: somewhere in the same cabinet with room, preferring a container that
 // already holds relatives, then simply the nearest one with space.
-function alternativeFor(full, cabinet, wines, matchIds, language) {
+function alternativeFor(full, cabinet, wines, matchIds, accepts, language) {
     const all = containersOf(cabinet);
     const fullIdx = all.findIndex((c) => sameContainer(c, full));
     const scored = all
         .map((c, idx) => ({ c, idx, usage: containerUsage(c, cabinet, wines) }))
-        .filter((x) => !sameContainer(x.c, full) && !x.usage.full)
+        .filter((x) => !sameContainer(x.c, full) && !x.usage.full && accepts(x.c))
         .map((x) => ({
         ...x,
         relatives: wines.filter((w) => {
@@ -6897,7 +7353,8 @@ function alternativeFor(full, cabinet, wines, matchIds, language) {
 }
 // Ranked destinations for a bottle about to be added. Empty when the cellar
 // holds nothing related — better to say nothing than to invent a reason.
-function suggestDestinations(draft, wines, cabinets, limit = 3, language) {
+function suggestDestinations(draft, wines, cabinets, limit = 3, language, sizes) {
+    const accepts = (c) => acceptsSize(sizes, cabinets.find((x) => x.id === c.cabinetId), c.zone, draft);
     const byContainer = new Map();
     // Everything each live container holds, for the same-type fallback.
     const contents = new Map();
@@ -6914,6 +7371,8 @@ function suggestDestinations(draft, wines, cabinets, limit = 3, language) {
         if (container.kind === "zone" && !storageRowFor(cabinet, container.zone))
             continue;
         if (container.kind === "bottom" && !cabinet.has_bottom_zone)
+            continue;
+        if (!accepts(container))
             continue;
         const ck = containerKey(container);
         const held = contents.get(ck);
@@ -6974,7 +7433,7 @@ function suggestDestinations(draft, wines, cabinets, limit = 3, language) {
             tier: entry.tier,
             reason: reasonFor(entry.tier, draft, entry.matches, language),
             matches: entry.matches,
-            alternative: usage.full && cabinet ? alternativeFor(entry.container, cabinet, wines, matchIds, language) : null,
+            alternative: usage.full && cabinet ? alternativeFor(entry.container, cabinet, wines, matchIds, accepts, language) : null,
         };
     });
 }
@@ -7017,7 +7476,7 @@ function placedWines(wines, live) {
 }
 // Bottles of one wine scattered across several places. The fix is real work,
 // so only worth raising for a series big enough to be worth gathering.
-function findScatter(placed, live, cabinets, wines, language) {
+function findScatter(placed, live, cabinets, wines, language, sizes) {
     const groups = new Map();
     for (const entry of placed) {
         const k = groupKey(entry.wine);
@@ -7049,15 +7508,17 @@ function findScatter(placed, live, cabinets, wines, language) {
         const candidates = [...byContainer.entries()]
             .map(([ck, held]) => {
             const entry = live.get(ck);
-            const strays = entries.length - held.length;
+            // Bottles too big (or too small) for this place cannot be gathered here.
+            const strays = entries.filter((e) => containerKey(e.container) !== ck && acceptsSize(sizes, entry.cabinet, entry.container.zone, e.wine));
             const usage = containerUsage(entry.container, entry.cabinet, wines);
             return { ck, held, strays, free: usage.free, container: entry.container };
         })
-            .sort((a, b) => (b.free >= b.strays ? 1 : 0) - (a.free >= a.strays ? 1 : 0) || b.held.length - a.held.length || b.free - a.free);
+            .filter((c) => c.strays.length > 0)
+            .sort((a, b) => (b.free >= b.strays.length ? 1 : 0) - (a.free >= a.strays.length ? 1 : 0) || b.held.length - a.held.length || b.free - a.free);
         const target = candidates[0];
         if (!target || target.free < 1)
             continue;
-        const strays = entries.filter((e) => containerKey(e.container) !== target.ck);
+        const strays = target.strays;
         const movable = strays.slice(0, Number.isFinite(target.free) ? target.free : strays.length);
         if (!movable.length)
             continue;
@@ -7101,7 +7562,7 @@ function findScatter(placed, live, cabinets, wines, language) {
 // A bin that is overwhelmingly one kind of wine, with a couple of bottles that
 // are not. The bin's purpose was never declared, but at this concentration it
 // plainly has one.
-function findOutliers(placed, live, cabinets, wines, language) {
+function findOutliers(placed, live, cabinets, wines, language, sizes) {
     const byContainer = new Map();
     for (const e of placed) {
         const ck = containerKey(e.container);
@@ -7136,7 +7597,7 @@ function findOutliers(placed, live, cabinets, wines, language) {
         const moves = [];
         for (const wine of intruders) {
             const better = (homes.get(wine.type) || [])
-                .filter((h) => containerKey(h.container) !== ck)
+                .filter((h) => containerKey(h.container) !== ck && acceptsSize(sizes, h.cabinet, h.container.zone, wine))
                 .map((h) => ({ ...h, free: containerUsage(h.container, h.cabinet, wines).free }))
                 .filter((h) => h.free > 0)
                 .sort((a, b) => b.count - a.count || b.free - a.free)[0];
@@ -7326,13 +7787,13 @@ function findWrongLevel(placed, cabinets, language) {
 const KIND_ORDER = ["consolidate", "outlier", "buried"];
 // Everything the cellar's own arrangement disagrees about, minus what the user
 // has waved off for good.
-function analyzeArrangement(wines, cabinets, dismissed = [], language) {
+function analyzeArrangement(wines, cabinets, dismissed = [], language, sizes) {
     const live = liveContainers(cabinets);
     const placed = placedWines(wines, live);
     const hidden = new Set(dismissed);
     return [
-        ...findScatter(placed, live, cabinets, wines, language),
-        ...findOutliers(placed, live, cabinets, wines, language),
+        ...findScatter(placed, live, cabinets, wines, language, sizes),
+        ...findOutliers(placed, live, cabinets, wines, language, sizes),
         ...findBuried(placed, cabinets, language),
         ...findWrongLevel(placed, cabinets, language),
     ]
@@ -7373,6 +7834,7 @@ let ArrangementDialog = class ArrangementDialog extends i$1 {
         this.wines = [];
         this.cabinets = [];
         this.dismissed = [];
+        this.bottleSizes = NO_BOTTLE_SIZES;
         this._busy = "";
         this._error = "";
     }
@@ -7381,7 +7843,7 @@ let ArrangementDialog = class ArrangementDialog extends i$1 {
         return t$1(key, this.hass?.language, params);
     }
     get _findings() {
-        return analyzeArrangement(this.wines, this.cabinets, this.dismissed, this.hass?.language);
+        return analyzeArrangement(this.wines, this.cabinets, this.dismissed, this.hass?.language, this.bottleSizes);
     }
     // Apply every move in a finding, then tell the card to reload. Moves are
     // sequential on purpose: each one consumes a slot the next one might have
@@ -7617,6 +8079,9 @@ __decorate([
     n$1({ attribute: false })
 ], ArrangementDialog.prototype, "dismissed", void 0);
 __decorate([
+    n$1({ attribute: false })
+], ArrangementDialog.prototype, "bottleSizes", void 0);
+__decorate([
     r$1()
 ], ArrangementDialog.prototype, "_busy", void 0);
 __decorate([
@@ -7778,6 +8243,7 @@ let CabinetGrid = class CabinetGrid extends i$1 {
     constructor() {
         super(...arguments);
         this.wines = [];
+        this.bottleSizes = NO_BOTTLE_SIZES;
         // Set briefly by "locate" so the bottle is marked on the rack drawing too,
         // not just in the side panel's slot list.
         this.highlightWineId = null;
@@ -7799,6 +8265,9 @@ let CabinetGrid = class CabinetGrid extends i$1 {
         // not per-bottle.
         // Reflected so the stylesheet can make room for the "label" mode's pill.
         this.dispositionDisplay = "letter";
+        // The vintage strip on every bottle, and the vintages of a crate. Reflected:
+        // the stylesheet gives the strip's room back to the photo without it.
+        this.showVintage = false;
         this._dragOverCell = null;
         this._quickEdit = false;
         this._quickTemp = "";
@@ -7848,6 +8317,11 @@ let CabinetGrid = class CabinetGrid extends i$1 {
         return cabinetTempUnit(this.hass, this.cabinet);
     }
     // Live temperature/humidity of the zone, shown in its title banner.
+    // Tooltip of a bottle: name, vintage and its size when it isn't 75 cl.
+    _bottleTitle(wine) {
+        const size = specialSizeLabel(this.bottleSizes, wine, this.hass?.language);
+        return `${wine.name} (${wine.vintage || this._t("ui.common.nonVintage")})${size ? ` · ${size}` : ""}`;
+    }
     _renderSensorBadge() {
         const temp = readCabinetTemp(this.hass, this.cabinet);
         const humidity = readCabinetHumidity(this.hass, this.cabinet);
@@ -8235,6 +8709,28 @@ let CabinetGrid = class CabinetGrid extends i$1 {
         // Default: bulk
         return this._renderBulkZone(zoneId, zoneKey, zoneName, capacity, wines, isDragOver, sr);
     }
+    // A bottle lying in a bin: its label photo, if any, above the full vintage.
+    _zoneBottleFace(wine) {
+        return b$1 `${wine.image_url
+            ? b$1 `<img class="wine-thumb" src="${wine.image_url}" alt="" draggable="false" />`
+            : A$1}${this._vintageMark(wine)}`;
+    }
+    _vintageMark(wine) {
+        if (!this.showVintage)
+            return A$1;
+        return b$1 `<span class="zone-vintage">${wine.vintage || this._t("ui.common.nonVintage")}</span>`;
+    }
+    // A closed crate shows no bottle: the vintage they share, or the range.
+    _boxVintage(wines) {
+        if (!this.showVintage || !wines.length)
+            return "";
+        const years = wines.map((w) => Number(w.vintage)).filter((y) => y > 0);
+        if (!years.length)
+            return this._t("ui.common.nonVintage");
+        const min = Math.min(...years);
+        const max = Math.max(...years);
+        return min === max ? `${min}` : `${min}-${max}`;
+    }
     _renderBulkZone(zoneId, zoneKey, name, capacity, wines, isDragOver, sr) {
         return b$1 `
       <div class="bottom-zone ${isDragOver ? "drag-over" : ""}"
@@ -8266,9 +8762,9 @@ let CabinetGrid = class CabinetGrid extends i$1 {
               @touchstart=${(e) => { e.stopPropagation(); this._onTouchStart(wine); }}
               @touchend=${(e) => this._onTouchEnd(e)}
               @touchmove=${(e) => this._onTouchMove(e)}
-              title="${wine.name} (${wine.vintage || "NV"})"
+              title="${this._bottleTitle(wine)}"
             >
-              ${(wine.vintage || "NV").toString().slice(-2)}
+              ${this._zoneBottleFace(wine)}
               ${this._dispositionBadge(dispClass, disp, wine)}
             </div>
           `;
@@ -8290,6 +8786,7 @@ let CabinetGrid = class CabinetGrid extends i$1 {
                 size: boxSize,
                 start,
                 wineCount: boxWines.length,
+                vintage: this._boxVintage(boxWines),
                 hasHighlight: !!this.highlightWineId && boxWines.some((w) => w.id === this.highlightWineId),
                 hasRemoval: this.removalHighlightIds.length > 0 &&
                     boxWines.some((w) => this.removalHighlightIds.includes(w.id)),
@@ -8307,7 +8804,10 @@ let CabinetGrid = class CabinetGrid extends i$1 {
             <div class="zone-box-item ${seg.wineCount > 0 ? "has-wine" : ""} ${seg.hasHighlight ? "locate-highlight" : ""} ${seg.hasRemoval ? "removal-highlight" : ""}">
               <div class="zone-box-shape">
                 <div class="box-lid"></div>
-                <div class="box-body"><span class="box-count">${seg.wineCount}/${seg.size}</span></div>
+                <div class="box-body">
+                  <span class="box-count">${seg.wineCount}/${seg.size}</span>
+                  ${seg.vintage ? b$1 `<span class="box-vintage">${seg.vintage}</span>` : A$1}
+                </div>
               </div>
             </div>
           `)}
@@ -8378,7 +8878,7 @@ let CabinetGrid = class CabinetGrid extends i$1 {
             return b$1 `<span
         class="zone-shelf-dot ${wine ? "filled" : ""} ${this._dragOverCell === dotKey ? "drag-over" : ""} ${wine && wine.id === this.highlightWineId ? "locate-highlight" : ""} ${wine && this.removalHighlightIds.includes(wine.id) ? "removal-highlight" : ""} ${wine && wine.id === this.movingWineId ? "move-source" : ""}"
         style="flex-basis:${basis};max-width:${basis}${wine ? `;background:${bg};--bottle-type-color:${ring};${this._dispositionRingStyle(dispClass, ring, wine)}` : ""}"
-        title="${wine ? `${wine.name} (${wine.vintage || "NV"})` : ""}"
+        title="${wine ? this._bottleTitle(wine) : ""}"
         draggable=${wine ? "true" : "false"}
         @click=${(e) => { e.stopPropagation(); this._onZoneClick(wine, zoneId, depth); }}
         @dragstart=${wine ? (e) => { e.stopPropagation(); this._onDragStart(e, wine, undefined, undefined, zoneId); } : A$1}
@@ -8389,7 +8889,7 @@ let CabinetGrid = class CabinetGrid extends i$1 {
         @touchstart=${wine ? (e) => { e.stopPropagation(); this._onTouchStart(wine); } : A$1}
         @touchend=${(e) => this._onTouchEnd(e)}
         @touchmove=${(e) => this._onTouchMove(e)}
-      >${wine?.image_url ? b$1 `<img class="wine-thumb" src="${wine.image_url}" alt="" />` : A$1}${this._dispositionBadge(dispClass, disp, wine)}</span>`;
+      >${wine?.image_url ? b$1 `<img class="wine-thumb" src="${wine.image_url}" alt="" />` : A$1}${wine ? this._vintageMark(wine) : A$1}${this._dispositionBadge(dispClass, disp, wine)}</span>`;
         };
         // Scale follows the lane itself (front=1, back=BACK_DOT_SCALE),
         // whichever one leads (see interleaveShelfLanes in models.ts).
@@ -8438,7 +8938,7 @@ let CabinetGrid = class CabinetGrid extends i$1 {
             return b$1 `<span
             class="zone-shelf-dot ${wine ? "filled" : ""} ${this._dragOverCell === dotKey ? "drag-over" : ""} ${wine && wine.id === this.highlightWineId ? "locate-highlight" : ""} ${wine && this.removalHighlightIds.includes(wine.id) ? "removal-highlight" : ""} ${wine && wine.id === this.movingWineId ? "move-source" : ""}"
             style="flex-basis:${dotBasis};max-width:${dotBasis}${wine ? `;background:${bg};--bottle-type-color:${ring};${this._dispositionRingStyle(dispClass, ring, wine)}` : ""}"
-            title="${wine ? `${wine.name} (${wine.vintage || "NV"})` : ""}"
+            title="${wine ? this._bottleTitle(wine) : ""}"
             draggable=${wine ? "true" : "false"}
             @click=${(e) => { e.stopPropagation(); this._onZoneClick(wine, zoneId, depth); }}
             @dragstart=${wine ? (e) => { e.stopPropagation(); this._onDragStart(e, wine, undefined, undefined, zoneId); } : A$1}
@@ -8449,7 +8949,7 @@ let CabinetGrid = class CabinetGrid extends i$1 {
             @touchstart=${wine ? (e) => { e.stopPropagation(); this._onTouchStart(wine); } : A$1}
             @touchend=${(e) => this._onTouchEnd(e)}
             @touchmove=${(e) => this._onTouchMove(e)}
-          >${wine?.image_url ? b$1 `<img class="wine-thumb" src="${wine.image_url}" alt="" />` : A$1}${this._dispositionBadge(dispClass, disp, wine)}</span>`;
+          >${wine?.image_url ? b$1 `<img class="wine-thumb" src="${wine.image_url}" alt="" />` : A$1}${wine ? this._vintageMark(wine) : A$1}${this._dispositionBadge(dispClass, disp, wine)}</span>`;
         })}
       </div>
     `;
@@ -8476,7 +8976,7 @@ let CabinetGrid = class CabinetGrid extends i$1 {
         const slots = rowSlotCount(this.cabinet, row);
         const short = slots < cols;
         return b$1 `
-      <div class="row ${short ? "short" : ""}" style=${short ? `--rack-cols: ${cols}` : ""}>
+      <div class="row ${short ? "short" : ""}" style="--rack-cols: ${cols}">
         ${Array.from({ length: slots }, (_, col) => {
             const wines = this._getWinesAt(row, col);
             const wineCount = wines.length;
@@ -8498,7 +8998,7 @@ let CabinetGrid = class CabinetGrid extends i$1 {
             const isMoving = !!this.movingWineId && wines.some((w) => w.id === this.movingWineId);
             return b$1 `
             <div
-              class="cell ${frontWine ? "filled" : "empty"} ${isDragOver ? "drag-over" : ""} ${isHighlighted ? "locate-highlight" : ""} ${isRemovalCandidate ? "removal-highlight" : ""} ${isMoving ? "move-source" : ""}"
+              class="cell ${cabinetDepth >= 2 ? "deep" : ""} ${frontWine ? "filled" : "empty"} ${isDragOver ? "drag-over" : ""} ${isHighlighted ? "locate-highlight" : ""} ${isRemovalCandidate ? "removal-highlight" : ""} ${isMoving ? "move-source" : ""}"
               style=${frontWine ? `background: ${bgColor}; --bottle-type-color: ${ringColor};${this._dispositionRingStyle(dispClass, ringColor, frontWine)}` : ""}
               draggable=${frontWine ? "true" : "false"}
               @click=${() => this._onCellClick(row, col, frontWine, wineCount, cabinetDepth, wines)}
@@ -8511,13 +9011,13 @@ let CabinetGrid = class CabinetGrid extends i$1 {
               @dragleave=${(e) => this._onDragLeave(e)}
               @drop=${(e) => this._onDrop(e, row, col)}
               title=${frontWine
-                ? `${frontWine.name} (${frontWine.vintage || "NV"})${frontWine.rating ? ` ★${frontWine.rating}` : ""}${wineCount > 1 ? ` [${this._t("ui.card.depthPanelDeepCount", { n: wineCount, max: cabinetDepth })}]` : ""}`
+                ? `${this._bottleTitle(frontWine)}${frontWine.rating ? ` ★${frontWine.rating}` : ""}${wineCount > 1 ? ` [${this._t("ui.card.depthPanelDeepCount", { n: wineCount, max: cabinetDepth })}]` : ""}`
                 : this._t("ui.card.emptyCellTitle", { row: row + 1, col: col + 1 })}
             >
               ${frontWine
                 ? b$1 `
                     ${frontWine.image_url ? b$1 `<img class="wine-thumb" src="${frontWine.image_url}" alt="" />` : A$1}
-                    <span class="bottle-label">${frontWine.vintage || "NV"}</span>
+                    ${this._vintageMark(frontWine)}
                     ${this._dispositionBadge(dispClass, disp, frontWine)}
                     ${ratingDisplay ? b$1 `<span class="rating-badge">★${ratingDisplay}</span>` : A$1}
                     ${wineCount > 1 ? b$1 `<span class="depth-badge">${wineCount}</span>` : A$1}
@@ -8548,74 +9048,6 @@ let CabinetGrid = class CabinetGrid extends i$1 {
             </div>
           `;
         })}
-      </div>
-    `;
-    }
-    _renderCell(row, col) {
-        const cabinetDepth = this.cabinet.depth || 1;
-        const wines = this._getWinesAt(row, col);
-        const wineCount = wines.length;
-        const frontWine = wines.length > 0
-            ? wines.sort((a, b) => (a.depth || 0) - (b.depth || 0))[0]
-            : undefined;
-        const bgColor = frontWine
-            ? WINE_TYPE_COLORS[frontWine.type] || WINE_TYPE_COLORS.red
-            : "transparent";
-        const disp = frontWine?.disposition || "";
-        const dispClass = disp === "D" ? "drink" : disp === "H" ? "hold" : disp === "P" ? "past" : "";
-        const ratingDisplay = frontWine?.rating ? frontWine.rating.toFixed(1) : "";
-        const ringColor = frontWine ? this._brightenColor(bgColor) : "";
-        const cellKey = `${row}-${col}`;
-        const isDragOver = this._dragOverCell === cellKey;
-        return b$1 `
-      <div
-        class="cell ${frontWine ? "filled" : "empty"} ${isDragOver ? "drag-over" : ""}"
-        style=${frontWine ? `background: ${bgColor}; --bottle-type-color: ${ringColor};${this._dispositionRingStyle(dispClass, ringColor, frontWine)}` : ""}
-        draggable=${frontWine ? "true" : "false"}
-        @click=${() => this._onCellClick(row, col, frontWine, wineCount, cabinetDepth, wines)}
-        @touchstart=${frontWine ? () => this._onTouchStart(frontWine) : A$1}
-        @touchend=${frontWine ? (e) => this._onTouchEnd(e) : A$1}
-        @touchmove=${frontWine ? (e) => this._onTouchMove(e) : A$1}
-        @dragstart=${frontWine ? (e) => this._onDragStart(e, frontWine, row, col) : A$1}
-        @dragend=${frontWine ? (e) => this._onDragEnd(e) : A$1}
-        @dragover=${(e) => this._onDragOver(e, cellKey)}
-        @dragleave=${(e) => this._onDragLeave(e)}
-        @drop=${(e) => this._onDrop(e, row, col)}
-        title=${frontWine
-            ? `${frontWine.name} (${frontWine.vintage || "NV"})${frontWine.rating ? ` ★${frontWine.rating}` : ""}${wineCount > 1 ? ` [${this._t("ui.card.depthPanelDeepCount", { n: wineCount, max: cabinetDepth })}]` : ""}`
-            : this._t("ui.card.emptyCellTitle", { row: row + 1, col: col + 1 })}
-      >
-        ${frontWine
-            ? b$1 `
-              ${frontWine.image_url ? b$1 `<img class="wine-thumb" src="${frontWine.image_url}" alt="" />` : A$1}
-              <span class="bottle-label">${frontWine.vintage || "NV"}</span>
-              ${this._dispositionBadge(dispClass, disp, frontWine)}
-              ${ratingDisplay ? b$1 `<span class="rating-badge">★${ratingDisplay}</span>` : A$1}
-              ${wineCount > 1 ? b$1 `<span class="depth-badge">${wineCount}</span>` : A$1}
-              ${cabinetDepth >= 2
-                ? b$1 `
-                    <span class="depth-dots">
-                      ${Array.from({ length: cabinetDepth }, (_, d) => {
-                    const wineAtDepth = wines.find((w) => (w.depth || 0) === d);
-                    const dotColor = wineAtDepth
-                        ? WINE_TYPE_COLORS[wineAtDepth.type] || WINE_TYPE_COLORS.red
-                        : "";
-                    return b$1 `<span
-                          class="depth-dot ${wineAtDepth ? "" : "empty"}"
-                          style=${wineAtDepth ? `background: ${dotColor}` : ""}
-                        ></span>`;
-                })}
-                    </span>
-                  `
-                : A$1}
-            `
-            : cabinetDepth >= 2 && wineCount === 0
-                ? b$1 `
-                <span class="depth-dots">
-                  ${Array.from({ length: cabinetDepth }, () => b$1 `<span class="depth-dot empty"></span>`)}
-                </span>
-              `
-                : A$1}
       </div>
     `;
     }
@@ -8671,7 +9103,7 @@ let CabinetGrid = class CabinetGrid extends i$1 {
                       @dragend=${(e) => this._onDragEnd(e)}
                       title="${wine.name}"
                     >
-                      ${(wine.vintage || "NV").toString().slice(-2)}
+                      ${this._zoneBottleFace(wine)}
                     </div>
                   `)}
               </div>
@@ -8744,7 +9176,9 @@ CabinetGrid.styles = [
         border-radius: var(--wc-rack-inner-radius, 8px);
         padding: 6px;
         position: relative;
-        overflow: hidden;
+        /* Wide racks scroll sideways rather than shrinking bottles to dots. */
+        overflow-x: auto;
+        overflow-y: hidden;
       }
 
       /* Blue LED glow effect */
@@ -8771,6 +9205,16 @@ CabinetGrid.styles = [
         padding: 0 4px;
         box-sizing: border-box;
         position: relative;
+        /* At least 18px per slot (plus the gap), for every row of the rack
+           alike so that shorter rows stay centred. */
+        min-width: calc(var(--rack-cols, 1) * 20px + 8px);
+      }
+
+      /* Bins, crates and shelves of a wide rack stay in view while its slots
+         scroll. */
+      .grid-inner > .bottom-zone {
+        position: sticky;
+        left: 0;
       }
 
       /* Staggered rack: a shorter row keeps full-size cells, centred. */
@@ -8845,23 +9289,32 @@ CabinetGrid.styles = [
           0 0 16px rgba(50, 100, 255, 0.3);
       }
 
-      .cell .bottle-label {
-        position: absolute;
-        bottom: -14px;
-        left: 50%;
-        transform: translateX(-50%);
-        font-size: 6px;
-        color: rgba(255, 255, 255, 0.6);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 40px;
-        display: none;
-        pointer-events: none;
+      /* The vintage, always shown, in a strip across the bottom of the bottle.
+         Everything else (maturity badge, depth dots) sits above it. */
+      .cell,
+      .zone-shelf-dot {
+        --vintage-height: 30cqi;
+        --badge-size: 56cqi;
       }
 
-      .cell.filled:hover .bottle-label {
-        display: block;
+      .cell .zone-vintage,
+      .zone-shelf-dot .zone-vintage {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: var(--vintage-height);
+        line-height: 1.1;
+        padding-top: 2cqi;
+        box-sizing: border-box;
+        text-align: center;
+        font-size: clamp(6px, 21cqi, 16px);
+        font-weight: 700;
+        color: #fff;
+        white-space: nowrap;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 1;
+        pointer-events: none;
       }
 
       /* "Locate" marker: a pulsing ring drawn outside the element so it
@@ -8913,13 +9366,15 @@ CabinetGrid.styles = [
       .cell .disposition,
       .zone-shelf-dot .disposition {
         position: absolute;
-        top: 50%;
+        /* Centred in what the vintage strip leaves free. */
+        top: calc((100% - var(--vintage-height)) / 2 + 3cqi);
         left: 50%;
         transform: translate(-50%, -50%);
-        width: 65%;
-        height: 65%;
+        box-sizing: border-box;
+        width: var(--badge-size);
+        height: var(--badge-size);
         border-radius: 50%;
-        font-size: clamp(7px, 30cqi, 14px);
+        font-size: clamp(7px, 28cqi, 14px);
         font-weight: 700;
         display: flex;
         align-items: center;
@@ -8999,18 +9454,19 @@ CabinetGrid.styles = [
 
       .depth-dots {
         position: absolute;
-        bottom: 16%;
+        bottom: calc(var(--vintage-height) + 2cqi);
         left: 50%;
         transform: translateX(-50%);
         display: flex;
-        gap: 3px;
+        gap: min(3px, 6cqi);
         z-index: 3;
         pointer-events: none;
       }
 
       .depth-dot {
-        width: 8px;
-        height: 8px;
+        box-sizing: border-box;
+        width: min(9px, 18cqi);
+        height: min(9px, 18cqi);
         border-radius: 50%;
         border: 1.5px solid rgba(255, 255, 255, 0.6);
         box-shadow: 0 0 3px rgba(0, 0, 0, 0.6);
@@ -9120,15 +9576,20 @@ CabinetGrid.styles = [
 
       .zone-bottle {
         position: relative;
-        width: 28px;
-        height: 28px;
+        /* Upright like a label photo, with the vintage in a strip below. The
+           border is inside, so the coloured ring does not change the size. */
+        box-sizing: border-box;
+        width: 42px;
+        height: 54px;
+        --vintage-height: 13px;
+        overflow: hidden;
         /* Sizes its Drink/Hold/Past pill (cqi) like a rack cell's. */
         container-type: inline-size;
         border-radius: 4px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 8px;
+        font-size: 10px;
         color: #fff;
         font-weight: 600;
         cursor: pointer;
@@ -9136,13 +9597,35 @@ CabinetGrid.styles = [
         transition: transform 0.2s;
       }
 
+      .zone-bottle .wine-thumb {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: calc(100% - var(--vintage-height));
+        object-fit: cover;
+      }
+
+      .zone-bottle .zone-vintage {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: var(--vintage-height);
+        line-height: var(--vintage-height);
+        text-align: center;
+        background: rgba(0, 0, 0, 0.7);
+        pointer-events: none;
+      }
+
       .zone-bottle .disposition {
         position: absolute;
-        top: 50%;
+        top: calc((100% - var(--vintage-height)) / 2);
         left: 50%;
         transform: translate(-50%, -50%);
-        width: 68%;
-        height: 68%;
+        box-sizing: border-box;
+        width: 24px;
+        height: 24px;
         border-radius: 50%;
         font-size: 9px;
         font-weight: 700;
@@ -9164,7 +9647,7 @@ CabinetGrid.styles = [
       .zone-bottle .disposition.as-label,
       .zone-shelf-dot .disposition.as-label {
         top: auto;
-        bottom: 4%;
+        bottom: calc(var(--vintage-height) + 1px);
         left: 50%;
         transform: translateX(-50%);
         width: auto;
@@ -9180,12 +9663,16 @@ CabinetGrid.styles = [
         text-overflow: ellipsis;
       }
 
+      .zone-bottle .disposition.as-label {
+        padding: 2px 4px;
+      }
+
       .disposition.as-label .disp-letter {
         display: none;
       }
 
       /* Too small for a word: back to the round letter badge. */
-      @container (max-width: 25px) {
+      @container (max-width: 32px) {
         .disposition.as-label .disp-word {
           display: none;
         }
@@ -9196,21 +9683,75 @@ CabinetGrid.styles = [
         .zone-bottle .disposition.as-label,
         .zone-shelf-dot .disposition.as-label {
           bottom: auto;
-          top: 50%;
+          top: calc((100% - var(--vintage-height)) / 2 + 3cqi);
           transform: translate(-50%, -50%);
-          width: 68%;
-          height: 68%;
+          width: var(--badge-size);
+          height: var(--badge-size);
           max-width: none;
           padding: 0;
           border-radius: 50%;
-          font-size: 9px;
+          font-size: 8px;
           font-weight: 700;
         }
       }
 
-      /* Clear of the "label" mode's Drink/Hold/Past pill along the bottom. */
-      :host([disposition-display="label"]) .depth-dots {
-        bottom: 26%;
+      /* A small bottle gives its vintage more of the room. */
+      @container (max-width: 30px) {
+        .cell .zone-vintage,
+        .zone-shelf-dot .zone-vintage {
+          height: 42cqi;
+          font-size: clamp(6px, 32cqi, 9px);
+        }
+        :host([show-vintage]) .cell .disposition,
+        :host([show-vintage]) .zone-shelf-dot .disposition {
+          --vintage-height: 42cqi;
+          --badge-size: 50cqi;
+        }
+        :host([show-vintage]) .cell .depth-dots {
+          --vintage-height: 42cqi;
+        }
+      }
+
+      /* Too small for four digits (a very wide rack): the tooltip has them,
+         and the maturity badge takes the room back. */
+      @container (max-width: 18px) {
+        .cell .zone-vintage,
+        .zone-shelf-dot .zone-vintage {
+          display: none;
+        }
+        :host([show-vintage]) .cell .disposition,
+        :host([show-vintage]) .zone-shelf-dot .disposition {
+          --vintage-height: 6cqi;
+          --badge-size: 68cqi;
+        }
+        :host([show-vintage]) .cell .depth-dots {
+          --vintage-height: 10cqi;
+        }
+      }
+
+      /* Room for the depth dots between the badge and the vintage. */
+      :host([show-vintage]) .cell.deep .disposition:not(.as-label) {
+        top: 28cqi;
+        --badge-size: 44cqi;
+      }
+      :host([disposition-display="label"]) .cell .depth-dots {
+        bottom: calc(var(--vintage-height) + clamp(7px, 16cqi, 11px) + 8px);
+      }
+
+      /* No vintage: the badge and dots go back to the whole bottle. */
+      :host(:not([show-vintage])) .cell,
+      :host(:not([show-vintage])) .zone-shelf-dot {
+        --vintage-height: 6cqi;
+        --badge-size: 72cqi;
+      }
+      :host(:not([show-vintage])) .cell .depth-dots {
+        --vintage-height: 10cqi;
+      }
+      :host(:not([show-vintage])) .zone-bottle {
+        --vintage-height: 0px;
+      }
+      :host(:not([show-vintage])) .zone-box-shape {
+        height: 36px;
       }
 
       .zone-bottle:hover {
@@ -9445,8 +9986,8 @@ CabinetGrid.styles = [
       }
 
       .zone-box-shape {
-        width: 56px;
-        height: 36px;
+        width: 60px;
+        height: 42px;
         position: relative;
       }
 
@@ -9455,7 +9996,7 @@ CabinetGrid.styles = [
         top: 0;
         left: -2px;
         right: -2px;
-        height: 28%;
+        height: 10px;
         background: linear-gradient(180deg, #a08040 0%, #7a6020 100%);
         border-radius: 2px 2px 0 0;
         border: 1px solid rgba(255, 255, 255, 0.25);
@@ -9464,7 +10005,7 @@ CabinetGrid.styles = [
 
       .zone-box-shape .box-body {
         position: absolute;
-        top: 28%;
+        top: 10px;
         left: 0;
         right: 0;
         bottom: 0;
@@ -9473,8 +10014,19 @@ CabinetGrid.styles = [
         border: 1px solid rgba(255, 255, 255, 0.2);
         border-top: 1px solid rgba(0, 0, 0, 0.3);
         display: flex;
+        flex-direction: column;
+        gap: 2px;
         align-items: center;
         justify-content: center;
+      }
+
+      .zone-box-shape .box-vintage {
+        font-size: 10px;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1;
+        white-space: nowrap;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
       }
 
       .zone-box-shape .box-count {
@@ -9509,10 +10061,6 @@ CabinetGrid.styles = [
         .row::after {
           height: 2px;
         }
-        .cell .bottle-label {
-          font-size: 5px;
-          max-width: 30px;
-        }
         .bottom-zone {
           margin-top: 6px;
           padding: 6px;
@@ -9523,9 +10071,10 @@ CabinetGrid.styles = [
           font-size: 0.6em;
         }
         .zone-bottle {
-          width: 22px;
-          height: 22px;
-          font-size: 7px;
+          width: 36px;
+          height: 46px;
+          --vintage-height: 12px;
+          font-size: 9px;
         }
       }
 
@@ -9556,6 +10105,9 @@ __decorate([
 ], CabinetGrid.prototype, "wines", void 0);
 __decorate([
     n$1({ attribute: false })
+], CabinetGrid.prototype, "bottleSizes", void 0);
+__decorate([
+    n$1({ attribute: false })
 ], CabinetGrid.prototype, "highlightWineId", void 0);
 __decorate([
     n$1({ attribute: false })
@@ -9566,6 +10118,9 @@ __decorate([
 __decorate([
     n$1({ type: String, reflect: true, attribute: "disposition-display" })
 ], CabinetGrid.prototype, "dispositionDisplay", void 0);
+__decorate([
+    n$1({ type: Boolean, reflect: true, attribute: "show-vintage" })
+], CabinetGrid.prototype, "showVintage", void 0);
 __decorate([
     r$1()
 ], CabinetGrid.prototype, "_dragOverCell", void 0);
@@ -10156,6 +10711,9 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
         this.aiFallbackAlways = false;
         this.enableWhisky = false;
         this.enableCider = false;
+        this.bottleSizes = NO_BOTTLE_SIZES;
+        // Why the edit form could not be saved.
+        this._saveError = "";
         this.showVivinoAwards = false;
         this.currency = "USD";
         this.chamberingRoomSensor = "";
@@ -10214,6 +10772,7 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
             return;
         this._editData = this._editDataFor(this.wine);
         this._editDrinkFrom = this._drinkFromYear(this.wine);
+        this._saveError = "";
         this._editingFields = true;
     }
     _editDataFor(wine) {
@@ -10229,6 +10788,7 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
             retail_price: wine.retail_price,
             purchase_date: wine.purchase_date || "",
             gift: !!wine.gift,
+            bottle_size: wine.bottle_size || "",
             drink_by: wine.drink_by || "",
             drink_window: wine.drink_window || "",
             peak_window: wine.peak_window || "",
@@ -10304,6 +10864,7 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
         if (!this.wine || !this.hass)
             return;
         this._saving = true;
+        this._saveError = "";
         try {
             const updates = { ...this._editData };
             // Convert empty strings to null for numeric fields
@@ -10375,6 +10936,8 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
         }
         catch (err) {
             console.error("Failed to save wine fields", err);
+            if (err?.code === "size_not_accepted")
+                this._saveError = this._t("ui.bottleSizes.noPlace");
         }
         this._saving = false;
     }
@@ -10958,7 +11521,8 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
                 updates.grape_variety = r.grape_variety;
             if (r.description)
                 updates.description = r.description;
-            if (r.estimated_price)
+            // The label reading estimates the price of a 75 cl bottle.
+            if (r.estimated_price && isStandardSize(this.wine))
                 updates.retail_price = r.estimated_price;
             await this.hass.callWS({
                 type: "wine_cellar/update_wine",
@@ -11071,6 +11635,16 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
               ${getSelectableWineTypes(this.enableWhisky || d.type === "whisky" || d.type === "spirit", this.enableCider || d.type === "cider", this.hass?.language).map(([value, label]) => b$1 `<option value=${value} ?selected=${d.type === value}>${label}</option>`)}
             </select>
           </div>
+          ${this.bottleSizes.enabled
+            ? b$1 `<div class="form-group">
+                <label>${this._t("ui.bottleSizes.fieldLabel")}</label>
+                <select @change=${(e) => this._updateEditField("bottle_size", e.target.value)}>
+                  ${offeredSizes(this.bottleSizes, [d.bottle_size, this.wine?.bottle_size]).map((s) => b$1 `<option value=${s.id} ?selected=${s.id === sizeId(d)}>
+                      ${sizeLabel(s, this.bottleSizes, this.hass?.language)}
+                    </option>`)}
+                </select>
+              </div>`
+            : A$1}
           <div class="form-group">
             ${this.mode === "cellar"
             ? b$1 `<div class="label-row">
@@ -11155,6 +11729,7 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
         </div>
       </div>
 
+      ${this._saveError ? b$1 `<div role="alert" style="color:#ef5350;font-size:0.85em;margin-top:8px">${this._saveError}</div>` : A$1}
       <div class="edit-actions">
         <button class="btn btn-outline" @click=${this._cancelEditingFields}>${this._t("ui.common.cancel")}</button>
         <button class="btn btn-primary" ?disabled=${this._saving} @click=${this._saveFields}>
@@ -11497,6 +12072,9 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
                   ${wine.vintage
                 ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.vintageLabel")}</span><span class="detail-value">${wine.vintage}</span></div>`
                 : A$1}
+                  ${this.bottleSizes.enabled && this.mode !== "winelist"
+                ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.bottleSizes.fieldLabel")}</span><span class="detail-value">${sizeLabel(findSize(this.bottleSizes, wine.bottle_size), this.bottleSizes, this.hass?.language)}</span></div>`
+                : A$1}
                   ${wine.region
                 ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.regionLabel")}</span><span class="detail-value">${wine.region}</span></div>`
                 : A$1}
@@ -11507,7 +12085,7 @@ let WineDetailDialog = class WineDetailDialog extends i$1 {
                 ? b$1 `<div class="detail-item"><span class="detail-label">${this.mode === "winelist" ? this._t("ui.wineDetail.priceLabel") : this._t("ui.wineDetail.purchasePriceLabel")}</span><span class="detail-value">${formatMoney(wine.price, this.currency, this.hass?.language)}</span></div>`
                 : A$1}
                   ${wine.retail_price
-                ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.currentValueLabel")}</span><span class="detail-value">${formatMoney(wine.retail_price, wine.retail_price_currency || this.currency, this.hass?.language)}
+                ? b$1 `<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.currentValueLabel")}${specialSizeLabel(this.bottleSizes, wine, this.hass?.language) ? ` · ${specialSizeLabel(this.bottleSizes, wine, this.hass?.language)}` : ""}</span><span class="detail-value">${formatMoney(wine.retail_price, wine.retail_price_currency || this.currency, this.hass?.language)}
                         <label style="display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:0.8em;font-weight:normal;cursor:pointer" title="${this._t("ui.wineDetail.priceLockTitle")}">
                           <input type="checkbox" .checked=${!!wine.price_locked} @change=${this._togglePriceLock} />
                           🔒 ${this._t("ui.wineDetail.priceLockLabel")}
@@ -12720,6 +13298,12 @@ __decorate([
     n$1({ type: Boolean })
 ], WineDetailDialog.prototype, "enableCider", void 0);
 __decorate([
+    n$1({ attribute: false })
+], WineDetailDialog.prototype, "bottleSizes", void 0);
+__decorate([
+    r$1()
+], WineDetailDialog.prototype, "_saveError", void 0);
+__decorate([
     n$1({ type: Boolean })
 ], WineDetailDialog.prototype, "showVivinoAwards", void 0);
 __decorate([
@@ -12737,6 +13321,14 @@ __decorate([
 WineDetailDialog = __decorate([
     t$2("wine-detail-dialog")
 ], WineDetailDialog);
+
+// Today in the viewer's own time zone, as an <input type="date"> holds it.
+// toISOString() would give yesterday's date just after midnight in Europe.
+function localToday() {
+    const d = new Date();
+    const two = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
 
 //#region node_modules/.pnpm/zxing-wasm@3.1.3_@types+emscripten@1.41.5/node_modules/zxing-wasm/dist/es/share.js
 var e = [
@@ -15344,6 +15936,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         this.buyListMode = false;
         this.enableWhisky = false;
         this.enableCider = false;
+        this.bottleSizes = NO_BOTTLE_SIZES;
         this.defaultWineType = "red";
         this._step = "scan";
         this._scanMode = "idle";
@@ -15369,6 +15962,15 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         // bottle's form with the previous one's reading and jump to the details
         // step. Every async handler here checks the session it started in.
         this._session = 0;
+        this._vivinoOffer = null;
+        this._vivinoPriceLoading = false;
+        // Which wine and vintage the last price request was for.
+        this._vivinoPriceKey = "";
+        // The prices we put in the form ourselves (Vivino's, or the AI's estimate).
+        // A field is only refilled while it still holds one of those: what the user
+        // typed is never replaced.
+        this._filledPrices = {};
+        this._vivinoFilled = false;
     }
     get _steps() {
         return this.buyListMode
@@ -15387,6 +15989,10 @@ let AddWineDialog = class AddWineDialog extends i$1 {
                 this._quantity = 1;
                 this._addProgress = 0;
                 this._session++;
+                this._vivinoOffer = null;
+                this._vivinoPriceLoading = false;
+                this._vivinoPriceKey = "";
+                this._filledPrices = {};
                 this._labelLoading = false;
                 this._searchResults = [];
                 this._captureStage = "front";
@@ -15402,6 +16008,9 @@ let AddWineDialog = class AddWineDialog extends i$1 {
                     grape_variety: "",
                     price: null,
                     retail_price: null,
+                    // Most bottles are entered the day they come home; a buy-list wine
+                    // gets its date when it moves to the cellar.
+                    purchase_date: this.buyListMode ? "" : localToday(),
                     notes: "",
                     user_rating: null,
                     tasting_notes: null,
@@ -15481,6 +16090,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
                     vivino_checked_at: result.result.source === "vivino" ? new Date().toISOString() : this._wineData.vivino_checked_at,
                 };
                 this._step = "details";
+                this._fetchVivinoPrice();
             }
             else {
                 this._wineData = { ...this._wineData, barcode: this._barcode.trim() };
@@ -15562,6 +16172,107 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         };
         this._searchResults = [];
         this._step = "details";
+        this._fetchVivinoPrice();
+    }
+    // Vivino's current selling price for the wine in the form, once its Vivino
+    // page is known, and again when the vintage changes.
+    async _fetchVivinoPrice() {
+        const { vintage } = this._wineData;
+        // Vivino sells 75 cl bottles: its price says nothing about a magnum's.
+        const vivinoId = isStandardSize(this._wineData) ? this._wineData.vivino_id : undefined;
+        const key = vivinoId ? `${vivinoId}/${vintage || ""}` : "";
+        if (key === this._vivinoPriceKey)
+            return;
+        this._vivinoPriceKey = key;
+        this._vivinoOffer = null;
+        this._vivinoPriceLoading = false;
+        this._clearFilledPrices();
+        if (!vivinoId)
+            return;
+        const session = this._session;
+        this._vivinoPriceLoading = true;
+        let offer = null;
+        try {
+            const result = await this.hass.callWS({
+                type: "wine_cellar/get_vivino_price",
+                vivino_id: Number(vivinoId),
+                vintage: vintage || null,
+            });
+            offer = result?.offer || null;
+        }
+        catch (err) {
+            console.debug("Wine Cellar: no Vivino price", err);
+        }
+        // The dialog was reopened, or another vintage was typed meanwhile.
+        if (session !== this._session || key !== this._vivinoPriceKey)
+            return;
+        this._vivinoPriceLoading = false;
+        this._vivinoOffer = offer;
+        // Another vintage's price can be far off: shown, but only used on request.
+        if (offer?.exact)
+            this._useVivinoPrice();
+    }
+    // Drops a price we filled in for the previous vintage.
+    _clearFilledPrices() {
+        const updates = {};
+        if (this._offerFilled("price"))
+            updates.price = null;
+        if (this._offerFilled("retail_price"))
+            updates.retail_price = null;
+        if (Object.keys(updates).length)
+            this._wineData = { ...this._wineData, ...updates };
+    }
+    // True while a field still holds the Vivino price we put there.
+    _offerFilled(field) {
+        const filled = this._filledPrices[field];
+        return this._vivinoFilled && filled != null && this._wineData[field] === filled;
+    }
+    _canFill(field) {
+        const current = this._wineData[field];
+        return !current || current === this._filledPrices[field];
+    }
+    // Purchase price and current value; the buy list has no purchase yet, and a
+    // gift has no purchase price.
+    _useVivinoPrice() {
+        const offer = this._vivinoOffer;
+        if (!offer)
+            return;
+        const updates = {};
+        if (!this.buyListMode && !this._wineData.gift && this._canFill("price")) {
+            updates.price = offer.price;
+        }
+        if (this._canFill("retail_price")) {
+            updates.retail_price = offer.price;
+            updates.retail_price_currency = offer.currency;
+        }
+        this._filledPrices = { ...this._filledPrices, ...updates };
+        this._vivinoFilled = true;
+        this._wineData = { ...this._wineData, ...updates };
+    }
+    _renderVivinoPrice() {
+        if (this._vivinoPriceLoading) {
+            return b$1 `<div class="price-hint" role="status">${this._t("ui.addWine.vivinoPriceLoading")}</div>`;
+        }
+        const offer = this._vivinoOffer;
+        if (!offer)
+            return A$1;
+        const price = formatMoney(offer.price, offer.currency, this.hass?.language);
+        const usable = (!this.buyListMode && !this._wineData.gift && this._canFill("price") && this._wineData.price !== offer.price) ||
+            (this._canFill("retail_price") && this._wineData.retail_price !== offer.price);
+        return b$1 `
+      <div class="price-hint" role="status">
+        ${offer.exact
+            ? this._t("ui.addWine.vivinoPrice", { price })
+            : offer.vintage
+                ? this._t(this._wineData.vintage ? "ui.addWine.vivinoPriceOtherVintage" : "ui.addWine.vivinoPriceOfVintage", { price, vintage: offer.vintage })
+                : this._t("ui.addWine.vivinoPriceUnknownVintage", { price })}
+        ${usable
+            ? b$1 `<button type="button" class="price-hint-btn" @click=${this._useVivinoPrice}>
+              ${this._t("ui.addWine.vivinoPriceUse")}
+            </button>`
+            : A$1}
+      </div>
+    `;
     }
     _onBarcodeDetected(e) {
         this._barcode = e.detail.barcode;
@@ -15639,8 +16350,11 @@ let AddWineDialog = class AddWineDialog extends i$1 {
                         }
                         : {}),
                 };
+                this._filledPrices = { retail_price: this._wineData.retail_price };
+                this._vivinoFilled = false;
                 this._scanMode = "idle";
                 this._step = "details";
+                this._fetchVivinoPrice();
                 this._captureStage = "front";
                 this._frontImageRaw = "";
             }
@@ -15666,6 +16380,29 @@ let AddWineDialog = class AddWineDialog extends i$1 {
     }
     _goToStep(step) {
         this._step = step;
+    }
+    // Whether the bottle being added may go to this zone ("" = the rack's grid).
+    _fits(cabinet, zone = "") {
+        return acceptsSize(this.bottleSizes, cabinet, zone, this._wineData);
+    }
+    // Whether any part of the rack takes the bottle being added.
+    _fitsSomewhere(cabinet) {
+        return ((getRackSlots(cabinet).length > 0 && this._fits(cabinet)) ||
+            (cabinet.storage_rows || []).some((sr) => this._fits(cabinet, `storage-${sr.row}`)));
+    }
+    _setBottleSize(id) {
+        const updates = { bottle_size: id };
+        // A value filled in by a lookup was for the previous size.
+        if (this._wineData.retail_price && this._wineData.retail_price === this._filledPrices.retail_price) {
+            updates.retail_price = null;
+        }
+        this._wineData = { ...this._wineData, ...updates };
+        // The place tapped on the rack may not take that size: choose again.
+        const cabinet = this.cabinets.find((c) => c.id === this._wineData.cabinet_id);
+        if (cabinet && !this._fits(cabinet, this._wineData.zone)) {
+            this._wineData = { ...this._wineData, cabinet_id: "", row: null, col: null, zone: "", depth: 0 };
+        }
+        this._fetchVivinoPrice();
     }
     _updateField(field, value) {
         this._wineData = { ...this._wineData, [field]: value };
@@ -15794,7 +16531,11 @@ let AddWineDialog = class AddWineDialog extends i$1 {
             this._close();
         }
         catch (err) {
-            this._error = this.buyListMode ? this._t("ui.addWine.addToBuyListFailed") : this._t("ui.addWine.addWineFailed");
+            this._error = this._t(err?.code === "size_not_accepted"
+                ? "ui.bottleSizes.noPlace"
+                : this.buyListMode
+                    ? "ui.addWine.addToBuyListFailed"
+                    : "ui.addWine.addWineFailed");
         }
         this._addProgress = 0;
         this._loading = false;
@@ -16068,6 +16809,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
               type="number"
               .value=${this._wineData.vintage?.toString() || ""}
               @input=${(e) => this._updateField("vintage", parseInt(e.target.value) || null)}
+              @change=${() => this._fetchVivinoPrice()}
             />
           </div>
         </div>
@@ -16113,6 +16855,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
               .value=${this._wineData.retail_price?.toString() || ""}
               @input=${(e) => this._updateField("retail_price", parseFloat(e.target.value) || null)}
             />
+            ${this._renderVivinoPrice()}
           </div>
           <div class="form-group">
             <label>${this._t("ui.addWine.regionLabel")}</label>
@@ -16133,6 +16876,16 @@ let AddWineDialog = class AddWineDialog extends i$1 {
               @input=${(e) => this._updateField("country", e.target.value)}
             />
           </div>
+          ${this.bottleSizes.enabled
+            ? b$1 `<div class="form-group">
+                <label>${this._t("ui.bottleSizes.fieldLabel")}</label>
+                <select @change=${(e) => this._setBottleSize(e.target.value)}>
+                  ${offeredSizes(this.bottleSizes, [this._wineData.bottle_size]).map((s) => b$1 `<option value=${s.id} ?selected=${s.id === sizeId(this._wineData)}>
+                      ${sizeLabel(s, this.bottleSizes, this.hass?.language)}
+                    </option>`)}
+                </select>
+              </div>`
+            : A$1}
         </div>
 
         <div class="form-group">
@@ -16251,7 +17004,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
     // cellar has no declared zone rules, so its own layout is the only signal:
     // every suggestion says which bottles are already there and why they match.
     _renderSuggestions() {
-        const suggestions = suggestDestinations(this._wineData, this.wines, this.cabinets, 3, this.hass?.language);
+        const suggestions = suggestDestinations(this._wineData, this.wines, this.cabinets, 3, this.hass?.language, this.bottleSizes);
         if (!suggestions.length)
             return A$1;
         const current = containerOf(this._wineData);
@@ -16307,7 +17060,8 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         const zoneByRow = new Map((cabinet.storage_rows || []).map((sr) => [sr.row, sr]));
         const hasGrid = getRackSlots(cabinet).length > 0;
         const picked = !selZone && selRow != null && selCol != null;
-        const next = selZone || picked ? null : nextOpenSlot(cabinet, this.wines);
+        const gridFits = this._fits(cabinet);
+        const next = selZone || picked || !gridFits ? null : nextOpenSlot(cabinet, this.wines);
         const depth = cabinet.depth || 1;
         const status = picked
             ? this._t("ui.addWine.slotSelected", { row: selRow + 1, col: selCol + 1 })
@@ -16315,7 +17069,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
                 ? this._zonePositionLabel(cabinet)
                 : next
                     ? this._t("ui.addWine.nextOpenSlotHint", { row: next.row + 1, col: next.col + 1 })
-                    : this._t(hasGrid ? "ui.addWine.gridFull" : "ui.addWine.pickZoneOrSlot");
+                    : this._t(hasGrid && gridFits ? "ui.addWine.gridFull" : "ui.addWine.pickZoneOrSlot");
         const cell = (row, col) => {
             const usage = containerUsage({ cabinetId: cabinet.id, kind: "slot", zone: "", row, col }, cabinet, this.wines);
             const here = this.wines
@@ -16335,12 +17089,12 @@ let AddWineDialog = class AddWineDialog extends i$1 {
             return b$1 `
         <button
           type="button"
-          class="slot-cell ${here.length ? "filled" : ""} ${selected ? "selected" : ""} ${isNext ? "next" : ""}"
+          class="slot-cell ${gridFits ? "" : "refused"} ${here.length ? "filled" : ""} ${selected ? "selected" : ""} ${isNext ? "next" : ""}"
           style=${color ? `--slot-color:${color};--slot-ink:${ink}` : ""}
-          ?disabled=${usage.full}
+          ?disabled=${usage.full || !gridFits}
           aria-pressed=${selected ? "true" : "false"}
           aria-label=${label}
-          title=${label}
+          title=${gridFits ? label : `${label} — ${this._t("ui.bottleSizes.noPlace")}`}
           @click=${() => {
                 this._error = "";
                 this._wineData = { ...this._wineData, row, col, zone: "", depth: usage.nextDepth };
@@ -16357,14 +17111,15 @@ let AddWineDialog = class AddWineDialog extends i$1 {
                 return this._renderShelfPicker(cabinet, sr);
             if (sr) {
                 const usage = this._zoneUsage(sr);
+                const fits = this._fits(cabinet, `storage-${sr.row}`);
                 const selected = selZone === `storage-${sr.row}`;
                 return b$1 `
                 <button
                   type="button"
-                  class="slot-zone ${selected ? "selected" : ""}"
-                  ?disabled=${usage.full && !selected}
+                  class="slot-zone ${fits ? "" : "refused"} ${selected ? "selected" : ""}"
+                  ?disabled=${(usage.full || !fits) && !selected}
                   aria-pressed=${selected ? "true" : "false"}
-                  title=${usage.full ? this._t("ui.addWine.fullTitle") : ""}
+                  title=${!fits ? this._t("ui.bottleSizes.noPlace") : usage.full ? this._t("ui.addWine.fullTitle") : ""}
                   @click=${() => this._selectZone(sr)}
                 >
                   ${selected ? "✓ " : ""}${this._zoneShortLabel(sr)}
@@ -16389,6 +17144,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         const zone = `storage-${sr.row}`;
         const usage = this._zoneUsage(sr);
         const label = this._zoneShortLabel(sr);
+        const fits = this._fits(cabinet, zone);
         const byDepth = new Map(this.wines
             .filter((w) => w.cabinet_id === cabinet.id && w.zone === zone)
             .map((w) => [w.depth || 0, w]));
@@ -16421,12 +17177,12 @@ let AddWineDialog = class AddWineDialog extends i$1 {
             return b$1 `
         <button
           type="button"
-          class="slot-cell ${small ? "back" : ""} ${wine ? "filled" : ""} ${selected ? "selected" : ""}"
+          class="slot-cell ${fits ? "" : "refused"} ${small ? "back" : ""} ${wine ? "filled" : ""} ${selected ? "selected" : ""}"
           style=${color ? `--slot-color:${color}` : ""}
-          ?disabled=${!!wine}
+          ?disabled=${!!wine || !fits}
           aria-pressed=${selected ? "true" : "false"}
           aria-label=${title}
-          title=${title}
+          title=${fits ? title : `${title} — ${this._t("ui.bottleSizes.noPlace")}`}
           @click=${() => {
                 this._error = "";
                 this._wineData = { ...this._wineData, zone, row: null, col: null, depth };
@@ -16498,8 +17254,12 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         <div class="location-grid">
           ${this.cabinets.map((cab) => b$1 `
               <div
-                class="location-cabinet ${this._wineData.cabinet_id === cab.id ? "selected" : ""}"
+                class="location-cabinet ${this._wineData.cabinet_id === cab.id ? "selected" : ""} ${this._fitsSomewhere(cab) ? "" : "refused"}"
+                title=${this._fitsSomewhere(cab) ? "" : this._t("ui.bottleSizes.noPlace")}
                 @click=${() => {
+            if (!this._fitsSomewhere(cab))
+                return;
+            this._error = "";
             this._wineData = { ...this._wineData, cabinet_id: cab.id, row: null, col: null, zone: "" };
         }}
               >
@@ -16532,6 +17292,12 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         let d = this._wineData;
         const cabinet = this.cabinets.find((c) => c.id === d.cabinet_id);
         const blank = (v) => v == null || isNaN(v);
+        const placed = !!d.zone || !blank(d.row);
+        if (cabinet && !this._fits(cabinet, d.zone)) {
+            // Nothing tapped yet, and another part of the rack takes this size.
+            this._error = this._t(!placed && this._fitsSomewhere(cabinet) ? "ui.addWine.pickZoneOrSlot" : "ui.bottleSizes.noPlace");
+            return;
+        }
         // Rack picked but no position given: take the next open grid slot,
         // since the user has no way to see from here which ones are free.
         if (cabinet && !d.zone && blank(d.row) && blank(d.col)) {
@@ -16665,6 +17431,16 @@ let AddWineDialog = class AddWineDialog extends i$1 {
               ${getWineTypeLabels(this.hass?.language)[this._wineData.type || "red"]}
             </span>
           </div>
+          ${this.bottleSizes.enabled
+            ? b$1 `
+                <div class="summary-row">
+                  <span class="summary-label">${this._t("ui.bottleSizes.fieldLabel")}</span>
+                  <span class="summary-value">
+                    ${sizeLabel(findSize(this.bottleSizes, this._wineData.bottle_size), this.bottleSizes, this.hass?.language)}
+                  </span>
+                </div>
+              `
+            : A$1}
           ${this.buyListMode
             ? A$1
             : b$1 `
@@ -17003,6 +17779,13 @@ AddWineDialog.styles = [
         background: rgba(114, 47, 55, 0.05);
       }
 
+      .slot-cell.refused:disabled,
+      .slot-zone.refused:disabled,
+      .location-cabinet.refused {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+
       .location-cabinet.selected {
         border-color: var(--wc-primary);
         background: rgba(114, 47, 55, 0.1);
@@ -17140,6 +17923,24 @@ AddWineDialog.styles = [
         margin-top: 6px;
         font-size: 0.8em;
         color: var(--wc-text-secondary);
+      }
+
+      .price-hint {
+        margin-top: 6px;
+        font-size: 0.8em;
+        color: var(--wc-text-secondary);
+      }
+
+      .price-hint-btn {
+        display: block;
+        margin-top: 6px;
+        padding: 4px 10px;
+        border: 1px solid var(--wc-primary);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--wc-primary);
+        font: inherit;
+        cursor: pointer;
       }
 
       .error-msg {
@@ -17385,6 +18186,9 @@ __decorate([
     n$1({ type: Boolean })
 ], AddWineDialog.prototype, "enableCider", void 0);
 __decorate([
+    n$1({ attribute: false })
+], AddWineDialog.prototype, "bottleSizes", void 0);
+__decorate([
     n$1({ type: String })
 ], AddWineDialog.prototype, "defaultWineType", void 0);
 __decorate([
@@ -17438,6 +18242,12 @@ __decorate([
 __decorate([
     r$1()
 ], AddWineDialog.prototype, "_searchResults", void 0);
+__decorate([
+    r$1()
+], AddWineDialog.prototype, "_vivinoOffer", void 0);
+__decorate([
+    r$1()
+], AddWineDialog.prototype, "_vivinoPriceLoading", void 0);
 AddWineDialog = __decorate([
     t$2("add-wine-dialog")
 ], AddWineDialog);
@@ -17722,6 +18532,8 @@ WineSearchBar = __decorate([
 var RackSettingsDialog_1;
 // Six bottles is the most common wooden case.
 const DEFAULT_BOX_SIZE = 6;
+// Largest rack the editor offers; matches the backend's _CABINET_LIMITS.
+const MAX_GRID = 50;
 // Styles that make up a whole rack by themselves: a rack built on one of them
 // gets no second zone. They can still be the second zone of another style.
 const isStandalone = (style) => style === "box" || style === "bulk";
@@ -17731,6 +18543,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         this.open = false;
         this.cabinets = [];
         this.wines = [];
+        this.bottleSizes = NO_BOTTLE_SIZES;
         this._mode = "list";
         this._editCabinet = {};
         // Primary and secondary each keep their own working list of storage rows
@@ -17757,6 +18570,8 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         this._secondaryGridRows = 1;
         // Slots per row of the primary grid, for a staggered rack (empty: all full).
         this._rowCols = [];
+        // Bottle sizes each zone takes (ids); an empty list means all of them.
+        this._slotSizes = { primary: [], secondary: [] };
         this._deleteCabinet = null;
         this._loading = false;
         this._error = "";
@@ -17926,6 +18741,27 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
     // being reshaped anyway (see _displacedWines), so the exact index only
     // needs to be internally consistent at save time.
     _slotFinalRows(slot, offset) {
+        const rows = this._slotShapeRows(slot, offset);
+        if (!this._savesSizes())
+            return rows;
+        return rows.map((sr) => ({ ...sr, accepted_sizes: this._slotSizes[slot] }));
+    }
+    // Racks of a cellar that never used bottle sizes are saved without them.
+    _savesSizes() {
+        return this.bottleSizes.enabled || this._slotSizes.primary.length > 0 || this._slotSizes.secondary.length > 0;
+    }
+    // The rack's own list is the one its plain grid follows; bins, crates and
+    // shelves each carry theirs (see _slotFinalRows).
+    _finalAcceptedSizes() {
+        const slot = this._primaryStyle !== "grid" && this._secondaryStyle === "grid" ? "secondary" : "primary";
+        return this._slotSizes[slot];
+    }
+    _toggleSize(slot, id) {
+        const current = this._slotSizes[slot];
+        const next = current.includes(id) ? current.filter((s) => s !== id) : [...current, id];
+        this._slotSizes = { ...this._slotSizes, [slot]: next };
+    }
+    _slotShapeRows(slot, offset) {
         const style = this._styleFor(slot);
         if (style === "none" || style === "grid")
             return [];
@@ -18063,6 +18899,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         this._secondaryPosition = "below";
         this._secondaryGridRows = 1;
         this._rowCols = [];
+        this._slotSizes = { primary: [], secondary: [] };
     }
     // Re-derives (primary style, secondary style + position) from a saved
     // cabinet's row layout. Plain grid rows have no storage_rows entry of
@@ -18112,7 +18949,12 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
             }
         }
         this._rowCols = [];
+        this._slotSizes = { primary: [...(cabinet.accepted_sizes || [])], secondary: [] };
         const applySlot = (slot, cluster) => {
+            if (cluster) {
+                const sizes = cluster.rows[0]?.accepted_sizes ?? cabinet.accepted_sizes ?? [];
+                this._slotSizes = { ...this._slotSizes, [slot]: [...sizes] };
+            }
             if (slot === "primary" && cluster?.style === "grid") {
                 // The rows stepper counts the primary grid's own rows, not the whole
                 // rack's: keeping the total would add the second zone's rows again.
@@ -18366,7 +19208,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
     // _slotRowCount) and is never affected by these.
     _addRow() {
         const current = this._editCabinet.rows || 1;
-        if (current >= 20)
+        if (current >= MAX_GRID || this._finalRows() >= MAX_GRID)
             return;
         // A staggered rack keeps alternating: the new row copies two rows up.
         if (this._primaryStaggered()) {
@@ -18386,7 +19228,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
     }
     _addCol() {
         const current = this._editCabinet.cols || 1;
-        if (current >= 20)
+        if (current >= MAX_GRID)
             return;
         this._editCabinet = { ...this._editCabinet, cols: current + 1 };
     }
@@ -18395,6 +19237,25 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         if (current <= 1)
             return;
         this._editCabinet = { ...this._editCabinet, cols: current - 1 };
+    }
+    // Typed sizes: going to 40 columns one tap at a time is no fun.
+    _typeRows(e) {
+        const input = e.target;
+        const wanted = Math.min(MAX_GRID, Math.max(1, Math.round(Number(input.value)) || 1));
+        for (let last = -1; this._editCabinet.rows !== last && (this._editCabinet.rows || 1) !== wanted;) {
+            last = this._editCabinet.rows || 1;
+            if (last < wanted)
+                this._addRow();
+            else
+                this._removeRow();
+        }
+        input.value = String(this._editCabinet.rows || 1);
+    }
+    _typeCols(e) {
+        const input = e.target;
+        const cols = Math.min(MAX_GRID, Math.max(1, Math.round(Number(input.value)) || 1));
+        this._editCabinet = { ...this._editCabinet, cols };
+        input.value = String(cols);
     }
     _addDepth() {
         const current = this._editCabinet.depth || 1;
@@ -18412,7 +19273,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         this._loading = true;
         this._error = "";
         try {
-            await this.hass.callWS({
+            const result = await this.hass.callWS({
                 type: "wine_cellar/add_cabinet",
                 cabinet: {
                     name: this._editCabinet.name || this._t("ui.rack.newRackName"),
@@ -18425,12 +19286,18 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
                     row_cols: this._finalRowCols(),
                     order: this.cabinets.length,
                     orientation: "vertical",
+                    layout: this._editCabinet.layout || "auto",
                     temp_sensor_entity_id: this._editCabinet.temp_sensor_entity_id || "",
                     humidity_sensor_entity_id: this._editCabinet.humidity_sensor_entity_id || "",
                     temp_manual_value: this._editCabinet.temp_sensor_entity_id === MANUAL_SENSOR ? this._editCabinet.temp_manual_value ?? null : null,
                     humidity_manual_value: this._editCabinet.humidity_sensor_entity_id === MANUAL_SENSOR ? this._editCabinet.humidity_manual_value ?? null : null,
+                    ...(this._savesSizes() || this._editCabinet.accepted_sizes?.length
+                        ? { accepted_sizes: this._finalAcceptedSizes() }
+                        : {}),
                 },
             });
+            if (result?.error)
+                throw new Error(result.error);
             this._notifyUpdate();
             this._mode = "list";
         }
@@ -18447,7 +19314,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
             // Worked out before the rack changes shape: afterwards the old slot
             // is unrecoverable, and this is the same list the warning showed.
             const displaced = this._displacedWines();
-            await this.hass.callWS({
+            const result = await this.hass.callWS({
                 type: "wine_cellar/update_cabinet",
                 cabinet_id: cabinetId,
                 updates: {
@@ -18460,12 +19327,19 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
                     storage_rows: this._finalStorageRows(),
                     row_cols: this._finalRowCols(),
                     orientation: "vertical",
+                    layout: this._editCabinet.layout || "auto",
                     temp_sensor_entity_id: this._editCabinet.temp_sensor_entity_id || "",
                     humidity_sensor_entity_id: this._editCabinet.humidity_sensor_entity_id || "",
                     temp_manual_value: this._editCabinet.temp_sensor_entity_id === MANUAL_SENSOR ? this._editCabinet.temp_manual_value ?? null : null,
                     humidity_manual_value: this._editCabinet.humidity_sensor_entity_id === MANUAL_SENSOR ? this._editCabinet.humidity_manual_value ?? null : null,
+                    ...(this._savesSizes() || this._editCabinet.accepted_sizes?.length
+                        ? { accepted_sizes: this._finalAcceptedSizes() }
+                        : {}),
                 },
             });
+            // A refused shape must not unassign the bottles it would have displaced.
+            if (result?.error)
+                throw new Error(result.error);
             for (const wine of displaced) {
                 await this.hass.callWS({
                     type: "wine_cellar/update_wine",
@@ -18649,16 +19523,18 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
             <div class="stepper-label">${this._t("ui.rack.rowsLabel")}</div>
             <div class="stepper">
               <button class="stepper-btn" @click=${this._removeRow} ?disabled=${numRows <= 1}>−</button>
-              <span class="stepper-value">${numRows}</span>
-              <button class="stepper-btn" @click=${this._addRow} ?disabled=${numRows >= 20}>+</button>
+              <input class="stepper-value" type="number" inputmode="numeric" min="1" max=${MAX_GRID}
+                aria-label=${this._t("ui.rack.rowsLabel")} .value=${String(numRows)} @change=${this._typeRows} />
+              <button class="stepper-btn" @click=${this._addRow} ?disabled=${this._finalRows() >= MAX_GRID}>+</button>
             </div>
           </div>
           <div class="stepper-wrap">
             <div class="stepper-label">${this._t("ui.rack.columnsLabel")}</div>
             <div class="stepper">
               <button class="stepper-btn" @click=${this._removeCol} ?disabled=${numCols <= 1}>−</button>
-              <span class="stepper-value">${numCols}</span>
-              <button class="stepper-btn" @click=${this._addCol} ?disabled=${numCols >= 20}>+</button>
+              <input class="stepper-value" type="number" inputmode="numeric" min="1" max=${MAX_GRID}
+                aria-label=${this._t("ui.rack.columnsLabel")} .value=${String(numCols)} @change=${this._typeCols} />
+              <button class="stepper-btn" @click=${this._addCol} ?disabled=${numCols >= MAX_GRID}>+</button>
             </div>
           </div>
           <div class="stepper-wrap">
@@ -18862,10 +19738,50 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
       </div>
     `;
     }
+    // Bottles already in a zone that this edit closes to their size. They stay
+    // where they are, so this is only a heads-up.
+    _misfits(displaced) {
+        if (!this.bottleSizes.enabled || !this._editCabinet.id)
+            return [];
+        const edited = {
+            ...this._editCabinet,
+            accepted_sizes: this._finalAcceptedSizes(),
+            storage_rows: this._finalStorageRows(),
+        };
+        return this.wines.filter((w) => w.cabinet_id === edited.id && !displaced.includes(w) && !acceptsSize(this.bottleSizes, edited, w.zone, w));
+    }
+    _renderAcceptedSizes(slot) {
+        if (!this.bottleSizes.enabled)
+            return A$1;
+        // Two plain grids are one and the same zone: one list.
+        if (slot === "secondary" && this._primaryStyle === "grid" && this._secondaryStyle === "grid")
+            return A$1;
+        const chosen = this._slotSizes[slot];
+        return b$1 `
+      <div class="form-group">
+        <label>${this._t("ui.bottleSizes.acceptedLabel")}</label>
+        <div class="style-toggle size-toggle">
+          <button
+            class="style-toggle-btn ${chosen.length ? "" : "active"}"
+            aria-pressed=${chosen.length ? "false" : "true"}
+            @click=${() => (this._slotSizes = { ...this._slotSizes, [slot]: [] })}
+          >${this._t("ui.bottleSizes.acceptedAll")}</button>
+          ${offeredSizes(this.bottleSizes, chosen).map((s) => b$1 `
+            <button
+              class="style-toggle-btn ${chosen.includes(s.id) ? "active" : ""}"
+              aria-pressed=${chosen.includes(s.id) ? "true" : "false"}
+              @click=${() => this._toggleSize(slot, s.id)}
+            >${sizeLabel(s, this.bottleSizes, this.hass?.language)}</button>
+          `)}
+        </div>
+      </div>
+    `;
+    }
     _renderForm() {
         const isEdit = this._mode === "edit";
         // Which bottles this edit would displace, whichever way it shrinks.
         const displaced = isEdit ? this._displacedWines() : [];
+        const misfits = isEdit ? this._misfits(displaced) : [];
         const typeLabels = getStorageRowTypeLabels(this.hass?.language);
         const styles = ["grid", "stepped", "shelf", "bulk", "box"];
         // A rack saved earlier with a second zone next to its bin or crates still
@@ -18886,6 +19802,25 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
             name: e.target.value,
         })}
           />
+        </div>
+
+        <div class="form-group">
+          <label>${this._t("ui.rack.positionLabel")}</label>
+          <select
+            @change=${(e) => (this._editCabinet = {
+            ...this._editCabinet,
+            layout: e.target.value,
+        })}
+          >
+            ${[
+            ["auto", "ui.rack.positionAuto"],
+            ["new_line", "ui.rack.positionNewLine"],
+            ["full_width", "ui.rack.positionFullWidth"],
+        ].map(([value, key]) => b$1 `<option
+                value=${value}
+                ?selected=${(this._editCabinet.layout || "auto") === value}
+              >${this._t(key)}</option>`)}
+          </select>
         </div>
 
         <!-- Whole-cabinet sensors: used as-is by a plain grid rack, and as
@@ -18909,6 +19844,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         </div>
 
         <div class="grid-editor">${this._renderSlotForm("primary")}</div>
+        ${this._renderAcceptedSizes("primary")}
 
         <!-- Secondary zone: optional, stacked above or below the primary
              style chosen above. Not offered for bins and crates. -->
@@ -18945,9 +19881,17 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
                 </div>
               </div>
               <div class="grid-editor">${this._renderSlotForm("secondary")}</div>
+              ${this._renderAcceptedSizes("secondary")}
             `
             : A$1}
 
+        ${misfits.length > 0
+            ? b$1 `<div class="warning-msg">
+              ${misfits.length > 1
+                ? this._t("ui.bottleSizes.acceptedWarnMany", { n: misfits.length })
+                : this._t("ui.bottleSizes.acceptedWarnOne")}
+            </div>`
+            : A$1}
         ${displaced.length > 0
             ? b$1 `
               <div class="warning-msg">
@@ -19167,6 +20111,10 @@ RackSettingsDialog.styles = [
         transition: all 0.15s;
       }
 
+      .size-toggle .style-toggle-btn {
+        flex: 0 1 auto;
+      }
+
       .style-toggle-btn.active {
         border-color: var(--wc-primary);
         color: var(--wc-primary);
@@ -19274,6 +20222,23 @@ RackSettingsDialog.styles = [
         color: var(--wc-text);
         padding: 6px 0;
         min-width: 40px;
+      }
+
+      input.stepper-value {
+        width: 40px;
+        box-sizing: border-box;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        font-family: inherit;
+        appearance: textfield;
+        -moz-appearance: textfield;
+      }
+
+      input.stepper-value::-webkit-inner-spin-button,
+      input.stepper-value::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
       }
 
       /* Visual grid preview */
@@ -19584,6 +20549,9 @@ __decorate([
     n$1({ attribute: false })
 ], RackSettingsDialog.prototype, "wines", void 0);
 __decorate([
+    n$1({ attribute: false })
+], RackSettingsDialog.prototype, "bottleSizes", void 0);
+__decorate([
     r$1()
 ], RackSettingsDialog.prototype, "_mode", void 0);
 __decorate([
@@ -19610,6 +20578,9 @@ __decorate([
 __decorate([
     r$1()
 ], RackSettingsDialog.prototype, "_rowCols", void 0);
+__decorate([
+    r$1()
+], RackSettingsDialog.prototype, "_slotSizes", void 0);
 __decorate([
     r$1()
 ], RackSettingsDialog.prototype, "_deleteCabinet", void 0);
@@ -19768,6 +20739,7 @@ let WineListDialog = class WineListDialog extends i$1 {
                     ratings_count: wine.vivino_ratings_count,
                     image_url: wine.vivino_image_url,
                     price: wine.list_price,
+                    purchase_date: localToday(),
                     retail_price: wine.vivino_price || wine.ai_estimated_price,
                     description: wine.ai_description,
                     ai_ratings: wine.ai_ratings,
@@ -19918,7 +20890,7 @@ let WineListDialog = class WineListDialog extends i$1 {
             ${cellarMatch ? b$1 `<span class="wl-cellar-badge">${this._t("ui.wineList.inCellarBadge")}</span>` : A$1}
           </div>
           <div class="wl-meta">
-            ${wine.vintage || "NV"} ${wine.region ? `\u2022 ${wine.region}` : ""}
+            ${wine.vintage || this._t("ui.common.nonVintage")} ${wine.region ? `\u2022 ${wine.region}` : ""}
             ${wine.grape_variety ? `\u2022 ${wine.grape_variety}` : ""}
           </div>
 
@@ -20612,6 +21584,553 @@ function isFoodCategoryId(value) {
     return value === OTHER_FOOD_CATEGORY || FOOD_CATEGORY_IDS.includes(value);
 }
 
+/**
+ * CSV / TSV wine import: pure parsing, kept apart from the dialog so it can be
+ * tested on its own.
+ *
+ * Reads three kinds of file:
+ *  - Cork Dork's own export (Inventory -> Export CSV), including ID and
+ *    Cabinet/Row/Col/Zone/Depth, so an edited export round-trips;
+ *  - CellarTracker exports (Inventory, Bottles, Available);
+ *  - generic spreadsheets with common column names.
+ *
+ * Taken from the original integration (ionflarelabs/ha-wine-cellar), with our
+ * Gift column, our whisky and cider types, semicolon files (what a European
+ * Excel writes) and translatable note labels.
+ *
+ * Its CellarTracker handling is ported from Cellar Door (same author), where
+ * it was verified on 2026-09-10 against real Inventory, Bottles and Available
+ * exports. CellarTracker quirks handled here:
+ *  - Type, Color and Category columns. Category holds a style ("Dry",
+ *    "Sweet/Dessert", "Sparkling", "Fortified"), never a color, so it must not
+ *    overwrite Type/Color.
+ *  - "Unknown" is its placeholder for an empty text field.
+ *  - Vintage 1001 means non-vintage; 9999 means "no drinking window".
+ *  - Drink-window columns hold years ("2024") or dates ("12/31/2027").
+ *  - Scores use a 100-point scale; Cork Dork's own rating is 0-5.
+ *  - Dates are M/D/YYYY.
+ *  - Letters outside Latin-1 arrive as HTML numeric entities ("&#259;").
+ *  - Files may be Windows-1252 rather than UTF-8, and tab-separated.
+ *  - The Bottles export includes bottles already drunk (BottleState 0).
+ *  - Inventory rows carry a quantity; Cork Dork keeps one record per bottle.
+ */
+const DEFAULT_NOTE_LABELS = {
+    store: "Purchased from",
+    location: "Location",
+    bin: "bin",
+    size: "Bottle size",
+};
+/** A single CSV row never expands to more bottles than this. */
+const MAX_BOTTLES_PER_ROW = 100;
+// Column header (lower-cased, trimmed) -> field key. Cork Dork's own export
+// names come first and win: "Rating" is the Vivino community score there and
+// "User Rating" is already on Cork Dork's 0-5 scale.
+const COLUMN_MAP = {
+    // Cork Dork export / storage names
+    id: "id",
+    name: "name",
+    winery: "winery",
+    vintage: "vintage",
+    type: "type",
+    region: "region",
+    country: "country",
+    "grape variety": "grape_variety",
+    grape_variety: "grape_variety",
+    rating: "rating",
+    "ratings count": "ratings_count",
+    ratings_count: "ratings_count",
+    "purchase price": "price",
+    price: "price",
+    "retail price": "retail_price",
+    retail_price: "retail_price",
+    "purchase date": "purchase_date",
+    purchase_date: "purchase_date",
+    gift: "gift",
+    cadeau: "gift",
+    "drink by": "drink_by",
+    drink_by: "drink_by",
+    "drink window": "drink_window",
+    drink_window: "drink_window",
+    disposition: "disposition",
+    notes: "notes",
+    description: "description",
+    "food pairings": "food_pairings",
+    food_pairings: "food_pairings",
+    alcohol: "alcohol",
+    barcode: "barcode",
+    cabinet: "cabinet",
+    row: "row",
+    col: "col",
+    zone: "zone",
+    depth: "depth",
+    "user rating": "user_rating",
+    user_rating: "user_rating",
+    "added at": "added_at",
+    added_at: "added_at",
+    // CellarTracker and common spreadsheet names
+    "wine name": "name",
+    wine: "name",
+    producer: "winery",
+    "wine producer": "winery",
+    year: "vintage",
+    "wine type": "type",
+    color: "color",
+    category: "category",
+    grape: "grape_variety",
+    grapes: "grape_variety",
+    varietal: "grape_variety",
+    appellation: "region",
+    subregion: "sub_region",
+    "sub-region": "sub_region",
+    locale: "locale",
+    origin: "country",
+    cost: "price",
+    bottlecost: "price", // CellarTracker Bottles export
+    "my rating": "user_rating",
+    score: "user_rating",
+    "my score": "user_rating",
+    myscore: "user_rating",
+    my: "user_rating", // CellarTracker Inventory export
+    pscore: "user_rating", // CellarTracker Available export
+    // Free text: our own tasting notes are a structured form.
+    "tasting notes": "notes",
+    "public tasting note": "notes",
+    comments: "notes",
+    "bottle note": "notes",
+    bottlenote: "notes", // CellarTracker
+    "private note": "notes",
+    "purchase note": "purchase_note",
+    purchasenote: "purchase_note", // CellarTracker
+    abv: "alcohol",
+    upc: "barcode",
+    ean: "barcode",
+    winebarcode: "barcode",
+    maturity: "drink_window",
+    begin: "begin_drink",
+    end: "end_drink",
+    "begin consumption": "begin_drink",
+    "end consumption": "end_drink",
+    begindrink: "begin_drink",
+    enddrink: "end_drink",
+    "begin drinking": "begin_drink",
+    "end drinking": "end_drink",
+    beginconsume: "begin_drink", // CellarTracker
+    endconsume: "end_drink", // CellarTracker
+    location: "location",
+    bin: "bin",
+    shelf: "location",
+    quantity: "quantity",
+    qty: "quantity",
+    inventory: "quantity", // CellarTracker Available export: bottles on hand
+    size: "size",
+    "bottle size": "size",
+    bottlesize: "size",
+    store: "store",
+    storename: "store", // CellarTracker Inventory export
+    purchasedate: "purchase_date",
+    "delivery date": "purchase_date",
+    bottlestate: "bottle_state", // CellarTracker Bottles export: 0 = consumed
+};
+const NOTE_FIELDS = new Set(["notes"]);
+// Plain numbers, written as-is.
+const NUMERIC_FIELDS = new Set(["ratings_count", "row", "col", "depth"]);
+/** Values CellarTracker writes instead of leaving a field empty. */
+const PLACEHOLDER_VALUES = new Set(["unknown"]);
+const NAMED_ENTITIES = {
+    amp: "&",
+    lt: "<",
+    gt: ">",
+    quot: '"',
+    apos: "'",
+    nbsp: String.fromCharCode(0xa0),
+};
+/** Decode HTML character references (CellarTracker writes "ă" as "&#259;"). */
+function decodeHtmlEntities(s) {
+    if (!s.includes("&"))
+        return s;
+    return s.replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (match, body) => {
+        if (body[0] === "#") {
+            const hex = body[1] === "x" || body[1] === "X";
+            const code = hex ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+            return Number.isFinite(code) && code > 0 && code <= 0x10ffff
+                ? String.fromCodePoint(code)
+                : match;
+        }
+        return NAMED_ENTITIES[body.toLowerCase()] ?? match;
+    });
+}
+function cleanValue(raw) {
+    const value = decodeHtmlEntities(raw.trim()).trim();
+    return PLACEHOLDER_VALUES.has(value.toLowerCase()) ? "" : value;
+}
+/**
+ * Decode a file's bytes: strict UTF-8 first (a byte-order mark is dropped),
+ * then Windows-1252, which CellarTracker and Excel commonly produce.
+ */
+function decodeCsvBytes(bytes) {
+    const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    try {
+        return new TextDecoder("utf-8", { fatal: true }).decode(view);
+    }
+    catch {
+        return new TextDecoder("windows-1252").decode(view);
+    }
+}
+/**
+ * Parse a price in US (1,234.56) or European (1.234,56 / 12,50) format. The
+ * decimal separator is whichever of "." or "," comes last and is followed by
+ * one or two digits. Null for blank or unparseable input.
+ */
+function parsePrice(raw) {
+    let s = raw.replace(/[^0-9.,]/g, "");
+    if (!s)
+        return null;
+    const lastComma = s.lastIndexOf(",");
+    const lastDot = s.lastIndexOf(".");
+    const decimalsAfterComma = lastComma >= 0 ? s.length - lastComma - 1 : -1;
+    if (lastComma > lastDot && decimalsAfterComma >= 1 && decimalsAfterComma <= 2) {
+        s = s.replace(/\./g, "").replace(",", ".");
+    }
+    else {
+        s = s.replace(/,/g, "");
+    }
+    const n = parseFloat(s);
+    return Number.isFinite(n) ? n : null;
+}
+/** "4.2", or "4,2" from a European spreadsheet. */
+function parseNumber(raw) {
+    return parseFloat(raw.replace(",", "."));
+}
+/** A 5-, 10- or 100-point score on Cork Dork's 0-5 scale (one decimal). */
+function toFiveStarRating(raw) {
+    const n = parseNumber(raw);
+    if (!Number.isFinite(n) || n <= 0)
+        return null;
+    if (n <= 5)
+        return Math.round(n * 10) / 10;
+    if (n <= 10)
+        return Math.round(n * 5) / 10;
+    if (n <= 100)
+        return Math.round(n / 2) / 10;
+    return null;
+}
+/** First plausible 4-digit year in a value ("2027", "12/31/2027"); ignores 9999. */
+function yearOf(raw) {
+    if (!raw)
+        return "";
+    const m = raw.match(/\b(1[89]\d{2}|2[01]\d{2})\b/);
+    return m ? m[1] : "";
+}
+/**
+ * Normalize M/D/YYYY dates (CellarTracker), or D/M/YYYY ones when `dayFirst`,
+ * to ISO YYYY-MM-DD. A first number above 12 can only be a day.
+ */
+function normalizeDate(raw, dayFirst) {
+    const s = raw.trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s))
+        return s.slice(0, 10);
+    const parts = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s.*)?$/);
+    if (parts) {
+        const [, a, b, y] = parts;
+        const [m, d] = dayFirst || +a > 12 ? [b, a] : [a, b];
+        if (+m >= 1 && +m <= 12 && +d >= 1 && +d <= 31) {
+            return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+        }
+    }
+    return s;
+}
+const SPARKLING_RE = /spark|champ|prosecco|\bcava\b|cr[eé]mant|franciacorta|p[eé]t[- ]?nat|frizzante|\bsekt\b|mousseux|effervescent|schaumwein|mousserende/;
+/** U+FFFD, left behind when a Windows-1252 file was decoded as UTF-8. */
+const REPLACEMENT_CHAR = String.fromCharCode(0xfffd);
+/** Cork Dork's own type names, as its export writes them: kept as they are. */
+const OWN_TYPES = new Set([
+    "red", "white", "rosé", "sparkling", "dessert", "whisky", "spirit", "cider",
+]);
+const WHISKY_RE = /whisk(?:e)?y|bourbon|scotch/;
+const CIDER_RE = /\bcider\b|\bcidre\b|\bsidra\b|\bperry\b/;
+const SPIRIT_RE = /\bspirits?\b|\brum\b|\brhum\b|\bgin\b|vodka|brandy|cognac|armagnac|calvados|tequila|mezcal|liqueur|grappa|eau[- ]de[- ]vie|schnapps|\bpisco\b/;
+function colorOf(raw) {
+    if (!raw)
+        return null;
+    const l = raw.toLowerCase();
+    if (/\bred\b|rouge|rosso|tinto|\brot(?:wein)?\b|\brood\b|\brød/.test(l))
+        return "red";
+    if (/\bwhite\b|blanc|bianco|blanco|wei(?:ß|ss)|\bwitte?\b|\bhvid/.test(l))
+        return "white";
+    if (/ros[eé]|rosado|rosato|blush/.test(l) || l.includes("ros" + REPLACEMENT_CHAR))
+        return "rosé";
+    if (/\borange\b|amber|skin[- ]contact/.test(l))
+        return "orange";
+    return null;
+}
+/**
+ * Cork Dork's wine type from Type / Color / Category. One of our own type
+ * names is kept; whisky and cider have a type of their own and other spirits
+ * (rum, gin, brandy...) are "spirit"; then style words win (fortified and sweet
+ * wines are "dessert", sparkling whites "sparkling");
+ * otherwise the color comes from Type, then Color, never from a style-only
+ * Category such as "Dry". Orange wine has no type of its own here and is
+ * filed under white. Nothing recognisable gives null: an updated bottle then
+ * keeps its type, and a new one gets the default.
+ */
+function resolveWineType(typeRaw, colorRaw, categoryRaw) {
+    const own = (typeRaw || "").trim().toLowerCase();
+    if (OWN_TYPES.has(own))
+        return own;
+    const all = [typeRaw, colorRaw, categoryRaw].filter(Boolean).join(" ").toLowerCase();
+    if (!all)
+        return null;
+    if (WHISKY_RE.test(all))
+        return "whisky";
+    if (CIDER_RE.test(all))
+        return "cider";
+    // Spirits first: "brandy" or "liqueur" must not fall through to a wine.
+    if (SPIRIT_RE.test(all))
+        return "spirit";
+    if (/fortified|sherry|madeira|dessert|sweet|moelleux|liquoreux|sauternes|\bport\b/.test(all))
+        return "dessert";
+    const color = colorOf(typeRaw) ?? colorOf(colorRaw) ?? colorOf(categoryRaw);
+    if (SPARKLING_RE.test(all) && (color === null || color === "white"))
+        return "sparkling";
+    if (color === "orange")
+        return "white";
+    return color;
+}
+/** Comma, tab or semicolon: whichever the header line uses most. */
+function detectDelimiter(text) {
+    const firstLine = text.split(/\r?\n/)[0] || "";
+    const count = (d) => firstLine.split(d).length - 1;
+    return [",", "\t", ";"].reduce((best, d) => (count(d) > count(best) ? d : best));
+}
+/**
+ * Quote-aware: a delimiter or newline inside a quoted field (as written for
+ * multi-line notes) does not end the field or row. Blank rows are dropped.
+ */
+function parseDelimited(text) {
+    const delimiter = detectDelimiter(text);
+    const rows = [];
+    let row = [];
+    let field = "";
+    let inQuotes = false;
+    const endField = () => {
+        row.push(field);
+        field = "";
+    };
+    const endRow = () => {
+        endField();
+        if (row.some((v) => v.trim() !== ""))
+            rows.push(row);
+        row = [];
+    };
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQuotes) {
+            if (ch === '"') {
+                if (text[i + 1] === '"') {
+                    field += '"';
+                    i++;
+                }
+                else {
+                    inQuotes = false;
+                }
+            }
+            else {
+                field += ch;
+            }
+        }
+        else if (ch === '"') {
+            inQuotes = true;
+        }
+        else if (ch === delimiter) {
+            endField();
+        }
+        else if (ch === "\r") ;
+        else if (ch === "\n") {
+            endRow();
+        }
+        else {
+            field += ch;
+        }
+    }
+    if (field !== "" || row.length > 0)
+        endRow();
+    return rows;
+}
+function mapRow(headers, values) {
+    const row = {};
+    headers.forEach((h, i) => {
+        const key = COLUMN_MAP[h.toLowerCase().trim()];
+        if (!key || values[i] == null)
+            return;
+        const val = cleanValue(values[i]);
+        if (!val)
+            return;
+        if (NOTE_FIELDS.has(key) && row[key]) {
+            row[key] = `${row[key]}\n${val}`;
+        }
+        else {
+            // When two columns map to one field, the later one wins: in a
+            // CellarTracker export Appellation (more specific) follows Region.
+            row[key] = val;
+        }
+    });
+    return row;
+}
+function joinLines(...parts) {
+    return parts.filter((p) => p && p.trim()).join("\n");
+}
+/** Parse CSV/TSV text into wines ready for `wine_cellar/import_wines`. */
+function parseWineCsv(text, labels = DEFAULT_NOTE_LABELS, 
+// Turns a size cell into a bottle size id, null when it matches none (the
+// size is then kept in the notes).
+matchSize) {
+    const result = (error, wines = [], skipped = 0, capped = 0) => ({
+        wines,
+        skippedConsumed: skipped,
+        cappedRows: capped,
+        error,
+    });
+    const body = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+    const rows = parseDelimited(body);
+    // Excel writes semicolons where the comma is the decimal separator, and
+    // those countries write the day first.
+    const dayFirst = detectDelimiter(body) === ";";
+    if (rows.length < 2) {
+        return result("no_rows");
+    }
+    const headers = rows[0];
+    if (!headers.some((h) => COLUMN_MAP[h.toLowerCase().trim()] === "name")) {
+        return result("no_name_column");
+    }
+    const wines = [];
+    let skippedConsumed = 0;
+    let cappedRows = 0;
+    for (let i = 1; i < rows.length; i++) {
+        const row = mapRow(headers, rows[i]);
+        if (!row.name)
+            continue;
+        // Bottles already drunk (CellarTracker Bottles export) or none left.
+        if (row.bottle_state === "0") {
+            skippedConsumed++;
+            continue;
+        }
+        const qtyParsed = row.quantity ? parseInt(row.quantity, 10) : NaN;
+        if (Number.isFinite(qtyParsed) && qtyParsed <= 0) {
+            skippedConsumed++;
+            continue;
+        }
+        let quantity = Number.isFinite(qtyParsed) ? qtyParsed : 1;
+        if (quantity > MAX_BOTTLES_PER_ROW) {
+            quantity = MAX_BOTTLES_PER_ROW;
+            cappedRows++;
+        }
+        const wine = {};
+        // Columns that carry straight over.
+        for (const key of [
+            "id", "barcode", "country", "grape_variety", "disposition", "description",
+            "food_pairings", "alcohol", "cabinet", "zone", "added_at", "drink_by",
+        ]) {
+            if (row[key])
+                wine[key] = row[key];
+        }
+        for (const key of NUMERIC_FIELDS) {
+            if (!row[key])
+                continue;
+            const n = parseNumber(row[key]);
+            if (Number.isFinite(n))
+                wine[key] = n;
+        }
+        // "yes"/"no" as exported; a few spreadsheet spellings too. Anything else
+        // leaves the stored value alone, like a blank cell.
+        if (row.gift) {
+            const v = row.gift.toLowerCase();
+            if (["yes", "y", "true", "1", "x", "oui", "o"].includes(v))
+                wine.gift = true;
+            else if (["no", "n", "false", "0", "non"].includes(v))
+                wine.gift = false;
+        }
+        // Name: CellarTracker's Wine column repeats the producer; keep the wine.
+        // Our own exported rows (with an ID) keep the name the user gave.
+        const winery = row.winery || "";
+        let name = row.name;
+        if (!wine.id && winery && name.toLowerCase().startsWith(`${winery.toLowerCase()} `)) {
+            const rest = name.slice(winery.length + 1).trim();
+            if (rest)
+                name = rest;
+        }
+        wine.name = name;
+        if (winery)
+            wine.winery = winery;
+        // Non-vintage: CellarTracker writes the sentinel year 1001.
+        const vintage = row.vintage ? parseInt(row.vintage, 10) : NaN;
+        if (Number.isFinite(vintage) && vintage !== 1001)
+            wine.vintage = vintage;
+        const type = resolveWineType(row.type, row.color, row.category);
+        if (type)
+            wine.type = type;
+        // Region (+ sub-region), or CellarTracker's Locale as a last resort.
+        let region = row.region || "";
+        if (row.sub_region && row.sub_region !== region) {
+            region = region ? `${region}, ${row.sub_region}` : row.sub_region;
+        }
+        if (!region && row.locale)
+            region = row.locale;
+        if (region)
+            wine.region = region;
+        // Prices: 0 is CellarTracker's "unknown".
+        const price = row.price ? parsePrice(row.price) : null;
+        if (price && price > 0)
+            wine.price = price;
+        const retail = row.retail_price ? parsePrice(row.retail_price) : null;
+        if (retail && retail > 0)
+            wine.retail_price = retail;
+        // Ratings: the community score is already 0-5; personal scores may be
+        // 10- or 100-point and are converted.
+        if (row.rating) {
+            const r = parseNumber(row.rating);
+            if (Number.isFinite(r) && r > 0)
+                wine.rating = r;
+        }
+        if (row.user_rating) {
+            const r = toFiveStarRating(row.user_rating);
+            if (r !== null)
+                wine.user_rating = r;
+        }
+        if (row.purchase_date)
+            wine.purchase_date = normalizeDate(row.purchase_date, dayFirst);
+        // Drink window: given directly, or from Begin/End (years or full dates).
+        const begin = yearOf(row.begin_drink);
+        const end = yearOf(row.end_drink);
+        if (row.drink_window) {
+            wine.drink_window = row.drink_window;
+        }
+        else if (begin || end) {
+            wine.drink_window = begin && end ? `${begin}-${end}` : end || `${begin}+`;
+        }
+        if (!wine.drink_by && end)
+            wine.drink_by = end;
+        // Details with no field of their own are kept in the notes rather than
+        // dropped: where it sat in CellarTracker, purchase note, store, odd sizes.
+        const sizeId = row.size ? matchSize?.(row.size) : null;
+        if (sizeId)
+            wine.bottle_size = sizeId;
+        const size = row.size && !sizeId && !/^750\s*ml$/i.test(row.size.replace(/\s+/g, " ")) ? row.size : "";
+        const where = [row.location, row.bin && `${labels.bin} ${row.bin}`].filter(Boolean).join(", ");
+        const notes = joinLines(row.notes, row.purchase_note, row.store && `${labels.store}: ${row.store}`, where && `${labels.location}: ${where}`, size && `${labels.size}: ${size}`);
+        if (notes)
+            wine.notes = notes;
+        // Cork Dork keeps one record per bottle. An exported Cork Dork row is
+        // already one bottle and carries an ID, which must not be duplicated.
+        const copies = wine.id ? 1 : quantity;
+        for (let q = 0; q < copies; q++)
+            wines.push({ ...wine });
+    }
+    if (wines.length === 0) {
+        return result(skippedConsumed > 0 ? "all_consumed" : "no_wines", [], skippedConsumed, cappedRows);
+    }
+    return result(null, wines, skippedConsumed, cappedRows);
+}
+
 // One icon per food category, for the Pairings chooser.
 const FOOD_ICONS = {
     aperitif: "🫒",
@@ -20636,6 +22155,12 @@ const FOOD_ICONS = {
     dessert: "🍰",
     other: "🍽️",
 };
+const CSV_ERROR_KEYS = {
+    no_rows: "ui.inventory.csvNoRows",
+    no_name_column: "ui.inventory.csvNoNameColumn",
+    all_consumed: "ui.inventory.csvAllConsumed",
+    no_wines: "ui.inventory.csvNoWines",
+};
 // Persisted so the inventory reopens the way it was left; the search query is
 // deliberately excluded — a stale query silently hiding the cellar is far more
 // confusing than a stale sort order.
@@ -20647,6 +22172,7 @@ const DEFAULT_FILTERS = {
     grapeFilter: "all",
     foodFilter: "all",
     cabinetFilter: "all",
+    sizeFilter: "all",
     minRating: 0,
     maxPrice: null,
     vintageMin: null,
@@ -20662,6 +22188,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
         this.hasGemini = false;
         this.enableWhisky = false;
         this.enableCider = false;
+        this.bottleSizes = NO_BOTTLE_SIZES;
         this.showVivinoAwards = false;
         this.aiFallbackAlways = false;
         this.currency = "USD";
@@ -20684,6 +22211,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
         this._grapeFilter = DEFAULT_FILTERS.grapeFilter;
         this._foodFilter = DEFAULT_FILTERS.foodFilter;
         this._cabinetFilter = DEFAULT_FILTERS.cabinetFilter;
+        this._sizeFilter = DEFAULT_FILTERS.sizeFilter;
         this._minRating = DEFAULT_FILTERS.minRating;
         this._maxPrice = DEFAULT_FILTERS.maxPrice;
         this._vintageMin = DEFAULT_FILTERS.vintageMin;
@@ -20702,6 +22230,8 @@ let InventoryDialog = class InventoryDialog extends i$1 {
         this._confirmImport = false;
         this._pendingImport = null;
         this._importMatches = 0;
+        // Rows the parser skipped or cut, shown with the import's result.
+        this._importNotes = "";
         this._statusMsg = "";
         this._serverBackingUp = false;
         this._serverBackupLabel = "";
@@ -20970,6 +22500,8 @@ let InventoryDialog = class InventoryDialog extends i$1 {
             }
             if (p.cabinetFilter)
                 this._cabinetFilter = p.cabinetFilter;
+            if (p.sizeFilter)
+                this._sizeFilter = p.sizeFilter;
             if (typeof p.minRating === "number")
                 this._minRating = p.minRating;
             if (p.maxPrice !== undefined)
@@ -20997,6 +22529,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
                 grapeFilter: this._grapeFilter,
                 foodFilter: this._foodFilter,
                 cabinetFilter: this._cabinetFilter,
+                sizeFilter: this._sizeFilter,
                 minRating: this._minRating,
                 maxPrice: this._maxPrice,
                 vintageMin: this._vintageMin,
@@ -21015,6 +22548,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
         this._grapeFilter = DEFAULT_FILTERS.grapeFilter;
         this._foodFilter = DEFAULT_FILTERS.foodFilter;
         this._cabinetFilter = DEFAULT_FILTERS.cabinetFilter;
+        this._sizeFilter = DEFAULT_FILTERS.sizeFilter;
         this._minRating = DEFAULT_FILTERS.minRating;
         this._maxPrice = DEFAULT_FILTERS.maxPrice;
         this._vintageMin = DEFAULT_FILTERS.vintageMin;
@@ -21025,6 +22559,11 @@ let InventoryDialog = class InventoryDialog extends i$1 {
     }
     // Everything that is currently narrowing the list, so a persisted filter
     // can never silently hide half the cellar.
+    // The saved size filter only counts while its field is on screen: not with
+    // the option off, nor for a size that has since been deleted.
+    _filtersBySize() {
+        return this.bottleSizes.enabled && this.bottleSizes.sizes.some((s) => s.id === this._sizeFilter);
+    }
     _activeFilterCount() {
         let n = 0;
         if (this._typeFilter !== "all")
@@ -21038,6 +22577,8 @@ let InventoryDialog = class InventoryDialog extends i$1 {
         if (this._foodFilter !== "all")
             n++;
         if (this._cabinetFilter !== "all")
+            n++;
+        if (this._filtersBySize())
             n++;
         if (this._minRating > 0)
             n++;
@@ -21248,6 +22789,9 @@ let InventoryDialog = class InventoryDialog extends i$1 {
             wines = wines.filter((w) => this._cabinetFilter === "unassigned"
                 ? !w.cabinet_id || !known.has(w.cabinet_id)
                 : w.cabinet_id === this._cabinetFilter);
+        }
+        if (this._filtersBySize()) {
+            wines = wines.filter((w) => findSize(this.bottleSizes, w.bottle_size).id === this._sizeFilter);
         }
         if (this._minRating > 0) {
             wines = wines.filter((w) => (w.rating || 0) >= this._minRating);
@@ -21695,7 +23239,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
         const headers = [
             "ID",
             "Name", "Winery", "Vintage", "Type", "Region", "Country",
-            "Grape Variety", "Rating", "Ratings Count", "Purchase Price",
+            "Grape Variety", "Size", "Rating", "Ratings Count", "Purchase Price",
             "Retail Price", "Purchase Date", "Gift", "Drink By", "Drink Window",
             "Disposition", "Notes", "Description", "Food Pairings",
             "Alcohol", "Cabinet", "Row", "Col", "Zone", "Depth",
@@ -21713,7 +23257,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
         const rows = wines.map((w) => [
             w.id,
             w.name, w.winery, w.vintage, w.type, w.region, w.country,
-            w.grape_variety, w.rating, w.ratings_count, w.price,
+            w.grape_variety, sizeCsvLabel(this.bottleSizes, w), w.rating, w.ratings_count, w.price,
             w.retail_price, w.purchase_date, w.gift ? "yes" : "no", w.drink_by, w.drink_window,
             w.disposition, w.notes, w.description, w.food_pairings,
             w.alcohol,
@@ -21757,24 +23301,44 @@ let InventoryDialog = class InventoryDialog extends i$1 {
         if (!file)
             return;
         this._statusMsg = "";
-        let wines;
+        let parsed;
         try {
-            wines = this._parseCSV(await file.text());
+            // Bytes, not file.text(): CellarTracker and Excel often write
+            // Windows-1252, which text() would turn into replacement characters.
+            parsed = parseWineCsv(decodeCsvBytes(await file.arrayBuffer()), {
+                store: this._t("ui.inventory.importNoteStore"),
+                location: this._t("ui.inventory.importNoteLocation"),
+                bin: this._t("ui.inventory.importNoteBin"),
+                size: this._t("ui.inventory.importNoteSize"),
+            }, (raw) => 
+            // With the option off, sizes stay in the notes as before, except the
+            // ones our own export wrote.
+            this.bottleSizes.enabled || /\(\d+ ml\)$/.test(raw) ? matchSize(this.bottleSizes, raw) : null);
         }
         catch (err) {
             this._statusMsg = this._t("ui.inventory.importFailed", { error: this._logStatus("CSV parse failed", err) });
             return;
         }
-        if (wines.length === 0) {
-            this._statusMsg = this._t("ui.inventory.noWinesInCsv");
+        if (parsed.error) {
+            this._statusMsg = this._t("ui.inventory.importFailed", { error: this._t(CSV_ERROR_KEYS[parsed.error]) });
             return;
         }
+        const wines = parsed.wines;
+        const { skippedConsumed: drunk, cappedRows: capped } = parsed;
+        this._importNotes = [
+            drunk
+                ? this._t(drunk > 1 ? "ui.inventory.importDrunkMany" : "ui.inventory.importDrunkOne", { n: drunk })
+                : "",
+            capped
+                ? this._t(capped > 1 ? "ui.inventory.importCappedMany" : "ui.inventory.importCappedOne", { n: capped, max: MAX_BOTTLES_PER_ROW })
+                : "",
+        ].filter(Boolean).join(" ");
         // A CSV exported from here carries each bottle's ID. When those IDs match
         // wines already in the cellar the user almost certainly edited an export
         // (bulk price or drinking-window changes) and wants those bottles
         // updated, not duplicated — so ask instead of silently doubling the cellar.
         const knownIds = new Set(this.wines.map((w) => w.id));
-        this._importMatches = wines.filter((w) => w.id && knownIds.has(w.id)).length;
+        this._importMatches = wines.filter((w) => w.id && knownIds.has(String(w.id))).length;
         if (this._importMatches > 0) {
             this._pendingImport = wines;
             this._confirmImport = true;
@@ -21799,171 +23363,18 @@ let InventoryDialog = class InventoryDialog extends i$1 {
             const base = updated
                 ? this._t("ui.inventory.importUpdated", { updated, addedPart: added ? this._t("ui.inventory.importAddedPart", { n: added }) : "" })
                 : this._t("ui.inventory.importSuccess", { n: added });
-            this._statusMsg = skipped
-                ? `${base} ${skipped > 1
+            const skippedNote = !skipped
+                ? ""
+                : skipped > 1
                     ? this._t("ui.inventory.importSkippedNoteMany", { skipped })
-                    : this._t("ui.inventory.importSkippedNoteOne", { skipped })}`
-                : base;
+                    : this._t("ui.inventory.importSkippedNoteOne", { skipped });
+            this._statusMsg = [base, skippedNote, this._importNotes].filter(Boolean).join(" ");
             this.dispatchEvent(new CustomEvent("wine-updated", { bubbles: true, composed: true }));
         }
         catch (err) {
             this._statusMsg = this._t("ui.inventory.importFailed", { error: this._logStatus("wine import failed", err) });
         }
         this._importing = false;
-    }
-    _parseCSV(text) {
-        const rows = this._parseCSVRows(text.replace(/^\ufeff/, ""));
-        if (rows.length < 2)
-            return [];
-        // Parse header row
-        const headers = rows[0].map((h) => h.trim().toLowerCase());
-        // Map CSV headers to wine fields
-        const fieldMap = {
-            name: "name",
-            winery: "winery",
-            vintage: "vintage",
-            type: "type",
-            region: "region",
-            country: "country",
-            "grape variety": "grape_variety",
-            grape_variety: "grape_variety",
-            rating: "rating",
-            "ratings count": "ratings_count",
-            ratings_count: "ratings_count",
-            "purchase price": "price",
-            price: "price",
-            "retail price": "retail_price",
-            retail_price: "retail_price",
-            "purchase date": "purchase_date",
-            purchase_date: "purchase_date",
-            gift: "gift",
-            cadeau: "gift",
-            "drink by": "drink_by",
-            drink_by: "drink_by",
-            "drink window": "drink_window",
-            drink_window: "drink_window",
-            disposition: "disposition",
-            notes: "notes",
-            description: "description",
-            "food pairings": "food_pairings",
-            food_pairings: "food_pairings",
-            alcohol: "alcohol",
-            zone: "zone",
-            "user rating": "user_rating",
-            user_rating: "user_rating",
-            barcode: "barcode",
-            id: "id",
-            depth: "depth",
-            cabinet: "cabinet",
-            row: "row",
-            col: "col",
-            "added at": "added_at",
-            added_at: "added_at",
-        };
-        const numericFields = new Set([
-            "vintage", "rating", "ratings_count", "price",
-            "retail_price", "user_rating", "depth", "row", "col",
-        ]);
-        const wines = [];
-        for (let i = 1; i < rows.length; i++) {
-            const values = rows[i];
-            if (values.length === 0)
-                continue;
-            const wine = {};
-            for (let j = 0; j < headers.length && j < values.length; j++) {
-                const field = fieldMap[headers[j]];
-                if (!field)
-                    continue;
-                let val = values[j].trim();
-                if (!val)
-                    continue;
-                if (numericFields.has(field)) {
-                    const num = parseFloat(val);
-                    if (!isNaN(num))
-                        val = num;
-                    else
-                        continue;
-                }
-                // "yes"/"no" as exported; a few spreadsheet spellings too. Anything
-                // else leaves the stored value alone, like a blank cell.
-                if (field === "gift") {
-                    const v = val.toLowerCase();
-                    if (["yes", "y", "true", "1", "x", "oui", "o"].includes(v))
-                        val = true;
-                    else if (["no", "n", "false", "0", "non"].includes(v))
-                        val = false;
-                    else
-                        continue;
-                }
-                wine[field] = val;
-            }
-            // Validate wine type
-            if (wine.type) {
-                const validTypes = Object.keys(WINE_TYPE_LABELS);
-                const lt = wine.type.toLowerCase();
-                if (validTypes.includes(lt)) {
-                    wine.type = lt;
-                }
-                else {
-                    wine.type = "red";
-                }
-            }
-            if (wine.name) {
-                wines.push(wine);
-            }
-        }
-        return wines;
-    }
-    // Quote-aware: a comma or newline inside a quoted field (as produced by
-    // escapeCSV for multi-line Notes/Description) does not end the field/row.
-    _parseCSVRows(text) {
-        const rows = [];
-        let row = [];
-        let field = "";
-        let inQuotes = false;
-        const endField = () => {
-            row.push(field);
-            field = "";
-        };
-        const endRow = () => {
-            endField();
-            if (row.some((v) => v.trim() !== ""))
-                rows.push(row);
-            row = [];
-        };
-        for (let i = 0; i < text.length; i++) {
-            const ch = text[i];
-            if (inQuotes) {
-                if (ch === '"') {
-                    if (text[i + 1] === '"') {
-                        field += '"';
-                        i++;
-                    }
-                    else {
-                        inQuotes = false;
-                    }
-                }
-                else {
-                    field += ch;
-                }
-            }
-            else if (ch === '"') {
-                inQuotes = true;
-            }
-            else if (ch === ",") {
-                endField();
-            }
-            else if (ch === "\r") ;
-            else if (ch === "\n") {
-                endRow();
-            }
-            else {
-                field += ch;
-            }
-        }
-        if (field !== "" || row.length > 0)
-            endRow();
-        return rows;
     }
     // ── Restore JSON ──────────────────────────────────────────────
     _triggerRestore() {
@@ -22239,6 +23650,23 @@ let InventoryDialog = class InventoryDialog extends i$1 {
           </select>
         </label>
 
+        ${this.bottleSizes.enabled
+            ? b$1 `<label class="inv-filter-field">
+              <span>${this._t("ui.bottleSizes.fieldLabel")}</span>
+              <select
+                @change=${(e) => {
+                this._sizeFilter = e.target.value;
+                this._savePrefs();
+            }}
+              >
+                <option value="all" ?selected=${!this._filtersBySize()}>${this._t("ui.common.any")}</option>
+                ${offeredSizes(this.bottleSizes, [this._sizeFilter, ...this.wines.map((w) => w.bottle_size)]).map((s) => b$1 `<option value=${s.id} ?selected=${this._sizeFilter === s.id}>
+                    ${sizeLabel(s, this.bottleSizes, this.hass?.language)}
+                  </option>`)}
+              </select>
+            </label>`
+            : A$1}
+
         <label class="inv-filter-field">
           <span>${this._t("ui.inventory.minRating")}</span>
           <select
@@ -22300,6 +23728,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
         // Sorting by drink-by is useless if the value stays invisible.
         const drinkBy = drinkByYear(wine);
         const displayPrice = wine.retail_price || wine.price;
+        const sizeTag = specialSizeLabel(this.bottleSizes, wine, this.hass?.language);
         // A retail_price keeps the currency it was actually captured in — show
         // that instead of the globally selected one, or a stale price ends up
         // mislabeled as if it were in the new currency.
@@ -22319,7 +23748,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
         <div class="inv-info">
           <div class="inv-name">${wine.name}</div>
           <div class="inv-meta">
-            ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}${wine.rating
+            ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}${sizeTag ? ` · ${sizeTag}` : ""}${wine.rating
             ? ` · ★${wine.rating.toFixed(1)}`
             : ""}${wine.disposition
             ? b$1 ` ·
@@ -22656,7 +24085,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
           <input
             type="file"
             id="inv-csv-input"
-            accept=".csv"
+            accept=".csv,.tsv,.txt"
             style="display:none"
             @change=${this._handleImportCSV}
           />
@@ -22810,6 +24239,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
         .currency=${this.currency}
         .enableWhisky=${this.enableWhisky}
         .enableCider=${this.enableCider}
+        .bottleSizes=${this.bottleSizes}
         .showVivinoAwards=${this.showVivinoAwards}
         .aiFallbackAlways=${this.aiFallbackAlways}
         .chamberingRoomSensor=${this.chamberingRoomSensor}
@@ -23838,6 +25268,9 @@ __decorate([
     n$1({ type: Boolean })
 ], InventoryDialog.prototype, "enableCider", void 0);
 __decorate([
+    n$1({ attribute: false })
+], InventoryDialog.prototype, "bottleSizes", void 0);
+__decorate([
     n$1({ type: Boolean })
 ], InventoryDialog.prototype, "showVivinoAwards", void 0);
 __decorate([
@@ -23891,6 +25324,9 @@ __decorate([
 __decorate([
     r$1()
 ], InventoryDialog.prototype, "_cabinetFilter", void 0);
+__decorate([
+    r$1()
+], InventoryDialog.prototype, "_sizeFilter", void 0);
 __decorate([
     r$1()
 ], InventoryDialog.prototype, "_minRating", void 0);
@@ -24030,6 +25466,273 @@ InventoryDialog = __decorate([
     t$2("inventory-dialog")
 ], InventoryDialog);
 
+// The "bottle sizes" part of the settings dialog: the option itself, the unit,
+// and which sizes are offered under which name and volume. It only reports
+// changes ("set-bottle-sizes", with the settings to store); the card saves.
+let BottleSizesEditor = class BottleSizesEditor extends i$1 {
+    constructor() {
+        super(...arguments);
+        this.config = NO_BOTTLE_SIZES;
+        // Id of the size whose form is open, "new" for the one being added.
+        this._editing = "";
+        this._name = "";
+        this._quantity = "";
+        this._error = "";
+    }
+    _t(key, params) {
+        return t$1(`ui.bottleSizes.${key}`, this.hass?.language, params);
+    }
+    _emit(updates) {
+        this.dispatchEvent(new CustomEvent("set-bottle-sizes", { detail: { updates }, bubbles: true, composed: true }));
+    }
+    _saveSizes(sizes) {
+        this._emit({ bottle_sizes: sizes.map(({ id, name, ml, enabled }) => ({ id, name, ml, enabled })) });
+    }
+    _open(size) {
+        this._editing = size ? size.id : "new";
+        this._name = size ? sizeName(size, this.hass?.language) : "";
+        this._quantity = size ? String(mlToUnit(size.ml, this.config.unit)) : "";
+        this._error = "";
+    }
+    _submit() {
+        const { sizes, unit } = this.config;
+        const old = sizes.find((s) => s.id === this._editing);
+        let name = this._name.trim();
+        let ml = unitToMl(Number(this._quantity.replace(",", ".")), unit);
+        // Showing 200 ml as 6.8 fl oz rounds it: an untouched number
+        // keeps the exact volume.
+        if (old && this._quantity === String(mlToUnit(old.ml, unit)))
+            ml = old.ml;
+        if ((!name && !old?.builtin) || !(ml >= MIN_SIZE_ML && ml <= MAX_SIZE_ML)) {
+            const lang = this.hass?.language;
+            this._error = this._t("invalid", {
+                min: formatVolume(MIN_SIZE_ML, unit, lang),
+                max: formatVolume(MAX_SIZE_ML, unit, lang),
+            });
+            return;
+        }
+        // A built-in left under its usual name keeps following the language.
+        if (old?.builtin && name === t$1(`bottleSize.${old.id}`, this.hass?.language))
+            name = "";
+        this._saveSizes(old
+            ? sizes.map((s) => (s === old ? { ...s, name, ml } : s))
+            : [...sizes, { id: `custom-${Date.now().toString(36)}`, name, ml, enabled: true }]);
+        this._editing = "";
+    }
+    _renderForm(size) {
+        return b$1 `
+      <div class="form">
+        <label>
+          ${this._t("nameLabel")}
+          <input
+            type="text"
+            maxlength="40"
+            .value=${this._name}
+            @input=${(e) => (this._name = e.target.value)}
+          />
+        </label>
+        <label>
+          ${this._t("quantityLabel", { unit: unitLabel(this.config.unit) })}
+          <input
+            type="number"
+            min="0"
+            step="any"
+            .value=${this._quantity}
+            ?disabled=${size?.id === STANDARD_SIZE}
+            @input=${(e) => (this._quantity = e.target.value)}
+          />
+        </label>
+        ${this._error ? b$1 `<div class="error">${this._error}</div>` : A$1}
+        <div class="actions">
+          <button class="btn btn-outline small" @click=${() => (this._editing = "")}>
+            ${t$1("ui.common.cancel", this.hass?.language)}
+          </button>
+          <button class="btn btn-primary small" @click=${this._submit}>${this._t("save")}</button>
+        </div>
+      </div>
+    `;
+    }
+    _renderSize(size) {
+        const lang = this.hass?.language;
+        if (this._editing === size.id)
+            return this._renderForm(size);
+        return b$1 `
+      <div class="row">
+        <label class="check">
+          <input
+            type="checkbox"
+            .checked=${size.enabled}
+            ?disabled=${size.id === STANDARD_SIZE}
+            @change=${(e) => {
+            const enabled = e.target.checked;
+            this._saveSizes(this.config.sizes.map((s) => (s === size ? { ...s, enabled } : s)));
+        }}
+          />
+          <span>${sizeName(size, lang)} <span class="volume">${formatVolume(size.ml, this.config.unit, lang)}</span></span>
+        </label>
+        <button
+          class="icon-btn"
+          title=${this._t("edit")}
+          aria-label="${this._t("edit")}: ${sizeLabel(size, this.config, lang)}"
+          @click=${() => this._open(size)}
+        >✏️</button>
+        ${size.builtin
+            ? A$1
+            : b$1 `<button
+              class="icon-btn"
+              title=${this._t("remove")}
+              aria-label="${this._t("remove")}: ${sizeLabel(size, this.config, lang)}"
+              @click=${() => this._saveSizes(this.config.sizes.filter((s) => s !== size))}
+            >🗑️</button>`}
+      </div>
+    `;
+    }
+    render() {
+        const { enabled, sizes, unitSetting } = this.config;
+        return b$1 `
+      <div class="row">
+        <label class="check">
+          <input
+            type="checkbox"
+            .checked=${enabled}
+            @change=${(e) => this._emit({ bottle_sizes_enabled: e.target.checked })}
+          />
+          ${this._t("enable")}
+        </label>
+      </div>
+      ${enabled
+            ? b$1 `
+            <div class="sizes">
+              <div class="row">
+                <span style="flex:1 1 auto">${this._t("unitLabel")}</span>
+                <select @change=${(e) => this._emit({ volume_unit: e.target.value })}>
+                  <option value="" ?selected=${!unitSetting}>
+                    ${this._t("unitAuto", { unit: unitLabel(countryUnit(this.hass)) })}
+                  </option>
+                  ${VOLUME_UNITS.map((u) => b$1 `<option value=${u} ?selected=${u === unitSetting}>${unitLabel(u)}</option>`)}
+                </select>
+              </div>
+              <div class="group-label">${this._t("listLabel")}</div>
+              ${sizes.map((s) => this._renderSize(s))}
+              ${this._editing === "new"
+                ? this._renderForm()
+                : b$1 `<div class="row">
+                    <button class="btn btn-outline small" @click=${() => this._open()}>+ ${this._t("add")}</button>
+                  </div>`}
+            </div>
+          `
+            : A$1}
+    `;
+    }
+};
+BottleSizesEditor.styles = [
+    sharedStyles,
+    i$4 `
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 0;
+        font-size: 0.85em;
+        color: var(--wc-text);
+      }
+      label.check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1 1 auto;
+        min-width: 0;
+        cursor: pointer;
+      }
+      .sizes {
+        padding: 0 0 6px 4px;
+      }
+      .sizes .row {
+        padding: 3px 0;
+      }
+      .volume {
+        color: var(--wc-text-secondary);
+      }
+      .group-label {
+        font-size: 0.8em;
+        color: var(--wc-text-secondary);
+        margin: 4px 0;
+      }
+      .icon-btn {
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        padding: 4px 6px;
+        font-size: 1em;
+        line-height: 1;
+        flex-shrink: 0;
+      }
+      select,
+      input[type="text"],
+      input[type="number"] {
+        padding: 5px 8px;
+        border-radius: 8px;
+        border: 1px solid var(--wc-border);
+        background: var(--wc-field-bg);
+        color: var(--wc-text);
+        font: inherit;
+        min-width: 0;
+        box-sizing: border-box;
+      }
+      .form {
+        display: grid;
+        grid-template-columns: 1fr 7em;
+        gap: 6px 8px;
+        padding: 6px 0 10px;
+        font-size: 0.85em;
+        color: var(--wc-text);
+      }
+      .form label {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-size: 0.9em;
+        color: var(--wc-text-secondary);
+      }
+      .form .actions {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      .error {
+        grid-column: 1 / -1;
+        color: #ef5350;
+      }
+      .small {
+        padding: 5px 12px;
+        font-size: 0.95em;
+      }
+    `,
+    touchStyles,
+];
+__decorate([
+    n$1({ attribute: false })
+], BottleSizesEditor.prototype, "hass", void 0);
+__decorate([
+    n$1({ attribute: false })
+], BottleSizesEditor.prototype, "config", void 0);
+__decorate([
+    r$1()
+], BottleSizesEditor.prototype, "_editing", void 0);
+__decorate([
+    r$1()
+], BottleSizesEditor.prototype, "_name", void 0);
+__decorate([
+    r$1()
+], BottleSizesEditor.prototype, "_quantity", void 0);
+__decorate([
+    r$1()
+], BottleSizesEditor.prototype, "_error", void 0);
+BottleSizesEditor = __decorate([
+    t$2("bottle-sizes-editor")
+], BottleSizesEditor);
+
 let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i$1 {
     constructor() {
         super(...arguments);
@@ -24039,6 +25742,8 @@ let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i$1 {
         this.enableWhisky = false;
         this.enableCider = false;
         this.showVivinoAwards = false;
+        this.showVintage = false;
+        this.bottleSizes = NO_BOTTLE_SIZES;
         this.defaultWineType = "red";
         this.dispositionDisplay = "letter";
         // The stored choices: "" follows Home Assistant.
@@ -24152,6 +25857,12 @@ let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i$1 {
             </label>
           </div>
 
+          <bottle-sizes-editor
+            style="display:block;border-bottom:1px solid var(--wc-border)"
+            .hass=${this.hass}
+            .config=${this.bottleSizes}
+          ></bottle-sizes-editor>
+
           <div class="settings-row">
             <label class="fallback-label">
               <input
@@ -24200,6 +25911,21 @@ let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i$1 {
                 @click=${() => this._setDispositionDisplay("off")}
               >${this._t("ui.vivinoAiSettings.dispositionDisplayOff")}</button>
             </div>
+          </div>
+
+          <div class="settings-row">
+            <label class="fallback-label">
+              <input
+                type="checkbox"
+                .checked=${this.showVintage}
+                @change=${(e) => this.dispatchEvent(new CustomEvent("set-show-vintage", {
+            detail: { value: e.target.checked },
+            bubbles: true,
+            composed: true,
+        }))}
+              />
+              ${this._t("ui.vivinoAiSettings.showVintage")}
+            </label>
           </div>
 
           <div class="settings-row">
@@ -24461,6 +26187,12 @@ __decorate([
     n$1({ type: Boolean })
 ], VivinoAiSettingsDialog.prototype, "showVivinoAwards", void 0);
 __decorate([
+    n$1({ type: Boolean })
+], VivinoAiSettingsDialog.prototype, "showVintage", void 0);
+__decorate([
+    n$1({ attribute: false })
+], VivinoAiSettingsDialog.prototype, "bottleSizes", void 0);
+__decorate([
     n$1({ type: String })
 ], VivinoAiSettingsDialog.prototype, "defaultWineType", void 0);
 __decorate([
@@ -24511,8 +26243,10 @@ let WineCellarSectionCard = class WineCellarSectionCard extends i$1 {
         this._currency = "USD";
         this._enableWhisky = false;
         this._enableCider = false;
+        this._bottleSizes = NO_BOTTLE_SIZES;
         this._showVivinoAwards = false;
         this._defaultWineType = "red";
+        this._showVintage = false;
         this._dispositionDisplay = "letter";
         this._chamberingRoomSensor = "";
         this._chamberingTimeConstantMinutes = 75;
@@ -24592,8 +26326,10 @@ let WineCellarSectionCard = class WineCellarSectionCard extends i$1 {
             // Same settings as the full card passes, so the dialogs behave alike.
             this._enableWhisky = !!caps?.enable_whisky;
             this._enableCider = !!caps?.enable_cider;
+            this._bottleSizes = bottleSizesConfig(caps, this.hass);
             this._showVivinoAwards = !!caps?.show_vivino_awards;
             this._defaultWineType = caps?.default_wine_type || "red";
+            this._showVintage = !!caps?.show_vintage;
             this._dispositionDisplay = caps?.disposition_display || "letter";
             this._chamberingRoomSensor = caps?.chambering_room_sensor || "";
             this._chamberingTimeConstantMinutes = caps?.chambering_time_constant_minutes ?? 75;
@@ -24780,6 +26516,8 @@ let WineCellarSectionCard = class WineCellarSectionCard extends i$1 {
             .cabinet=${cab}
             .wines=${wines}
             .dispositionDisplay=${this._dispositionDisplay}
+            .showVintage=${this._showVintage}
+            .bottleSizes=${this._bottleSizes}
             @cell-click=${this._onCellClick}
             @zone-click=${this._onZoneClick}
             @zone-container-click=${this._onZoneContainerClick}
@@ -24802,6 +26540,7 @@ let WineCellarSectionCard = class WineCellarSectionCard extends i$1 {
         .showVivinoAwards=${this._showVivinoAwards}
         .enableWhisky=${this._enableWhisky}
         .enableCider=${this._enableCider}
+        .bottleSizes=${this._bottleSizes}
         .currency=${this._currency}
         .mode=${"cellar"}
         .chamberingRoomSensor=${this._chamberingRoomSensor}
@@ -24828,6 +26567,7 @@ let WineCellarSectionCard = class WineCellarSectionCard extends i$1 {
         .preselectedDepth=${this._addAt?.depth || 0}
         .enableWhisky=${this._enableWhisky}
         .enableCider=${this._enableCider}
+        .bottleSizes=${this._bottleSizes}
         .defaultWineType=${this._defaultWineType}
         @close=${() => (this._showAdd = false)}
         @wine-added=${() => this._load()}
@@ -24996,10 +26736,16 @@ __decorate([
 ], WineCellarSectionCard.prototype, "_enableCider", void 0);
 __decorate([
     r$1()
+], WineCellarSectionCard.prototype, "_bottleSizes", void 0);
+__decorate([
+    r$1()
 ], WineCellarSectionCard.prototype, "_showVivinoAwards", void 0);
 __decorate([
     r$1()
 ], WineCellarSectionCard.prototype, "_defaultWineType", void 0);
+__decorate([
+    r$1()
+], WineCellarSectionCard.prototype, "_showVintage", void 0);
 __decorate([
     r$1()
 ], WineCellarSectionCard.prototype, "_dispositionDisplay", void 0);
@@ -25138,6 +26884,14 @@ window.customCards.push({
 // on how often it may do so at all.
 const REFRESH_DEBOUNCE_MS = 400;
 const REFRESH_MIN_INTERVAL_MS = 3000;
+// CSS placement for a rack's chosen position on the card.
+function cabinetPlacement(cab) {
+    if (cab.layout === "full_width")
+        return "grid-column: 1 / -1;";
+    if (cab.layout === "new_line")
+        return "grid-column-start: 1;";
+    return "";
+}
 let WineCellarCard = class WineCellarCard extends i$1 {
     constructor() {
         super(...arguments);
@@ -25205,8 +26959,10 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         this._vivinoKeepPhoto = false;
         this._enableWhisky = false;
         this._enableCider = false;
+        this._bottleSizes = NO_BOTTLE_SIZES;
         this._showVivinoAwards = false;
         this._defaultWineType = "red";
+        this._showVintage = false;
         this._dispositionDisplay = "letter";
         // Main view filter on the drinking status: "" (any), "D", "H" or "P".
         this._drinkFilter = "";
@@ -25306,6 +27062,11 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         this._hass = value;
     }
     setConfig(config) {
+        // Home Assistant shows a thrown error as a config error on the card.
+        const perRow = config.cabinets_per_row;
+        if (perRow != null && (!Number.isInteger(perRow) || perRow < 1 || perRow > 12)) {
+            throw new Error("cabinets_per_row must be a whole number from 1 to 12");
+        }
         this._config = config;
     }
     static getConfigElement() {
@@ -25464,8 +27225,10 @@ let WineCellarCard = class WineCellarCard extends i$1 {
             this._vivinoKeepPhoto = capResult?.vivino_keep_photo || false;
             this._enableWhisky = capResult?.enable_whisky || false;
             this._enableCider = capResult?.enable_cider || false;
+            this._bottleSizes = bottleSizesConfig(capResult, this.hass);
             this._showVivinoAwards = capResult?.show_vivino_awards || false;
             this._defaultWineType = capResult?.default_wine_type || "red";
+            this._showVintage = capResult?.show_vintage || false;
             this._dispositionDisplay = capResult?.disposition_display || "letter";
             this._cardBackground = capResult?.card_background || null;
             this._chamberingRoomSensor = capResult?.chambering_room_sensor || "";
@@ -26238,6 +28001,10 @@ let WineCellarCard = class WineCellarCard extends i$1 {
             return;
         if (draggedWine.zone === targetZone && (draggedWine.depth ?? null) === targetDepth)
             return;
+        if (this._sizeBlocked(draggedWine, this._shelfPanelCabinet.id, targetZone))
+            return;
+        if (this._sizeBlocked(targetWine, this._shelfPanelCabinet.id, draggedWine.zone))
+            return;
         try {
             if (targetWine) {
                 await this.hass.callWS({
@@ -26466,6 +28233,8 @@ let WineCellarCard = class WineCellarCard extends i$1 {
     async _executeMoveWine(cabinetId, row, col, zone, depth = 0, exactPosition = false) {
         if (!this._movingWine)
             return;
+        if (this._sizeBlocked(this._movingWine, cabinetId, zone))
+            return;
         try {
             await this.hass.callWS({
                 type: "wine_cellar/move_wine",
@@ -26556,6 +28325,10 @@ let WineCellarCard = class WineCellarCard extends i$1 {
             if (d.targetRow !== null && d.targetCol !== null && !d.targetZone) {
                 targetWine = this._wines.find((w) => w.cabinet_id === d.targetCabinetId && w.row === d.targetRow && w.col === d.targetCol);
             }
+            if (this._sizeBlocked(this._wines.find((w) => w.id === d.wineId), d.targetCabinetId, d.targetZone))
+                return;
+            if (this._sizeBlocked(targetWine, d.sourceCabinetId, d.sourceZone))
+                return;
             if (targetWine) {
                 // Swap: move target wine to source position first
                 await this.hass.callWS({
@@ -26653,6 +28426,10 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         let swappedBack = null;
         try {
             const targetWine = d.targetWineId ? this._wines.find((w) => w.id === d.targetWineId) : undefined;
+            if (this._sizeBlocked(this._wines.find((w) => w.id === d.wineId), d.targetCabinetId, d.targetZone))
+                return;
+            if (this._sizeBlocked(targetWine, d.sourceCabinetId, d.sourceZone))
+                return;
             if (targetWine) {
                 // Swap: move the occupant to the dragged bottle's old slot first.
                 await this.hass.callWS({
@@ -26715,6 +28492,10 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         const movingWine = this._movingWine;
         if (!movingWine || movingWine.id === targetWine.id)
             return;
+        if (this._sizeBlocked(movingWine, target.cabinetId, target.zone))
+            return;
+        if (this._sizeBlocked(targetWine, movingWine.cabinet_id, movingWine.zone))
+            return;
         const targetPayload = { cabinet_id: target.cabinetId, zone: target.zone || "" };
         if (target.row != null)
             targetPayload.row = target.row;
@@ -26772,6 +28553,8 @@ let WineCellarCard = class WineCellarCard extends i$1 {
     async _pasteWine(cabinetId, row, col, depth = 0, zone = "", exactPosition = false) {
         if (!this._copiedWine)
             return;
+        if (this._sizeBlocked({ bottle_size: this._copiedWine.bottle_size }, cabinetId, zone))
+            return;
         try {
             const result = await this.hass.callWS({
                 type: "wine_cellar/add_wine",
@@ -26796,6 +28579,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                     description: this._copiedWine.description,
                     food_pairings: this._copiedWine.food_pairings,
                     alcohol: this._copiedWine.alcohol,
+                    bottle_size: this._copiedWine.bottle_size,
                     ratings_count: this._copiedWine.ratings_count,
                     cabinet_id: cabinetId,
                     row,
@@ -26875,14 +28659,16 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         if (this._findingsCache &&
             this._findingsCache.wines === this._wines &&
             this._findingsCache.cabinets === this._cabinets &&
-            this._findingsCache.dismissed === this._dismissedArrangements) {
+            this._findingsCache.dismissed === this._dismissedArrangements &&
+            this._findingsCache.sizes === this._bottleSizes) {
             return this._findingsCache.findings;
         }
-        const findings = analyzeArrangement(this._wines, this._cabinets, this._dismissedArrangements, this.hass?.language);
+        const findings = analyzeArrangement(this._wines, this._cabinets, this._dismissedArrangements, this.hass?.language, this._bottleSizes);
         this._findingsCache = {
             wines: this._wines,
             cabinets: this._cabinets,
             dismissed: this._dismissedArrangements,
+            sizes: this._bottleSizes,
             findings,
         };
         return findings;
@@ -27007,6 +28793,51 @@ let WineCellarCard = class WineCellarCard extends i$1 {
             this._showToast(this._t("toast.changeEnableCiderFailed"));
         }
     }
+    // One change of the "bottle sizes" settings (option, unit or size list).
+    async _setBottleSizes(updates) {
+        const previous = this._bottleSizes;
+        // Shown at once; the backend's answer below is what counts.
+        this._bottleSizes = bottleSizesConfig({
+            bottle_sizes_enabled: updates.bottle_sizes_enabled ?? previous.enabled,
+            volume_unit: updates.volume_unit ?? previous.unitSetting,
+            bottle_sizes: updates.bottle_sizes
+                ? updates.bottle_sizes
+                    .map((s) => ({ ...s, builtin: previous.sizes.find((x) => x.id === s.id)?.builtin ?? false }))
+                    .sort((a, b) => a.ml - b.ml)
+                : previous.sizes,
+        }, this.hass);
+        try {
+            const result = await this.hass.callWS({ type: "wine_cellar/update_settings", updates });
+            if (result?.error) {
+                this._bottleSizes = previous;
+                const removed = updates.bottle_sizes?.length ?? previous.sizes.length;
+                this._showToast(this._t(removed < previous.sizes.length ? "ui.bottleSizes.inUse" : "ui.bottleSizes.changeFailed"));
+            }
+        }
+        catch (err) {
+            this._bottleSizes = previous;
+            this._showToast(this._t("ui.bottleSizes.changeFailed"));
+        }
+    }
+    // " · Magnum 1,5 L" after a bottle's vintage, nothing for a standard bottle.
+    _sizeTag(wine) {
+        const label = specialSizeLabel(this._bottleSizes, wine, this.hass?.language);
+        return label ? ` · ${label}` : "";
+    }
+    // Says so and returns true when a zone does not take the bottle's size.
+    // Checked before a move, and for both bottles of a swap, so that nothing
+    // is left half done; the backend refuses the same moves.
+    _sizeBlocked(wine, cabinetId, zone) {
+        const cabinet = this._cabinets.find((c) => c.id === cabinetId);
+        if (!wine || canMoveTo(this._bottleSizes, cabinet, zone, wine))
+            return false;
+        const language = this.hass?.language;
+        this._showToast(this._t("ui.bottleSizes.refused", {
+            size: sizeName(findSize(this._bottleSizes, wine.bottle_size), language),
+            accepted: acceptedLabel(this._bottleSizes, cabinet, zone, language),
+        }));
+        return true;
+    }
     async _setShowVivinoAwards(value) {
         if (value === this._showVivinoAwards)
             return;
@@ -27037,6 +28868,22 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         catch (err) {
             this._defaultWineType = previous;
             this._showToast(this._t("toast.changeDefaultWineTypeFailed"));
+        }
+    }
+    async _setShowVintage(value) {
+        if (value === this._showVintage)
+            return;
+        const previous = this._showVintage;
+        this._showVintage = value;
+        try {
+            await this.hass.callWS({
+                type: "wine_cellar/update_settings",
+                updates: { show_vintage: value },
+            });
+        }
+        catch (err) {
+            this._showVintage = previous;
+            this._showToast(this._t("toast.changeShowVintageFailed"));
         }
     }
     async _setDispositionDisplay(value) {
@@ -27285,6 +29132,8 @@ let WineCellarCard = class WineCellarCard extends i$1 {
     }
     async _executeMoveTocellar(cabinetId, row, col, zone, depth = 0, exactPosition = false) {
         if (!this._movingBuyListItem)
+            return;
+        if (this._sizeBlocked({ bottle_size: this._movingBuyListItem.bottle_size }, cabinetId, zone))
             return;
         try {
             const result = await this.hass.callWS({
@@ -27640,10 +29489,11 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         ` : A$1}
         ${showGrid
             ? b$1 `
-              <div class="cabinets-row">
+              <div class="cabinets-row" style=${this._cabinetColumnsStyle()}>
                 ${this._activeTab === "all"
                 ? this._cabinets.map((cab) => b$1 `
                         <cabinet-grid
+                          style=${cabinetPlacement(cab)}
                           .hass=${this.hass}
                           .cabinet=${cab}
                           .wines=${this._getCabinetWines(cab.id)}
@@ -27651,6 +29501,8 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                           .removalHighlightIds=${this._removalHighlightIds}
                           .movingWineId=${this._movingWine?.id || null}
                           .dispositionDisplay=${this._dispositionDisplay}
+                          .showVintage=${this._showVintage}
+                          .bottleSizes=${this._bottleSizes}
                           @cell-click=${this._onCellClick}
                           @zone-click=${this._onZoneClick}
                           @zone-container-click=${this._onZoneContainerClick}
@@ -27674,6 +29526,8 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                             .removalHighlightIds=${this._removalHighlightIds}
                             .movingWineId=${this._movingWine?.id || null}
                             .dispositionDisplay=${this._dispositionDisplay}
+                            .showVintage=${this._showVintage}
+                            .bottleSizes=${this._bottleSizes}
                             @cell-click=${this._onCellClick}
                             @zone-click=${this._onZoneClick}
                             @zone-container-click=${this._onZoneContainerClick}
@@ -27715,7 +29569,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                               <div class="wine-list-info">
                                 <div class="wine-list-name">${wine.name}</div>
                                 <div class="wine-list-meta">
-                                  ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}
+                                  ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}${this._sizeTag(wine)}
                                   ${wine.rating ? ` · ★${wine.rating}` : ""}
                                 </div>
                               </div>
@@ -27755,7 +29609,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                           <div class="bl-info">
                             <div class="bl-name">${item.name}</div>
                             <div class="bl-meta">
-                              ${item.winery}${item.vintage ? ` · ${item.vintage}` : ""}
+                              ${item.winery}${item.vintage ? ` · ${item.vintage}` : ""}${this._sizeTag(item)}
                               ${item.rating ? ` · ★${item.rating.toFixed(1)}` : ""}
                               ${item.retail_price ? ` · ${this._money(item.retail_price)}` : ""}
                             </div>
@@ -27811,7 +29665,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                         <div class="wine-list-info">
                           <div class="wine-list-name">${wine.name}</div>
                           <div class="wine-list-meta">
-                            ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}
+                            ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}${this._sizeTag(wine)}
                             ${wine.rating ? ` · ★${wine.rating}` : ""}
                             ${wine.disposition
                     ? b$1 ` · <span style="color: ${wine.disposition === "D" ? "#2e7d32" :
@@ -27861,7 +29715,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                           <div class="wine-list-info">
                             <div class="wine-list-name">${wine.name}</div>
                             <div class="wine-list-meta">
-                              ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}
+                              ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}${this._sizeTag(wine)}
                               ${wine.rating ? ` · ★${wine.rating}` : ""}
                               ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                               ${wine.disposition
@@ -27963,6 +29817,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
           .showVivinoAwards=${this._showVivinoAwards}
           .enableWhisky=${this._enableWhisky}
           .enableCider=${this._enableCider}
+          .bottleSizes=${this._bottleSizes}
           .currency=${this._metadataCurrency}
           .mode=${this._detailMode}
           .chamberingRoomSensor=${this._chamberingRoomSensor}
@@ -28005,6 +29860,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
           .buyListMode=${this._addToBuyListMode}
           .enableWhisky=${this._enableWhisky}
           .enableCider=${this._enableCider}
+          .bottleSizes=${this._bottleSizes}
           .defaultWineType=${this._defaultWineType}
           @close=${() => { this._showAddDialog = false; this._addToBuyListMode = false; }}
           @scan-list=${() => (this._showWineList = true)}
@@ -28025,6 +29881,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
 
         <!-- Arrangement report -->
         <arrangement-dialog
+          .bottleSizes=${this._bottleSizes}
           .open=${this._showArrangement}
           .hass=${this.hass}
           .wines=${this._wines}
@@ -28045,6 +29902,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
           .showVivinoAwards=${this._showVivinoAwards}
           .enableWhisky=${this._enableWhisky}
           .enableCider=${this._enableCider}
+          .bottleSizes=${this._bottleSizes}
           .currency=${this._metadataCurrency}
           .metadataLanguage=${this._metadataLanguage}
           .chamberingRoomSensor=${this._chamberingRoomSensor}
@@ -28170,6 +30028,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
 
         <!-- Rack Settings Dialog -->
         <rack-settings-dialog
+          .bottleSizes=${this._bottleSizes}
           .open=${this._showRackSettings}
           .hass=${this.hass}
           .cabinets=${this._cabinets}
@@ -28186,8 +30045,10 @@ let WineCellarCard = class WineCellarCard extends i$1 {
           .showVivinoAwards=${this._showVivinoAwards}
           .enableWhisky=${this._enableWhisky}
           .enableCider=${this._enableCider}
+          .bottleSizes=${this._bottleSizes}
           .defaultWineType=${this._defaultWineType}
           .dispositionDisplay=${this._dispositionDisplay}
+          .showVintage=${this._showVintage}
           .metadataLanguage=${this._metadataLanguageSetting}
           .haLanguage=${this._haLanguage}
           .supportedLanguages=${this._supportedLanguages}
@@ -28201,8 +30062,10 @@ let WineCellarCard = class WineCellarCard extends i$1 {
           @set-vivino-keep-photo=${(e) => this._setVivinoKeepPhoto(e.detail.value)}
           @set-enable-whisky=${(e) => this._setEnableWhisky(e.detail.value)}
           @set-enable-cider=${(e) => this._setEnableCider(e.detail.value)}
+          @set-bottle-sizes=${(e) => this._setBottleSizes(e.detail.updates)}
           @set-show-vivino-awards=${(e) => this._setShowVivinoAwards(e.detail.value)}
           @set-default-wine-type=${(e) => this._setDefaultWineType(e.detail.value)}
+          @set-show-vintage=${(e) => this._setShowVintage(e.detail.value)}
           @set-disposition-display=${(e) => this._setDispositionDisplay(e.detail.value)}
           @set-metadata-language=${(e) => this._setMetadataLanguage(e.detail.value)}
           @set-metadata-currency=${(e) => this._setMetadataCurrency(e.detail.value)}
@@ -28246,7 +30109,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                 <div class="depth-slot-info">
                                   <div class="depth-slot-name">${wine.name}</div>
                                   <div class="depth-slot-meta">
-                                    ${wine.vintage || "NV"}
+                                    ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                     ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
                                     ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                   </div>
@@ -28364,7 +30227,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                       <div class="depth-slot-info">
                                         <div class="depth-slot-name">${wine.name}</div>
                                         <div class="depth-slot-meta">
-                                          ${wine.vintage || "NV"}
+                                          ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                           ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
                                           ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                         </div>
@@ -28432,7 +30295,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                         <div class="depth-slot-info">
                                           <div class="depth-slot-name">${wine.name}</div>
                                           <div class="depth-slot-meta">
-                                            ${wine.vintage || "NV"}
+                                            ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                             ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
                                             ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                           </div>
@@ -28495,7 +30358,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                         <div class="depth-slot-info">
                                           <div class="depth-slot-name">${wine.name}</div>
                                           <div class="depth-slot-meta">
-                                            ${wine.vintage || "NV"}
+                                            ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                             ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
                                             ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                           </div>
@@ -28565,7 +30428,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                             <div class="depth-slot-info">
                                               <div class="depth-slot-name">${wine.name}</div>
                                               <div class="depth-slot-meta">
-                                                ${wine.vintage || "NV"}
+                                                ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                                 ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
                                                 ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                               </div>
@@ -28658,7 +30521,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                 <div class="depth-slot-info">
                                   <div class="depth-slot-name">${wine.name}</div>
                                   <div class="depth-slot-meta">
-                                    ${wine.vintage || "NV"}
+                                    ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                     ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
                                     ${wines.length > 1 ? b$1 ` · ${this._t("ui.card.deepSuffix", { n: wines.length })}` : A$1}
                                   </div>
@@ -28749,7 +30612,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                       <div class="depth-slot-info">
                                         <div class="depth-slot-name">${wine.name}</div>
                                         <div class="depth-slot-meta">
-                                          ${wine.vintage || "NV"}
+                                          ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                           ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
                                           ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                         </div>
@@ -28778,6 +30641,11 @@ let WineCellarCard = class WineCellarCard extends i$1 {
             ? b$1 `<div class="toast ${this._copiedWine || this._movingWine || this._movingBuyListItem ? "above-banner" : ""}">${this._toast}</div>`
             : A$1}
     `;
+    }
+    // Fixes the number of racks per line, or "" to follow the screen width.
+    _cabinetColumnsStyle() {
+        const n = this._config?.cabinets_per_row;
+        return n == null ? "" : `--wc-cabinet-columns: repeat(${n}, minmax(0, 1fr));`;
     }
     getCardSize() {
         return 6;
@@ -29017,6 +30885,12 @@ WineCellarCard.styles = [
         grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
         gap: 12px;
         padding: 12px 16px 16px;
+      }
+
+      /* A wide rack scrolls inside its own frame instead of widening the
+         whole column. */
+      .cabinets-row > cabinet-grid {
+        min-width: 0;
       }
 
       .wine-list {
@@ -29317,7 +31191,7 @@ WineCellarCard.styles = [
       /* Tablet: 2 cabinets side by side */
       @media (min-width: 600px) and (max-width: 1023px) {
         .cabinets-row {
-          grid-template-columns: repeat(2, 1fr);
+          grid-template-columns: var(--wc-cabinet-columns, repeat(2, 1fr));
           gap: 12px;
         }
       }
@@ -29325,7 +31199,7 @@ WineCellarCard.styles = [
       /* Desktop: all cabinets side by side */
       @media (min-width: 1024px) {
         .cabinets-row {
-          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+          grid-template-columns: var(--wc-cabinet-columns, repeat(auto-fit, minmax(280px, 1fr)));
           gap: 16px;
         }
       }
@@ -29498,10 +31372,16 @@ __decorate([
 ], WineCellarCard.prototype, "_enableCider", void 0);
 __decorate([
     r$1()
+], WineCellarCard.prototype, "_bottleSizes", void 0);
+__decorate([
+    r$1()
 ], WineCellarCard.prototype, "_showVivinoAwards", void 0);
 __decorate([
     r$1()
 ], WineCellarCard.prototype, "_defaultWineType", void 0);
+__decorate([
+    r$1()
+], WineCellarCard.prototype, "_showVintage", void 0);
 __decorate([
     r$1()
 ], WineCellarCard.prototype, "_dispositionDisplay", void 0);
