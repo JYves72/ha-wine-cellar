@@ -491,15 +491,20 @@ export class CabinetGrid extends LitElement {
 
       .zone-bottle {
         position: relative;
-        width: 28px;
-        height: 28px;
+        /* Upright like a label photo, with the vintage in a strip below. The
+           border is inside, so the coloured ring does not change the size. */
+        box-sizing: border-box;
+        width: 42px;
+        height: 54px;
+        --vintage-height: 13px;
+        overflow: hidden;
         /* Sizes its Drink/Hold/Past pill (cqi) like a rack cell's. */
         container-type: inline-size;
         border-radius: 4px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 8px;
+        font-size: 10px;
         color: #fff;
         font-weight: 600;
         cursor: pointer;
@@ -507,13 +512,35 @@ export class CabinetGrid extends LitElement {
         transition: transform 0.2s;
       }
 
+      .zone-bottle .wine-thumb {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: calc(100% - var(--vintage-height));
+        object-fit: cover;
+      }
+
+      .zone-bottle .zone-vintage {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: var(--vintage-height);
+        line-height: var(--vintage-height);
+        text-align: center;
+        background: rgba(0, 0, 0, 0.7);
+        pointer-events: none;
+      }
+
       .zone-bottle .disposition {
         position: absolute;
-        top: 50%;
+        top: calc((100% - var(--vintage-height)) / 2);
         left: 50%;
         transform: translate(-50%, -50%);
-        width: 68%;
-        height: 68%;
+        box-sizing: border-box;
+        width: 24px;
+        height: 24px;
         border-radius: 50%;
         font-size: 9px;
         font-weight: 700;
@@ -549,6 +576,11 @@ export class CabinetGrid extends LitElement {
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+
+      .zone-bottle .disposition.as-label {
+        bottom: calc(var(--vintage-height) + 1px);
+        padding: 2px 4px;
       }
 
       .disposition.as-label .disp-letter {
@@ -894,9 +926,10 @@ export class CabinetGrid extends LitElement {
           font-size: 0.6em;
         }
         .zone-bottle {
-          width: 22px;
-          height: 22px;
-          font-size: 7px;
+          width: 36px;
+          height: 46px;
+          --vintage-height: 12px;
+          font-size: 9px;
         }
       }
 
@@ -1384,6 +1417,13 @@ export class CabinetGrid extends LitElement {
     return this._renderBulkZone(zoneId, zoneKey, zoneName, capacity, wines, isDragOver, sr!);
   }
 
+  // A bottle lying in a bin: its label photo, if any, above the full vintage.
+  private _zoneBottleFace(wine: Wine) {
+    return html`${wine.image_url
+      ? html`<img class="wine-thumb" src="${wine.image_url}" alt="" draggable="false" />`
+      : nothing}<span class="zone-vintage">${wine.vintage || "NV"}</span>`;
+  }
+
   private _renderBulkZone(zoneId: string, zoneKey: string, name: string, capacity: number, wines: Wine[], isDragOver: boolean, sr: StorageRow) {
     return html`
       <div class="bottom-zone ${isDragOver ? "drag-over" : ""}"
@@ -1417,7 +1457,7 @@ export class CabinetGrid extends LitElement {
               @touchmove=${(e: TouchEvent) => this._onTouchMove(e)}
               title="${this._bottleTitle(wine)}"
             >
-              ${(wine.vintage || "NV").toString().slice(-2)}
+              ${this._zoneBottleFace(wine)}
               ${this._dispositionBadge(dispClass, disp, wine)}
             </div>
           `;
@@ -1853,7 +1893,7 @@ export class CabinetGrid extends LitElement {
                       @dragend=${(e: DragEvent) => this._onDragEnd(e)}
                       title="${wine.name}"
                     >
-                      ${(wine.vintage || "NV").toString().slice(-2)}
+                      ${this._zoneBottleFace(wine)}
                     </div>
                   `
                 )}
