@@ -5,7 +5,7 @@ import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { resizeImageForStorage } from "../utils/image";
 import { formatMoney } from "../utils/money";
 import { t } from "../i18n";
-import { BottleSizesConfig, NO_BOTTLE_SIZES, findSize, offeredSizes, sizeId, sizeLabel } from "../utils/bottle-sizes";
+import { BottleSizesConfig, NO_BOTTLE_SIZES, findSize, isStandardSize, offeredSizes, sizeId, sizeLabel, specialSizeLabel } from "../utils/bottle-sizes";
 import { getChamberingAdvice, formatDuration, formatServingTemp, usesFahrenheit } from "../utils/chambering";
 import "./star-rating";
 import "./label-camera";
@@ -1604,7 +1604,8 @@ export class WineDetailDialog extends LitElement {
       if (r.country) updates.country = r.country;
       if (r.grape_variety) updates.grape_variety = r.grape_variety;
       if (r.description) updates.description = r.description;
-      if (r.estimated_price) updates.retail_price = r.estimated_price;
+      // The label reading estimates the price of a 75 cl bottle.
+      if (r.estimated_price && isStandardSize(this.wine)) updates.retail_price = r.estimated_price;
       await this.hass.callWS({
         type: "wine_cellar/update_wine",
         wine_id: this.wine.id,
@@ -2183,7 +2184,7 @@ export class WineDetailDialog extends LitElement {
                     ? html`<div class="detail-item"><span class="detail-label">${this.mode === "winelist" ? this._t("ui.wineDetail.priceLabel") : this._t("ui.wineDetail.purchasePriceLabel")}</span><span class="detail-value">${formatMoney(wine.price, this.currency, this.hass?.language)}</span></div>`
                     : nothing}
                   ${wine.retail_price
-                    ? html`<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.currentValueLabel")}</span><span class="detail-value">${formatMoney(wine.retail_price, wine.retail_price_currency || this.currency, this.hass?.language)}
+                    ? html`<div class="detail-item"><span class="detail-label">${this._t("ui.wineDetail.currentValueLabel")}${specialSizeLabel(this.bottleSizes, wine, this.hass?.language) ? ` · ${specialSizeLabel(this.bottleSizes, wine, this.hass?.language)}` : ""}</span><span class="detail-value">${formatMoney(wine.retail_price, wine.retail_price_currency || this.currency, this.hass?.language)}
                         <label style="display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:0.8em;font-weight:normal;cursor:pointer" title="${this._t("ui.wineDetail.priceLockTitle")}">
                           <input type="checkbox" .checked=${!!wine.price_locked} @change=${this._togglePriceLock} />
                           🔒 ${this._t("ui.wineDetail.priceLockLabel")}

@@ -1201,7 +1201,14 @@ class VivinoClient:
                 if str(v.get("year") or "").isdigit()
             ]
             vintage = query_year
-            if vintage is None and vintages:
+            # No year asked for: show the latest one, but not for a wine that
+            # is also sold without a vintage. A plain Champagne is not a 2025.
+            wine_type = _map_wine_type(hit.get("type_id"))
+            sold_without_year = wine_type == "sparkling" or any(
+                str(v.get("year") or "0").upper() in ("0", "N.V.", "NV")
+                for v in hit.get("vintages") or []
+            )
+            if vintage is None and vintages and not sold_without_year:
                 vintage = max(int(v["year"]) for v in vintages)
             stats = hit.get("statistics") or {}
             for v in vintages:
@@ -1222,7 +1229,7 @@ class VivinoClient:
                 "region": _fix_mojibake(region_obj.get("name", "")),
                 "country": _country_name(region_obj.get("country") or "", language),
                 "vintage": vintage,
-                "type": _map_wine_type(hit.get("type_id")),
+                "type": wine_type,
                 "grape_variety": "",
                 "rating": rating,
                 "ratings_count": stats.get("ratings_count"),

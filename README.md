@@ -38,7 +38,7 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **Sizes to choose from** — Pick the ones you own, from quarter bottle to Nebuchadnezzar (half bottle, 75 cl and magnum to start with). Each has a name and a quantity you can change, and you can add your own
 - **Unit by country** — Volumes show in cl, ml or litres depending on Home Assistant's country, or in the unit you choose (fl oz too). From one litre up they read in litres: *Magnum 1.5 L*
 - **Sizes a zone accepts** — In Manage Racks, tick the sizes each part of a rack takes. A bottle that does not fit is refused when adding, moving, swapping or pasting, and is no longer suggested there. Bottles already in place stay where they are
-- **Prices** — Vivino's prices are for 75 cl, so other sizes never take them; the AI estimates the price of the actual size. Identical wines share their details, not their size or their price
+- **Prices** — Vivino's prices and the AI's estimates are for 75 cl; the current value of another size is worked out from them (a half bottle counts 0.6 times the price, a magnum 2.2 times). The wine sheet says which size the value is for. Identical wines share their details, not their size or their price
 
 ### Whisky, Spirits and Cider
 

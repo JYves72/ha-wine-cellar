@@ -1,6 +1,8 @@
 """Bottle sizes: catalogue, what a zone takes, and prices kept per size."""
 from __future__ import annotations
 
+from functools import partial
+
 import pytest
 
 from homeassistant.exceptions import HomeAssistantError
@@ -11,6 +13,7 @@ from custom_components.wine_cellar.bottle_sizes import (
     accepted_sizes,
     clean_sizes,
     merged_sizes,
+    price_factor,
 )
 from custom_components.wine_cellar.const import DOMAIN
 from custom_components.wine_cellar.wine_storage import WineCellarStorage
@@ -180,7 +183,33 @@ async def test_prices_stay_with_their_size(hass, storage):
     ws._propagate_to_duplicates(storage, bottle, updates)
     assert twin["retail_price"] == 40 and twin["bottle_size"] == ""
     assert magnum["retail_price"] == 90 and magnum["description"] == "d"
-    # No Vivino price for a magnum: nothing is even looked up (no client here).
-    assert await ws._vivino_page_price(hass, magnum, 5) == {}
-    assert ws._bottle_size_text(hass, magnum) == "Magnum, 1500 ml"
-    assert ws._bottle_size_text(hass, bottle) is None
+
+
+@pytest.mark.parametrize("ml, wine_type, factor", [
+    (200, "red", 0.32), (375, "red", 0.6), (620, "white", 1), (700, "whisky", 1), (750, "red", 1),
+    (1500, "sparkling", 2.2), (3000, "red", 5), (350, "whisky", 0.6),
+])
+def test_price_factor(ml, wine_type, factor):
+    assert price_factor({"ml": ml}, wine_type) == pytest.approx(factor)
+
+
+async def test_vivino_price_is_brought_to_the_size(hass, storage):
+    class Vivino:
+        async def get_vintage_price(self, *_args):
+            return {"price": 20.0, "currency": "EUR", "vintage": None, "exact": True}
+
+    hass.data[DOMAIN]["vivino"] = Vivino()
+    half = storage.add_wine({"name": "W", "bottle_size": "half"})
+    assert (await ws._vivino_page_price(hass, half, 5))["retail_price"] == 12
+
+
+async def test_changing_the_size_brings_the_value_along(hass, storage):
+    wine = storage.add_wine({"name": "W", "retail_price": 35})
+    save = partial(send, hass, ws.ws_update_wine, wine_id=wine["id"])
+    await save(updates={"bottle_size": "half", "retail_price": 35})
+    assert storage.get_wine(wine["id"])["retail_price"] == 21
+    # A value typed at the same time, or a locked one, is left alone.
+    await save(updates={"bottle_size": "magnum", "retail_price": 80})
+    assert storage.get_wine(wine["id"])["retail_price"] == 80
+    await save(updates={"bottle_size": "half", "price_locked": True})
+    assert storage.get_wine(wine["id"])["retail_price"] == 80

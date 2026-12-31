@@ -11,6 +11,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .const import SPIRIT_TYPES
+
 STANDARD_SIZE = "standard"
 STANDARD_ML = 750
 
@@ -46,11 +48,6 @@ _ID = re.compile(r"[a-z0-9_-]{1,40}")
 def size_id(item: dict[str, Any]) -> str:
     """The size id of a bottle or buy-list item."""
     return item.get("bottle_size") or STANDARD_SIZE
-
-
-def is_standard(item: dict[str, Any]) -> bool:
-    """Whether Vivino's prices, which are for 75 cl, apply to this bottle."""
-    return size_id(item) == STANDARD_SIZE
 
 
 def merged_sizes(stored: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
@@ -103,6 +100,29 @@ def find_size(stored: list[dict[str, Any]] | None, item: dict[str, Any]) -> dict
     """The size of a bottle; an id that no longer exists reads as standard."""
     sizes = {s["id"]: s for s in merged_sizes(stored)}
     return sizes.get(size_id(item)) or sizes[STANDARD_SIZE]
+
+
+def price_factor(size: dict[str, Any], wine_type: str | None = None) -> float:
+    """What a bottle of this size costs compared with the usual bottle.
+
+    Vivino's prices are for 75 cl, and the AI answers with the 75 cl price
+    whatever size it is told about, so other sizes are worked out from that
+    price. Per litre, small bottles cost more than a 75 cl one and so do
+    magnums and up: usual trade ratios (half 0.6, magnum 2.2, jeroboam 5), an
+    estimate rather than a quotation. 60 to 80 cl is a full bottle of its kind
+    (a clavelin of vin jaune, 70 cl of whisky).
+    """
+    ml = size["ml"]
+    if 600 <= ml <= 800:
+        return 1.0
+    usual = 700 if wine_type in SPIRIT_TYPES else STANDARD_ML
+    if ml < 600:
+        per_litre = 1.2 if ml < 450 else 1.1
+    elif ml < 1400:
+        per_litre = 1.0
+    else:
+        per_litre = 1.1 if ml < 2500 else 1.25
+    return ml / usual * per_litre
 
 
 def size_name(size: dict[str, Any]) -> str:
