@@ -99,6 +99,7 @@
       }
     },
     "common": {
+      "nonVintage": "NV",
       "cancel": "Annuleren",
       "empty": "Leeg",
       "edit": "Bewerken",

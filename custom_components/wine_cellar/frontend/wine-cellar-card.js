@@ -1136,6 +1136,7 @@ var ui$4 = {
 		}
 	},
 	common: {
+		nonVintage: "NV",
 		cancel: "Annuller",
 		empty: "Tom",
 		edit: "Rediger",
@@ -2193,6 +2194,7 @@ var ui$3 = {
 		}
 	},
 	common: {
+		nonVintage: "o. J.",
 		cancel: "Abbrechen",
 		empty: "Leer",
 		edit: "Bearbeiten",
@@ -3250,6 +3252,7 @@ var ui$2 = {
 		}
 	},
 	common: {
+		nonVintage: "NV",
 		cancel: "Cancel",
 		empty: "Empty",
 		edit: "Edit",
@@ -4307,6 +4310,7 @@ var ui$1 = {
 		}
 	},
 	common: {
+		nonVintage: "NM",
 		cancel: "Annuler",
 		empty: "Vide",
 		edit: "Modifier",
@@ -5364,6 +5368,7 @@ var ui = {
 		}
 	},
 	common: {
+		nonVintage: "NV",
 		cancel: "Annuleren",
 		empty: "Leeg",
 		edit: "Bewerken",
@@ -8302,7 +8307,7 @@ let CabinetGrid = class CabinetGrid extends i$1 {
     // Tooltip of a bottle: name, vintage and its size when it isn't 75 cl.
     _bottleTitle(wine) {
         const size = specialSizeLabel(this.bottleSizes, wine, this.hass?.language);
-        return `${wine.name} (${wine.vintage || "NV"})${size ? ` · ${size}` : ""}`;
+        return `${wine.name} (${wine.vintage || this._t("ui.common.nonVintage")})${size ? ` · ${size}` : ""}`;
     }
     _renderSensorBadge() {
         const temp = readCabinetTemp(this.hass, this.cabinet);
@@ -8695,7 +8700,7 @@ let CabinetGrid = class CabinetGrid extends i$1 {
     _zoneBottleFace(wine) {
         return b$1 `${wine.image_url
             ? b$1 `<img class="wine-thumb" src="${wine.image_url}" alt="" draggable="false" />`
-            : A$1}<span class="zone-vintage">${wine.vintage || "NV"}</span>`;
+            : A$1}<span class="zone-vintage">${wine.vintage || this._t("ui.common.nonVintage")}</span>`;
     }
     _renderBulkZone(zoneId, zoneKey, name, capacity, wines, isDragOver, sr) {
         return b$1 `
@@ -8979,7 +8984,7 @@ let CabinetGrid = class CabinetGrid extends i$1 {
               ${frontWine
                 ? b$1 `
                     ${frontWine.image_url ? b$1 `<img class="wine-thumb" src="${frontWine.image_url}" alt="" />` : A$1}
-                    <span class="bottle-label">${frontWine.vintage || "NV"}</span>
+                    <span class="bottle-label">${frontWine.vintage || this._t("ui.common.nonVintage")}</span>
                     ${this._dispositionBadge(dispClass, disp, frontWine)}
                     ${ratingDisplay ? b$1 `<span class="rating-badge">★${ratingDisplay}</span>` : A$1}
                     ${wineCount > 1 ? b$1 `<span class="depth-badge">${wineCount}</span>` : A$1}
@@ -9050,7 +9055,7 @@ let CabinetGrid = class CabinetGrid extends i$1 {
         ${frontWine
             ? b$1 `
               ${frontWine.image_url ? b$1 `<img class="wine-thumb" src="${frontWine.image_url}" alt="" />` : A$1}
-              <span class="bottle-label">${frontWine.vintage || "NV"}</span>
+              <span class="bottle-label">${frontWine.vintage || this._t("ui.common.nonVintage")}</span>
               ${this._dispositionBadge(dispClass, disp, frontWine)}
               ${ratingDisplay ? b$1 `<span class="rating-badge">★${ratingDisplay}</span>` : A$1}
               ${wineCount > 1 ? b$1 `<span class="depth-badge">${wineCount}</span>` : A$1}
@@ -20845,7 +20850,7 @@ let WineListDialog = class WineListDialog extends i$1 {
             ${cellarMatch ? b$1 `<span class="wl-cellar-badge">${this._t("ui.wineList.inCellarBadge")}</span>` : A$1}
           </div>
           <div class="wl-meta">
-            ${wine.vintage || "NV"} ${wine.region ? `\u2022 ${wine.region}` : ""}
+            ${wine.vintage || this._t("ui.common.nonVintage")} ${wine.region ? `\u2022 ${wine.region}` : ""}
             ${wine.grape_variety ? `\u2022 ${wine.grape_variety}` : ""}
           </div>
 
@@ -30017,7 +30022,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                 <div class="depth-slot-info">
                                   <div class="depth-slot-name">${wine.name}</div>
                                   <div class="depth-slot-meta">
-                                    ${wine.vintage || "NV"}${this._sizeTag(wine)}
+                                    ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                     ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
                                     ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                   </div>
@@ -30135,7 +30140,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                       <div class="depth-slot-info">
                                         <div class="depth-slot-name">${wine.name}</div>
                                         <div class="depth-slot-meta">
-                                          ${wine.vintage || "NV"}${this._sizeTag(wine)}
+                                          ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                           ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
                                           ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                         </div>
@@ -30203,7 +30208,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                         <div class="depth-slot-info">
                                           <div class="depth-slot-name">${wine.name}</div>
                                           <div class="depth-slot-meta">
-                                            ${wine.vintage || "NV"}${this._sizeTag(wine)}
+                                            ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                             ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
                                             ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                           </div>
@@ -30266,7 +30271,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                         <div class="depth-slot-info">
                                           <div class="depth-slot-name">${wine.name}</div>
                                           <div class="depth-slot-meta">
-                                            ${wine.vintage || "NV"}${this._sizeTag(wine)}
+                                            ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                             ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
                                             ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                           </div>
@@ -30336,7 +30341,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                             <div class="depth-slot-info">
                                               <div class="depth-slot-name">${wine.name}</div>
                                               <div class="depth-slot-meta">
-                                                ${wine.vintage || "NV"}${this._sizeTag(wine)}
+                                                ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                                 ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
                                                 ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                               </div>
@@ -30429,7 +30434,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                 <div class="depth-slot-info">
                                   <div class="depth-slot-name">${wine.name}</div>
                                   <div class="depth-slot-meta">
-                                    ${wine.vintage || "NV"}${this._sizeTag(wine)}
+                                    ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                     ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
                                     ${wines.length > 1 ? b$1 ` · ${this._t("ui.card.deepSuffix", { n: wines.length })}` : A$1}
                                   </div>
@@ -30520,7 +30525,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
                                       <div class="depth-slot-info">
                                         <div class="depth-slot-name">${wine.name}</div>
                                         <div class="depth-slot-meta">
-                                          ${wine.vintage || "NV"}${this._sizeTag(wine)}
+                                          ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                           ${wine.rating ? b$1 ` · ★${wine.rating}` : A$1}
                                           ${wine.price ? b$1 ` · ${this._money(wine.price)}` : A$1}
                                         </div>

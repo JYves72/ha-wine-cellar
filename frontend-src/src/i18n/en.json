@@ -99,6 +99,7 @@
       }
     },
     "common": {
+      "nonVintage": "NV",
       "cancel": "Cancel",
       "empty": "Empty",
       "edit": "Edit",

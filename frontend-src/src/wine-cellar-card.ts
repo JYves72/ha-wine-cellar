@@ -3954,7 +3954,7 @@ export class WineCellarCard extends LitElement {
                                 <div class="depth-slot-info">
                                   <div class="depth-slot-name">${wine.name}</div>
                                   <div class="depth-slot-meta">
-                                    ${wine.vintage || "NV"}${this._sizeTag(wine)}
+                                    ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                     ${wine.rating ? html` · ★${wine.rating}` : nothing}
                                     ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                   </div>
@@ -4072,7 +4072,7 @@ export class WineCellarCard extends LitElement {
                                       <div class="depth-slot-info">
                                         <div class="depth-slot-name">${wine.name}</div>
                                         <div class="depth-slot-meta">
-                                          ${wine.vintage || "NV"}${this._sizeTag(wine)}
+                                          ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                           ${wine.rating ? html` · ★${wine.rating}` : nothing}
                                           ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                         </div>
@@ -4140,7 +4140,7 @@ export class WineCellarCard extends LitElement {
                                         <div class="depth-slot-info">
                                           <div class="depth-slot-name">${wine.name}</div>
                                           <div class="depth-slot-meta">
-                                            ${wine.vintage || "NV"}${this._sizeTag(wine)}
+                                            ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                             ${wine.rating ? html` · ★${wine.rating}` : nothing}
                                             ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                           </div>
@@ -4203,7 +4203,7 @@ export class WineCellarCard extends LitElement {
                                         <div class="depth-slot-info">
                                           <div class="depth-slot-name">${wine.name}</div>
                                           <div class="depth-slot-meta">
-                                            ${wine.vintage || "NV"}${this._sizeTag(wine)}
+                                            ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                             ${wine.rating ? html` · ★${wine.rating}` : nothing}
                                             ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                           </div>
@@ -4273,7 +4273,7 @@ export class WineCellarCard extends LitElement {
                                             <div class="depth-slot-info">
                                               <div class="depth-slot-name">${wine.name}</div>
                                               <div class="depth-slot-meta">
-                                                ${wine.vintage || "NV"}${this._sizeTag(wine)}
+                                                ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                                 ${wine.rating ? html` · ★${wine.rating}` : nothing}
                                                 ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                               </div>
@@ -4366,7 +4366,7 @@ export class WineCellarCard extends LitElement {
                                 <div class="depth-slot-info">
                                   <div class="depth-slot-name">${wine.name}</div>
                                   <div class="depth-slot-meta">
-                                    ${wine.vintage || "NV"}${this._sizeTag(wine)}
+                                    ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                     ${wine.rating ? html` · ★${wine.rating}` : nothing}
                                     ${wines.length > 1 ? html` · ${this._t("ui.card.deepSuffix", { n: wines.length })}` : nothing}
                                   </div>
@@ -4457,7 +4457,7 @@ export class WineCellarCard extends LitElement {
                                       <div class="depth-slot-info">
                                         <div class="depth-slot-name">${wine.name}</div>
                                         <div class="depth-slot-meta">
-                                          ${wine.vintage || "NV"}${this._sizeTag(wine)}
+                                          ${wine.vintage || this._t("ui.common.nonVintage")}${this._sizeTag(wine)}
                                           ${wine.rating ? html` · ★${wine.rating}` : nothing}
                                           ${wine.price ? html` · ${this._money(wine.price)}` : nothing}
                                         </div>

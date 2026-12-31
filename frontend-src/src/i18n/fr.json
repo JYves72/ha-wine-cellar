@@ -99,6 +99,7 @@
       }
     },
     "common": {
+      "nonVintage": "NM",
       "cancel": "Annuler",
       "empty": "Vide",
       "edit": "Modifier",

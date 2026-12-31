@@ -641,7 +641,7 @@ export class WineListDialog extends LitElement {
             ${cellarMatch ? html`<span class="wl-cellar-badge">${this._t("ui.wineList.inCellarBadge")}</span>` : nothing}
           </div>
           <div class="wl-meta">
-            ${wine.vintage || "NV"} ${wine.region ? `\u2022 ${wine.region}` : ""}
+            ${wine.vintage || this._t("ui.common.nonVintage")} ${wine.region ? `\u2022 ${wine.region}` : ""}
             ${wine.grape_variety ? `\u2022 ${wine.grape_variety}` : ""}
           </div>
 

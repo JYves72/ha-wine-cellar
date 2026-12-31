@@ -1000,7 +1000,7 @@ export class CabinetGrid extends LitElement {
   // Tooltip of a bottle: name, vintage and its size when it isn't 75 cl.
   private _bottleTitle(wine: Wine): string {
     const size = specialSizeLabel(this.bottleSizes, wine, this.hass?.language);
-    return `${wine.name} (${wine.vintage || "NV"})${size ? ` · ${size}` : ""}`;
+    return `${wine.name} (${wine.vintage || this._t("ui.common.nonVintage")})${size ? ` · ${size}` : ""}`;
   }
 
   private _renderSensorBadge() {
@@ -1421,7 +1421,7 @@ export class CabinetGrid extends LitElement {
   private _zoneBottleFace(wine: Wine) {
     return html`${wine.image_url
       ? html`<img class="wine-thumb" src="${wine.image_url}" alt="" draggable="false" />`
-      : nothing}<span class="zone-vintage">${wine.vintage || "NV"}</span>`;
+      : nothing}<span class="zone-vintage">${wine.vintage || this._t("ui.common.nonVintage")}</span>`;
   }
 
   private _renderBulkZone(zoneId: string, zoneKey: string, name: string, capacity: number, wines: Wine[], isDragOver: boolean, sr: StorageRow) {
@@ -1725,7 +1725,7 @@ export class CabinetGrid extends LitElement {
               ${frontWine
                 ? html`
                     ${frontWine.image_url ? html`<img class="wine-thumb" src="${frontWine.image_url}" alt="" />` : nothing}
-                    <span class="bottle-label">${frontWine.vintage || "NV"}</span>
+                    <span class="bottle-label">${frontWine.vintage || this._t("ui.common.nonVintage")}</span>
                     ${this._dispositionBadge(dispClass, disp, frontWine)}
                     ${ratingDisplay ? html`<span class="rating-badge">★${ratingDisplay}</span>` : nothing}
                     ${wineCount > 1 ? html`<span class="depth-badge">${wineCount}</span>` : nothing}
@@ -1799,7 +1799,7 @@ export class CabinetGrid extends LitElement {
         ${frontWine
           ? html`
               ${frontWine.image_url ? html`<img class="wine-thumb" src="${frontWine.image_url}" alt="" />` : nothing}
-              <span class="bottle-label">${frontWine.vintage || "NV"}</span>
+              <span class="bottle-label">${frontWine.vintage || this._t("ui.common.nonVintage")}</span>
               ${this._dispositionBadge(dispClass, disp, frontWine)}
               ${ratingDisplay ? html`<span class="rating-badge">★${ratingDisplay}</span>` : nothing}
               ${wineCount > 1 ? html`<span class="depth-badge">${wineCount}</span>` : nothing}
