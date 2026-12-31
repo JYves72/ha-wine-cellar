@@ -11,11 +11,13 @@ A short reference for what Cork Dork calls, and when. Nothing is sent to the AI 
 | **Search by name** | Vivino text search only. No AI. | A list to pick from. Only results containing at least half of the words you typed are shown; if nothing fits, the list is empty and you can use manual entry. |
 | **Manual entry** | Nothing. | Exactly what you typed. |
 
+A bottle added this way also gets, when its Vivino page is known, Vivino's current selling price (75 cl, in your currency). The price of the same vintage fills *Purchase price* and *Current value*; the price of another vintage is only shown, with a button to use it. What you typed is never replaced.
+
 ## After adding
 
 | Action | What runs | Notes |
 |---|---|---|
-| **Refresh from Vivino** (wine sheet, or batch) | Vivino lookup by id when the wine is already linked, otherwise text search with a relevance check. | Updates rating, photo, grapes, description, and the drinking window, then the Vivino profile (style, taste, flavours, awards, critics) of that vintage. Never changes a locked price. |
+| **Refresh from Vivino** (wine sheet, or batch) | Vivino lookup by id when the wine is already linked, otherwise text search with a relevance check. | Updates rating, photo, grapes, description, and the drinking window, then the Vivino profile (style, taste, flavours, awards, critics) of that vintage. The current value follows Vivino's selling price for the same vintage; another vintage's price only fills an empty value (not in batch). Never changes a locked price. |
 | **Link Vivino manually** | Reads the Vivino page you paste. | The link becomes permanent: never searched again, and shared with identical bottles. |
 | **Wrong wine** ("Ce n'est pas le bon vin") | Cuts the Vivino tie. | The page is remembered and never proposed again. |
 | **Remove the link** | Nothing is looked up. | The data already fetched is kept. |

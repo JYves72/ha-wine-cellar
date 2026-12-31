@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { Wine, Cabinet, WineType, WINE_TYPE_COLORS, WINE_TYPE_LABELS, getWineTypeLabels, typeChipStyle, WineHistoryItem, getWineLocation, getRemovalReasons } from "../models";
+import { Wine, Cabinet, WineType, WINE_TYPE_COLORS, getWineTypeLabels, typeChipStyle, WineHistoryItem, getWineLocation, getRemovalReasons } from "../models";
 import { t } from "../i18n";
 import { sharedStyles, touchStyles, typeChipStyles, dialogClose } from "../styles";
 import "./star-rating";
@@ -14,6 +14,7 @@ import {
 } from "../utils/search";
 import { categorizeFoodPairing, FOOD_CATEGORY_IDS, isFoodCategoryId } from "../utils/foodCategories";
 import { formatMoney } from "../utils/money";
+import { CsvError, CsvParseResult, MAX_BOTTLES_PER_ROW, decodeCsvBytes, parseWineCsv } from "../utils/csv-import";
 
 // One icon per food category, for the Pairings chooser.
 const FOOD_ICONS: Record<string, string> = {
@@ -40,6 +41,13 @@ const FOOD_ICONS: Record<string, string> = {
   other: "🍽️",
 };
 import "./wine-detail-dialog";
+
+const CSV_ERROR_KEYS: Record<CsvError, string> = {
+  no_rows: "ui.inventory.csvNoRows",
+  no_name_column: "ui.inventory.csvNoNameColumn",
+  all_consumed: "ui.inventory.csvAllConsumed",
+  no_wines: "ui.inventory.csvNoWines",
+};
 
 type SortField =
   | "name"
@@ -126,6 +134,8 @@ export class InventoryDialog extends LitElement {
   @state() private _confirmImport = false;
   @state() private _pendingImport: any[] | null = null;
   @state() private _importMatches = 0;
+  // Rows the parser skipped or cut, shown with the import's result.
+  private _importNotes = "";
   @state() private _statusMsg = "";
   @state() private _serverBackingUp = false;
   @state() private _serverBackupLabel = "";
@@ -2237,25 +2247,42 @@ export class InventoryDialog extends LitElement {
 
     this._statusMsg = "";
 
-    let wines: any[];
+    let parsed: CsvParseResult;
     try {
-      wines = this._parseCSV(await file.text());
+      // Bytes, not file.text(): CellarTracker and Excel often write
+      // Windows-1252, which text() would turn into replacement characters.
+      parsed = parseWineCsv(decodeCsvBytes(await file.arrayBuffer()), {
+        store: this._t("ui.inventory.importNoteStore"),
+        location: this._t("ui.inventory.importNoteLocation"),
+        bin: this._t("ui.inventory.importNoteBin"),
+        size: this._t("ui.inventory.importNoteSize"),
+      });
     } catch (err: any) {
       this._statusMsg = this._t("ui.inventory.importFailed", { error: this._logStatus("CSV parse failed", err) });
       return;
     }
 
-    if (wines.length === 0) {
-      this._statusMsg = this._t("ui.inventory.noWinesInCsv");
+    if (parsed.error) {
+      this._statusMsg = this._t("ui.inventory.importFailed", { error: this._t(CSV_ERROR_KEYS[parsed.error]) });
       return;
     }
+    const wines = parsed.wines;
+    const { skippedConsumed: drunk, cappedRows: capped } = parsed;
+    this._importNotes = [
+      drunk
+        ? this._t(drunk > 1 ? "ui.inventory.importDrunkMany" : "ui.inventory.importDrunkOne", { n: drunk })
+        : "",
+      capped
+        ? this._t(capped > 1 ? "ui.inventory.importCappedMany" : "ui.inventory.importCappedOne", { n: capped, max: MAX_BOTTLES_PER_ROW })
+        : "",
+    ].filter(Boolean).join(" ");
 
     // A CSV exported from here carries each bottle's ID. When those IDs match
     // wines already in the cellar the user almost certainly edited an export
     // (bulk price or drinking-window changes) and wants those bottles
     // updated, not duplicated — so ask instead of silently doubling the cellar.
     const knownIds = new Set(this.wines.map((w) => w.id));
-    this._importMatches = wines.filter((w) => w.id && knownIds.has(w.id)).length;
+    this._importMatches = wines.filter((w) => w.id && knownIds.has(String(w.id))).length;
 
     if (this._importMatches > 0) {
       this._pendingImport = wines;
@@ -2285,169 +2312,17 @@ export class InventoryDialog extends LitElement {
       const base = updated
         ? this._t("ui.inventory.importUpdated", { updated, addedPart: added ? this._t("ui.inventory.importAddedPart", { n: added }) : "" })
         : this._t("ui.inventory.importSuccess", { n: added });
-      this._statusMsg = skipped
-        ? `${base} ${skipped > 1
-            ? this._t("ui.inventory.importSkippedNoteMany", { skipped })
-            : this._t("ui.inventory.importSkippedNoteOne", { skipped })}`
-        : base;
+      const skippedNote = !skipped
+        ? ""
+        : skipped > 1
+          ? this._t("ui.inventory.importSkippedNoteMany", { skipped })
+          : this._t("ui.inventory.importSkippedNoteOne", { skipped });
+      this._statusMsg = [base, skippedNote, this._importNotes].filter(Boolean).join(" ");
       this.dispatchEvent(new CustomEvent("wine-updated", { bubbles: true, composed: true }));
     } catch (err: any) {
       this._statusMsg = this._t("ui.inventory.importFailed", { error: this._logStatus("wine import failed", err) });
     }
     this._importing = false;
-  }
-
-  private _parseCSV(text: string): any[] {
-    const rows = this._parseCSVRows(text.replace(/^\ufeff/, ""));
-    if (rows.length < 2) return [];
-
-    // Parse header row
-    const headers = rows[0].map((h) => h.trim().toLowerCase());
-
-    // Map CSV headers to wine fields
-    const fieldMap: Record<string, string> = {
-      name: "name",
-      winery: "winery",
-      vintage: "vintage",
-      type: "type",
-      region: "region",
-      country: "country",
-      "grape variety": "grape_variety",
-      grape_variety: "grape_variety",
-      rating: "rating",
-      "ratings count": "ratings_count",
-      ratings_count: "ratings_count",
-      "purchase price": "price",
-      price: "price",
-      "retail price": "retail_price",
-      retail_price: "retail_price",
-      "purchase date": "purchase_date",
-      purchase_date: "purchase_date",
-      gift: "gift",
-      cadeau: "gift",
-      "drink by": "drink_by",
-      drink_by: "drink_by",
-      "drink window": "drink_window",
-      drink_window: "drink_window",
-      disposition: "disposition",
-      notes: "notes",
-      description: "description",
-      "food pairings": "food_pairings",
-      food_pairings: "food_pairings",
-      alcohol: "alcohol",
-      zone: "zone",
-      "user rating": "user_rating",
-      user_rating: "user_rating",
-      barcode: "barcode",
-      id: "id",
-      depth: "depth",
-      cabinet: "cabinet",
-      row: "row",
-      col: "col",
-      "added at": "added_at",
-      added_at: "added_at",
-    };
-
-    const numericFields = new Set([
-      "vintage", "rating", "ratings_count", "price",
-      "retail_price", "user_rating", "depth", "row", "col",
-    ]);
-
-    const wines: any[] = [];
-    for (let i = 1; i < rows.length; i++) {
-      const values = rows[i];
-      if (values.length === 0) continue;
-
-      const wine: any = {};
-      for (let j = 0; j < headers.length && j < values.length; j++) {
-        const field = fieldMap[headers[j]];
-        if (!field) continue;
-        let val: any = values[j].trim();
-        if (!val) continue;
-
-        if (numericFields.has(field)) {
-          const num = parseFloat(val);
-          if (!isNaN(num)) val = num;
-          else continue;
-        }
-
-        // "yes"/"no" as exported; a few spreadsheet spellings too. Anything
-        // else leaves the stored value alone, like a blank cell.
-        if (field === "gift") {
-          const v = val.toLowerCase();
-          if (["yes", "y", "true", "1", "x", "oui", "o"].includes(v)) val = true;
-          else if (["no", "n", "false", "0", "non"].includes(v)) val = false;
-          else continue;
-        }
-
-        wine[field] = val;
-      }
-
-      // Validate wine type
-      if (wine.type) {
-        const validTypes = Object.keys(WINE_TYPE_LABELS);
-        const lt = wine.type.toLowerCase();
-        if (validTypes.includes(lt)) {
-          wine.type = lt;
-        } else {
-          wine.type = "red";
-        }
-      }
-
-      if (wine.name) {
-        wines.push(wine);
-      }
-    }
-
-    return wines;
-  }
-
-  // Quote-aware: a comma or newline inside a quoted field (as produced by
-  // escapeCSV for multi-line Notes/Description) does not end the field/row.
-  private _parseCSVRows(text: string): string[][] {
-    const rows: string[][] = [];
-    let row: string[] = [];
-    let field = "";
-    let inQuotes = false;
-
-    const endField = () => {
-      row.push(field);
-      field = "";
-    };
-    const endRow = () => {
-      endField();
-      if (row.some((v) => v.trim() !== "")) rows.push(row);
-      row = [];
-    };
-
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      if (inQuotes) {
-        if (ch === '"') {
-          if (text[i + 1] === '"') {
-            field += '"';
-            i++;
-          } else {
-            inQuotes = false;
-          }
-        } else {
-          field += ch;
-        }
-      } else if (ch === '"') {
-        inQuotes = true;
-      } else if (ch === ",") {
-        endField();
-      } else if (ch === "\r") {
-        // skip, \n (or end of text) closes the row
-      } else if (ch === "\n") {
-        endRow();
-      } else {
-        field += ch;
-      }
-    }
-    if (field !== "" || row.length > 0) endRow();
-
-    return rows;
   }
 
   // ── Restore JSON ──────────────────────────────────────────────
@@ -3175,7 +3050,7 @@ export class InventoryDialog extends LitElement {
           <input
             type="file"
             id="inv-csv-input"
-            accept=".csv"
+            accept=".csv,.tsv,.txt"
             style="display:none"
             @change=${this._handleImportCSV}
           />

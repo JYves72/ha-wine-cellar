@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { Cabinet, Wine, StorageRow, getStorageRowTypeLabels, BOX_SIZES, getSteppedLevels, rowSlotCount, isStaggered } from "../models";
+import { Cabinet, CabinetLayout, Wine, StorageRow, getStorageRowTypeLabels, BOX_SIZES, getSteppedLevels, rowSlotCount, isStaggered } from "../models";
 import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { t } from "../i18n";
 import { MANUAL_SENSOR, usesFahrenheit } from "../utils/chambering";
@@ -12,6 +12,9 @@ type SecondaryPosition = "above" | "below";
 
 // Six bottles is the most common wooden case.
 const DEFAULT_BOX_SIZE = 6;
+
+// Largest rack the editor offers; matches the backend's _CABINET_LIMITS.
+const MAX_GRID = 50;
 
 // Styles that make up a whole rack by themselves: a rack built on one of them
 // gets no second zone. They can still be the second zone of another style.
@@ -282,6 +285,23 @@ export class RackSettingsDialog extends LitElement {
         color: var(--wc-text);
         padding: 6px 0;
         min-width: 40px;
+      }
+
+      input.stepper-value {
+        width: 40px;
+        box-sizing: border-box;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        font-family: inherit;
+        appearance: textfield;
+        -moz-appearance: textfield;
+      }
+
+      input.stepper-value::-webkit-inner-spin-button,
+      input.stepper-value::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
       }
 
       /* Visual grid preview */
@@ -1221,7 +1241,7 @@ export class RackSettingsDialog extends LitElement {
   // _slotRowCount) and is never affected by these.
   private _addRow() {
     const current = this._editCabinet.rows || 1;
-    if (current >= 20) return;
+    if (current >= MAX_GRID || this._finalRows() >= MAX_GRID) return;
     // A staggered rack keeps alternating: the new row copies two rows up.
     if (this._primaryStaggered()) {
       this._rowCols = [
@@ -1241,7 +1261,7 @@ export class RackSettingsDialog extends LitElement {
 
   private _addCol() {
     const current = this._editCabinet.cols || 1;
-    if (current >= 20) return;
+    if (current >= MAX_GRID) return;
     this._editCabinet = { ...this._editCabinet, cols: current + 1 };
   }
 
@@ -1249,6 +1269,25 @@ export class RackSettingsDialog extends LitElement {
     const current = this._editCabinet.cols || 1;
     if (current <= 1) return;
     this._editCabinet = { ...this._editCabinet, cols: current - 1 };
+  }
+
+  // Typed sizes: going to 40 columns one tap at a time is no fun.
+  private _typeRows(e: Event) {
+    const input = e.target as HTMLInputElement;
+    const wanted = Math.min(MAX_GRID, Math.max(1, Math.round(Number(input.value)) || 1));
+    for (let last = -1; this._editCabinet.rows !== last && (this._editCabinet.rows || 1) !== wanted; ) {
+      last = this._editCabinet.rows || 1;
+      if (last < wanted) this._addRow();
+      else this._removeRow();
+    }
+    input.value = String(this._editCabinet.rows || 1);
+  }
+
+  private _typeCols(e: Event) {
+    const input = e.target as HTMLInputElement;
+    const cols = Math.min(MAX_GRID, Math.max(1, Math.round(Number(input.value)) || 1));
+    this._editCabinet = { ...this._editCabinet, cols };
+    input.value = String(cols);
   }
 
   private _addDepth() {
@@ -1267,7 +1306,7 @@ export class RackSettingsDialog extends LitElement {
     this._loading = true;
     this._error = "";
     try {
-      await this.hass.callWS({
+      const result = await this.hass.callWS({
         type: "wine_cellar/add_cabinet",
         cabinet: {
           name: this._editCabinet.name || this._t("ui.rack.newRackName"),
@@ -1280,6 +1319,7 @@ export class RackSettingsDialog extends LitElement {
           row_cols: this._finalRowCols(),
           order: this.cabinets.length,
           orientation: "vertical",
+          layout: this._editCabinet.layout || "auto",
           temp_sensor_entity_id: this._editCabinet.temp_sensor_entity_id || "",
           humidity_sensor_entity_id: this._editCabinet.humidity_sensor_entity_id || "",
           temp_manual_value:
@@ -1288,6 +1328,7 @@ export class RackSettingsDialog extends LitElement {
             this._editCabinet.humidity_sensor_entity_id === MANUAL_SENSOR ? this._editCabinet.humidity_manual_value ?? null : null,
         },
       });
+      if (result?.error) throw new Error(result.error);
       this._notifyUpdate();
       this._mode = "list";
     } catch {
@@ -1306,7 +1347,7 @@ export class RackSettingsDialog extends LitElement {
       // is unrecoverable, and this is the same list the warning showed.
       const displaced = this._displacedWines();
 
-      await this.hass.callWS({
+      const result = await this.hass.callWS({
         type: "wine_cellar/update_cabinet",
         cabinet_id: cabinetId,
         updates: {
@@ -1319,6 +1360,7 @@ export class RackSettingsDialog extends LitElement {
           storage_rows: this._finalStorageRows(),
           row_cols: this._finalRowCols(),
           orientation: "vertical",
+          layout: this._editCabinet.layout || "auto",
           temp_sensor_entity_id: this._editCabinet.temp_sensor_entity_id || "",
           humidity_sensor_entity_id: this._editCabinet.humidity_sensor_entity_id || "",
           temp_manual_value:
@@ -1327,6 +1369,9 @@ export class RackSettingsDialog extends LitElement {
             this._editCabinet.humidity_sensor_entity_id === MANUAL_SENSOR ? this._editCabinet.humidity_manual_value ?? null : null,
         },
       });
+
+      // A refused shape must not unassign the bottles it would have displaced.
+      if (result?.error) throw new Error(result.error);
 
       for (const wine of displaced) {
         await this.hass.callWS({
@@ -1515,16 +1560,18 @@ export class RackSettingsDialog extends LitElement {
             <div class="stepper-label">${this._t("ui.rack.rowsLabel")}</div>
             <div class="stepper">
               <button class="stepper-btn" @click=${this._removeRow} ?disabled=${numRows <= 1}>−</button>
-              <span class="stepper-value">${numRows}</span>
-              <button class="stepper-btn" @click=${this._addRow} ?disabled=${numRows >= 20}>+</button>
+              <input class="stepper-value" type="number" inputmode="numeric" min="1" max=${MAX_GRID}
+                aria-label=${this._t("ui.rack.rowsLabel")} .value=${String(numRows)} @change=${this._typeRows} />
+              <button class="stepper-btn" @click=${this._addRow} ?disabled=${this._finalRows() >= MAX_GRID}>+</button>
             </div>
           </div>
           <div class="stepper-wrap">
             <div class="stepper-label">${this._t("ui.rack.columnsLabel")}</div>
             <div class="stepper">
               <button class="stepper-btn" @click=${this._removeCol} ?disabled=${numCols <= 1}>−</button>
-              <span class="stepper-value">${numCols}</span>
-              <button class="stepper-btn" @click=${this._addCol} ?disabled=${numCols >= 20}>+</button>
+              <input class="stepper-value" type="number" inputmode="numeric" min="1" max=${MAX_GRID}
+                aria-label=${this._t("ui.rack.columnsLabel")} .value=${String(numCols)} @change=${this._typeCols} />
+              <button class="stepper-btn" @click=${this._addCol} ?disabled=${numCols >= MAX_GRID}>+</button>
             </div>
           </div>
           <div class="stepper-wrap">
@@ -1760,6 +1807,28 @@ export class RackSettingsDialog extends LitElement {
                 name: (e.target as HTMLInputElement).value,
               })}
           />
+        </div>
+
+        <div class="form-group">
+          <label>${this._t("ui.rack.positionLabel")}</label>
+          <select
+            @change=${(e: Event) =>
+              (this._editCabinet = {
+                ...this._editCabinet,
+                layout: (e.target as HTMLSelectElement).value as CabinetLayout,
+              })}
+          >
+            ${([
+              ["auto", "ui.rack.positionAuto"],
+              ["new_line", "ui.rack.positionNewLine"],
+              ["full_width", "ui.rack.positionFullWidth"],
+            ] as const).map(
+              ([value, key]) => html`<option
+                value=${value}
+                ?selected=${(this._editCabinet.layout || "auto") === value}
+              >${this._t(key)}</option>`
+            )}
+          </select>
         </div>
 
         <!-- Whole-cabinet sensors: used as-is by a plain grid rack, and as

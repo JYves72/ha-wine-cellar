@@ -312,7 +312,6 @@
       "backupSaved": "Backup saved — {wines} wines, {cabinets} racks, {buyList} buy list",
       "backupFailed": "Backup failed: {error}",
       "importFailed": "Import failed: {error}",
-      "noWinesInCsv": "No wines found in CSV file.",
       "importUpdated": "Updated {updated} wines{addedPart}.",
       "importAddedPart": ", added {n} new",
       "importSuccess": "Imported {n} wines successfully!",
@@ -409,7 +408,7 @@
       "downloadBtn": "Download",
       "restoreFromFileTitle": "Restore cellar from a JSON backup file",
       "uploadBtn": "Upload",
-      "importCsvTitle": "Import wines from a CSV file",
+      "importCsvTitle": "Import wines from a CSV or TSV file: a Cork Dork export, a CellarTracker export, or any spreadsheet with a Name column",
       "importingEllipsis": "Importing…",
       "importCsvBtn": "Import CSV",
       "exportCsvTitle": "Export wines as CSV",
@@ -453,7 +452,19 @@
       "deleteBtn": "Delete",
       "deleteConfirmBtn": "Tap to confirm",
       "historyEntryDeleted": "Entry deleted",
-      "deleteHistoryEntryFailed": "Failed to delete entry"
+      "deleteHistoryEntryFailed": "Failed to delete entry",
+      "csvNoRows": "The file needs a header row and at least one row of wines.",
+      "csvNoNameColumn": "No wine name column found. Name it \"Name\", \"Wine Name\" or \"Wine\".",
+      "csvAllConsumed": "Every row is marked as consumed or has no bottles left, so there is nothing to import.",
+      "csvNoWines": "No wines found in the file.",
+      "importDrunkOne": "{n} row skipped as already drunk or with no bottles left.",
+      "importDrunkMany": "{n} rows skipped as already drunk or with no bottles left.",
+      "importCappedOne": "{n} row listed more than {max} bottles; {max} were imported for it.",
+      "importCappedMany": "{n} rows listed more than {max} bottles; {max} were imported for each.",
+      "importNoteStore": "Purchased from",
+      "importNoteLocation": "Location",
+      "importNoteBin": "bin",
+      "importNoteSize": "Bottle size"
     },
     "addWine": {
       "title": "Add Wine",
@@ -561,7 +572,13 @@
       "thisBin": "This bin",
       "thisShelf": "This shelf",
       "thisStepped": "This staggered zone",
-      "posRowCol": "Row {row}, Col {col}"
+      "posRowCol": "Row {row}, Col {col}",
+      "vivinoPriceLoading": "Looking up the price on Vivino...",
+      "vivinoPrice": "Current price on Vivino: {price}.",
+      "vivinoPriceOfVintage": "Current price on Vivino: {price} for the {vintage}.",
+      "vivinoPriceOtherVintage": "Vivino only sells another vintage: {price} for the {vintage}.",
+      "vivinoPriceUnknownVintage": "Vivino price, vintage not stated: {price}.",
+      "vivinoPriceUse": "Use this price"
     },
     "wineDetail": {
       "vivinoProfile": {
@@ -800,7 +817,11 @@
       "manualLastEntry": "Last entered: {date}",
       "manualReadingTitle": "Manual reading, entered {date} — tap to update",
       "quickEditTitle": "Update the reading",
-      "quickEditSave": "Save"
+      "quickEditSave": "Save",
+      "positionLabel": "Position on the card",
+      "positionAuto": "Automatic: next to the previous rack when there is room",
+      "positionNewLine": "Start on a new line",
+      "positionFullWidth": "Full width: a line of its own"
     },
     "vivinoAiSettings": {
       "title": "Settings",

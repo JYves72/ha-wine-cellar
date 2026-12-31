@@ -19,3 +19,8 @@ graphify-out/
 # Backup left behind by `graphify claude install` when it merged its hooks into
 # the project's .claude/settings.json.
 .claude/settings.json.graphify-bak
+
+# Python test environment
+.venv/
+.pytest_cache/
+uv.lock

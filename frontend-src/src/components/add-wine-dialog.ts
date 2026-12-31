@@ -22,6 +22,8 @@ import {
 import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { t } from "../i18n";
 import { resizeImageForStorage } from "../utils/image";
+import { formatMoney } from "../utils/money";
+import { localToday } from "../utils/date";
 import {
   Container,
   containerLabel,
@@ -40,6 +42,15 @@ import { Suggestion, suggestDestinations } from "../utils/suggest";
 import "./barcode-scanner";
 import "./label-camera";
 import "./star-rating";
+
+// What wine_cellar/get_vivino_price answers. "exact" is false when Vivino only
+// sells another vintage than the bottle's.
+interface VivinoOffer {
+  price: number;
+  currency: string;
+  vintage: number | null;
+  exact: boolean;
+}
 
 type Step = "scan" | "details" | "location" | "confirm";
 type ScanMode = "idle" | "barcode" | "label";
@@ -84,6 +95,15 @@ export class AddWineDialog extends LitElement {
   // bottle's form with the previous one's reading and jump to the details
   // step. Every async handler here checks the session it started in.
   private _session = 0;
+
+  @state() private _vivinoOffer: VivinoOffer | null = null;
+  @state() private _vivinoPriceLoading = false;
+  // Which wine and vintage the last price request was for.
+  private _vivinoPriceKey = "";
+  // The prices we put in the form ourselves (Vivino's, or the AI's estimate).
+  // A field is only refilled while it still holds one of those: what the user
+  // typed is never replaced.
+  private _filledPrices: { price?: number | null; retail_price?: number | null } = {};
 
   static styles = [
     sharedStyles,
@@ -497,6 +517,24 @@ export class AddWineDialog extends LitElement {
         color: var(--wc-text-secondary);
       }
 
+      .price-hint {
+        margin-top: 6px;
+        font-size: 0.8em;
+        color: var(--wc-text-secondary);
+      }
+
+      .price-hint-btn {
+        display: block;
+        margin-top: 6px;
+        padding: 4px 10px;
+        border: 1px solid var(--wc-primary);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--wc-primary);
+        font: inherit;
+        cursor: pointer;
+      }
+
       .error-msg {
         color: #c62828;
         font-size: 0.85em;
@@ -722,6 +760,10 @@ export class AddWineDialog extends LitElement {
         this._quantity = 1;
         this._addProgress = 0;
         this._session++;
+        this._vivinoOffer = null;
+        this._vivinoPriceLoading = false;
+        this._vivinoPriceKey = "";
+        this._filledPrices = {};
         this._labelLoading = false;
         this._searchResults = [];
         this._captureStage = "front";
@@ -737,6 +779,9 @@ export class AddWineDialog extends LitElement {
           grape_variety: "",
           price: null,
           retail_price: null,
+          // Most bottles are entered the day they come home; a buy-list wine
+          // gets its date when it moves to the cellar.
+          purchase_date: this.buyListMode ? "" : localToday(),
           notes: "",
           user_rating: null,
           tasting_notes: null,
@@ -818,6 +863,7 @@ export class AddWineDialog extends LitElement {
           vivino_checked_at: result.result.source === "vivino" ? new Date().toISOString() : this._wineData.vivino_checked_at,
         };
         this._step = "details";
+        this._fetchVivinoPrice();
       } else {
         this._wineData = { ...this._wineData, barcode: this._barcode.trim() };
         this._onBarcodeLookupFailed(this._t("ui.addWine.noBarcodeMatch"));
@@ -901,6 +947,103 @@ export class AddWineDialog extends LitElement {
     };
     this._searchResults = [];
     this._step = "details";
+    this._fetchVivinoPrice();
+  }
+
+  // Vivino's current selling price for the wine in the form, once its Vivino
+  // page is known, and again when the vintage changes.
+  private async _fetchVivinoPrice() {
+    const { vivino_id: vivinoId, vintage } = this._wineData;
+    const key = vivinoId ? `${vivinoId}/${vintage || ""}` : "";
+    if (key === this._vivinoPriceKey) return;
+    this._vivinoPriceKey = key;
+    this._vivinoOffer = null;
+    this._vivinoPriceLoading = false;
+    this._clearFilledPrices();
+    if (!vivinoId) return;
+    const session = this._session;
+    this._vivinoPriceLoading = true;
+    let offer: VivinoOffer | null = null;
+    try {
+      const result = await this.hass.callWS({
+        type: "wine_cellar/get_vivino_price",
+        vivino_id: Number(vivinoId),
+        vintage: vintage || null,
+      });
+      offer = result?.offer || null;
+    } catch (err) {
+      console.debug("Wine Cellar: no Vivino price", err);
+    }
+    // The dialog was reopened, or another vintage was typed meanwhile.
+    if (session !== this._session || key !== this._vivinoPriceKey) return;
+    this._vivinoPriceLoading = false;
+    this._vivinoOffer = offer;
+    // Another vintage's price can be far off: shown, but only used on request.
+    if (offer?.exact) this._useVivinoPrice();
+  }
+
+  // Drops a price we filled in for the previous vintage.
+  private _clearFilledPrices() {
+    const updates: Partial<Wine> = {};
+    if (this._offerFilled("price")) updates.price = null;
+    if (this._offerFilled("retail_price")) updates.retail_price = null;
+    if (Object.keys(updates).length) this._wineData = { ...this._wineData, ...updates };
+  }
+
+  // True while a field still holds the Vivino price we put there.
+  private _offerFilled(field: "price" | "retail_price"): boolean {
+    const filled = this._filledPrices[field];
+    return this._vivinoFilled && filled != null && this._wineData[field] === filled;
+  }
+  private _vivinoFilled = false;
+
+  private _canFill(field: "price" | "retail_price"): boolean {
+    const current = this._wineData[field];
+    return !current || current === this._filledPrices[field];
+  }
+
+  // Purchase price and current value; the buy list has no purchase yet, and a
+  // gift has no purchase price.
+  private _useVivinoPrice() {
+    const offer = this._vivinoOffer;
+    if (!offer) return;
+    const updates: Partial<Wine> = {};
+    if (!this.buyListMode && !this._wineData.gift && this._canFill("price")) {
+      updates.price = offer.price;
+    }
+    if (this._canFill("retail_price")) {
+      updates.retail_price = offer.price;
+      updates.retail_price_currency = offer.currency;
+    }
+    this._filledPrices = { ...this._filledPrices, ...updates };
+    this._vivinoFilled = true;
+    this._wineData = { ...this._wineData, ...updates };
+  }
+
+  private _renderVivinoPrice() {
+    if (this._vivinoPriceLoading) {
+      return html`<div class="price-hint" role="status">${this._t("ui.addWine.vivinoPriceLoading")}</div>`;
+    }
+    const offer = this._vivinoOffer;
+    if (!offer) return nothing;
+    const price = formatMoney(offer.price, offer.currency, this.hass?.language);
+    const usable =
+      (!this.buyListMode && !this._wineData.gift && this._canFill("price") && this._wineData.price !== offer.price) ||
+      (this._canFill("retail_price") && this._wineData.retail_price !== offer.price);
+    return html`
+      <div class="price-hint" role="status">
+        ${offer.exact
+          ? this._t("ui.addWine.vivinoPrice", { price })
+          : offer.vintage
+            ? this._t(this._wineData.vintage ? "ui.addWine.vivinoPriceOtherVintage" : "ui.addWine.vivinoPriceOfVintage", { price, vintage: offer.vintage })
+            : this._t("ui.addWine.vivinoPriceUnknownVintage", { price })}
+        ${usable
+          ? html`<button type="button" class="price-hint-btn" @click=${this._useVivinoPrice}>
+              ${this._t("ui.addWine.vivinoPriceUse")}
+            </button>`
+          : nothing}
+      </div>
+    `;
   }
 
   private _onBarcodeDetected(e: CustomEvent) {
@@ -981,8 +1124,11 @@ export class AddWineDialog extends LitElement {
               }
             : {}),
         };
+        this._filledPrices = { retail_price: this._wineData.retail_price };
+        this._vivinoFilled = false;
         this._scanMode = "idle";
         this._step = "details";
+        this._fetchVivinoPrice();
         this._captureStage = "front";
         this._frontImageRaw = "";
       } else {
@@ -1438,6 +1584,7 @@ export class AddWineDialog extends LitElement {
               .value=${this._wineData.vintage?.toString() || ""}
               @input=${(e: InputEvent) =>
                 this._updateField("vintage", parseInt((e.target as HTMLInputElement).value) || null)}
+              @change=${() => this._fetchVivinoPrice()}
             />
           </div>
         </div>
@@ -1489,6 +1636,7 @@ export class AddWineDialog extends LitElement {
               @input=${(e: InputEvent) =>
                 this._updateField("retail_price", parseFloat((e.target as HTMLInputElement).value) || null)}
             />
+            ${this._renderVivinoPrice()}
           </div>
           <div class="form-group">
             <label>${this._t("ui.addWine.regionLabel")}</label>

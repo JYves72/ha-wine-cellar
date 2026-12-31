@@ -312,7 +312,6 @@
       "backupSaved": "Sauvegarde enregistrée — {wines} vins, {cabinets} racks, {buyList} liste d'achat",
       "backupFailed": "Échec de la sauvegarde : {error}",
       "importFailed": "Échec de l'import : {error}",
-      "noWinesInCsv": "Aucun vin trouvé dans le fichier CSV.",
       "importUpdated": "{updated} vins mis à jour{addedPart}.",
       "importAddedPart": ", {n} nouveaux ajoutés",
       "importSuccess": "{n} vins importés avec succès !",
@@ -409,7 +408,7 @@
       "downloadBtn": "Télécharger",
       "restoreFromFileTitle": "Restaurer la cave depuis un fichier de sauvegarde JSON",
       "uploadBtn": "Importer",
-      "importCsvTitle": "Importer des vins depuis un fichier CSV",
+      "importCsvTitle": "Importer des vins depuis un fichier CSV ou TSV : un export Cork Dork, un export CellarTracker ou tout tableur avec une colonne Name",
       "importingEllipsis": "Import en cours…",
       "importCsvBtn": "Importer CSV",
       "exportCsvTitle": "Exporter les vins en CSV",
@@ -453,7 +452,19 @@
       "deleteBtn": "Supprimer",
       "deleteConfirmBtn": "Confirmer",
       "historyEntryDeleted": "Entrée supprimée",
-      "deleteHistoryEntryFailed": "Échec de la suppression"
+      "deleteHistoryEntryFailed": "Échec de la suppression",
+      "csvNoRows": "Le fichier doit contenir une ligne d'en-tête et au moins une ligne de vins.",
+      "csvNoNameColumn": "Aucune colonne de nom de vin trouvée. Nommez-la « Name », « Wine Name » ou « Wine ».",
+      "csvAllConsumed": "Chaque ligne est marquée comme consommée ou n'a plus de bouteilles, il n'y a donc rien à importer.",
+      "csvNoWines": "Aucun vin trouvé dans le fichier.",
+      "importDrunkOne": "{n} ligne ignorée car déjà bue ou sans bouteille restante.",
+      "importDrunkMany": "{n} lignes ignorées car déjà bues ou sans bouteille restante.",
+      "importCappedOne": "{n} ligne indiquait plus de {max} bouteilles ; {max} ont été importées.",
+      "importCappedMany": "{n} lignes indiquaient plus de {max} bouteilles ; {max} ont été importées pour chacune.",
+      "importNoteStore": "Acheté chez",
+      "importNoteLocation": "Emplacement",
+      "importNoteBin": "casier",
+      "importNoteSize": "Format"
     },
     "addWine": {
       "title": "Ajouter un vin",
@@ -561,7 +572,13 @@
       "thisBin": "Ce casier",
       "thisShelf": "Ce tête-bêche",
       "thisStepped": "Ce quinconce",
-      "posRowCol": "Ligne {row}, Col {col}"
+      "posRowCol": "Ligne {row}, Col {col}",
+      "vivinoPriceLoading": "Recherche du prix sur Vivino...",
+      "vivinoPrice": "Prix actuel sur Vivino : {price}.",
+      "vivinoPriceOfVintage": "Prix actuel sur Vivino : {price} pour le {vintage}.",
+      "vivinoPriceOtherVintage": "Vivino ne vend qu'un autre millésime : {price} pour le {vintage}.",
+      "vivinoPriceUnknownVintage": "Prix Vivino, millésime non précisé : {price}.",
+      "vivinoPriceUse": "Utiliser ce prix"
     },
     "wineDetail": {
       "vivinoProfile": {
@@ -800,7 +817,11 @@
       "manualLastEntry": "Dernière saisie : {date}",
       "manualReadingTitle": "Relevé manuel, saisi le {date} — toucher pour mettre à jour",
       "quickEditTitle": "Mettre à jour le relevé",
-      "quickEditSave": "Enregistrer"
+      "quickEditSave": "Enregistrer",
+      "positionLabel": "Position sur la carte",
+      "positionAuto": "Automatique : à côté du casier précédent s'il y a la place",
+      "positionNewLine": "Commencer sur une nouvelle ligne",
+      "positionFullWidth": "Pleine largeur : sur sa propre ligne"
     },
     "vivinoAiSettings": {
       "title": "Paramètres",

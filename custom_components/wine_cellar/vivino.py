@@ -91,6 +91,72 @@ def _looks_like_whisky(text: str) -> bool:
     text = text.lower()
     return any(kw in text for kw in WHISKY_KEYWORDS)
 
+# The public page of one wine, and the merchant offers it carries. An offer
+# looks like {"id":..,"vintage_id":..,"amount":44.5,"type":"ppc",
+# "currency":{"code":"EUR",..},"bottle_type_id":1,..}. Other "amount" values on
+# the page are Vivino's subscription plans, without the "ppc" type.
+VIVINO_WINE_PAGE_URL = "https://www.vivino.com/w"
+_OFFER_RE = re.compile(r'"amount"\s*:\s*([0-9]+(?:\.[0-9]+)?)\s*,\s*"type"\s*:\s*"ppc"')
+_OFFER_BOTTLE_RE = re.compile(r'"bottle_type_id"\s*:\s*([0-9]+)')
+_OFFER_CURRENCY_RE = re.compile(r'"currency"\s*:\s*\{\s*"code"\s*:\s*"([A-Z]{3})"')
+_OFFER_VINTAGE_RE = re.compile(r'"vintage_id"\s*:\s*([0-9]+)')
+# 1 is the standard 75 cl bottle; 3 is a half, 4 a magnum.
+_STANDARD_BOTTLE_TYPE_ID = 1
+
+
+def parse_page_price(
+    html: str, vintage: int | None = None, currency: str | None = None
+) -> dict[str, Any] | None:
+    """The best standard-bottle offer on a Vivino wine page, or None.
+
+    Vivino lists whatever vintage is for sale, not only the one asked for, so
+    the offers of `vintage` win, then those of the nearest year; the cheapest
+    within that vintage is returned as {"price", "currency", "vintage",
+    "exact"}. "exact" is False when the offer is for another (or an unknown)
+    vintage. Vivino picks the currency from the caller's IP address: offers in
+    another currency than `currency` are ignored, never relabelled.
+    """
+    text = html.replace("&quot;", '"')
+    years: dict[int, int | None] = {}
+
+    def year_of(vintage_id: int) -> int | None:
+        if vintage_id not in years:
+            found = re.search(
+                r'"id"\s*:\s*%d\s*,[^{}]{0,300}?"year"\s*:\s*"?(\d{1,4})\b' % vintage_id, text
+            ) or re.search(
+                r'"id"\s*:\s*%d\s*,\s*"seo_name"\s*:\s*"[^"]*-(\d{4})"' % vintage_id, text
+            )
+            years[vintage_id] = int(found.group(1)) if found else None
+        return years[vintage_id]
+
+    wanted = int(vintage) if vintage else 0  # Vivino's year 0 is non-vintage
+    best: tuple[tuple[int, float], dict[str, Any]] | None = None
+    for match in _OFFER_RE.finditer(text):
+        after = text[match.end() : match.end() + 250]
+        bottle = _OFFER_BOTTLE_RE.search(after)
+        code = _OFFER_CURRENCY_RE.search(after)
+        if not bottle or int(bottle.group(1)) != _STANDARD_BOTTLE_TYPE_ID or not code:
+            continue
+        if currency and code.group(1) != currency:
+            continue
+        price = round(float(match.group(1)), 2)
+        if price <= 0:
+            continue
+        # The vintage is written just before the amount; take the nearest one.
+        before = _OFFER_VINTAGE_RE.findall(text[max(0, match.start() - 250) : match.start()])
+        year = year_of(int(before[-1])) if before else None
+        exact = year == wanted
+        distance = 0 if exact else abs(year - wanted) if year and wanted else 9999
+        rank = (distance, price)
+        if best is None or rank < best[0]:
+            best = (rank, {
+                "price": price,
+                "currency": code.group(1),
+                "vintage": year or None,
+                "exact": exact,
+            })
+    return best[1] if best else None
+
 # The explore API requires both a country and a currency code — pick a
 # country whose market Vivino actually prices in the chosen currency for.
 CURRENCY_COUNTRY_CODE = {
@@ -648,7 +714,7 @@ class VivinoClient:
         Far more reliable than text search for a wine we've already
         matched once (no query ambiguity, no relevance guessing) — but
         it's a lookup, not a search, so it only helps once `vivino_id` is
-        already known. Still has no price data.
+        already known. It has no price; see get_vintage_price.
         """
         session = async_get_clientsession(self._hass)
         try:
@@ -718,6 +784,40 @@ class VivinoClient:
             result.update(await self._get_vintage_details(vintage_id, language))
 
         return result
+
+    async def get_vintage_price(
+        self, vivino_id: int | str, vintage: int | None = None, currency: str | None = None
+    ) -> dict[str, Any] | None:
+        """Current merchant price from the wine's own public page, or None.
+
+        `vivino_id` is a wine id. See parse_page_price for what is returned.
+        The page needs a browser User-Agent (403 otherwise) and an HTML Accept
+        header (415 otherwise). Found by the original integration
+        (ionflarelabs/ha-wine-cellar); it is the only place Vivino publishes a
+        price to anonymous visitors.
+        """
+        url = f"{VIVINO_WINE_PAGE_URL}/{vivino_id}"
+        params = {"year": str(vintage)} if vintage else None
+        headers = {**HEADERS, "Accept": "text/html,application/xhtml+xml"}
+        session = async_get_clientsession(self._hass)
+        try:
+            async with session.get(
+                url, params=params, headers=headers, timeout=aiohttp.ClientTimeout(total=15)
+            ) as resp:
+                if resp.status != 200:
+                    log = _LOGGER.warning if resp.status in (403, 415) else _LOGGER.debug
+                    log("Vivino wine page %s returned HTTP %s", url, resp.status)
+                    return None
+                html = await resp.text()
+        except (aiohttp.ClientError, TimeoutError, UnicodeDecodeError) as err:
+            _LOGGER.debug("Vivino wine page fetch failed: %s", err)
+            return None
+        # A page is around a megabyte: keep the search out of the event loop.
+        found = await self._hass.async_add_executor_job(
+            parse_page_price, html, vintage, currency
+        )
+        _LOGGER.debug("Vivino page price for wine %s (%s): %s", vivino_id, vintage, found)
+        return found
 
     async def get_drinking_window(self, vivino_id: int, vintage: int) -> dict[str, str] | None:
         """Vivino's recommended drinking window for one vintage, or None.

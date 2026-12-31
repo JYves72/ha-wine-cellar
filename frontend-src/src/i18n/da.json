@@ -312,7 +312,6 @@
       "backupSaved": "Backup gemt — {wines} vine, {cabinets} reoler, {buyList} på købslisten",
       "backupFailed": "Backup mislykkedes: {error}",
       "importFailed": "Import mislykkedes: {error}",
-      "noWinesInCsv": "Ingen vine fundet i CSV-filen.",
       "importUpdated": "{updated} vine opdateret{addedPart}.",
       "importAddedPart": ", {n} nye tilføjet",
       "importSuccess": "{n} vine importeret!",
@@ -409,7 +408,7 @@
       "downloadBtn": "Download",
       "restoreFromFileTitle": "Gendan kælderen fra en JSON-backupfil",
       "uploadBtn": "Upload",
-      "importCsvTitle": "Importer vine fra en CSV-fil",
+      "importCsvTitle": "Importer vine fra en CSV- eller TSV-fil: en Cork Dork-eksport, en CellarTracker-eksport eller et regneark med en Name-kolonne",
       "importingEllipsis": "Importerer…",
       "importCsvBtn": "Importer CSV",
       "exportCsvTitle": "Eksporter vine som CSV",
@@ -453,7 +452,19 @@
       "deleteBtn": "Slet",
       "deleteConfirmBtn": "Tryk for at bekræfte",
       "historyEntryDeleted": "Post slettet",
-      "deleteHistoryEntryFailed": "Kunne ikke slette posten"
+      "deleteHistoryEntryFailed": "Kunne ikke slette posten",
+      "csvNoRows": "Filen skal have en overskriftsrække og mindst én række med vine.",
+      "csvNoNameColumn": "Ingen kolonne med vinnavn fundet. Kald den \"Name\", \"Wine Name\" eller \"Wine\".",
+      "csvAllConsumed": "Alle rækker er markeret som drukket eller har ingen flasker tilbage, så der er intet at importere.",
+      "csvNoWines": "Ingen vine fundet i filen.",
+      "importDrunkOne": "{n} række sprunget over, fordi den allerede er drukket eller ikke har flere flasker.",
+      "importDrunkMany": "{n} rækker sprunget over, fordi de allerede er drukket eller ikke har flere flasker.",
+      "importCappedOne": "{n} række angav mere end {max} flasker; der blev importeret {max} for den.",
+      "importCappedMany": "{n} rækker angav mere end {max} flasker; der blev importeret {max} for hver.",
+      "importNoteStore": "Købt hos",
+      "importNoteLocation": "Placering",
+      "importNoteBin": "rum",
+      "importNoteSize": "Flaskestørrelse"
     },
     "addWine": {
       "title": "Tilføj vin",
@@ -561,7 +572,13 @@
       "thisBin": "Dette rum",
       "thisShelf": "Denne hylde",
       "thisStepped": "Denne forskudte zone",
-      "posRowCol": "Række {row}, kol. {col}"
+      "posRowCol": "Række {row}, kol. {col}",
+      "vivinoPriceLoading": "Slår prisen op på Vivino...",
+      "vivinoPrice": "Aktuel pris på Vivino: {price}.",
+      "vivinoPriceOfVintage": "Aktuel pris på Vivino: {price} for {vintage}.",
+      "vivinoPriceOtherVintage": "Vivino sælger kun en anden årgang: {price} for {vintage}.",
+      "vivinoPriceUnknownVintage": "Vivino-pris, årgang ikke oplyst: {price}.",
+      "vivinoPriceUse": "Brug denne pris"
     },
     "wineDetail": {
       "vivinoProfile": {
@@ -800,7 +817,11 @@
       "manualLastEntry": "Sidst indtastet: {date}",
       "manualReadingTitle": "Manuel måling, indtastet {date} — tryk for at opdatere",
       "quickEditTitle": "Opdater målingen",
-      "quickEditSave": "Gem"
+      "quickEditSave": "Gem",
+      "positionLabel": "Placering på kortet",
+      "positionAuto": "Automatisk: ved siden af den forrige reol, når der er plads",
+      "positionNewLine": "Start på en ny linje",
+      "positionFullWidth": "Fuld bredde: en linje for sig selv"
     },
     "vivinoAiSettings": {
       "title": "Indstillinger",

@@ -101,7 +101,9 @@ export class CabinetGrid extends LitElement {
         border-radius: var(--wc-rack-inner-radius, 8px);
         padding: 6px;
         position: relative;
-        overflow: hidden;
+        /* Wide racks scroll sideways rather than shrinking bottles to dots. */
+        overflow-x: auto;
+        overflow-y: hidden;
       }
 
       /* Blue LED glow effect */
@@ -128,6 +130,16 @@ export class CabinetGrid extends LitElement {
         padding: 0 4px;
         box-sizing: border-box;
         position: relative;
+        /* At least 18px per slot (plus the gap), for every row of the rack
+           alike so that shorter rows stay centred. */
+        min-width: calc(var(--rack-cols, 1) * 20px + 8px);
+      }
+
+      /* Bins, crates and shelves of a wide rack stay in view while its slots
+         scroll. */
+      .grid-inner > .bottom-zone {
+        position: sticky;
+        left: 0;
       }
 
       /* Staggered rack: a shorter row keeps full-size cells, centred. */
@@ -1622,7 +1634,7 @@ export class CabinetGrid extends LitElement {
     const slots = rowSlotCount(this.cabinet, row);
     const short = slots < cols;
     return html`
-      <div class="row ${short ? "short" : ""}" style=${short ? `--rack-cols: ${cols}` : ""}>
+      <div class="row ${short ? "short" : ""}" style="--rack-cols: ${cols}">
         ${Array.from({ length: slots }, (_, col) => {
           const wines = this._getWinesAt(row, col);
           const wineCount = wines.length;

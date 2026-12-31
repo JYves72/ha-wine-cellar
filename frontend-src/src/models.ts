@@ -233,6 +233,10 @@ export interface Cabinet {
   // (null = a full row, as the original integration writes it).
   row_cols?: (number | null)[];
   order: number;
+  // Where the rack sits among the others on the card. "auto" flows with the
+  // screen width; "new_line" starts a new line; "full_width" takes a whole
+  // line, for long racks.
+  layout?: CabinetLayout;
   // Live temp/humidity sensors of this zone (the whole rack card) — shown in
   // its title banner, and what bottles stored here are assumed to be at
   // (see utils/chambering.ts).
@@ -245,6 +249,8 @@ export interface Cabinet {
   humidity_manual_value?: number | null;
   humidity_manual_at?: string | null;
 }
+
+export type CabinetLayout = "auto" | "new_line" | "full_width";
 
 export interface CellarStats {
   total_bottles: number;

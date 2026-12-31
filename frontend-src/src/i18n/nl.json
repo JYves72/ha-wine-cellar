@@ -312,7 +312,6 @@
       "backupSaved": "Back-up opgeslagen — {wines} wijnen, {cabinets} rekken, {buyList} op de kooplijst",
       "backupFailed": "Back-up mislukt: {error}",
       "importFailed": "Importeren mislukt: {error}",
-      "noWinesInCsv": "Geen wijnen gevonden in het CSV-bestand.",
       "importUpdated": "{updated} wijnen bijgewerkt{addedPart}.",
       "importAddedPart": ", {n} nieuw toegevoegd",
       "importSuccess": "{n} wijnen geïmporteerd!",
@@ -409,7 +408,7 @@
       "downloadBtn": "Downloaden",
       "restoreFromFileTitle": "Kelder herstellen vanuit een JSON-back-upbestand",
       "uploadBtn": "Uploaden",
-      "importCsvTitle": "Wijnen importeren uit een CSV-bestand",
+      "importCsvTitle": "Wijnen importeren uit een CSV- of TSV-bestand: een Cork Dork-export, een CellarTracker-export of een spreadsheet met een kolom Name",
       "importingEllipsis": "Importeren…",
       "importCsvBtn": "CSV importeren",
       "exportCsvTitle": "Wijnen exporteren als CSV",
@@ -453,7 +452,19 @@
       "deleteBtn": "Verwijderen",
       "deleteConfirmBtn": "Tik om te bevestigen",
       "historyEntryDeleted": "Item verwijderd",
-      "deleteHistoryEntryFailed": "Item verwijderen mislukt"
+      "deleteHistoryEntryFailed": "Item verwijderen mislukt",
+      "csvNoRows": "Het bestand heeft een kopregel en minstens één rij met wijnen nodig.",
+      "csvNoNameColumn": "Geen kolom met de wijnnaam gevonden. Noem die \"Name\", \"Wine Name\" of \"Wine\".",
+      "csvAllConsumed": "Elke rij is gemarkeerd als gedronken of heeft geen flessen meer, dus er valt niets te importeren.",
+      "csvNoWines": "Geen wijnen gevonden in het bestand.",
+      "importDrunkOne": "{n} rij overgeslagen omdat die al gedronken is of geen flessen meer heeft.",
+      "importDrunkMany": "{n} rijen overgeslagen omdat ze al gedronken zijn of geen flessen meer hebben.",
+      "importCappedOne": "{n} rij vermeldde meer dan {max} flessen; daarvan zijn er {max} geïmporteerd.",
+      "importCappedMany": "{n} rijen vermeldden meer dan {max} flessen; per rij zijn er {max} geïmporteerd.",
+      "importNoteStore": "Gekocht bij",
+      "importNoteLocation": "Locatie",
+      "importNoteBin": "vak",
+      "importNoteSize": "Flesformaat"
     },
     "addWine": {
       "title": "Wijn toevoegen",
@@ -561,7 +572,13 @@
       "thisBin": "Deze bak",
       "thisShelf": "Deze plank",
       "thisStepped": "Deze verspringende zone",
-      "posRowCol": "Rij {row}, kol. {col}"
+      "posRowCol": "Rij {row}, kol. {col}",
+      "vivinoPriceLoading": "Prijs opzoeken op Vivino...",
+      "vivinoPrice": "Huidige prijs op Vivino: {price}.",
+      "vivinoPriceOfVintage": "Huidige prijs op Vivino: {price} voor de {vintage}.",
+      "vivinoPriceOtherVintage": "Vivino verkoopt alleen een andere jaargang: {price} voor de {vintage}.",
+      "vivinoPriceUnknownVintage": "Vivino-prijs, jaargang niet vermeld: {price}.",
+      "vivinoPriceUse": "Deze prijs gebruiken"
     },
     "wineDetail": {
       "vivinoProfile": {
@@ -800,7 +817,11 @@
       "manualLastEntry": "Laatst ingevoerd: {date}",
       "manualReadingTitle": "Handmatige meting, ingevoerd op {date} — tik om bij te werken",
       "quickEditTitle": "Meting bijwerken",
-      "quickEditSave": "Opslaan"
+      "quickEditSave": "Opslaan",
+      "positionLabel": "Positie op de kaart",
+      "positionAuto": "Automatisch: naast het vorige rek als er ruimte is",
+      "positionNewLine": "Op een nieuwe regel beginnen",
+      "positionFullWidth": "Volle breedte: een eigen regel"
     },
     "vivinoAiSettings": {
       "title": "Instellingen",

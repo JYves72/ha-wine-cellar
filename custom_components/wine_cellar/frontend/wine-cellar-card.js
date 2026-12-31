@@ -1349,7 +1349,6 @@ var ui$4 = {
 		backupSaved: "Backup gemt — {wines} vine, {cabinets} reoler, {buyList} på købslisten",
 		backupFailed: "Backup mislykkedes: {error}",
 		importFailed: "Import mislykkedes: {error}",
-		noWinesInCsv: "Ingen vine fundet i CSV-filen.",
 		importUpdated: "{updated} vine opdateret{addedPart}.",
 		importAddedPart: ", {n} nye tilføjet",
 		importSuccess: "{n} vine importeret!",
@@ -1446,7 +1445,7 @@ var ui$4 = {
 		downloadBtn: "Download",
 		restoreFromFileTitle: "Gendan kælderen fra en JSON-backupfil",
 		uploadBtn: "Upload",
-		importCsvTitle: "Importer vine fra en CSV-fil",
+		importCsvTitle: "Importer vine fra en CSV- eller TSV-fil: en Cork Dork-eksport, en CellarTracker-eksport eller et regneark med en Name-kolonne",
 		importingEllipsis: "Importerer…",
 		importCsvBtn: "Importer CSV",
 		exportCsvTitle: "Eksporter vine som CSV",
@@ -1490,7 +1489,19 @@ var ui$4 = {
 		deleteBtn: "Slet",
 		deleteConfirmBtn: "Tryk for at bekræfte",
 		historyEntryDeleted: "Post slettet",
-		deleteHistoryEntryFailed: "Kunne ikke slette posten"
+		deleteHistoryEntryFailed: "Kunne ikke slette posten",
+		csvNoRows: "Filen skal have en overskriftsrække og mindst én række med vine.",
+		csvNoNameColumn: "Ingen kolonne med vinnavn fundet. Kald den \"Name\", \"Wine Name\" eller \"Wine\".",
+		csvAllConsumed: "Alle rækker er markeret som drukket eller har ingen flasker tilbage, så der er intet at importere.",
+		csvNoWines: "Ingen vine fundet i filen.",
+		importDrunkOne: "{n} række sprunget over, fordi den allerede er drukket eller ikke har flere flasker.",
+		importDrunkMany: "{n} rækker sprunget over, fordi de allerede er drukket eller ikke har flere flasker.",
+		importCappedOne: "{n} række angav mere end {max} flasker; der blev importeret {max} for den.",
+		importCappedMany: "{n} rækker angav mere end {max} flasker; der blev importeret {max} for hver.",
+		importNoteStore: "Købt hos",
+		importNoteLocation: "Placering",
+		importNoteBin: "rum",
+		importNoteSize: "Flaskestørrelse"
 	},
 	addWine: {
 		title: "Tilføj vin",
@@ -1598,7 +1609,13 @@ var ui$4 = {
 		thisBin: "Dette rum",
 		thisShelf: "Denne hylde",
 		thisStepped: "Denne forskudte zone",
-		posRowCol: "Række {row}, kol. {col}"
+		posRowCol: "Række {row}, kol. {col}",
+		vivinoPriceLoading: "Slår prisen op på Vivino...",
+		vivinoPrice: "Aktuel pris på Vivino: {price}.",
+		vivinoPriceOfVintage: "Aktuel pris på Vivino: {price} for {vintage}.",
+		vivinoPriceOtherVintage: "Vivino sælger kun en anden årgang: {price} for {vintage}.",
+		vivinoPriceUnknownVintage: "Vivino-pris, årgang ikke oplyst: {price}.",
+		vivinoPriceUse: "Brug denne pris"
 	},
 	wineDetail: {
 		vivinoProfile: {
@@ -1837,7 +1854,11 @@ var ui$4 = {
 		manualLastEntry: "Sidst indtastet: {date}",
 		manualReadingTitle: "Manuel måling, indtastet {date} — tryk for at opdatere",
 		quickEditTitle: "Opdater målingen",
-		quickEditSave: "Gem"
+		quickEditSave: "Gem",
+		positionLabel: "Placering på kortet",
+		positionAuto: "Automatisk: ved siden af den forrige reol, når der er plads",
+		positionNewLine: "Start på en ny linje",
+		positionFullWidth: "Fuld bredde: en linje for sig selv"
 	},
 	vivinoAiSettings: {
 		title: "Indstillinger",
@@ -2345,7 +2366,6 @@ var ui$3 = {
 		backupSaved: "Backup gespeichert — {wines} Weine, {cabinets} Regale, {buyList} auf der Einkaufsliste",
 		backupFailed: "Backup fehlgeschlagen: {error}",
 		importFailed: "Import fehlgeschlagen: {error}",
-		noWinesInCsv: "Keine Weine in der CSV-Datei gefunden.",
 		importUpdated: "{updated} Weine aktualisiert{addedPart}.",
 		importAddedPart: ", {n} neu hinzugefügt",
 		importSuccess: "{n} Weine erfolgreich importiert!",
@@ -2442,7 +2462,7 @@ var ui$3 = {
 		downloadBtn: "Herunterladen",
 		restoreFromFileTitle: "Keller aus einer JSON-Backup-Datei wiederherstellen",
 		uploadBtn: "Hochladen",
-		importCsvTitle: "Weine aus einer CSV-Datei importieren",
+		importCsvTitle: "Weine aus einer CSV- oder TSV-Datei importieren: ein Cork-Dork-Export, ein CellarTracker-Export oder jede Tabelle mit einer Spalte Name",
 		importingEllipsis: "Wird importiert…",
 		importCsvBtn: "CSV importieren",
 		exportCsvTitle: "Weine als CSV exportieren",
@@ -2486,7 +2506,19 @@ var ui$3 = {
 		deleteBtn: "Löschen",
 		deleteConfirmBtn: "Zum Bestätigen tippen",
 		historyEntryDeleted: "Eintrag gelöscht",
-		deleteHistoryEntryFailed: "Eintrag konnte nicht gelöscht werden"
+		deleteHistoryEntryFailed: "Eintrag konnte nicht gelöscht werden",
+		csvNoRows: "Die Datei braucht eine Kopfzeile und mindestens eine Zeile mit Weinen.",
+		csvNoNameColumn: "Keine Spalte mit dem Weinnamen gefunden. Nenne sie „Name“, „Wine Name“ oder „Wine“.",
+		csvAllConsumed: "Jede Zeile ist als getrunken markiert oder hat keine Flaschen mehr, es gibt also nichts zu importieren.",
+		csvNoWines: "Keine Weine in der Datei gefunden.",
+		importDrunkOne: "{n} Zeile übersprungen, da bereits getrunken oder ohne verbleibende Flaschen.",
+		importDrunkMany: "{n} Zeilen übersprungen, da bereits getrunken oder ohne verbleibende Flaschen.",
+		importCappedOne: "{n} Zeile enthielt mehr als {max} Flaschen; {max} wurden dafür importiert.",
+		importCappedMany: "{n} Zeilen enthielten mehr als {max} Flaschen; jeweils {max} wurden importiert.",
+		importNoteStore: "Gekauft bei",
+		importNoteLocation: "Lagerort",
+		importNoteBin: "Fach",
+		importNoteSize: "Flaschengröße"
 	},
 	addWine: {
 		title: "Wein hinzufügen",
@@ -2594,7 +2626,13 @@ var ui$3 = {
 		thisBin: "Dieses Fach",
 		thisShelf: "Dieser Boden",
 		thisStepped: "Diese versetzte Zone",
-		posRowCol: "Reihe {row}, Spalte {col}"
+		posRowCol: "Reihe {row}, Spalte {col}",
+		vivinoPriceLoading: "Preis wird auf Vivino gesucht...",
+		vivinoPrice: "Aktueller Preis auf Vivino: {price}.",
+		vivinoPriceOfVintage: "Aktueller Preis auf Vivino: {price} für den {vintage}er.",
+		vivinoPriceOtherVintage: "Vivino verkauft nur einen anderen Jahrgang: {price} für den {vintage}er.",
+		vivinoPriceUnknownVintage: "Vivino-Preis ohne Angabe des Jahrgangs: {price}.",
+		vivinoPriceUse: "Diesen Preis verwenden"
 	},
 	wineDetail: {
 		vivinoProfile: {
@@ -2833,7 +2871,11 @@ var ui$3 = {
 		manualLastEntry: "Zuletzt eingegeben: {date}",
 		manualReadingTitle: "Manueller Messwert, eingegeben am {date} — zum Aktualisieren tippen",
 		quickEditTitle: "Messwert aktualisieren",
-		quickEditSave: "Speichern"
+		quickEditSave: "Speichern",
+		positionLabel: "Position auf der Karte",
+		positionAuto: "Automatisch: neben dem vorherigen Regal, wenn Platz ist",
+		positionNewLine: "In neuer Zeile beginnen",
+		positionFullWidth: "Volle Breite: eine eigene Zeile"
 	},
 	vivinoAiSettings: {
 		title: "Einstellungen",
@@ -3341,7 +3383,6 @@ var ui$2 = {
 		backupSaved: "Backup saved — {wines} wines, {cabinets} racks, {buyList} buy list",
 		backupFailed: "Backup failed: {error}",
 		importFailed: "Import failed: {error}",
-		noWinesInCsv: "No wines found in CSV file.",
 		importUpdated: "Updated {updated} wines{addedPart}.",
 		importAddedPart: ", added {n} new",
 		importSuccess: "Imported {n} wines successfully!",
@@ -3438,7 +3479,7 @@ var ui$2 = {
 		downloadBtn: "Download",
 		restoreFromFileTitle: "Restore cellar from a JSON backup file",
 		uploadBtn: "Upload",
-		importCsvTitle: "Import wines from a CSV file",
+		importCsvTitle: "Import wines from a CSV or TSV file: a Cork Dork export, a CellarTracker export, or any spreadsheet with a Name column",
 		importingEllipsis: "Importing…",
 		importCsvBtn: "Import CSV",
 		exportCsvTitle: "Export wines as CSV",
@@ -3482,7 +3523,19 @@ var ui$2 = {
 		deleteBtn: "Delete",
 		deleteConfirmBtn: "Tap to confirm",
 		historyEntryDeleted: "Entry deleted",
-		deleteHistoryEntryFailed: "Failed to delete entry"
+		deleteHistoryEntryFailed: "Failed to delete entry",
+		csvNoRows: "The file needs a header row and at least one row of wines.",
+		csvNoNameColumn: "No wine name column found. Name it \"Name\", \"Wine Name\" or \"Wine\".",
+		csvAllConsumed: "Every row is marked as consumed or has no bottles left, so there is nothing to import.",
+		csvNoWines: "No wines found in the file.",
+		importDrunkOne: "{n} row skipped as already drunk or with no bottles left.",
+		importDrunkMany: "{n} rows skipped as already drunk or with no bottles left.",
+		importCappedOne: "{n} row listed more than {max} bottles; {max} were imported for it.",
+		importCappedMany: "{n} rows listed more than {max} bottles; {max} were imported for each.",
+		importNoteStore: "Purchased from",
+		importNoteLocation: "Location",
+		importNoteBin: "bin",
+		importNoteSize: "Bottle size"
 	},
 	addWine: {
 		title: "Add Wine",
@@ -3590,7 +3643,13 @@ var ui$2 = {
 		thisBin: "This bin",
 		thisShelf: "This shelf",
 		thisStepped: "This staggered zone",
-		posRowCol: "Row {row}, Col {col}"
+		posRowCol: "Row {row}, Col {col}",
+		vivinoPriceLoading: "Looking up the price on Vivino...",
+		vivinoPrice: "Current price on Vivino: {price}.",
+		vivinoPriceOfVintage: "Current price on Vivino: {price} for the {vintage}.",
+		vivinoPriceOtherVintage: "Vivino only sells another vintage: {price} for the {vintage}.",
+		vivinoPriceUnknownVintage: "Vivino price, vintage not stated: {price}.",
+		vivinoPriceUse: "Use this price"
 	},
 	wineDetail: {
 		vivinoProfile: {
@@ -3829,7 +3888,11 @@ var ui$2 = {
 		manualLastEntry: "Last entered: {date}",
 		manualReadingTitle: "Manual reading, entered {date} — tap to update",
 		quickEditTitle: "Update the reading",
-		quickEditSave: "Save"
+		quickEditSave: "Save",
+		positionLabel: "Position on the card",
+		positionAuto: "Automatic: next to the previous rack when there is room",
+		positionNewLine: "Start on a new line",
+		positionFullWidth: "Full width: a line of its own"
 	},
 	vivinoAiSettings: {
 		title: "Settings",
@@ -4337,7 +4400,6 @@ var ui$1 = {
 		backupSaved: "Sauvegarde enregistrée — {wines} vins, {cabinets} racks, {buyList} liste d'achat",
 		backupFailed: "Échec de la sauvegarde : {error}",
 		importFailed: "Échec de l'import : {error}",
-		noWinesInCsv: "Aucun vin trouvé dans le fichier CSV.",
 		importUpdated: "{updated} vins mis à jour{addedPart}.",
 		importAddedPart: ", {n} nouveaux ajoutés",
 		importSuccess: "{n} vins importés avec succès !",
@@ -4434,7 +4496,7 @@ var ui$1 = {
 		downloadBtn: "Télécharger",
 		restoreFromFileTitle: "Restaurer la cave depuis un fichier de sauvegarde JSON",
 		uploadBtn: "Importer",
-		importCsvTitle: "Importer des vins depuis un fichier CSV",
+		importCsvTitle: "Importer des vins depuis un fichier CSV ou TSV : un export Cork Dork, un export CellarTracker ou tout tableur avec une colonne Name",
 		importingEllipsis: "Import en cours…",
 		importCsvBtn: "Importer CSV",
 		exportCsvTitle: "Exporter les vins en CSV",
@@ -4478,7 +4540,19 @@ var ui$1 = {
 		deleteBtn: "Supprimer",
 		deleteConfirmBtn: "Confirmer",
 		historyEntryDeleted: "Entrée supprimée",
-		deleteHistoryEntryFailed: "Échec de la suppression"
+		deleteHistoryEntryFailed: "Échec de la suppression",
+		csvNoRows: "Le fichier doit contenir une ligne d'en-tête et au moins une ligne de vins.",
+		csvNoNameColumn: "Aucune colonne de nom de vin trouvée. Nommez-la « Name », « Wine Name » ou « Wine ».",
+		csvAllConsumed: "Chaque ligne est marquée comme consommée ou n'a plus de bouteilles, il n'y a donc rien à importer.",
+		csvNoWines: "Aucun vin trouvé dans le fichier.",
+		importDrunkOne: "{n} ligne ignorée car déjà bue ou sans bouteille restante.",
+		importDrunkMany: "{n} lignes ignorées car déjà bues ou sans bouteille restante.",
+		importCappedOne: "{n} ligne indiquait plus de {max} bouteilles ; {max} ont été importées.",
+		importCappedMany: "{n} lignes indiquaient plus de {max} bouteilles ; {max} ont été importées pour chacune.",
+		importNoteStore: "Acheté chez",
+		importNoteLocation: "Emplacement",
+		importNoteBin: "casier",
+		importNoteSize: "Format"
 	},
 	addWine: {
 		title: "Ajouter un vin",
@@ -4586,7 +4660,13 @@ var ui$1 = {
 		thisBin: "Ce casier",
 		thisShelf: "Ce tête-bêche",
 		thisStepped: "Ce quinconce",
-		posRowCol: "Ligne {row}, Col {col}"
+		posRowCol: "Ligne {row}, Col {col}",
+		vivinoPriceLoading: "Recherche du prix sur Vivino...",
+		vivinoPrice: "Prix actuel sur Vivino : {price}.",
+		vivinoPriceOfVintage: "Prix actuel sur Vivino : {price} pour le {vintage}.",
+		vivinoPriceOtherVintage: "Vivino ne vend qu'un autre millésime : {price} pour le {vintage}.",
+		vivinoPriceUnknownVintage: "Prix Vivino, millésime non précisé : {price}.",
+		vivinoPriceUse: "Utiliser ce prix"
 	},
 	wineDetail: {
 		vivinoProfile: {
@@ -4825,7 +4905,11 @@ var ui$1 = {
 		manualLastEntry: "Dernière saisie : {date}",
 		manualReadingTitle: "Relevé manuel, saisi le {date} — toucher pour mettre à jour",
 		quickEditTitle: "Mettre à jour le relevé",
-		quickEditSave: "Enregistrer"
+		quickEditSave: "Enregistrer",
+		positionLabel: "Position sur la carte",
+		positionAuto: "Automatique : à côté du casier précédent s'il y a la place",
+		positionNewLine: "Commencer sur une nouvelle ligne",
+		positionFullWidth: "Pleine largeur : sur sa propre ligne"
 	},
 	vivinoAiSettings: {
 		title: "Paramètres",
@@ -5333,7 +5417,6 @@ var ui = {
 		backupSaved: "Back-up opgeslagen — {wines} wijnen, {cabinets} rekken, {buyList} op de kooplijst",
 		backupFailed: "Back-up mislukt: {error}",
 		importFailed: "Importeren mislukt: {error}",
-		noWinesInCsv: "Geen wijnen gevonden in het CSV-bestand.",
 		importUpdated: "{updated} wijnen bijgewerkt{addedPart}.",
 		importAddedPart: ", {n} nieuw toegevoegd",
 		importSuccess: "{n} wijnen geïmporteerd!",
@@ -5430,7 +5513,7 @@ var ui = {
 		downloadBtn: "Downloaden",
 		restoreFromFileTitle: "Kelder herstellen vanuit een JSON-back-upbestand",
 		uploadBtn: "Uploaden",
-		importCsvTitle: "Wijnen importeren uit een CSV-bestand",
+		importCsvTitle: "Wijnen importeren uit een CSV- of TSV-bestand: een Cork Dork-export, een CellarTracker-export of een spreadsheet met een kolom Name",
 		importingEllipsis: "Importeren…",
 		importCsvBtn: "CSV importeren",
 		exportCsvTitle: "Wijnen exporteren als CSV",
@@ -5474,7 +5557,19 @@ var ui = {
 		deleteBtn: "Verwijderen",
 		deleteConfirmBtn: "Tik om te bevestigen",
 		historyEntryDeleted: "Item verwijderd",
-		deleteHistoryEntryFailed: "Item verwijderen mislukt"
+		deleteHistoryEntryFailed: "Item verwijderen mislukt",
+		csvNoRows: "Het bestand heeft een kopregel en minstens één rij met wijnen nodig.",
+		csvNoNameColumn: "Geen kolom met de wijnnaam gevonden. Noem die \"Name\", \"Wine Name\" of \"Wine\".",
+		csvAllConsumed: "Elke rij is gemarkeerd als gedronken of heeft geen flessen meer, dus er valt niets te importeren.",
+		csvNoWines: "Geen wijnen gevonden in het bestand.",
+		importDrunkOne: "{n} rij overgeslagen omdat die al gedronken is of geen flessen meer heeft.",
+		importDrunkMany: "{n} rijen overgeslagen omdat ze al gedronken zijn of geen flessen meer hebben.",
+		importCappedOne: "{n} rij vermeldde meer dan {max} flessen; daarvan zijn er {max} geïmporteerd.",
+		importCappedMany: "{n} rijen vermeldden meer dan {max} flessen; per rij zijn er {max} geïmporteerd.",
+		importNoteStore: "Gekocht bij",
+		importNoteLocation: "Locatie",
+		importNoteBin: "vak",
+		importNoteSize: "Flesformaat"
 	},
 	addWine: {
 		title: "Wijn toevoegen",
@@ -5582,7 +5677,13 @@ var ui = {
 		thisBin: "Deze bak",
 		thisShelf: "Deze plank",
 		thisStepped: "Deze verspringende zone",
-		posRowCol: "Rij {row}, kol. {col}"
+		posRowCol: "Rij {row}, kol. {col}",
+		vivinoPriceLoading: "Prijs opzoeken op Vivino...",
+		vivinoPrice: "Huidige prijs op Vivino: {price}.",
+		vivinoPriceOfVintage: "Huidige prijs op Vivino: {price} voor de {vintage}.",
+		vivinoPriceOtherVintage: "Vivino verkoopt alleen een andere jaargang: {price} voor de {vintage}.",
+		vivinoPriceUnknownVintage: "Vivino-prijs, jaargang niet vermeld: {price}.",
+		vivinoPriceUse: "Deze prijs gebruiken"
 	},
 	wineDetail: {
 		vivinoProfile: {
@@ -5821,7 +5922,11 @@ var ui = {
 		manualLastEntry: "Laatst ingevoerd: {date}",
 		manualReadingTitle: "Handmatige meting, ingevoerd op {date} — tik om bij te werken",
 		quickEditTitle: "Meting bijwerken",
-		quickEditSave: "Opslaan"
+		quickEditSave: "Opslaan",
+		positionLabel: "Positie op de kaart",
+		positionAuto: "Automatisch: naast het vorige rek als er ruimte is",
+		positionNewLine: "Op een nieuwe regel beginnen",
+		positionFullWidth: "Volle breedte: een eigen regel"
 	},
 	vivinoAiSettings: {
 		title: "Instellingen",
@@ -6214,16 +6319,6 @@ function typeChipStyle(id) {
         return "";
     return `--chip-color:${color};--chip-tint:${color}33;--chip-glow:${color}66;--chip-ink:${WINE_TYPE_INK[id]}`;
 }
-const WINE_TYPE_LABELS = {
-    red: "Red",
-    white: "White",
-    rosé: "Rosé",
-    sparkling: "Sparkling",
-    dessert: "Dessert",
-    whisky: "Whisky",
-    cider: "Cider",
-    spirit: "Spirit",
-};
 // How many slots a grid row has: `cols`, unless `row_cols` gives that row
 // fewer (a staggered rack). Mirrors WineCellarStorage.row_slot_count.
 function rowSlotCount(cabinet, row) {
@@ -8476,7 +8571,7 @@ let CabinetGrid = class CabinetGrid extends i$1 {
         const slots = rowSlotCount(this.cabinet, row);
         const short = slots < cols;
         return b$1 `
-      <div class="row ${short ? "short" : ""}" style=${short ? `--rack-cols: ${cols}` : ""}>
+      <div class="row ${short ? "short" : ""}" style="--rack-cols: ${cols}">
         ${Array.from({ length: slots }, (_, col) => {
             const wines = this._getWinesAt(row, col);
             const wineCount = wines.length;
@@ -8744,7 +8839,9 @@ CabinetGrid.styles = [
         border-radius: var(--wc-rack-inner-radius, 8px);
         padding: 6px;
         position: relative;
-        overflow: hidden;
+        /* Wide racks scroll sideways rather than shrinking bottles to dots. */
+        overflow-x: auto;
+        overflow-y: hidden;
       }
 
       /* Blue LED glow effect */
@@ -8771,6 +8868,16 @@ CabinetGrid.styles = [
         padding: 0 4px;
         box-sizing: border-box;
         position: relative;
+        /* At least 18px per slot (plus the gap), for every row of the rack
+           alike so that shorter rows stay centred. */
+        min-width: calc(var(--rack-cols, 1) * 20px + 8px);
+      }
+
+      /* Bins, crates and shelves of a wide rack stay in view while its slots
+         scroll. */
+      .grid-inner > .bottom-zone {
+        position: sticky;
+        left: 0;
       }
 
       /* Staggered rack: a shorter row keeps full-size cells, centred. */
@@ -12738,6 +12845,14 @@ WineDetailDialog = __decorate([
     t$2("wine-detail-dialog")
 ], WineDetailDialog);
 
+// Today in the viewer's own time zone, as an <input type="date"> holds it.
+// toISOString() would give yesterday's date just after midnight in Europe.
+function localToday() {
+    const d = new Date();
+    const two = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+
 //#region node_modules/.pnpm/zxing-wasm@3.1.3_@types+emscripten@1.41.5/node_modules/zxing-wasm/dist/es/share.js
 var e = [
 	[
@@ -15369,6 +15484,15 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         // bottle's form with the previous one's reading and jump to the details
         // step. Every async handler here checks the session it started in.
         this._session = 0;
+        this._vivinoOffer = null;
+        this._vivinoPriceLoading = false;
+        // Which wine and vintage the last price request was for.
+        this._vivinoPriceKey = "";
+        // The prices we put in the form ourselves (Vivino's, or the AI's estimate).
+        // A field is only refilled while it still holds one of those: what the user
+        // typed is never replaced.
+        this._filledPrices = {};
+        this._vivinoFilled = false;
     }
     get _steps() {
         return this.buyListMode
@@ -15387,6 +15511,10 @@ let AddWineDialog = class AddWineDialog extends i$1 {
                 this._quantity = 1;
                 this._addProgress = 0;
                 this._session++;
+                this._vivinoOffer = null;
+                this._vivinoPriceLoading = false;
+                this._vivinoPriceKey = "";
+                this._filledPrices = {};
                 this._labelLoading = false;
                 this._searchResults = [];
                 this._captureStage = "front";
@@ -15402,6 +15530,9 @@ let AddWineDialog = class AddWineDialog extends i$1 {
                     grape_variety: "",
                     price: null,
                     retail_price: null,
+                    // Most bottles are entered the day they come home; a buy-list wine
+                    // gets its date when it moves to the cellar.
+                    purchase_date: this.buyListMode ? "" : localToday(),
                     notes: "",
                     user_rating: null,
                     tasting_notes: null,
@@ -15481,6 +15612,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
                     vivino_checked_at: result.result.source === "vivino" ? new Date().toISOString() : this._wineData.vivino_checked_at,
                 };
                 this._step = "details";
+                this._fetchVivinoPrice();
             }
             else {
                 this._wineData = { ...this._wineData, barcode: this._barcode.trim() };
@@ -15562,6 +15694,105 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         };
         this._searchResults = [];
         this._step = "details";
+        this._fetchVivinoPrice();
+    }
+    // Vivino's current selling price for the wine in the form, once its Vivino
+    // page is known, and again when the vintage changes.
+    async _fetchVivinoPrice() {
+        const { vivino_id: vivinoId, vintage } = this._wineData;
+        const key = vivinoId ? `${vivinoId}/${vintage || ""}` : "";
+        if (key === this._vivinoPriceKey)
+            return;
+        this._vivinoPriceKey = key;
+        this._vivinoOffer = null;
+        this._vivinoPriceLoading = false;
+        this._clearFilledPrices();
+        if (!vivinoId)
+            return;
+        const session = this._session;
+        this._vivinoPriceLoading = true;
+        let offer = null;
+        try {
+            const result = await this.hass.callWS({
+                type: "wine_cellar/get_vivino_price",
+                vivino_id: Number(vivinoId),
+                vintage: vintage || null,
+            });
+            offer = result?.offer || null;
+        }
+        catch (err) {
+            console.debug("Wine Cellar: no Vivino price", err);
+        }
+        // The dialog was reopened, or another vintage was typed meanwhile.
+        if (session !== this._session || key !== this._vivinoPriceKey)
+            return;
+        this._vivinoPriceLoading = false;
+        this._vivinoOffer = offer;
+        // Another vintage's price can be far off: shown, but only used on request.
+        if (offer?.exact)
+            this._useVivinoPrice();
+    }
+    // Drops a price we filled in for the previous vintage.
+    _clearFilledPrices() {
+        const updates = {};
+        if (this._offerFilled("price"))
+            updates.price = null;
+        if (this._offerFilled("retail_price"))
+            updates.retail_price = null;
+        if (Object.keys(updates).length)
+            this._wineData = { ...this._wineData, ...updates };
+    }
+    // True while a field still holds the Vivino price we put there.
+    _offerFilled(field) {
+        const filled = this._filledPrices[field];
+        return this._vivinoFilled && filled != null && this._wineData[field] === filled;
+    }
+    _canFill(field) {
+        const current = this._wineData[field];
+        return !current || current === this._filledPrices[field];
+    }
+    // Purchase price and current value; the buy list has no purchase yet, and a
+    // gift has no purchase price.
+    _useVivinoPrice() {
+        const offer = this._vivinoOffer;
+        if (!offer)
+            return;
+        const updates = {};
+        if (!this.buyListMode && !this._wineData.gift && this._canFill("price")) {
+            updates.price = offer.price;
+        }
+        if (this._canFill("retail_price")) {
+            updates.retail_price = offer.price;
+            updates.retail_price_currency = offer.currency;
+        }
+        this._filledPrices = { ...this._filledPrices, ...updates };
+        this._vivinoFilled = true;
+        this._wineData = { ...this._wineData, ...updates };
+    }
+    _renderVivinoPrice() {
+        if (this._vivinoPriceLoading) {
+            return b$1 `<div class="price-hint" role="status">${this._t("ui.addWine.vivinoPriceLoading")}</div>`;
+        }
+        const offer = this._vivinoOffer;
+        if (!offer)
+            return A$1;
+        const price = formatMoney(offer.price, offer.currency, this.hass?.language);
+        const usable = (!this.buyListMode && !this._wineData.gift && this._canFill("price") && this._wineData.price !== offer.price) ||
+            (this._canFill("retail_price") && this._wineData.retail_price !== offer.price);
+        return b$1 `
+      <div class="price-hint" role="status">
+        ${offer.exact
+            ? this._t("ui.addWine.vivinoPrice", { price })
+            : offer.vintage
+                ? this._t(this._wineData.vintage ? "ui.addWine.vivinoPriceOtherVintage" : "ui.addWine.vivinoPriceOfVintage", { price, vintage: offer.vintage })
+                : this._t("ui.addWine.vivinoPriceUnknownVintage", { price })}
+        ${usable
+            ? b$1 `<button type="button" class="price-hint-btn" @click=${this._useVivinoPrice}>
+              ${this._t("ui.addWine.vivinoPriceUse")}
+            </button>`
+            : A$1}
+      </div>
+    `;
     }
     _onBarcodeDetected(e) {
         this._barcode = e.detail.barcode;
@@ -15639,8 +15870,11 @@ let AddWineDialog = class AddWineDialog extends i$1 {
                         }
                         : {}),
                 };
+                this._filledPrices = { retail_price: this._wineData.retail_price };
+                this._vivinoFilled = false;
                 this._scanMode = "idle";
                 this._step = "details";
+                this._fetchVivinoPrice();
                 this._captureStage = "front";
                 this._frontImageRaw = "";
             }
@@ -16068,6 +16302,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
               type="number"
               .value=${this._wineData.vintage?.toString() || ""}
               @input=${(e) => this._updateField("vintage", parseInt(e.target.value) || null)}
+              @change=${() => this._fetchVivinoPrice()}
             />
           </div>
         </div>
@@ -16113,6 +16348,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
               .value=${this._wineData.retail_price?.toString() || ""}
               @input=${(e) => this._updateField("retail_price", parseFloat(e.target.value) || null)}
             />
+            ${this._renderVivinoPrice()}
           </div>
           <div class="form-group">
             <label>${this._t("ui.addWine.regionLabel")}</label>
@@ -17142,6 +17378,24 @@ AddWineDialog.styles = [
         color: var(--wc-text-secondary);
       }
 
+      .price-hint {
+        margin-top: 6px;
+        font-size: 0.8em;
+        color: var(--wc-text-secondary);
+      }
+
+      .price-hint-btn {
+        display: block;
+        margin-top: 6px;
+        padding: 4px 10px;
+        border: 1px solid var(--wc-primary);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--wc-primary);
+        font: inherit;
+        cursor: pointer;
+      }
+
       .error-msg {
         color: #c62828;
         font-size: 0.85em;
@@ -17438,6 +17692,12 @@ __decorate([
 __decorate([
     r$1()
 ], AddWineDialog.prototype, "_searchResults", void 0);
+__decorate([
+    r$1()
+], AddWineDialog.prototype, "_vivinoOffer", void 0);
+__decorate([
+    r$1()
+], AddWineDialog.prototype, "_vivinoPriceLoading", void 0);
 AddWineDialog = __decorate([
     t$2("add-wine-dialog")
 ], AddWineDialog);
@@ -17722,6 +17982,8 @@ WineSearchBar = __decorate([
 var RackSettingsDialog_1;
 // Six bottles is the most common wooden case.
 const DEFAULT_BOX_SIZE = 6;
+// Largest rack the editor offers; matches the backend's _CABINET_LIMITS.
+const MAX_GRID = 50;
 // Styles that make up a whole rack by themselves: a rack built on one of them
 // gets no second zone. They can still be the second zone of another style.
 const isStandalone = (style) => style === "box" || style === "bulk";
@@ -18366,7 +18628,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
     // _slotRowCount) and is never affected by these.
     _addRow() {
         const current = this._editCabinet.rows || 1;
-        if (current >= 20)
+        if (current >= MAX_GRID || this._finalRows() >= MAX_GRID)
             return;
         // A staggered rack keeps alternating: the new row copies two rows up.
         if (this._primaryStaggered()) {
@@ -18386,7 +18648,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
     }
     _addCol() {
         const current = this._editCabinet.cols || 1;
-        if (current >= 20)
+        if (current >= MAX_GRID)
             return;
         this._editCabinet = { ...this._editCabinet, cols: current + 1 };
     }
@@ -18395,6 +18657,25 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         if (current <= 1)
             return;
         this._editCabinet = { ...this._editCabinet, cols: current - 1 };
+    }
+    // Typed sizes: going to 40 columns one tap at a time is no fun.
+    _typeRows(e) {
+        const input = e.target;
+        const wanted = Math.min(MAX_GRID, Math.max(1, Math.round(Number(input.value)) || 1));
+        for (let last = -1; this._editCabinet.rows !== last && (this._editCabinet.rows || 1) !== wanted;) {
+            last = this._editCabinet.rows || 1;
+            if (last < wanted)
+                this._addRow();
+            else
+                this._removeRow();
+        }
+        input.value = String(this._editCabinet.rows || 1);
+    }
+    _typeCols(e) {
+        const input = e.target;
+        const cols = Math.min(MAX_GRID, Math.max(1, Math.round(Number(input.value)) || 1));
+        this._editCabinet = { ...this._editCabinet, cols };
+        input.value = String(cols);
     }
     _addDepth() {
         const current = this._editCabinet.depth || 1;
@@ -18412,7 +18693,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
         this._loading = true;
         this._error = "";
         try {
-            await this.hass.callWS({
+            const result = await this.hass.callWS({
                 type: "wine_cellar/add_cabinet",
                 cabinet: {
                     name: this._editCabinet.name || this._t("ui.rack.newRackName"),
@@ -18425,12 +18706,15 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
                     row_cols: this._finalRowCols(),
                     order: this.cabinets.length,
                     orientation: "vertical",
+                    layout: this._editCabinet.layout || "auto",
                     temp_sensor_entity_id: this._editCabinet.temp_sensor_entity_id || "",
                     humidity_sensor_entity_id: this._editCabinet.humidity_sensor_entity_id || "",
                     temp_manual_value: this._editCabinet.temp_sensor_entity_id === MANUAL_SENSOR ? this._editCabinet.temp_manual_value ?? null : null,
                     humidity_manual_value: this._editCabinet.humidity_sensor_entity_id === MANUAL_SENSOR ? this._editCabinet.humidity_manual_value ?? null : null,
                 },
             });
+            if (result?.error)
+                throw new Error(result.error);
             this._notifyUpdate();
             this._mode = "list";
         }
@@ -18447,7 +18731,7 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
             // Worked out before the rack changes shape: afterwards the old slot
             // is unrecoverable, and this is the same list the warning showed.
             const displaced = this._displacedWines();
-            await this.hass.callWS({
+            const result = await this.hass.callWS({
                 type: "wine_cellar/update_cabinet",
                 cabinet_id: cabinetId,
                 updates: {
@@ -18460,12 +18744,16 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
                     storage_rows: this._finalStorageRows(),
                     row_cols: this._finalRowCols(),
                     orientation: "vertical",
+                    layout: this._editCabinet.layout || "auto",
                     temp_sensor_entity_id: this._editCabinet.temp_sensor_entity_id || "",
                     humidity_sensor_entity_id: this._editCabinet.humidity_sensor_entity_id || "",
                     temp_manual_value: this._editCabinet.temp_sensor_entity_id === MANUAL_SENSOR ? this._editCabinet.temp_manual_value ?? null : null,
                     humidity_manual_value: this._editCabinet.humidity_sensor_entity_id === MANUAL_SENSOR ? this._editCabinet.humidity_manual_value ?? null : null,
                 },
             });
+            // A refused shape must not unassign the bottles it would have displaced.
+            if (result?.error)
+                throw new Error(result.error);
             for (const wine of displaced) {
                 await this.hass.callWS({
                     type: "wine_cellar/update_wine",
@@ -18649,16 +18937,18 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
             <div class="stepper-label">${this._t("ui.rack.rowsLabel")}</div>
             <div class="stepper">
               <button class="stepper-btn" @click=${this._removeRow} ?disabled=${numRows <= 1}>−</button>
-              <span class="stepper-value">${numRows}</span>
-              <button class="stepper-btn" @click=${this._addRow} ?disabled=${numRows >= 20}>+</button>
+              <input class="stepper-value" type="number" inputmode="numeric" min="1" max=${MAX_GRID}
+                aria-label=${this._t("ui.rack.rowsLabel")} .value=${String(numRows)} @change=${this._typeRows} />
+              <button class="stepper-btn" @click=${this._addRow} ?disabled=${this._finalRows() >= MAX_GRID}>+</button>
             </div>
           </div>
           <div class="stepper-wrap">
             <div class="stepper-label">${this._t("ui.rack.columnsLabel")}</div>
             <div class="stepper">
               <button class="stepper-btn" @click=${this._removeCol} ?disabled=${numCols <= 1}>−</button>
-              <span class="stepper-value">${numCols}</span>
-              <button class="stepper-btn" @click=${this._addCol} ?disabled=${numCols >= 20}>+</button>
+              <input class="stepper-value" type="number" inputmode="numeric" min="1" max=${MAX_GRID}
+                aria-label=${this._t("ui.rack.columnsLabel")} .value=${String(numCols)} @change=${this._typeCols} />
+              <button class="stepper-btn" @click=${this._addCol} ?disabled=${numCols >= MAX_GRID}>+</button>
             </div>
           </div>
           <div class="stepper-wrap">
@@ -18886,6 +19176,25 @@ let RackSettingsDialog = RackSettingsDialog_1 = class RackSettingsDialog extends
             name: e.target.value,
         })}
           />
+        </div>
+
+        <div class="form-group">
+          <label>${this._t("ui.rack.positionLabel")}</label>
+          <select
+            @change=${(e) => (this._editCabinet = {
+            ...this._editCabinet,
+            layout: e.target.value,
+        })}
+          >
+            ${[
+            ["auto", "ui.rack.positionAuto"],
+            ["new_line", "ui.rack.positionNewLine"],
+            ["full_width", "ui.rack.positionFullWidth"],
+        ].map(([value, key]) => b$1 `<option
+                value=${value}
+                ?selected=${(this._editCabinet.layout || "auto") === value}
+              >${this._t(key)}</option>`)}
+          </select>
         </div>
 
         <!-- Whole-cabinet sensors: used as-is by a plain grid rack, and as
@@ -19274,6 +19583,23 @@ RackSettingsDialog.styles = [
         color: var(--wc-text);
         padding: 6px 0;
         min-width: 40px;
+      }
+
+      input.stepper-value {
+        width: 40px;
+        box-sizing: border-box;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        font-family: inherit;
+        appearance: textfield;
+        -moz-appearance: textfield;
+      }
+
+      input.stepper-value::-webkit-inner-spin-button,
+      input.stepper-value::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
       }
 
       /* Visual grid preview */
@@ -19768,6 +20094,7 @@ let WineListDialog = class WineListDialog extends i$1 {
                     ratings_count: wine.vivino_ratings_count,
                     image_url: wine.vivino_image_url,
                     price: wine.list_price,
+                    purchase_date: localToday(),
                     retail_price: wine.vivino_price || wine.ai_estimated_price,
                     description: wine.ai_description,
                     ai_ratings: wine.ai_ratings,
@@ -20612,6 +20939,547 @@ function isFoodCategoryId(value) {
     return value === OTHER_FOOD_CATEGORY || FOOD_CATEGORY_IDS.includes(value);
 }
 
+/**
+ * CSV / TSV wine import: pure parsing, kept apart from the dialog so it can be
+ * tested on its own.
+ *
+ * Reads three kinds of file:
+ *  - Cork Dork's own export (Inventory -> Export CSV), including ID and
+ *    Cabinet/Row/Col/Zone/Depth, so an edited export round-trips;
+ *  - CellarTracker exports (Inventory, Bottles, Available);
+ *  - generic spreadsheets with common column names.
+ *
+ * Taken from the original integration (ionflarelabs/ha-wine-cellar), with our
+ * Gift column, our whisky and cider types, semicolon files (what a European
+ * Excel writes) and translatable note labels.
+ *
+ * Its CellarTracker handling is ported from Cellar Door (same author), where
+ * it was verified on 2026-09-10 against real Inventory, Bottles and Available
+ * exports. CellarTracker quirks handled here:
+ *  - Type, Color and Category columns. Category holds a style ("Dry",
+ *    "Sweet/Dessert", "Sparkling", "Fortified"), never a color, so it must not
+ *    overwrite Type/Color.
+ *  - "Unknown" is its placeholder for an empty text field.
+ *  - Vintage 1001 means non-vintage; 9999 means "no drinking window".
+ *  - Drink-window columns hold years ("2024") or dates ("12/31/2027").
+ *  - Scores use a 100-point scale; Cork Dork's own rating is 0-5.
+ *  - Dates are M/D/YYYY.
+ *  - Letters outside Latin-1 arrive as HTML numeric entities ("&#259;").
+ *  - Files may be Windows-1252 rather than UTF-8, and tab-separated.
+ *  - The Bottles export includes bottles already drunk (BottleState 0).
+ *  - Inventory rows carry a quantity; Cork Dork keeps one record per bottle.
+ */
+const DEFAULT_NOTE_LABELS = {
+    store: "Purchased from",
+    location: "Location",
+    bin: "bin",
+    size: "Bottle size",
+};
+/** A single CSV row never expands to more bottles than this. */
+const MAX_BOTTLES_PER_ROW = 100;
+// Column header (lower-cased, trimmed) -> field key. Cork Dork's own export
+// names come first and win: "Rating" is the Vivino community score there and
+// "User Rating" is already on Cork Dork's 0-5 scale.
+const COLUMN_MAP = {
+    // Cork Dork export / storage names
+    id: "id",
+    name: "name",
+    winery: "winery",
+    vintage: "vintage",
+    type: "type",
+    region: "region",
+    country: "country",
+    "grape variety": "grape_variety",
+    grape_variety: "grape_variety",
+    rating: "rating",
+    "ratings count": "ratings_count",
+    ratings_count: "ratings_count",
+    "purchase price": "price",
+    price: "price",
+    "retail price": "retail_price",
+    retail_price: "retail_price",
+    "purchase date": "purchase_date",
+    purchase_date: "purchase_date",
+    gift: "gift",
+    cadeau: "gift",
+    "drink by": "drink_by",
+    drink_by: "drink_by",
+    "drink window": "drink_window",
+    drink_window: "drink_window",
+    disposition: "disposition",
+    notes: "notes",
+    description: "description",
+    "food pairings": "food_pairings",
+    food_pairings: "food_pairings",
+    alcohol: "alcohol",
+    barcode: "barcode",
+    cabinet: "cabinet",
+    row: "row",
+    col: "col",
+    zone: "zone",
+    depth: "depth",
+    "user rating": "user_rating",
+    user_rating: "user_rating",
+    "added at": "added_at",
+    added_at: "added_at",
+    // CellarTracker and common spreadsheet names
+    "wine name": "name",
+    wine: "name",
+    producer: "winery",
+    "wine producer": "winery",
+    year: "vintage",
+    "wine type": "type",
+    color: "color",
+    category: "category",
+    grape: "grape_variety",
+    grapes: "grape_variety",
+    varietal: "grape_variety",
+    appellation: "region",
+    subregion: "sub_region",
+    "sub-region": "sub_region",
+    locale: "locale",
+    origin: "country",
+    cost: "price",
+    bottlecost: "price", // CellarTracker Bottles export
+    "my rating": "user_rating",
+    score: "user_rating",
+    "my score": "user_rating",
+    myscore: "user_rating",
+    my: "user_rating", // CellarTracker Inventory export
+    pscore: "user_rating", // CellarTracker Available export
+    // Free text: our own tasting notes are a structured form.
+    "tasting notes": "notes",
+    "public tasting note": "notes",
+    comments: "notes",
+    "bottle note": "notes",
+    bottlenote: "notes", // CellarTracker
+    "private note": "notes",
+    "purchase note": "purchase_note",
+    purchasenote: "purchase_note", // CellarTracker
+    abv: "alcohol",
+    upc: "barcode",
+    ean: "barcode",
+    winebarcode: "barcode",
+    maturity: "drink_window",
+    begin: "begin_drink",
+    end: "end_drink",
+    "begin consumption": "begin_drink",
+    "end consumption": "end_drink",
+    begindrink: "begin_drink",
+    enddrink: "end_drink",
+    "begin drinking": "begin_drink",
+    "end drinking": "end_drink",
+    beginconsume: "begin_drink", // CellarTracker
+    endconsume: "end_drink", // CellarTracker
+    location: "location",
+    bin: "bin",
+    shelf: "location",
+    quantity: "quantity",
+    qty: "quantity",
+    inventory: "quantity", // CellarTracker Available export: bottles on hand
+    size: "size",
+    "bottle size": "size",
+    bottlesize: "size",
+    store: "store",
+    storename: "store", // CellarTracker Inventory export
+    purchasedate: "purchase_date",
+    "delivery date": "purchase_date",
+    bottlestate: "bottle_state", // CellarTracker Bottles export: 0 = consumed
+};
+const NOTE_FIELDS = new Set(["notes"]);
+// Plain numbers, written as-is.
+const NUMERIC_FIELDS = new Set(["ratings_count", "row", "col", "depth"]);
+/** Values CellarTracker writes instead of leaving a field empty. */
+const PLACEHOLDER_VALUES = new Set(["unknown"]);
+const NAMED_ENTITIES = {
+    amp: "&",
+    lt: "<",
+    gt: ">",
+    quot: '"',
+    apos: "'",
+    nbsp: String.fromCharCode(0xa0),
+};
+/** Decode HTML character references (CellarTracker writes "ă" as "&#259;"). */
+function decodeHtmlEntities(s) {
+    if (!s.includes("&"))
+        return s;
+    return s.replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (match, body) => {
+        if (body[0] === "#") {
+            const hex = body[1] === "x" || body[1] === "X";
+            const code = hex ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+            return Number.isFinite(code) && code > 0 && code <= 0x10ffff
+                ? String.fromCodePoint(code)
+                : match;
+        }
+        return NAMED_ENTITIES[body.toLowerCase()] ?? match;
+    });
+}
+function cleanValue(raw) {
+    const value = decodeHtmlEntities(raw.trim()).trim();
+    return PLACEHOLDER_VALUES.has(value.toLowerCase()) ? "" : value;
+}
+/**
+ * Decode a file's bytes: strict UTF-8 first (a byte-order mark is dropped),
+ * then Windows-1252, which CellarTracker and Excel commonly produce.
+ */
+function decodeCsvBytes(bytes) {
+    const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    try {
+        return new TextDecoder("utf-8", { fatal: true }).decode(view);
+    }
+    catch {
+        return new TextDecoder("windows-1252").decode(view);
+    }
+}
+/**
+ * Parse a price in US (1,234.56) or European (1.234,56 / 12,50) format. The
+ * decimal separator is whichever of "." or "," comes last and is followed by
+ * one or two digits. Null for blank or unparseable input.
+ */
+function parsePrice(raw) {
+    let s = raw.replace(/[^0-9.,]/g, "");
+    if (!s)
+        return null;
+    const lastComma = s.lastIndexOf(",");
+    const lastDot = s.lastIndexOf(".");
+    const decimalsAfterComma = lastComma >= 0 ? s.length - lastComma - 1 : -1;
+    if (lastComma > lastDot && decimalsAfterComma >= 1 && decimalsAfterComma <= 2) {
+        s = s.replace(/\./g, "").replace(",", ".");
+    }
+    else {
+        s = s.replace(/,/g, "");
+    }
+    const n = parseFloat(s);
+    return Number.isFinite(n) ? n : null;
+}
+/** "4.2", or "4,2" from a European spreadsheet. */
+function parseNumber(raw) {
+    return parseFloat(raw.replace(",", "."));
+}
+/** A 5-, 10- or 100-point score on Cork Dork's 0-5 scale (one decimal). */
+function toFiveStarRating(raw) {
+    const n = parseNumber(raw);
+    if (!Number.isFinite(n) || n <= 0)
+        return null;
+    if (n <= 5)
+        return Math.round(n * 10) / 10;
+    if (n <= 10)
+        return Math.round(n * 5) / 10;
+    if (n <= 100)
+        return Math.round(n / 2) / 10;
+    return null;
+}
+/** First plausible 4-digit year in a value ("2027", "12/31/2027"); ignores 9999. */
+function yearOf(raw) {
+    if (!raw)
+        return "";
+    const m = raw.match(/\b(1[89]\d{2}|2[01]\d{2})\b/);
+    return m ? m[1] : "";
+}
+/**
+ * Normalize M/D/YYYY dates (CellarTracker), or D/M/YYYY ones when `dayFirst`,
+ * to ISO YYYY-MM-DD. A first number above 12 can only be a day.
+ */
+function normalizeDate(raw, dayFirst) {
+    const s = raw.trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s))
+        return s.slice(0, 10);
+    const parts = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s.*)?$/);
+    if (parts) {
+        const [, a, b, y] = parts;
+        const [m, d] = dayFirst || +a > 12 ? [b, a] : [a, b];
+        if (+m >= 1 && +m <= 12 && +d >= 1 && +d <= 31) {
+            return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+        }
+    }
+    return s;
+}
+const SPARKLING_RE = /spark|champ|prosecco|\bcava\b|cr[eé]mant|franciacorta|p[eé]t[- ]?nat|frizzante|\bsekt\b|mousseux|effervescent|schaumwein|mousserende/;
+/** U+FFFD, left behind when a Windows-1252 file was decoded as UTF-8. */
+const REPLACEMENT_CHAR = String.fromCharCode(0xfffd);
+/** Cork Dork's own type names, as its export writes them: kept as they are. */
+const OWN_TYPES = new Set([
+    "red", "white", "rosé", "sparkling", "dessert", "whisky", "spirit", "cider",
+]);
+const WHISKY_RE = /whisk(?:e)?y|bourbon|scotch/;
+const CIDER_RE = /\bcider\b|\bcidre\b|\bsidra\b|\bperry\b/;
+const SPIRIT_RE = /\bspirits?\b|\brum\b|\brhum\b|\bgin\b|vodka|brandy|cognac|armagnac|calvados|tequila|mezcal|liqueur|grappa|eau[- ]de[- ]vie|schnapps|\bpisco\b/;
+function colorOf(raw) {
+    if (!raw)
+        return null;
+    const l = raw.toLowerCase();
+    if (/\bred\b|rouge|rosso|tinto|\brot(?:wein)?\b|\brood\b|\brød/.test(l))
+        return "red";
+    if (/\bwhite\b|blanc|bianco|blanco|wei(?:ß|ss)|\bwitte?\b|\bhvid/.test(l))
+        return "white";
+    if (/ros[eé]|rosado|rosato|blush/.test(l) || l.includes("ros" + REPLACEMENT_CHAR))
+        return "rosé";
+    if (/\borange\b|amber|skin[- ]contact/.test(l))
+        return "orange";
+    return null;
+}
+/**
+ * Cork Dork's wine type from Type / Color / Category. One of our own type
+ * names is kept; whisky and cider have a type of their own and other spirits
+ * (rum, gin, brandy...) are "spirit"; then style words win (fortified and sweet
+ * wines are "dessert", sparkling whites "sparkling");
+ * otherwise the color comes from Type, then Color, never from a style-only
+ * Category such as "Dry". Orange wine has no type of its own here and is
+ * filed under white. Nothing recognisable gives null: an updated bottle then
+ * keeps its type, and a new one gets the default.
+ */
+function resolveWineType(typeRaw, colorRaw, categoryRaw) {
+    const own = (typeRaw || "").trim().toLowerCase();
+    if (OWN_TYPES.has(own))
+        return own;
+    const all = [typeRaw, colorRaw, categoryRaw].filter(Boolean).join(" ").toLowerCase();
+    if (!all)
+        return null;
+    if (WHISKY_RE.test(all))
+        return "whisky";
+    if (CIDER_RE.test(all))
+        return "cider";
+    // Spirits first: "brandy" or "liqueur" must not fall through to a wine.
+    if (SPIRIT_RE.test(all))
+        return "spirit";
+    if (/fortified|sherry|madeira|dessert|sweet|moelleux|liquoreux|sauternes|\bport\b/.test(all))
+        return "dessert";
+    const color = colorOf(typeRaw) ?? colorOf(colorRaw) ?? colorOf(categoryRaw);
+    if (SPARKLING_RE.test(all) && (color === null || color === "white"))
+        return "sparkling";
+    if (color === "orange")
+        return "white";
+    return color;
+}
+/** Comma, tab or semicolon: whichever the header line uses most. */
+function detectDelimiter(text) {
+    const firstLine = text.split(/\r?\n/)[0] || "";
+    const count = (d) => firstLine.split(d).length - 1;
+    return [",", "\t", ";"].reduce((best, d) => (count(d) > count(best) ? d : best));
+}
+/**
+ * Quote-aware: a delimiter or newline inside a quoted field (as written for
+ * multi-line notes) does not end the field or row. Blank rows are dropped.
+ */
+function parseDelimited(text) {
+    const delimiter = detectDelimiter(text);
+    const rows = [];
+    let row = [];
+    let field = "";
+    let inQuotes = false;
+    const endField = () => {
+        row.push(field);
+        field = "";
+    };
+    const endRow = () => {
+        endField();
+        if (row.some((v) => v.trim() !== ""))
+            rows.push(row);
+        row = [];
+    };
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQuotes) {
+            if (ch === '"') {
+                if (text[i + 1] === '"') {
+                    field += '"';
+                    i++;
+                }
+                else {
+                    inQuotes = false;
+                }
+            }
+            else {
+                field += ch;
+            }
+        }
+        else if (ch === '"') {
+            inQuotes = true;
+        }
+        else if (ch === delimiter) {
+            endField();
+        }
+        else if (ch === "\r") ;
+        else if (ch === "\n") {
+            endRow();
+        }
+        else {
+            field += ch;
+        }
+    }
+    if (field !== "" || row.length > 0)
+        endRow();
+    return rows;
+}
+function mapRow(headers, values) {
+    const row = {};
+    headers.forEach((h, i) => {
+        const key = COLUMN_MAP[h.toLowerCase().trim()];
+        if (!key || values[i] == null)
+            return;
+        const val = cleanValue(values[i]);
+        if (!val)
+            return;
+        if (NOTE_FIELDS.has(key) && row[key]) {
+            row[key] = `${row[key]}\n${val}`;
+        }
+        else {
+            // When two columns map to one field, the later one wins: in a
+            // CellarTracker export Appellation (more specific) follows Region.
+            row[key] = val;
+        }
+    });
+    return row;
+}
+function joinLines(...parts) {
+    return parts.filter((p) => p && p.trim()).join("\n");
+}
+/** Parse CSV/TSV text into wines ready for `wine_cellar/import_wines`. */
+function parseWineCsv(text, labels = DEFAULT_NOTE_LABELS) {
+    const result = (error, wines = [], skipped = 0, capped = 0) => ({
+        wines,
+        skippedConsumed: skipped,
+        cappedRows: capped,
+        error,
+    });
+    const body = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+    const rows = parseDelimited(body);
+    // Excel writes semicolons where the comma is the decimal separator, and
+    // those countries write the day first.
+    const dayFirst = detectDelimiter(body) === ";";
+    if (rows.length < 2) {
+        return result("no_rows");
+    }
+    const headers = rows[0];
+    if (!headers.some((h) => COLUMN_MAP[h.toLowerCase().trim()] === "name")) {
+        return result("no_name_column");
+    }
+    const wines = [];
+    let skippedConsumed = 0;
+    let cappedRows = 0;
+    for (let i = 1; i < rows.length; i++) {
+        const row = mapRow(headers, rows[i]);
+        if (!row.name)
+            continue;
+        // Bottles already drunk (CellarTracker Bottles export) or none left.
+        if (row.bottle_state === "0") {
+            skippedConsumed++;
+            continue;
+        }
+        const qtyParsed = row.quantity ? parseInt(row.quantity, 10) : NaN;
+        if (Number.isFinite(qtyParsed) && qtyParsed <= 0) {
+            skippedConsumed++;
+            continue;
+        }
+        let quantity = Number.isFinite(qtyParsed) ? qtyParsed : 1;
+        if (quantity > MAX_BOTTLES_PER_ROW) {
+            quantity = MAX_BOTTLES_PER_ROW;
+            cappedRows++;
+        }
+        const wine = {};
+        // Columns that carry straight over.
+        for (const key of [
+            "id", "barcode", "country", "grape_variety", "disposition", "description",
+            "food_pairings", "alcohol", "cabinet", "zone", "added_at", "drink_by",
+        ]) {
+            if (row[key])
+                wine[key] = row[key];
+        }
+        for (const key of NUMERIC_FIELDS) {
+            if (!row[key])
+                continue;
+            const n = parseNumber(row[key]);
+            if (Number.isFinite(n))
+                wine[key] = n;
+        }
+        // "yes"/"no" as exported; a few spreadsheet spellings too. Anything else
+        // leaves the stored value alone, like a blank cell.
+        if (row.gift) {
+            const v = row.gift.toLowerCase();
+            if (["yes", "y", "true", "1", "x", "oui", "o"].includes(v))
+                wine.gift = true;
+            else if (["no", "n", "false", "0", "non"].includes(v))
+                wine.gift = false;
+        }
+        // Name: CellarTracker's Wine column repeats the producer; keep the wine.
+        // Our own exported rows (with an ID) keep the name the user gave.
+        const winery = row.winery || "";
+        let name = row.name;
+        if (!wine.id && winery && name.toLowerCase().startsWith(`${winery.toLowerCase()} `)) {
+            const rest = name.slice(winery.length + 1).trim();
+            if (rest)
+                name = rest;
+        }
+        wine.name = name;
+        if (winery)
+            wine.winery = winery;
+        // Non-vintage: CellarTracker writes the sentinel year 1001.
+        const vintage = row.vintage ? parseInt(row.vintage, 10) : NaN;
+        if (Number.isFinite(vintage) && vintage !== 1001)
+            wine.vintage = vintage;
+        const type = resolveWineType(row.type, row.color, row.category);
+        if (type)
+            wine.type = type;
+        // Region (+ sub-region), or CellarTracker's Locale as a last resort.
+        let region = row.region || "";
+        if (row.sub_region && row.sub_region !== region) {
+            region = region ? `${region}, ${row.sub_region}` : row.sub_region;
+        }
+        if (!region && row.locale)
+            region = row.locale;
+        if (region)
+            wine.region = region;
+        // Prices: 0 is CellarTracker's "unknown".
+        const price = row.price ? parsePrice(row.price) : null;
+        if (price && price > 0)
+            wine.price = price;
+        const retail = row.retail_price ? parsePrice(row.retail_price) : null;
+        if (retail && retail > 0)
+            wine.retail_price = retail;
+        // Ratings: the community score is already 0-5; personal scores may be
+        // 10- or 100-point and are converted.
+        if (row.rating) {
+            const r = parseNumber(row.rating);
+            if (Number.isFinite(r) && r > 0)
+                wine.rating = r;
+        }
+        if (row.user_rating) {
+            const r = toFiveStarRating(row.user_rating);
+            if (r !== null)
+                wine.user_rating = r;
+        }
+        if (row.purchase_date)
+            wine.purchase_date = normalizeDate(row.purchase_date, dayFirst);
+        // Drink window: given directly, or from Begin/End (years or full dates).
+        const begin = yearOf(row.begin_drink);
+        const end = yearOf(row.end_drink);
+        if (row.drink_window) {
+            wine.drink_window = row.drink_window;
+        }
+        else if (begin || end) {
+            wine.drink_window = begin && end ? `${begin}-${end}` : end || `${begin}+`;
+        }
+        if (!wine.drink_by && end)
+            wine.drink_by = end;
+        // Details with no field of their own are kept in the notes rather than
+        // dropped: where it sat in CellarTracker, purchase note, store, odd sizes.
+        const size = row.size && !/^750\s*ml$/i.test(row.size.replace(/\s+/g, " ")) ? row.size : "";
+        const where = [row.location, row.bin && `${labels.bin} ${row.bin}`].filter(Boolean).join(", ");
+        const notes = joinLines(row.notes, row.purchase_note, row.store && `${labels.store}: ${row.store}`, where && `${labels.location}: ${where}`, size && `${labels.size}: ${size}`);
+        if (notes)
+            wine.notes = notes;
+        // Cork Dork keeps one record per bottle. An exported Cork Dork row is
+        // already one bottle and carries an ID, which must not be duplicated.
+        const copies = wine.id ? 1 : quantity;
+        for (let q = 0; q < copies; q++)
+            wines.push({ ...wine });
+    }
+    if (wines.length === 0) {
+        return result(skippedConsumed > 0 ? "all_consumed" : "no_wines", [], skippedConsumed, cappedRows);
+    }
+    return result(null, wines, skippedConsumed, cappedRows);
+}
+
 // One icon per food category, for the Pairings chooser.
 const FOOD_ICONS = {
     aperitif: "🫒",
@@ -20635,6 +21503,12 @@ const FOOD_ICONS = {
     vegetarian: "🥦",
     dessert: "🍰",
     other: "🍽️",
+};
+const CSV_ERROR_KEYS = {
+    no_rows: "ui.inventory.csvNoRows",
+    no_name_column: "ui.inventory.csvNoNameColumn",
+    all_consumed: "ui.inventory.csvAllConsumed",
+    no_wines: "ui.inventory.csvNoWines",
 };
 // Persisted so the inventory reopens the way it was left; the search query is
 // deliberately excluded — a stale query silently hiding the cellar is far more
@@ -20702,6 +21576,8 @@ let InventoryDialog = class InventoryDialog extends i$1 {
         this._confirmImport = false;
         this._pendingImport = null;
         this._importMatches = 0;
+        // Rows the parser skipped or cut, shown with the import's result.
+        this._importNotes = "";
         this._statusMsg = "";
         this._serverBackingUp = false;
         this._serverBackupLabel = "";
@@ -21757,24 +22633,41 @@ let InventoryDialog = class InventoryDialog extends i$1 {
         if (!file)
             return;
         this._statusMsg = "";
-        let wines;
+        let parsed;
         try {
-            wines = this._parseCSV(await file.text());
+            // Bytes, not file.text(): CellarTracker and Excel often write
+            // Windows-1252, which text() would turn into replacement characters.
+            parsed = parseWineCsv(decodeCsvBytes(await file.arrayBuffer()), {
+                store: this._t("ui.inventory.importNoteStore"),
+                location: this._t("ui.inventory.importNoteLocation"),
+                bin: this._t("ui.inventory.importNoteBin"),
+                size: this._t("ui.inventory.importNoteSize"),
+            });
         }
         catch (err) {
             this._statusMsg = this._t("ui.inventory.importFailed", { error: this._logStatus("CSV parse failed", err) });
             return;
         }
-        if (wines.length === 0) {
-            this._statusMsg = this._t("ui.inventory.noWinesInCsv");
+        if (parsed.error) {
+            this._statusMsg = this._t("ui.inventory.importFailed", { error: this._t(CSV_ERROR_KEYS[parsed.error]) });
             return;
         }
+        const wines = parsed.wines;
+        const { skippedConsumed: drunk, cappedRows: capped } = parsed;
+        this._importNotes = [
+            drunk
+                ? this._t(drunk > 1 ? "ui.inventory.importDrunkMany" : "ui.inventory.importDrunkOne", { n: drunk })
+                : "",
+            capped
+                ? this._t(capped > 1 ? "ui.inventory.importCappedMany" : "ui.inventory.importCappedOne", { n: capped, max: MAX_BOTTLES_PER_ROW })
+                : "",
+        ].filter(Boolean).join(" ");
         // A CSV exported from here carries each bottle's ID. When those IDs match
         // wines already in the cellar the user almost certainly edited an export
         // (bulk price or drinking-window changes) and wants those bottles
         // updated, not duplicated — so ask instead of silently doubling the cellar.
         const knownIds = new Set(this.wines.map((w) => w.id));
-        this._importMatches = wines.filter((w) => w.id && knownIds.has(w.id)).length;
+        this._importMatches = wines.filter((w) => w.id && knownIds.has(String(w.id))).length;
         if (this._importMatches > 0) {
             this._pendingImport = wines;
             this._confirmImport = true;
@@ -21799,171 +22692,18 @@ let InventoryDialog = class InventoryDialog extends i$1 {
             const base = updated
                 ? this._t("ui.inventory.importUpdated", { updated, addedPart: added ? this._t("ui.inventory.importAddedPart", { n: added }) : "" })
                 : this._t("ui.inventory.importSuccess", { n: added });
-            this._statusMsg = skipped
-                ? `${base} ${skipped > 1
+            const skippedNote = !skipped
+                ? ""
+                : skipped > 1
                     ? this._t("ui.inventory.importSkippedNoteMany", { skipped })
-                    : this._t("ui.inventory.importSkippedNoteOne", { skipped })}`
-                : base;
+                    : this._t("ui.inventory.importSkippedNoteOne", { skipped });
+            this._statusMsg = [base, skippedNote, this._importNotes].filter(Boolean).join(" ");
             this.dispatchEvent(new CustomEvent("wine-updated", { bubbles: true, composed: true }));
         }
         catch (err) {
             this._statusMsg = this._t("ui.inventory.importFailed", { error: this._logStatus("wine import failed", err) });
         }
         this._importing = false;
-    }
-    _parseCSV(text) {
-        const rows = this._parseCSVRows(text.replace(/^\ufeff/, ""));
-        if (rows.length < 2)
-            return [];
-        // Parse header row
-        const headers = rows[0].map((h) => h.trim().toLowerCase());
-        // Map CSV headers to wine fields
-        const fieldMap = {
-            name: "name",
-            winery: "winery",
-            vintage: "vintage",
-            type: "type",
-            region: "region",
-            country: "country",
-            "grape variety": "grape_variety",
-            grape_variety: "grape_variety",
-            rating: "rating",
-            "ratings count": "ratings_count",
-            ratings_count: "ratings_count",
-            "purchase price": "price",
-            price: "price",
-            "retail price": "retail_price",
-            retail_price: "retail_price",
-            "purchase date": "purchase_date",
-            purchase_date: "purchase_date",
-            gift: "gift",
-            cadeau: "gift",
-            "drink by": "drink_by",
-            drink_by: "drink_by",
-            "drink window": "drink_window",
-            drink_window: "drink_window",
-            disposition: "disposition",
-            notes: "notes",
-            description: "description",
-            "food pairings": "food_pairings",
-            food_pairings: "food_pairings",
-            alcohol: "alcohol",
-            zone: "zone",
-            "user rating": "user_rating",
-            user_rating: "user_rating",
-            barcode: "barcode",
-            id: "id",
-            depth: "depth",
-            cabinet: "cabinet",
-            row: "row",
-            col: "col",
-            "added at": "added_at",
-            added_at: "added_at",
-        };
-        const numericFields = new Set([
-            "vintage", "rating", "ratings_count", "price",
-            "retail_price", "user_rating", "depth", "row", "col",
-        ]);
-        const wines = [];
-        for (let i = 1; i < rows.length; i++) {
-            const values = rows[i];
-            if (values.length === 0)
-                continue;
-            const wine = {};
-            for (let j = 0; j < headers.length && j < values.length; j++) {
-                const field = fieldMap[headers[j]];
-                if (!field)
-                    continue;
-                let val = values[j].trim();
-                if (!val)
-                    continue;
-                if (numericFields.has(field)) {
-                    const num = parseFloat(val);
-                    if (!isNaN(num))
-                        val = num;
-                    else
-                        continue;
-                }
-                // "yes"/"no" as exported; a few spreadsheet spellings too. Anything
-                // else leaves the stored value alone, like a blank cell.
-                if (field === "gift") {
-                    const v = val.toLowerCase();
-                    if (["yes", "y", "true", "1", "x", "oui", "o"].includes(v))
-                        val = true;
-                    else if (["no", "n", "false", "0", "non"].includes(v))
-                        val = false;
-                    else
-                        continue;
-                }
-                wine[field] = val;
-            }
-            // Validate wine type
-            if (wine.type) {
-                const validTypes = Object.keys(WINE_TYPE_LABELS);
-                const lt = wine.type.toLowerCase();
-                if (validTypes.includes(lt)) {
-                    wine.type = lt;
-                }
-                else {
-                    wine.type = "red";
-                }
-            }
-            if (wine.name) {
-                wines.push(wine);
-            }
-        }
-        return wines;
-    }
-    // Quote-aware: a comma or newline inside a quoted field (as produced by
-    // escapeCSV for multi-line Notes/Description) does not end the field/row.
-    _parseCSVRows(text) {
-        const rows = [];
-        let row = [];
-        let field = "";
-        let inQuotes = false;
-        const endField = () => {
-            row.push(field);
-            field = "";
-        };
-        const endRow = () => {
-            endField();
-            if (row.some((v) => v.trim() !== ""))
-                rows.push(row);
-            row = [];
-        };
-        for (let i = 0; i < text.length; i++) {
-            const ch = text[i];
-            if (inQuotes) {
-                if (ch === '"') {
-                    if (text[i + 1] === '"') {
-                        field += '"';
-                        i++;
-                    }
-                    else {
-                        inQuotes = false;
-                    }
-                }
-                else {
-                    field += ch;
-                }
-            }
-            else if (ch === '"') {
-                inQuotes = true;
-            }
-            else if (ch === ",") {
-                endField();
-            }
-            else if (ch === "\r") ;
-            else if (ch === "\n") {
-                endRow();
-            }
-            else {
-                field += ch;
-            }
-        }
-        if (field !== "" || row.length > 0)
-            endRow();
-        return rows;
     }
     // ── Restore JSON ──────────────────────────────────────────────
     _triggerRestore() {
@@ -22656,7 +23396,7 @@ let InventoryDialog = class InventoryDialog extends i$1 {
           <input
             type="file"
             id="inv-csv-input"
-            accept=".csv"
+            accept=".csv,.tsv,.txt"
             style="display:none"
             @change=${this._handleImportCSV}
           />
@@ -25138,6 +25878,14 @@ window.customCards.push({
 // on how often it may do so at all.
 const REFRESH_DEBOUNCE_MS = 400;
 const REFRESH_MIN_INTERVAL_MS = 3000;
+// CSS placement for a rack's chosen position on the card.
+function cabinetPlacement(cab) {
+    if (cab.layout === "full_width")
+        return "grid-column: 1 / -1;";
+    if (cab.layout === "new_line")
+        return "grid-column-start: 1;";
+    return "";
+}
 let WineCellarCard = class WineCellarCard extends i$1 {
     constructor() {
         super(...arguments);
@@ -25306,6 +26054,11 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         this._hass = value;
     }
     setConfig(config) {
+        // Home Assistant shows a thrown error as a config error on the card.
+        const perRow = config.cabinets_per_row;
+        if (perRow != null && (!Number.isInteger(perRow) || perRow < 1 || perRow > 12)) {
+            throw new Error("cabinets_per_row must be a whole number from 1 to 12");
+        }
         this._config = config;
     }
     static getConfigElement() {
@@ -27640,10 +28393,11 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         ` : A$1}
         ${showGrid
             ? b$1 `
-              <div class="cabinets-row">
+              <div class="cabinets-row" style=${this._cabinetColumnsStyle()}>
                 ${this._activeTab === "all"
                 ? this._cabinets.map((cab) => b$1 `
                         <cabinet-grid
+                          style=${cabinetPlacement(cab)}
                           .hass=${this.hass}
                           .cabinet=${cab}
                           .wines=${this._getCabinetWines(cab.id)}
@@ -28779,6 +29533,11 @@ let WineCellarCard = class WineCellarCard extends i$1 {
             : A$1}
     `;
     }
+    // Fixes the number of racks per line, or "" to follow the screen width.
+    _cabinetColumnsStyle() {
+        const n = this._config?.cabinets_per_row;
+        return n == null ? "" : `--wc-cabinet-columns: repeat(${n}, minmax(0, 1fr));`;
+    }
     getCardSize() {
         return 6;
     }
@@ -29017,6 +29776,12 @@ WineCellarCard.styles = [
         grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
         gap: 12px;
         padding: 12px 16px 16px;
+      }
+
+      /* A wide rack scrolls inside its own frame instead of widening the
+         whole column. */
+      .cabinets-row > cabinet-grid {
+        min-width: 0;
       }
 
       .wine-list {
@@ -29317,7 +30082,7 @@ WineCellarCard.styles = [
       /* Tablet: 2 cabinets side by side */
       @media (min-width: 600px) and (max-width: 1023px) {
         .cabinets-row {
-          grid-template-columns: repeat(2, 1fr);
+          grid-template-columns: var(--wc-cabinet-columns, repeat(2, 1fr));
           gap: 12px;
         }
       }
@@ -29325,7 +30090,7 @@ WineCellarCard.styles = [
       /* Desktop: all cabinets side by side */
       @media (min-width: 1024px) {
         .cabinets-row {
-          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+          grid-template-columns: var(--wc-cabinet-columns, repeat(auto-fit, minmax(280px, 1fr)));
           gap: 16px;
         }
       }

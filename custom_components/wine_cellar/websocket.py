@@ -12,6 +12,7 @@ import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_AI_FALLBACK_ALWAYS,
@@ -532,6 +533,10 @@ def _apply_vivino_text_fields(
 # at the edge rather than repaired later.
 _CABINET_LIMITS = {"rows": (1, 50), "cols": (1, 50), "depth": (1, 20)}
 
+# Where the card puts a rack: after the previous one if there is room, always
+# at the start of a new line, or alone on a full-width line.
+_CABINET_LAYOUTS = ("auto", "new_line", "full_width")
+
 
 def _cabinet_shape_error(fields: dict[str, Any]) -> str | None:
     """Say what is wrong with a cabinet's dimensions, or None if nothing is."""
@@ -543,6 +548,10 @@ def _cabinet_shape_error(fields: dict[str, Any]) -> str | None:
             return f"{key} must be a whole number"
         if not low <= value <= high:
             return f"{key} must be between {low} and {high}"
+
+    layout = fields.get("layout")
+    if layout is not None and layout not in _CABINET_LAYOUTS:
+        return f"layout must be one of {', '.join(_CABINET_LAYOUTS)}"
 
     row_cols = fields.get("row_cols")
     if row_cols is not None:
@@ -635,6 +644,29 @@ async def _lookup_known_vivino_id(
     return None
 
 
+async def _vivino_page_price(
+    hass: HomeAssistant, wine: dict[str, Any], wine_id: Any
+) -> dict[str, Any]:
+    """retail_price updates from the wine's Vivino page, or {}.
+
+    `wine_id` is Vivino's wine id (what a lookup returns), not a synced
+    bottle's vintage id. An offer for the bottle's own vintage replaces the
+    stored price; one for another vintage only fills an empty field.
+    """
+    if not wine_id or wine.get("price_locked") or _is_spirit(wine):
+        return {}
+    currency = _get_metadata_currency(hass)
+    offer = await hass.data[DOMAIN]["vivino"].get_vintage_price(
+        wine_id, wine.get("vintage"), currency
+    )
+    if not offer:
+        return {}
+    has_price = wine.get("retail_price") and wine.get("retail_price_currency") in (None, "", currency)
+    if has_price and not offer["exact"]:
+        return {}
+    return {"retail_price": offer["price"], "retail_price_currency": offer["currency"]}
+
+
 async def _auto_enrich_wine(hass: HomeAssistant, wine: dict[str, Any]) -> None:
     """Background task: enrich a newly added wine with Vivino data."""
     try:
@@ -699,6 +731,8 @@ async def _auto_enrich_wine(hass: HomeAssistant, wine: dict[str, Any]) -> None:
         if lookup.get("price") and not wine.get("retail_price") and not wine.get("price_locked"):
             updates["retail_price"] = lookup["price"]
             updates["retail_price_currency"] = currency
+        elif not wine.get("retail_price"):
+            updates.update(await _vivino_page_price(hass, wine, lookup.get("vivino_id")))
 
         # Fill empty fields
         for key in ("region", "country", "type"):
@@ -775,6 +809,8 @@ async def _auto_enrich_buy_list_item(hass: HomeAssistant, item: dict[str, Any]) 
         if lookup.get("price"):
             updates["retail_price"] = lookup["price"]
             updates["retail_price_currency"] = currency
+        elif not item.get("retail_price"):
+            updates.update(await _vivino_page_price(hass, item, lookup.get("vivino_id")))
 
         for key in ("region", "country", "type"):
             val = lookup.get(key)
@@ -806,6 +842,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_move_wine)
     websocket_api.async_register_command(hass, ws_lookup_barcode)
     websocket_api.async_register_command(hass, ws_search_wine)
+    websocket_api.async_register_command(hass, ws_get_vivino_price)
     websocket_api.async_register_command(hass, ws_get_stats)
     websocket_api.async_register_command(hass, ws_update_cabinet)
     websocket_api.async_register_command(hass, ws_add_cabinet)
@@ -1281,6 +1318,26 @@ async def ws_search_wine(
         msg["query"], _get_metadata_language(hass), _get_metadata_currency(hass), strict=True
     )
     connection.send_result(msg["id"], {"results": results})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "wine_cellar/get_vivino_price",
+        vol.Required("vivino_id"): vol.All(vol.Coerce(int), vol.Range(min=1)),
+        vol.Optional("vintage"): vol.Any(None, int),
+    }
+)
+@websocket_api.async_response
+async def ws_get_vivino_price(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Current Vivino price of a wine being added, in the configured currency."""
+    offer = await hass.data[DOMAIN]["vivino"].get_vintage_price(
+        msg["vivino_id"], msg.get("vintage"), _get_metadata_currency(hass)
+    )
+    connection.send_result(msg["id"], {"offer": offer})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "wine_cellar/get_stats"})
@@ -1808,6 +1865,8 @@ async def ws_refresh_wine(
     elif lookup.get("price"):
         updates["retail_price"] = lookup["price"]
         updates["retail_price_currency"] = currency
+    elif page_price := await _vivino_page_price(hass, wine, lookup.get("vivino_id")):
+        updates.update(page_price)
     elif not wine.get("retail_price") or wine.get("retail_price_currency") != currency:
         # No usable Vivino price — also true when the stored price was
         # captured in a different currency, since an unconverted number in
@@ -2655,6 +2714,8 @@ async def ws_move_to_cellar(
     wine_data["col"] = msg.get("col")
     wine_data["zone"] = msg.get("zone", "")
     wine_data["depth"] = msg.get("depth", 0)
+    # Bought now, as far as we know; editable on the bottle afterwards.
+    wine_data["purchase_date"] = item.get("purchase_date") or dt_util.now().date().isoformat()
 
     wine = storage.add_wine(wine_data)
     storage.remove_buy_list_item(msg["item_id"])
