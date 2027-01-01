@@ -145,6 +145,12 @@ Home Assistant custom integration + Lovelace card for managing a wine cellar: ra
   - Bottle sensors take their unit from `entity.sensor.bottle_count` in `translations/`, so tiles show it in each user's language (Home Assistant 2024.12 or later). The state attribute is always "bottles", whatever the server's language; a `native_unit_of_measurement` beside that key makes Home Assistant reject the sensor. Sensor names stay untranslated.
   - Food pairings are still grouped into categories for French and English texts only.
 
+- **Filters on the racks** (branch `feature/rack-filters`, on top of `feature/place-unassigned`, 2027-01-01, not released, not yet tested by the user) — ideas from `quickline-energy-marc`'s branches, rewritten; one commit per point so that any can be reverted (then rebuild the bundle).
+  - The chips dim the other bottles (`matchIds` on `cabinet-grid`, from `_rackMatches()`), they never hide them, so placing and dragging still work; nothing is dimmed while a bottle is being moved or pasted. A typed search still shows the list alone. Chip counts leave out the chip's own group (`_getFilteredWines(skip)`).
+  - `isDueThisYear` / `isAtPeak` / `matchesDrinkFilter` in `utils/search.ts` are shared with the inventory preset and the dark green badge. `foodCategoriesOf()` caches per wine object.
+  - Use `var(--safe-area-inset-X, env(safe-area-inset-X, 0px))`, never `env()` alone.
+  - Not taken: day-exact peak dates, AI suggested dishes, most-urgent badge per slot.
+
 - **Placing unassigned bottles** (branch `feature/place-unassigned`, on top of `feature/quick-add`, 2027-01-01, not released) — ideas from `giom-hermes-agent`'s v2.16.9 to v2.18.0, rewritten; his AI placement, "apply all" and "put everything here" were not taken.
   - Both unassigned lists share `_renderUnassignedRow`. Press and hold (touch only, a mouse drags) calls `_pickUpWine`, also used by the detail dialog and the inventory. The touch end is `preventDefault`ed after a long press, because the racks can then be under the finger.
   - The suggested place is `quickDestination` (no second calculation). `_unassignedPlaces` works the bottles out in turn and holds each promised place with a nameless stand-in, so two bottles never get the same slot and no reason counts a bottle that is not there. Limited to `MAX_SUGGESTED_PLACES` (10): about 15 ms per bottle for a 500-bottle cellar on a desktop, much more on a phone.
