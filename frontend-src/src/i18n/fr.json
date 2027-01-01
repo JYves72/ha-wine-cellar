@@ -587,7 +587,7 @@
       "quickPutIn": "Ranger dans {label}",
       "quickInstead": "{label} est plein : voici la place libre la plus proche.",
       "quickTooMany": "Il n'y a de la place que pour {n} des {count} bouteilles. Choisissez un autre emplacement.",
-      "quickNoSuggestion": "Aucune bouteille semblable dans la cave : choisissez vous-même l'emplacement.",
+      "quickNoSuggestion": "Aucune place libre dans la cave pour cette bouteille.",
       "quickAllDetails": "Tous les détails",
       "quickOtherPlace": "Autre emplacement",
       "addToBuyListFailed": "Échec de l'ajout à la liste d'achat.",
@@ -943,7 +943,9 @@
       "wineAlready": "{bottles} de ce vin déjà ici",
       "thisWinery": "ce domaine",
       "fromWinery": "{bottles} de {winery} ici",
-      "ofKind": "{bottles} de {kind} ici"
+      "ofKind": "{bottles} de {kind} ici",
+      "freePlace": "Aucune bouteille semblable dans la cave : voici une place libre.",
+      "freeElsewhere": "Plus assez de place près des bouteilles semblables : voici une place libre."
     },
     "bottleSizes": {
       "enable": "Gérer les tailles de bouteilles (demi-bouteille, magnum…)",

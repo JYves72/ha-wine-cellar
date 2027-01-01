@@ -587,7 +587,7 @@
       "quickPutIn": "In {label} ablegen",
       "quickInstead": "{label} ist voll: Dies ist der nächste freie Platz.",
       "quickTooMany": "Nur Platz für {n} der {count} Flaschen. Wähle einen anderen Platz.",
-      "quickNoSuggestion": "Noch keine ähnliche Flasche im Keller: Wähle den Platz selbst.",
+      "quickNoSuggestion": "Kein freier Platz im Keller für diese Flasche.",
       "quickAllDetails": "Alle Angaben",
       "quickOtherPlace": "Anderer Platz",
       "addToBuyListFailed": "Hinzufügen zur Einkaufsliste fehlgeschlagen.",
@@ -943,7 +943,9 @@
       "wineAlready": "{bottles} dieses Weins bereits hier",
       "thisWinery": "diesem Weingut",
       "fromWinery": "{bottles} von {winery} hier",
-      "ofKind": "{bottles} hier: {kind}"
+      "ofKind": "{bottles} hier: {kind}",
+      "freePlace": "Noch keine ähnliche Flasche im Keller: Hier ist ein freier Platz.",
+      "freeElsewhere": "Kein Platz mehr bei den ähnlichen Flaschen: Hier ist ein freier Platz."
     },
     "bottleSizes": {
       "enable": "Flaschengrößen verwalten (halbe Flasche, Magnum…)",

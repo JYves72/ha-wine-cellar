@@ -1624,7 +1624,7 @@ var ui$4 = {
 		quickPutIn: "Læg i {label}",
 		quickInstead: "{label} er fuld: dette er den nærmeste ledige plads.",
 		quickTooMany: "Der er kun plads til {n} af de {count} flasker. Vælg en anden plads.",
-		quickNoSuggestion: "Ingen lignende flaske i kælderen endnu: vælg selv pladsen.",
+		quickNoSuggestion: "Ingen ledig plads i kælderen til denne flaske.",
 		quickAllDetails: "Alle oplysninger",
 		quickOtherPlace: "Anden plads",
 		addToBuyListFailed: "Kunne ikke tilføje til købslisten.",
@@ -1980,7 +1980,9 @@ var ui$4 = {
 		wineAlready: "{bottles} af denne vin allerede her",
 		thisWinery: "denne vingård",
 		fromWinery: "{bottles} fra {winery} her",
-		ofKind: "{bottles} her: {kind}"
+		ofKind: "{bottles} her: {kind}",
+		freePlace: "Ingen lignende flaske i kælderen endnu: her er en ledig plads.",
+		freeElsewhere: "Ikke plads nok ved de lignende flasker: her er en ledig plads."
 	},
 	bottleSizes: {
 		enable: "Administrér flaskestørrelser (halvflaske, magnum…)",
@@ -2692,7 +2694,7 @@ var ui$3 = {
 		quickPutIn: "In {label} ablegen",
 		quickInstead: "{label} ist voll: Dies ist der nächste freie Platz.",
 		quickTooMany: "Nur Platz für {n} der {count} Flaschen. Wähle einen anderen Platz.",
-		quickNoSuggestion: "Noch keine ähnliche Flasche im Keller: Wähle den Platz selbst.",
+		quickNoSuggestion: "Kein freier Platz im Keller für diese Flasche.",
 		quickAllDetails: "Alle Angaben",
 		quickOtherPlace: "Anderer Platz",
 		addToBuyListFailed: "Hinzufügen zur Einkaufsliste fehlgeschlagen.",
@@ -3048,7 +3050,9 @@ var ui$3 = {
 		wineAlready: "{bottles} dieses Weins bereits hier",
 		thisWinery: "diesem Weingut",
 		fromWinery: "{bottles} von {winery} hier",
-		ofKind: "{bottles} hier: {kind}"
+		ofKind: "{bottles} hier: {kind}",
+		freePlace: "Noch keine ähnliche Flasche im Keller: Hier ist ein freier Platz.",
+		freeElsewhere: "Kein Platz mehr bei den ähnlichen Flaschen: Hier ist ein freier Platz."
 	},
 	bottleSizes: {
 		enable: "Flaschengrößen verwalten (halbe Flasche, Magnum…)",
@@ -3760,7 +3764,7 @@ var ui$2 = {
 		quickPutIn: "Put in {label}",
 		quickInstead: "{label} is full: this is the nearest place with room.",
 		quickTooMany: "Room for {n} of the {count} bottles only. Choose another place.",
-		quickNoSuggestion: "No similar bottle in the cellar yet: choose the place yourself.",
+		quickNoSuggestion: "No free place in the cellar takes this bottle.",
 		quickAllDetails: "All details",
 		quickOtherPlace: "Other place",
 		addToBuyListFailed: "Failed to add to buy list.",
@@ -4116,7 +4120,9 @@ var ui$2 = {
 		wineAlready: "{bottles} of this wine already here",
 		thisWinery: "this winery",
 		fromWinery: "{bottles} from {winery} here",
-		ofKind: "{bottles} of {kind} here"
+		ofKind: "{bottles} of {kind} here",
+		freePlace: "No similar bottle in the cellar yet: here is a free place.",
+		freeElsewhere: "No room near the similar bottles: here is a free place."
 	},
 	bottleSizes: {
 		enable: "Manage bottle sizes (half bottle, magnum…)",
@@ -4828,7 +4834,7 @@ var ui$1 = {
 		quickPutIn: "Ranger dans {label}",
 		quickInstead: "{label} est plein : voici la place libre la plus proche.",
 		quickTooMany: "Il n'y a de la place que pour {n} des {count} bouteilles. Choisissez un autre emplacement.",
-		quickNoSuggestion: "Aucune bouteille semblable dans la cave : choisissez vous-même l'emplacement.",
+		quickNoSuggestion: "Aucune place libre dans la cave pour cette bouteille.",
 		quickAllDetails: "Tous les détails",
 		quickOtherPlace: "Autre emplacement",
 		addToBuyListFailed: "Échec de l'ajout à la liste d'achat.",
@@ -5184,7 +5190,9 @@ var ui$1 = {
 		wineAlready: "{bottles} de ce vin déjà ici",
 		thisWinery: "ce domaine",
 		fromWinery: "{bottles} de {winery} ici",
-		ofKind: "{bottles} de {kind} ici"
+		ofKind: "{bottles} de {kind} ici",
+		freePlace: "Aucune bouteille semblable dans la cave : voici une place libre.",
+		freeElsewhere: "Plus assez de place près des bouteilles semblables : voici une place libre."
 	},
 	bottleSizes: {
 		enable: "Gérer les tailles de bouteilles (demi-bouteille, magnum…)",
@@ -5896,7 +5904,7 @@ var ui = {
 		quickPutIn: "In {label} leggen",
 		quickInstead: "{label} is vol: dit is de dichtstbijzijnde vrije plaats.",
 		quickTooMany: "Er is maar plaats voor {n} van de {count} flessen. Kies een andere plaats.",
-		quickNoSuggestion: "Nog geen vergelijkbare fles in de kelder: kies zelf de plaats.",
+		quickNoSuggestion: "Geen vrije plaats in de kelder voor deze fles.",
 		quickAllDetails: "Alle gegevens",
 		quickOtherPlace: "Andere plaats",
 		addToBuyListFailed: "Toevoegen aan kooplijst mislukt.",
@@ -6252,7 +6260,9 @@ var ui = {
 		wineAlready: "al {bottles} van deze wijn hier",
 		thisWinery: "dit wijnhuis",
 		fromWinery: "{bottles} van {winery} hier",
-		ofKind: "{bottles} hier: {kind}"
+		ofKind: "{bottles} hier: {kind}",
+		freePlace: "Nog geen vergelijkbare fles in de kelder: hier is een vrije plaats.",
+		freeElsewhere: "Geen plaats meer bij de vergelijkbare flessen: hier is een vrije plaats."
 	},
 	bottleSizes: {
 		enable: "Flesformaten beheren (halve fles, magnum…)",
@@ -7477,34 +7487,68 @@ function suggestDestinations(draft, wines, cabinets, limit = 3, language, sizes)
         };
     });
 }
-// The one place the quick add offers: the best-ranked suggestion that takes
-// every bottle, a full one being replaced by its alternative. When none takes
-// them all, the roomiest, so the card can say how many would fit. A full
-// container is never made bigger.
+// The one place the quick add offers, for a bottle that has none yet: the
+// best-ranked suggestion that takes every bottle, a full one being replaced by
+// its alternative; failing that, a free place anywhere in the cellar. When
+// nothing takes them all, the roomiest, so the card can say how many would fit.
+// Null only when no free place accepts the bottle. A full container is never
+// made bigger.
 function quickDestination(draft, wines, cabinets, count, language, sizes) {
     let best = null;
-    for (const s of suggestDestinations(draft, wines, cabinets, Infinity, language, sizes)) {
-        const target = s.usage.full ? s.alternative : s;
-        if (!target)
-            continue;
-        const cabinet = cabinets.find((c) => c.id === target.container.cabinetId);
-        const placement = placementIn(target.container, cabinet, wines);
+    // Keeps the roomiest place; true once one takes every bottle.
+    const consider = (container, label, reason, insteadOf = "") => {
+        const cabinet = cabinets.find((c) => c.id === container.cabinetId);
+        const placement = placementIn(container, cabinet, wines);
         if (!placement)
-            continue;
+            return false;
         const room = planSlots({ ...draft, ...placement }, cabinets, wines, count).length;
         if (!room || (best && room <= best.room))
-            continue;
-        best = {
-            label: target.label,
-            reason: s.reason,
-            insteadOf: s.usage.full ? s.label : "",
-            placement,
-            room,
-        };
-        if (room >= count)
-            break;
+            return false;
+        best = { label, reason, insteadOf, placement, room };
+        return room >= count;
+    };
+    const suggestions = suggestDestinations(draft, wines, cabinets, Infinity, language, sizes);
+    for (const s of suggestions) {
+        const target = s.usage.full ? s.alternative : s;
+        if (target && consider(target.container, target.label, s.reason, s.usage.full ? s.label : ""))
+            return best;
+    }
+    const reason = t$1(suggestions.length ? "ui.suggest.freeElsewhere" : "ui.suggest.freePlace", language);
+    for (const c of freePlaces(draft, wines, cabinets, sizes)) {
+        if (consider(c, containerLabel(c, cabinets, language), reason))
+            return best;
     }
     return best;
+}
+// Every part of every rack with room for the bottle (the grid's next open slot,
+// then each zone), for when its relatives give no answer. Parts that another
+// type has made its own come last, racks that already hold this type first.
+function freePlaces(draft, wines, cabinets, sizes) {
+    const found = [];
+    for (const cabinet of cabinets) {
+        const inside = wines.filter((w) => w.cabinet_id === cabinet.id);
+        const sameType = inside.filter((w) => w.type === draft.type).length;
+        const slot = nextOpenSlot(cabinet, wines);
+        const parts = [
+            ...(slot ? [{ cabinetId: cabinet.id, kind: "slot", zone: "", row: slot.row, col: slot.col }] : []),
+            ...containersOf(cabinet).filter((c) => c.kind !== "slot"),
+        ];
+        for (const container of parts) {
+            if (!acceptsSize(sizes, cabinet, container.zone, draft))
+                continue;
+            if (containerUsage(container, cabinet, wines).full)
+                continue;
+            const dom = dominantType(inside.filter((w) => (w.zone || "") === container.zone));
+            found.push({
+                container,
+                otherType: !!dom && dom.type !== draft.type && dom.share >= TYPE_DOMINANCE,
+                sameType,
+            });
+        }
+    }
+    return found
+        .sort((a, b) => Number(a.otherType) - Number(b.otherType) || b.sameType - a.sameType)
+        .map((x) => x.container);
 }
 
 const MIN_GROUP_BOTTLES = 3;
@@ -17979,6 +18023,11 @@ AddWineDialog.styles = [
         object-fit: cover;
         border-radius: 10px;
         margin: 0 auto 12px;
+      }
+
+      /* In the quick review the price hint stands between two fields. */
+      .dialog-body > .price-hint {
+        margin: 0 0 14px;
       }
 
       .quick-place {

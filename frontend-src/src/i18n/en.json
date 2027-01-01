@@ -587,7 +587,7 @@
       "quickPutIn": "Put in {label}",
       "quickInstead": "{label} is full: this is the nearest place with room.",
       "quickTooMany": "Room for {n} of the {count} bottles only. Choose another place.",
-      "quickNoSuggestion": "No similar bottle in the cellar yet: choose the place yourself.",
+      "quickNoSuggestion": "No free place in the cellar takes this bottle.",
       "quickAllDetails": "All details",
       "quickOtherPlace": "Other place",
       "addToBuyListFailed": "Failed to add to buy list.",
@@ -943,7 +943,9 @@
       "wineAlready": "{bottles} of this wine already here",
       "thisWinery": "this winery",
       "fromWinery": "{bottles} from {winery} here",
-      "ofKind": "{bottles} of {kind} here"
+      "ofKind": "{bottles} of {kind} here",
+      "freePlace": "No similar bottle in the cellar yet: here is a free place.",
+      "freeElsewhere": "No room near the similar bottles: here is a free place."
     },
     "bottleSizes": {
       "enable": "Manage bottle sizes (half bottle, magnum…)",

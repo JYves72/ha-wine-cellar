@@ -587,7 +587,7 @@
       "quickPutIn": "Læg i {label}",
       "quickInstead": "{label} er fuld: dette er den nærmeste ledige plads.",
       "quickTooMany": "Der er kun plads til {n} af de {count} flasker. Vælg en anden plads.",
-      "quickNoSuggestion": "Ingen lignende flaske i kælderen endnu: vælg selv pladsen.",
+      "quickNoSuggestion": "Ingen ledig plads i kælderen til denne flaske.",
       "quickAllDetails": "Alle oplysninger",
       "quickOtherPlace": "Anden plads",
       "addToBuyListFailed": "Kunne ikke tilføje til købslisten.",
@@ -943,7 +943,9 @@
       "wineAlready": "{bottles} af denne vin allerede her",
       "thisWinery": "denne vingård",
       "fromWinery": "{bottles} fra {winery} her",
-      "ofKind": "{bottles} her: {kind}"
+      "ofKind": "{bottles} her: {kind}",
+      "freePlace": "Ingen lignende flaske i kælderen endnu: her er en ledig plads.",
+      "freeElsewhere": "Ikke plads nok ved de lignende flasker: her er en ledig plads."
     },
     "bottleSizes": {
       "enable": "Administrér flaskestørrelser (halvflaske, magnum…)",

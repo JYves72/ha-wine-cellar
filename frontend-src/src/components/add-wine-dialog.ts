@@ -388,6 +388,11 @@ export class AddWineDialog extends LitElement {
         margin: 0 auto 12px;
       }
 
+      /* In the quick review the price hint stands between two fields. */
+      .dialog-body > .price-hint {
+        margin: 0 0 14px;
+      }
+
       .quick-place {
         display: flex;
         flex-direction: column;

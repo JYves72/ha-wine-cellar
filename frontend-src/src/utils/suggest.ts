@@ -11,6 +11,7 @@ import {
   containerUsage,
   containersOf,
   dominantType,
+  nextOpenSlot,
   placementIn,
   planSlots,
   sameContainer,
@@ -272,10 +273,12 @@ export interface QuickDestination {
   room: number;
 }
 
-// The one place the quick add offers: the best-ranked suggestion that takes
-// every bottle, a full one being replaced by its alternative. When none takes
-// them all, the roomiest, so the card can say how many would fit. A full
-// container is never made bigger.
+// The one place the quick add offers, for a bottle that has none yet: the
+// best-ranked suggestion that takes every bottle, a full one being replaced by
+// its alternative; failing that, a free place anywhere in the cellar. When
+// nothing takes them all, the roomiest, so the card can say how many would fit.
+// Null only when no free place accepts the bottle. A full container is never
+// made bigger.
 export function quickDestination(
   draft: Partial<Wine>,
   wines: Wine[],
@@ -285,22 +288,59 @@ export function quickDestination(
   sizes?: BottleSizesConfig
 ): QuickDestination | null {
   let best: QuickDestination | null = null;
-  for (const s of suggestDestinations(draft, wines, cabinets, Infinity, language, sizes)) {
-    const target = s.usage.full ? s.alternative : s;
-    if (!target) continue;
-    const cabinet = cabinets.find((c) => c.id === target.container.cabinetId);
-    const placement = placementIn(target.container, cabinet, wines);
-    if (!placement) continue;
+  // Keeps the roomiest place; true once one takes every bottle.
+  const consider = (container: Container, label: string, reason: string, insteadOf = ""): boolean => {
+    const cabinet = cabinets.find((c) => c.id === container.cabinetId);
+    const placement = placementIn(container, cabinet, wines);
+    if (!placement) return false;
     const room = planSlots({ ...draft, ...placement }, cabinets, wines, count).length;
-    if (!room || (best && room <= best.room)) continue;
-    best = {
-      label: target.label,
-      reason: s.reason,
-      insteadOf: s.usage.full ? s.label : "",
-      placement,
-      room,
-    };
-    if (room >= count) break;
+    if (!room || (best && room <= best.room)) return false;
+    best = { label, reason, insteadOf, placement, room };
+    return room >= count;
+  };
+
+  const suggestions = suggestDestinations(draft, wines, cabinets, Infinity, language, sizes);
+  for (const s of suggestions) {
+    const target = s.usage.full ? s.alternative : s;
+    if (target && consider(target.container, target.label, s.reason, s.usage.full ? s.label : "")) return best;
+  }
+  const reason = t(suggestions.length ? "ui.suggest.freeElsewhere" : "ui.suggest.freePlace", language);
+  for (const c of freePlaces(draft, wines, cabinets, sizes)) {
+    if (consider(c, containerLabel(c, cabinets, language), reason)) return best;
   }
   return best;
+}
+
+// Every part of every rack with room for the bottle (the grid's next open slot,
+// then each zone), for when its relatives give no answer. Parts that another
+// type has made its own come last, racks that already hold this type first.
+function freePlaces(
+  draft: Partial<Wine>,
+  wines: Wine[],
+  cabinets: Cabinet[],
+  sizes?: BottleSizesConfig
+): Container[] {
+  const found: { container: Container; otherType: boolean; sameType: number }[] = [];
+  for (const cabinet of cabinets) {
+    const inside = wines.filter((w) => w.cabinet_id === cabinet.id);
+    const sameType = inside.filter((w) => w.type === draft.type).length;
+    const slot = nextOpenSlot(cabinet, wines);
+    const parts: Container[] = [
+      ...(slot ? [{ cabinetId: cabinet.id, kind: "slot" as const, zone: "", row: slot.row, col: slot.col }] : []),
+      ...containersOf(cabinet).filter((c) => c.kind !== "slot"),
+    ];
+    for (const container of parts) {
+      if (!acceptsSize(sizes, cabinet, container.zone, draft)) continue;
+      if (containerUsage(container, cabinet, wines).full) continue;
+      const dom = dominantType(inside.filter((w) => (w.zone || "") === container.zone));
+      found.push({
+        container,
+        otherType: !!dom && dom.type !== draft.type && dom.share >= TYPE_DOMINANCE,
+        sameType,
+      });
+    }
+  }
+  return found
+    .sort((a, b) => Number(a.otherType) - Number(b.otherType) || b.sameType - a.sameType)
+    .map((x) => x.container);
 }

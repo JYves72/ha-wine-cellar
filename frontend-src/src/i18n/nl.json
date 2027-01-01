@@ -587,7 +587,7 @@
       "quickPutIn": "In {label} leggen",
       "quickInstead": "{label} is vol: dit is de dichtstbijzijnde vrije plaats.",
       "quickTooMany": "Er is maar plaats voor {n} van de {count} flessen. Kies een andere plaats.",
-      "quickNoSuggestion": "Nog geen vergelijkbare fles in de kelder: kies zelf de plaats.",
+      "quickNoSuggestion": "Geen vrije plaats in de kelder voor deze fles.",
       "quickAllDetails": "Alle gegevens",
       "quickOtherPlace": "Andere plaats",
       "addToBuyListFailed": "Toevoegen aan kooplijst mislukt.",
@@ -943,7 +943,9 @@
       "wineAlready": "al {bottles} van deze wijn hier",
       "thisWinery": "dit wijnhuis",
       "fromWinery": "{bottles} van {winery} hier",
-      "ofKind": "{bottles} hier: {kind}"
+      "ofKind": "{bottles} hier: {kind}",
+      "freePlace": "Nog geen vergelijkbare fles in de kelder: hier is een vrije plaats.",
+      "freeElsewhere": "Geen plaats meer bij de vergelijkbare flessen: hier is een vrije plaats."
     },
     "bottleSizes": {
       "enable": "Flesformaten beheren (halve fles, magnum…)",
