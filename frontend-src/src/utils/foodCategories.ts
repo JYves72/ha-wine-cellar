@@ -1,4 +1,5 @@
-import { normalizeText } from "./search";
+import type { Wine } from "../models";
+import { normalizeText, splitMulti } from "./search";
 
 // Groups the free-form, highly specific food-pairing suggestions written by
 // the AI or Vivino ("daube de bœuf", "bœuf bourguignon", "Game (deer,
@@ -156,4 +157,42 @@ export function categorizeFoodPairing(pairing: string, language: string): string
 
 export function isFoodCategoryId(value: string): boolean {
   return value === OTHER_FOOD_CATEGORY || FOOD_CATEGORY_IDS.includes(value);
+}
+
+export const FOOD_ICONS: Record<string, string> = {
+  aperitif: "🫒",
+  foie_gras: "🍞",
+  charcuterie: "🥓",
+  cheese: "🧀",
+  seafood: "🦪",
+  fish: "🐟",
+  duck: "🦆",
+  poultry: "🍗",
+  lamb: "🐑",
+  game: "🦌",
+  beef: "🥩",
+  pork: "🐖",
+  pasta: "🍝",
+  stew: "🍲",
+  grill: "🔥",
+  spicy: "🌶️",
+  mediterranean: "🍅",
+  salad: "🥗",
+  vegetarian: "🥦",
+  dessert: "🍰",
+  other: "🍽️",
+};
+
+// A wine's pairings as category ids, each once. The card asks for every wine
+// at every render, and matching runs a few hundred patterns per pairing: the
+// answer is kept for as long as the wine object lives (see haystackCache).
+const categoriesCache = new WeakMap<Wine, { language: string; text: string; ids: string[] }>();
+
+export function foodCategoriesOf(wine: Wine, language: string): string[] {
+  const text = wine.food_pairings || "";
+  const cached = categoriesCache.get(wine);
+  if (cached && cached.language === language && cached.text === text) return cached.ids;
+  const ids = [...new Set(splitMulti(text).map((p) => categorizeFoodPairing(p, language)))];
+  categoriesCache.set(wine, { language, text, ids });
+  return ids;
 }

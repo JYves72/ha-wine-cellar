@@ -4,6 +4,7 @@ import { sharedStyles, touchStyles, closeIcon } from "./styles";
 import { Wine, Cabinet, CellarStats, WINE_TYPE_COLORS, WineType, StorageRow, StorageRowType, BOX_SIZES, getStorageRowTypeLabels, getRackSlots, getWineLocation, isStaggered, rowSlotCount, getShelfSlotGroups, ShelfSlotGroup, getSteppedSlotGroups, SteppedSlotGroup } from "./models";
 import { t, withLanguage } from "./i18n";
 import { resizeImageForStorage } from "./utils/image";
+import { foodCategoriesOf } from "./utils/foodCategories";
 import { DRINK_FILTERS, matchesDrinkFilter, matchesQuery } from "./utils/search";
 import { formatMoney } from "./utils/money";
 import { Finding, analyzeArrangement } from "./utils/arrange";
@@ -164,6 +165,7 @@ export class WineCellarCard extends LitElement {
   @state() private _dispositionDisplay: "letter" | "label" | "dot" | "off" = "letter";
   // Main view filter on the drinking status: "" (any), "D", "H" or "P".
   @state() private _drinkFilter = "";
+  @state() private _foodFilter = "";
   // Worked out at each render, see _rackMatches().
   private _dimMatches: Set<string> | null = null;
   @state() private _cardBackground: string | null = null;
@@ -1100,7 +1102,7 @@ export class WineCellarCard extends LitElement {
   }
 
   // `skip` leaves one filter out, to count what each of its choices would give.
-  private _getFilteredWines(skip?: "type" | "drink"): Wine[] {
+  private _getFilteredWines(skip?: "type" | "drink" | "food"): Wine[] {
     let wines = [...this._wines];
 
     // Filter by active tab (cabinet)
@@ -1117,6 +1119,10 @@ export class WineCellarCard extends LitElement {
 
     if (skip !== "drink" && this._drinkFilter) {
       wines = wines.filter((w) => matchesDrinkFilter(w, this._drinkFilter));
+    }
+
+    if (skip !== "food" && this._foodFilter) {
+      wines = wines.filter((w) => foodCategoriesOf(w, this._metadataLanguage).includes(this._foodFilter));
     }
 
     // Filter by search query — same matcher as the inventory dialog, so a
@@ -1146,11 +1152,25 @@ export class WineCellarCard extends LitElement {
     return counts;
   }
 
+  // Every food the cellar pairs with, so the list doesn't change under the
+  // finger, with the count the other filters leave.
+  private _foodCounts(): Record<string, number> | null {
+    if (this._activeTab === "buy-list") return null;
+    const counts: Record<string, number> = {};
+    for (const w of this._wines) {
+      for (const id of foodCategoriesOf(w, this._metadataLanguage)) counts[id] = 0;
+    }
+    for (const w of this._getFilteredWines("food")) {
+      for (const id of foodCategoriesOf(w, this._metadataLanguage)) counts[id]++;
+    }
+    return counts;
+  }
+
   // The bottles the chips keep lit on the racks, or null when nothing is
   // dimmed: no filter, a typed search (it shows a list instead), or a bottle
   // being placed, which needs every slot readable.
   private _rackMatches(filtered: Wine[]): Set<string> | null {
-    const filtering = this._searchFilter !== "all" || !!this._drinkFilter;
+    const filtering = this._searchFilter !== "all" || !!this._drinkFilter || !!this._foodFilter;
     if (!filtering || this._searchQuery) return null;
     if (this._movingWine || this._copiedWine || this._movingBuyListItem) return null;
     return new Set(filtered.map((w) => w.id));
@@ -1765,6 +1785,7 @@ export class WineCellarCard extends LitElement {
     this._searchQuery = "";
     this._searchFilter = "all";
     this._drinkFilter = "";
+    this._foodFilter = "";
     this._activeTab = loc.cabinet.id;
 
     // Mark the bottle on the rack drawing regardless of whether a side panel
@@ -3295,6 +3316,7 @@ export class WineCellarCard extends LitElement {
     this._searchQuery = e.detail.query;
     this._searchFilter = e.detail.filter;
     this._drinkFilter = e.detail.drinkFilter || "";
+    this._foodFilter = e.detail.foodFilter || "";
   }
 
   private _getCabinetWines(cabinetId: string): Wine[] {
@@ -3317,7 +3339,7 @@ export class WineCellarCard extends LitElement {
 
     const title = this._config?.title || "Cork Dork";
     const filteredWines = this._getFilteredWines();
-    const isSearching = !!(this._searchQuery || this._searchFilter !== "all" || this._drinkFilter);
+    const isSearching = !!(this._searchQuery || this._searchFilter !== "all" || this._drinkFilter || this._foodFilter);
     const unassignedWines = this._getUnassignedWines();
     this._dimMatches = this._rackMatches(filteredWines);
     // A typed search replaces the racks with its results; the chips keep the
@@ -3542,6 +3564,8 @@ export class WineCellarCard extends LitElement {
           .value=${this._searchQuery}
           .filter=${this._searchFilter}
           .drinkFilter=${this._drinkFilter}
+          .foodFilter=${this._foodFilter}
+          .foodCounts=${this._foodCounts()}
           .typeCounts=${this._typeCounts()}
           .drinkCounts=${this._drinkCounts()}
           .enableWhisky=${this._enableWhisky}

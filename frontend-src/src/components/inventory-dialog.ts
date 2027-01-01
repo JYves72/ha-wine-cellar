@@ -13,7 +13,7 @@ import {
   splitMulti,
   collectFacet,
 } from "../utils/search";
-import { categorizeFoodPairing, FOOD_CATEGORY_IDS, isFoodCategoryId } from "../utils/foodCategories";
+import { FOOD_CATEGORY_IDS, FOOD_ICONS, foodCategoriesOf, isFoodCategoryId } from "../utils/foodCategories";
 import { formatMoney } from "../utils/money";
 import {
   BottleSizesConfig,
@@ -28,29 +28,6 @@ import {
 import { CsvError, CsvParseResult, MAX_BOTTLES_PER_ROW, decodeCsvBytes, parseWineCsv } from "../utils/csv-import";
 
 // One icon per food category, for the Pairings chooser.
-const FOOD_ICONS: Record<string, string> = {
-  aperitif: "🫒",
-  foie_gras: "🍞",
-  charcuterie: "🥓",
-  cheese: "🧀",
-  seafood: "🦪",
-  fish: "🐟",
-  duck: "🦆",
-  poultry: "🍗",
-  lamb: "🐑",
-  game: "🦌",
-  beef: "🥩",
-  pork: "🐖",
-  pasta: "🍝",
-  stew: "🍲",
-  grill: "🔥",
-  spicy: "🌶️",
-  mediterranean: "🍅",
-  salad: "🥗",
-  vegetarian: "🥦",
-  dessert: "🍰",
-  other: "🍽️",
-};
 import "./wine-detail-dialog";
 
 const CSV_ERROR_KEYS: Record<CsvError, string> = {
@@ -1483,7 +1460,7 @@ export class InventoryDialog extends LitElement {
   // stays short — the wine detail view still shows the original AI text.
   // Options are category ids, sorted by their translated label.
   private _foodOptions(): string[] {
-    return collectFacet(this.wines, (w) => splitMulti(w.food_pairings).map((p) => categorizeFoodPairing(p, this.metadataLanguage))).sort(
+    return collectFacet(this.wines, (w) => foodCategoriesOf(w, this.metadataLanguage)).sort(
       (a, b) => this._foodLabel(a).localeCompare(this._foodLabel(b))
     );
   }
@@ -1506,7 +1483,7 @@ export class InventoryDialog extends LitElement {
     if (!this._showPairingPicker) return nothing;
     const counts = new Map<string, number>();
     for (const w of this.wines) {
-      for (const id of new Set(splitMulti(w.food_pairings).map((p) => categorizeFoodPairing(p, this.metadataLanguage)))) {
+      for (const id of foodCategoriesOf(w, this.metadataLanguage)) {
         counts.set(id, (counts.get(id) ?? 0) + 1);
       }
     }
@@ -1679,7 +1656,7 @@ export class InventoryDialog extends LitElement {
 
     if (this._foodFilter !== "all") {
       wines = wines.filter((w) =>
-        splitMulti(w.food_pairings).some((p) => categorizeFoodPairing(p, this.metadataLanguage) === this._foodFilter)
+        foodCategoriesOf(w, this.metadataLanguage).includes(this._foodFilter)
       );
     }
 
