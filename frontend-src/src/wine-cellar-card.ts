@@ -4,7 +4,7 @@ import { sharedStyles, touchStyles, closeIcon } from "./styles";
 import { Wine, Cabinet, CellarStats, WINE_TYPE_COLORS, WineType, StorageRow, StorageRowType, BOX_SIZES, getStorageRowTypeLabels, getRackSlots, getWineLocation, isStaggered, rowSlotCount, getShelfSlotGroups, ShelfSlotGroup, getSteppedSlotGroups, SteppedSlotGroup } from "./models";
 import { t, withLanguage } from "./i18n";
 import { resizeImageForStorage } from "./utils/image";
-import { matchesQuery } from "./utils/search";
+import { DRINK_FILTERS, matchesDrinkFilter, matchesQuery } from "./utils/search";
 import { formatMoney } from "./utils/money";
 import { Finding, analyzeArrangement } from "./utils/arrange";
 import { storageRowFor } from "./utils/location";
@@ -1116,7 +1116,7 @@ export class WineCellarCard extends LitElement {
     }
 
     if (skip !== "drink" && this._drinkFilter) {
-      wines = wines.filter((w) => w.disposition === this._drinkFilter);
+      wines = wines.filter((w) => matchesDrinkFilter(w, this._drinkFilter));
     }
 
     // Filter by search query — same matcher as the inventory dialog, so a
@@ -1141,9 +1141,8 @@ export class WineCellarCard extends LitElement {
   private _drinkCounts(): Record<string, number> | null {
     if (this._activeTab === "buy-list") return null;
     const counts: Record<string, number> = {};
-    for (const w of this._getFilteredWines("drink")) {
-      if (w.disposition) counts[w.disposition] = (counts[w.disposition] ?? 0) + 1;
-    }
+    const wines = this._getFilteredWines("drink");
+    for (const id of DRINK_FILTERS) counts[id] = wines.filter((w) => matchesDrinkFilter(w, id)).length;
     return counts;
   }
 

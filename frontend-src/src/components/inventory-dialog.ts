@@ -8,6 +8,7 @@ import {
   matchesQuery,
   normalizeText,
   drinkByYear,
+  isDueThisYear,
   compareNullable,
   splitMulti,
   collectFacet,
@@ -1633,11 +1634,8 @@ export class InventoryDialog extends LitElement {
 
   private _matchesPreset(wine: Wine, currentYear: number, recentCutoff: string): boolean {
     switch (this._preset) {
-      case "drink_this_year": {
-        if (wine.disposition === "P") return false;
-        const year = drinkByYear(wine);
-        return year !== null ? year <= currentYear : wine.disposition === "D";
-      }
+      case "drink_this_year":
+        return isDueThisYear(wine, currentYear);
       case "past_peak":
         return wine.disposition === "P";
       case "unrated":

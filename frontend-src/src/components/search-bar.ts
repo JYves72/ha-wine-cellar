@@ -9,7 +9,7 @@ export class WineSearchBar extends LitElement {
   @property({ attribute: false }) hass: any;
   @property({ type: String }) value = "";
   @property({ type: String }) filter = "all";
-  // Drinking status: "" (any), "D", "H" or "P".
+  // "" (any) or one of DRINK_FILTERS (utils/search.ts).
   @property({ type: String }) drinkFilter = "";
   // Bottles each chip would show, given the other filters. Null hides them.
   @property({ attribute: false }) typeCounts: Record<string, number> | null = null;
@@ -259,6 +259,8 @@ export class WineSearchBar extends LitElement {
             { id: "D", key: "drinkNow", color: "#2e7d32" },
             { id: "H", key: "hold", color: "#1565c0" },
             { id: "P", key: "pastPeak", color: "#c62828" },
+            { id: "year", key: "thisYear", color: "#e65100" },
+            { id: "peak", key: "atPeak", color: "#1b5e20" },
           ].map(
             (f, i) => html`
               <button

@@ -116,6 +116,8 @@
     "disposition": {
       "drink": "Drinken",
       "drinkNow": "Nu drinken",
+      "thisYear": "Dit jaar drinken",
+      "atPeak": "Op hoogtepunt",
       "hold": "Bewaren",
       "pastPeak": "Over hoogtepunt",
       "past": "Voorbij"
