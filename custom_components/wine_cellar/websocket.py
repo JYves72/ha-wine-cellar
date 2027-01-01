@@ -71,7 +71,7 @@ from .disposition import (
     ready_when_sold,
 )
 from .locales import CURRENCIES, LANGUAGE_NAMES, match_language
-from .vivino import _search_significant_words
+from .vivino import SEARCH_PAGE_FIELDS, _search_significant_words
 from .vivino_reconcile import sync_id
 from .vivino_profile import PROFILE_CLEAR, async_apply_vivino_profile, holds_vintage_id
 
@@ -537,6 +537,23 @@ def _vivino_match_is_trustworthy(subject: dict[str, Any], lookup: dict[str, Any]
     )
 
 
+def _apply_vivino_facts(
+    updates: dict[str, Any], wine: dict[str, Any], lookup: dict[str, Any]
+) -> None:
+    """Merge Vivino's rating, alcohol and grapes into `updates`, in place.
+
+    A grape list Vivino gives without shares can be incomplete: it only fills
+    an empty field.
+    """
+    for key in ("rating", "ratings_count", "alcohol", "grape_variety"):
+        val = lookup.get(key)
+        if not val:
+            continue
+        if key == "grape_variety" and lookup.get("grapes_partial") and wine.get(key):
+            continue
+        updates[key] = val
+
+
 def _apply_vivino_text_fields(
     updates: dict[str, Any], wine: dict[str, Any], lookup: dict[str, Any], language: str
 ) -> None:
@@ -687,6 +704,24 @@ async def _lookup_known_vivino_id(
     return None
 
 
+async def _fill_from_search_page(
+    vivino: Any, wine: dict[str, Any], lookup: dict[str, Any], language: str
+) -> None:
+    """Complete `lookup`, in place, with what neither it nor the bottle has.
+
+    The search page describes the wine's style, which is less exact than what
+    a bottle already has: it only fills an empty field. One more page per
+    wine, so the batch refresh does not do it.
+    """
+    missing = [
+        key for key in SEARCH_PAGE_FIELDS if not lookup.get(key) and not wine.get(key)
+    ]
+    if not missing:
+        return
+    found = await vivino.get_search_page_details(lookup, language)
+    lookup.update({key: found[key] for key in missing if found.get(key)})
+
+
 async def _vivino_page_price(
     hass: HomeAssistant, wine: dict[str, Any], wine_id: Any
 ) -> dict[str, Any]:
@@ -761,6 +796,7 @@ async def _auto_enrich_wine(hass: HomeAssistant, wine: dict[str, Any]) -> None:
             )
             return
 
+        await _fill_from_search_page(vivino, wine, lookup, _get_metadata_language(hass))
         storage = hass.data[DOMAIN]["storage"]
         updates: dict[str, Any] = {}
 
@@ -847,6 +883,7 @@ async def _auto_enrich_buy_list_item(hass: HomeAssistant, item: dict[str, Any]) 
             )
             return
 
+        await _fill_from_search_page(vivino, item, lookup, _get_metadata_language(hass))
         storage = hass.data[DOMAIN]["storage"]
         updates: dict[str, Any] = {}
 
@@ -1987,14 +2024,13 @@ async def ws_refresh_wine(
         })
         return
 
+    await _fill_from_search_page(vivino, wine, lookup, language)
+
     # Merge: only overwrite fields that are empty/missing or enrichment fields
     updates: dict[str, Any] = {}
     ai_price_used = False
     # Always update enrichment fields from Vivino
-    for key in ("rating", "ratings_count", "alcohol", "grape_variety"):
-        val = lookup.get(key)
-        if val:
-            updates[key] = val
+    _apply_vivino_facts(updates, wine, lookup)
     _apply_vivino_text_fields(updates, wine, lookup, language)
 
     # Photo: never silently overwrite a photo the user already has. If the
@@ -2533,10 +2569,7 @@ async def ws_batch_refresh_vivino(
             ai_price_used = False
 
             # Always update enrichment fields from Vivino
-            for key in ("rating", "ratings_count", "alcohol", "grape_variety"):
-                val = lookup.get(key)
-                if val:
-                    updates[key] = val
+            _apply_vivino_facts(updates, wine, lookup)
             _apply_vivino_text_fields(updates, wine, lookup, language)
             if lookup.get("drink_window"):
                 _apply_vivino_window(
@@ -2726,6 +2759,7 @@ async def ws_enrich_wine_vivino(
         if not _vivino_match_is_trustworthy(wine, lookup) or _is_rejected_match(wine, lookup):
             connection.send_result(msg["id"], {"result": None})
             return
+        await _fill_from_search_page(vivino, wine, lookup, _get_metadata_language(hass))
         connection.send_result(msg["id"], {"result": lookup})
     except Exception as err:
         _LOGGER.warning("Vivino enrich error: %s", err)

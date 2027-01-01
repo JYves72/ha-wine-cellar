@@ -496,6 +496,10 @@ def _rating_stats(vintage_stats: Any, wine_stats: Any) -> dict[str, Any]:
     return wine_stats or {}
 
 
+# What the search page can add to a by-id lookup.
+SEARCH_PAGE_FIELDS = ("grape_variety", "description", "food_pairings")
+
+
 class VivinoClient:
     """Client for looking up wine data from multiple sources."""
 
@@ -785,6 +789,35 @@ class VivinoClient:
 
         return result
 
+    async def get_search_page_details(
+        self, lookup: dict[str, Any], language: str = "en"
+    ) -> dict[str, str]:
+        """Grape, description and food pairings from the HTML search page.
+
+        They describe the wine's regional style, for a wine whose own page
+        says nothing. A style's list of several grapes is dropped: it gives
+        Pinot noir to a blanc de blancs, and a filled field would also keep
+        the AI from finding the real ones. Only the result with the lookup's own `vivino_id` (a wine id) is
+        used: Vivino answers every query with something, and a near miss would
+        write another wine's grapes. Found by the original integration
+        (ionflarelabs/ha-wine-cellar).
+        """
+        wine_id = lookup.get("vivino_id")
+        query = " ".join(
+            str(lookup[key]) for key in ("winery", "name", "vintage") if lookup.get(key)
+        )
+        if not wine_id or not query:
+            return {}
+        for candidate in await self._search_vivino_html(query, language):
+            if str(candidate.get("vivino_id")) == str(wine_id):
+                return {
+                    key: candidate[key] for key in SEARCH_PAGE_FIELDS
+                    if candidate.get(key)
+                    and not (key == "grape_variety" and "," in candidate[key])
+                }
+        _LOGGER.debug("Vivino search page has no wine %s for '%s'", wine_id, query)
+        return {}
+
     async def get_vintage_price(
         self, vivino_id: int | str, vintage: int | None = None, currency: str | None = None
     ) -> dict[str, Any] | None:
@@ -881,7 +914,10 @@ class VivinoClient:
                 image_url = "https:" + image_url
             details["image_url"] = image_url
 
-        description = data.get("description") or ""
+        wine_obj = data.get("wine") or {}
+
+        # The vintage's own text is often empty while the wine's is not.
+        description = data.get("description") or wine_obj.get("description") or ""
         if description:
             details["description"] = description
 
@@ -900,13 +936,21 @@ class VivinoClient:
         if alcohol and isinstance(alcohol, (int, float)) and alcohol > 0:
             details["alcohol"] = f"{alcohol}%"
 
-        wine_obj = data.get("wine") or {}
-
         grape_composition = data.get("grape_composition") or {}
         if grape_composition:
             grape_parts = await self._resolve_grape_composition(grape_composition)
             if grape_parts:
                 details["grape_variety"] = ", ".join(grape_parts)
+        elif wine_obj.get("grapes"):
+            # The wine's grapes, without shares and not always all of them:
+            # flagged so that they never replace what the bottle has.
+            names = await asyncio.gather(
+                *(self._resolve_grape_name(gid) for gid in wine_obj["grapes"][:8]
+                  if isinstance(gid, int))
+            )
+            if any(names):
+                details["grape_variety"] = ", ".join(n for n in names if n)
+                details["grapes_partial"] = True
 
         food_ids = wine_obj.get("foods") or []
         if food_ids:
@@ -1633,8 +1677,13 @@ def _parse_vivino_html(html: str) -> list[dict[str, Any]]:
             if idx + 1 < len(wine_iter):
                 end = wine_iter[idx + 1].start()
             else:
-                end = min(len(decoded), match.end() + 3000)
+                # Measured on a real page: the grapes come up to 20,000
+                # characters after the name.
+                end = min(len(decoded), match.end() + 30000)
             segment = decoded[start:end]
+            # The style's texts come after the name: what precedes it is the
+            # end of the previous wine, with that wine's grapes.
+            after_name = decoded[match.start():end]
 
             # Extract vintage from wine name
             vintage = None
@@ -1699,13 +1748,16 @@ def _parse_vivino_html(html: str) -> list[dict[str, Any]]:
                         image_url = "https:" + image_url
                     break
 
-            # Extract grape variety
+            # Extract grape variety. Vivino writes {"id":92,"name":"Primitivo",...},
+            # so `name` is not always the first key; keep every grape of a blend.
             grape = ""
-            grape_match = re.search(
-                rf'"grapes":\[{{"name":"{_JSON_STR}"', segment
-            )
-            if grape_match:
-                grape = _json_text(grape_match.group(1))
+            grapes_match = re.search(r'"grapes":\[([^\]]*)\]', after_name)
+            if grapes_match:
+                grape = ", ".join(dict.fromkeys(
+                    _json_text(name) for name in re.findall(
+                        rf'\{{(?:"id":\d+,)?"name":"{_JSON_STR}"', grapes_match.group(1)
+                    ) if name
+                ))
 
             # Extract ratings count
             ratings_count = None
@@ -1720,21 +1772,22 @@ def _parse_vivino_html(html: str) -> list[dict[str, Any]]:
                         ratings_count = count
                         break
 
-            # Extract wine style description
+            # Extract wine style description: the first text long enough not to
+            # be a placeholder, whatever its length.
             description = ""
-            desc_match = re.search(
-                r'"description":"([^"]{10,500})"', segment
-            )
-            if desc_match:
-                desc_text = desc_match.group(1).replace("\\n", " ").strip()
-                error_keywords = ("forbidden", "underage", "try searching", "page is blocked")
+            error_keywords = ("forbidden", "underage", "try searching", "page is blocked")
+            for desc_match in re.finditer(rf'"description":"{_JSON_STR}"', after_name):
+                desc_text = " ".join(_json_text(desc_match.group(1)).split())
+                if len(desc_text) < 10:
+                    continue
                 if not any(kw in desc_text.lower() for kw in error_keywords):
                     description = desc_text
+                break
 
             # Extract food pairings
             food_pairings = ""
             food_matches = re.findall(
-                r'"food":\[([^\]]+)\]', segment
+                r'"food":\[([^\]]+)\]', after_name
             )
             if food_matches:
                 food_names = re.findall(r'"name":"([^"]+)"', food_matches[0])
