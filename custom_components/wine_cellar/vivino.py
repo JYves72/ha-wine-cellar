@@ -792,10 +792,12 @@ class VivinoClient:
     async def get_search_page_details(
         self, lookup: dict[str, Any], language: str = "en"
     ) -> dict[str, str]:
-        """Grapes, description and food pairings from the HTML search page.
+        """Grape, description and food pairings from the HTML search page.
 
-        For many wines the by-id API has none of them while the search page
-        does. Only the result with the lookup's own `vivino_id` (a wine id) is
+        They describe the wine's regional style, for a wine whose own page
+        says nothing. A style's list of several grapes is dropped: it gives
+        Pinot noir to a blanc de blancs, and a filled field would also keep
+        the AI from finding the real ones. Only the result with the lookup's own `vivino_id` (a wine id) is
         used: Vivino answers every query with something, and a near miss would
         write another wine's grapes. Found by the original integration
         (ionflarelabs/ha-wine-cellar).
@@ -809,7 +811,9 @@ class VivinoClient:
         for candidate in await self._search_vivino_html(query, language):
             if str(candidate.get("vivino_id")) == str(wine_id):
                 return {
-                    key: candidate[key] for key in SEARCH_PAGE_FIELDS if candidate.get(key)
+                    key: candidate[key] for key in SEARCH_PAGE_FIELDS
+                    if candidate.get(key)
+                    and not (key == "grape_variety" and "," in candidate[key])
                 }
         _LOGGER.debug("Vivino search page has no wine %s for '%s'", wine_id, query)
         return {}
@@ -910,7 +914,10 @@ class VivinoClient:
                 image_url = "https:" + image_url
             details["image_url"] = image_url
 
-        description = data.get("description") or ""
+        wine_obj = data.get("wine") or {}
+
+        # The vintage's own text is often empty while the wine's is not.
+        description = data.get("description") or wine_obj.get("description") or ""
         if description:
             details["description"] = description
 
@@ -929,13 +936,21 @@ class VivinoClient:
         if alcohol and isinstance(alcohol, (int, float)) and alcohol > 0:
             details["alcohol"] = f"{alcohol}%"
 
-        wine_obj = data.get("wine") or {}
-
         grape_composition = data.get("grape_composition") or {}
         if grape_composition:
             grape_parts = await self._resolve_grape_composition(grape_composition)
             if grape_parts:
                 details["grape_variety"] = ", ".join(grape_parts)
+        elif wine_obj.get("grapes"):
+            # The wine's grapes, without shares and not always all of them:
+            # flagged so that they never replace what the bottle has.
+            names = await asyncio.gather(
+                *(self._resolve_grape_name(gid) for gid in wine_obj["grapes"][:8]
+                  if isinstance(gid, int))
+            )
+            if any(names):
+                details["grape_variety"] = ", ".join(n for n in names if n)
+                details["grapes_partial"] = True
 
         food_ids = wine_obj.get("foods") or []
         if food_ids:
@@ -1662,7 +1677,9 @@ def _parse_vivino_html(html: str) -> list[dict[str, Any]]:
             if idx + 1 < len(wine_iter):
                 end = wine_iter[idx + 1].start()
             else:
-                end = min(len(decoded), match.end() + 3000)
+                # Measured on a real page: the grapes come up to 20,000
+                # characters after the name.
+                end = min(len(decoded), match.end() + 30000)
             segment = decoded[start:end]
             # The style's texts come after the name: what precedes it is the
             # end of the previous wine, with that wine's grapes.

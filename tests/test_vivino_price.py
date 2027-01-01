@@ -74,6 +74,9 @@ class PriceVivino:
     def __init__(self, found):
         self.found, self.asked = found, []
 
+    async def get_search_page_details(self, lookup, language="en"):
+        return {}
+
     async def get_vintage_price(self, vivino_id, vintage=None, currency=None):
         self.asked.append((vivino_id, vintage, currency))
         return self.found

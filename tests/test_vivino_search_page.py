@@ -56,9 +56,35 @@ async def test_only_the_same_wine_is_used(hass, monkeypatch):
     client = VivinoClient(hass)
     lookup = {"vivino_id": 2, "winery": "W", "name": "Mine", "vintage": 2020}
     found = await client.get_search_page_details(lookup)
-    assert found["grape_variety"] == "Primitivo, Négrette" and found["food_pairings"] == "Beef"
+    # Several grapes are those of the region's style, not of this wine.
+    assert "grape_variety" not in found and found["food_pairings"] == "Beef"
+    assert (await client.get_search_page_details({**lookup, "vivino_id": 1}))["grape_variety"] == "Merlot"
     assert await client.get_search_page_details({**lookup, "vivino_id": 3}) == {}
     assert queries[0] == "W Mine 2020"
+
+
+@pytest.mark.parametrize("composition, expected", [
+    ({}, {"grape_variety": "Viognier, Marsanne", "grapes_partial": True}),
+    ({"92": 100}, {"grape_variety": "Primitivo"}),
+])
+async def test_the_wines_own_grapes_and_text(hass, aioclient_mock, composition, expected):
+    api = "https://api.vivino.com"
+    aioclient_mock.get(f"{api}/vintages/7", json={
+        "description": "", "grape_composition": composition,
+        "wine": {"description": "Yellow gold", "grapes": [20, 21]}})
+    for grape, name in ((20, "Viognier"), (21, "Marsanne"), (92, "Primitivo")):
+        aioclient_mock.get(f"{api}/grapes/{grape}", json={"id": grape, "name": name})
+    details = await VivinoClient(hass)._get_vintage_details(7)
+    assert details == {"description": "Yellow gold", **expected}
+
+
+@pytest.mark.parametrize("stored, partial, expected", [
+    ("", True, "Viognier"), ("Viognier, Marsanne", True, None), ("Merlot", False, "Viognier")])
+def test_an_incomplete_list_never_replaces_grapes(stored, partial, expected):
+    updates = {}
+    ws._apply_vivino_facts(
+        updates, {"grape_variety": stored}, {"grape_variety": "Viognier", "grapes_partial": partial})
+    assert updates.get("grape_variety") == expected
 
 
 class Vivino:
