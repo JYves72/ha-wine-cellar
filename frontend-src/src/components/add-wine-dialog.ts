@@ -37,7 +37,7 @@ import {
   storageRowFor,
   zoneCapacity,
 } from "../utils/location";
-import { Suggestion, suggestDestinations } from "../utils/suggest";
+import { QuickDestination, Suggestion, quickDestination, suggestDestinations } from "../utils/suggest";
 import {
   BottleSizesConfig,
   NO_BOTTLE_SIZES,
@@ -62,7 +62,8 @@ interface VivinoOffer {
   exact: boolean;
 }
 
-type Step = "scan" | "details" | "location" | "confirm";
+// "review" only exists in the quick add, where it stands for the other three.
+type Step = "scan" | "review" | "details" | "location" | "confirm";
 type ScanMode = "idle" | "barcode" | "label";
 
 @customElement("add-wine-dialog")
@@ -77,6 +78,8 @@ export class AddWineDialog extends LitElement {
   @property({ attribute: false }) preselectedZone: string = "";
   @property({ attribute: false }) preselectedDepth: number = 0;
   @property({ type: Boolean }) buyListMode = false;
+  // Quick add: label photo, then a short review with one button to place.
+  @property({ type: Boolean }) quickAdd = false;
   @property({ type: Boolean }) enableWhisky = false;
   @property({ type: Boolean }) enableCider = false;
   @property({ attribute: false }) bottleSizes: BottleSizesConfig = NO_BOTTLE_SIZES;
@@ -111,6 +114,7 @@ export class AddWineDialog extends LitElement {
   @state() private _vivinoPriceLoading = false;
   // Which wine and vintage the last price request was for.
   private _vivinoPriceKey = "";
+  private _vivinoPriceRequest: Promise<void> = Promise.resolve();
   // The prices we put in the form ourselves (Vivino's, or the AI's estimate).
   // A field is only refilled while it still holds one of those: what the user
   // typed is never replaced.
@@ -373,6 +377,45 @@ export class AddWineDialog extends LitElement {
         padding: 0;
         cursor: pointer;
         text-decoration: underline;
+      }
+
+      .review-photo {
+        display: block;
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin: 0 auto 12px;
+      }
+
+      .quick-place {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        width: 100%;
+        margin-top: 14px;
+        padding: 12px 14px;
+        text-align: left;
+        white-space: normal;
+      }
+
+      .quick-place-where {
+        font-size: 1.05em;
+        font-weight: 700;
+      }
+
+      .quick-place-why {
+        font-size: 0.85em;
+        font-weight: 400;
+        opacity: 0.9;
+      }
+
+      .quick-none {
+        margin-top: 14px;
+        text-align: center;
+        font-size: 0.85em;
+        color: var(--wc-text-secondary);
       }
 
       .location-cabinet {
@@ -760,7 +803,12 @@ export class AddWineDialog extends LitElement {
     touchStyles,
   ];
 
+  private get _quick(): boolean {
+    return this.quickAdd && !this.buyListMode;
+  }
+
   private get _steps(): Step[] {
+    if (this._quick && (this._step === "scan" || this._step === "review")) return ["scan", "review"];
     return this.buyListMode
       ? ["scan", "details", "confirm"]
       : ["scan", "details", "location", "confirm"];
@@ -787,34 +835,45 @@ export class AddWineDialog extends LitElement {
         this._captureStage = "front";
         this._frontImageRaw = "";
         this._showBackPrompt = false;
-        this._wineData = {
-          name: "",
-          winery: "",
-          type: this.defaultWineType,
-          vintage: null,
-          region: "",
-          country: "",
-          grape_variety: "",
-          price: null,
-          retail_price: null,
-          // Most bottles are entered the day they come home; a buy-list wine
-          // gets its date when it moves to the cellar.
-          purchase_date: this.buyListMode ? "" : localToday(),
-          notes: "",
-          user_rating: null,
-          tasting_notes: null,
-          cabinet_id: this.preselectedCabinet || "",
-          row: this.preselectedRow,
-          col: this.preselectedCol,
-          depth: this.preselectedDepth || 0,
-          zone: this.preselectedZone || "",
-        };
-        this._checkCapabilities();
+        this._wineData = this._blankWine();
+        const session = this._session;
+        this._checkCapabilities().then(() => {
+          // Straight to the camera, unless another way in was picked meanwhile.
+          if (this._quick && this._hasLabelScan && this.open && session === this._session
+              && this._step === "scan" && this._scanMode === "idle" && !this._loading) {
+            this._scanMode = "label";
+          }
+        });
       } else {
         // Ensure cameras stop when dialog closes
         this._scanMode = "idle";
       }
     }
+  }
+
+  private _blankWine(): Partial<Wine> {
+    return {
+      name: "",
+      winery: "",
+      type: this.defaultWineType,
+      vintage: null,
+      region: "",
+      country: "",
+      grape_variety: "",
+      price: null,
+      retail_price: null,
+      // Most bottles are entered the day they come home; a buy-list wine
+      // gets its date when it moves to the cellar.
+      purchase_date: this.buyListMode ? "" : localToday(),
+      notes: "",
+      user_rating: null,
+      tasting_notes: null,
+      cabinet_id: this.preselectedCabinet || "",
+      row: this.preselectedRow,
+      col: this.preselectedCol,
+      depth: this.preselectedDepth || 0,
+      zone: this.preselectedZone || "",
+    };
   }
 
   private async _checkCapabilities() {
@@ -880,8 +939,8 @@ export class AddWineDialog extends LitElement {
           vivino_updated_at: result.result.source === "vivino" ? new Date().toISOString() : this._wineData.vivino_updated_at,
           vivino_checked_at: result.result.source === "vivino" ? new Date().toISOString() : this._wineData.vivino_checked_at,
         };
-        this._step = "details";
-        this._fetchVivinoPrice();
+        this._step = this._quick ? "review" : "details";
+        this._requestVivinoPrice();
       } else {
         this._wineData = { ...this._wineData, barcode: this._barcode.trim() };
         this._onBarcodeLookupFailed(this._t("ui.addWine.noBarcodeMatch"));
@@ -964,8 +1023,12 @@ export class AddWineDialog extends LitElement {
       vivino_checked_at: new Date().toISOString(),
     };
     this._searchResults = [];
-    this._step = "details";
-    this._fetchVivinoPrice();
+    this._step = this._quick ? "review" : "details";
+    this._requestVivinoPrice();
+  }
+
+  private _requestVivinoPrice() {
+    this._vivinoPriceRequest = this._fetchVivinoPrice();
   }
 
   // Vivino's current selling price for the wine in the form, once its Vivino
@@ -1147,8 +1210,8 @@ export class AddWineDialog extends LitElement {
         this._filledPrices = { retail_price: this._wineData.retail_price };
         this._vivinoFilled = false;
         this._scanMode = "idle";
-        this._step = "details";
-        this._fetchVivinoPrice();
+        this._step = this._quick ? "review" : "details";
+        this._requestVivinoPrice();
         this._captureStage = "front";
         this._frontImageRaw = "";
       } else {
@@ -1201,7 +1264,7 @@ export class AddWineDialog extends LitElement {
     if (cabinet && !this._fits(cabinet, this._wineData.zone)) {
       this._wineData = { ...this._wineData, cabinet_id: "", row: null, col: null, zone: "", depth: 0 };
     }
-    this._fetchVivinoPrice();
+    this._requestVivinoPrice();
   }
 
   private _updateField(field: string, value: any) {
@@ -1269,6 +1332,51 @@ export class AddWineDialog extends LitElement {
     }
     this._error = "";
     this._wineData = { ...this._wineData, ...patch };
+  }
+
+  // Quick add: put the bottles in the suggested place, without more questions.
+  private async _placeQuick(place: QuickDestination) {
+    if (this._loading) return;
+    const session = this._session;
+    this._loading = true;
+    this._error = "";
+    // The Vivino price is usually still on its way this early; it must not be
+    // lost, but it must not hold the bottle back either.
+    await Promise.race([this._vivinoPriceRequest, new Promise((r) => setTimeout(r, 4000))]);
+    if (session !== this._session || !this.open) return;
+    this._wineData = { ...this._wineData, ...place.placement };
+    await this._addWine();
+    // Still open: it failed. The next try chooses its place afresh.
+    if (this.open && session === this._session) this._clearPlacement();
+  }
+
+  private _clearPlacement() {
+    this._wineData = { ...this._wineData, cabinet_id: "", row: null, col: null, zone: "", depth: 0 };
+  }
+
+  // Back to the quick review from the full form's steps.
+  private _backToReview() {
+    this._clearPlacement();
+    this._error = "";
+    this._step = "review";
+  }
+
+  // Back to the photo, with an empty form: nothing of the first reading (its
+  // Vivino page, its price) may stay on the next one.
+  private _quickRestart() {
+    this._error = "";
+    this._wineData = this._blankWine();
+    this._lookupResult = null;
+    this._vivinoOffer = null;
+    this._vivinoPriceLoading = false;
+    this._vivinoPriceKey = "";
+    this._filledPrices = {};
+    this._vivinoFilled = false;
+    this._captureStage = "front";
+    this._frontImageRaw = "";
+    this._showBackPrompt = false;
+    this._scanMode = this._hasLabelScan ? "label" : "idle";
+    this._step = "scan";
   }
 
   private _planSlots(count: number): { row: number | null; col: number | null; zone: string; depth: number }[] {
@@ -1608,77 +1716,158 @@ export class AddWineDialog extends LitElement {
     `;
   }
 
+  // Name, producer, vintage, type and purchase price: shared by the details
+  // step and the quick add's review.
+  private _renderIdentityFields() {
+    return html`
+      <div class="form-group">
+        <label>${this._t("ui.addWine.wineNameLabel")}</label>
+        <input
+          type="text"
+          .value=${this._wineData.name || ""}
+          @input=${(e: InputEvent) =>
+            this._updateField("name", (e.target as HTMLInputElement).value)}
+        />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>${producerLabel(this._wineData.type, this.hass?.language)}</label>
+          <input
+            type="text"
+            .value=${this._wineData.winery || ""}
+            @input=${(e: InputEvent) =>
+              this._updateField("winery", (e.target as HTMLInputElement).value)}
+          />
+        </div>
+        <div class="form-group">
+          <label>${this._t("ui.addWine.vintageLabel")}</label>
+          <input
+            type="number"
+            .value=${this._wineData.vintage?.toString() || ""}
+            @input=${(e: InputEvent) =>
+              this._updateField("vintage", parseInt((e.target as HTMLInputElement).value) || null)}
+            @change=${() => this._requestVivinoPrice()}
+          />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>${this._t("ui.addWine.typeLabel")}</label>
+          <select
+            @change=${(e: Event) =>
+              this._updateField("type", (e.target as HTMLSelectElement).value)}
+          >
+            ${getSelectableWineTypes(this.enableWhisky, this.enableCider, this.hass?.language).map(
+              ([value, label]) =>
+                html`<option value=${value} ?selected=${(this._wineData.type || "red") === value}>${label}</option>`
+            )}
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="label-row">
+            <label>${this._t("ui.addWine.purchasePriceLabel")}</label>
+            <label class="inline-check" title="${this._t("ui.wineDetail.giftTitle")}">
+              <input type="checkbox" .checked=${!!this._wineData.gift}
+                @change=${(e: Event) => {
+                  const gift = (e.target as HTMLInputElement).checked;
+                  this._wineData = { ...this._wineData, gift, ...(gift ? { price: null } : {}) };
+                }} />
+              ${this._t("ui.wineDetail.giftLabel")}
+            </label>
+          </div>
+          <input
+            type="number"
+            step="0.01"
+            ?disabled=${!!this._wineData.gift}
+            placeholder=${this._wineData.gift ? "—" : ""}
+            .value=${this._wineData.price?.toString() || ""}
+            @input=${(e: InputEvent) =>
+              this._updateField("price", parseFloat((e.target as HTMLInputElement).value) || null)}
+          />
+        </div>
+      </div>
+    `;
+  }
+
+  private _renderSizeField() {
+    return this.bottleSizes.enabled
+      ? html`<div class="form-group">
+          <label>${this._t("ui.bottleSizes.fieldLabel")}</label>
+          <select @change=${(e: Event) => this._setBottleSize((e.target as HTMLSelectElement).value)}>
+            ${offeredSizes(this.bottleSizes, [this._wineData.bottle_size]).map(
+              (s) => html`<option value=${s.id} ?selected=${s.id === sizeId(this._wineData)}>
+                ${sizeLabel(s, this.bottleSizes, this.hass?.language)}
+              </option>`
+            )}
+          </select>
+        </div>`
+      : nothing;
+  }
+
+  // The quick add's only form: what identifies the bottle, how many, and one
+  // button that puts them in the best place the cellar suggests.
+  private _renderReviewStep() {
+    const d = this._wineData;
+    const place = quickDestination(d, this.wines, this.cabinets, this._quantity, this.hass?.language, this.bottleSizes);
+    const enough = !!place && place.room >= this._quantity;
+    return html`
+      <div class="dialog-body">
+        ${d.image_url ? html`<img class="review-photo" src=${d.image_url} alt="" />` : nothing}
+        ${this._renderIdentityFields()}
+        ${this._renderVivinoPrice()}
+        ${this._renderSizeField()}
+        ${this._renderQuantityStepper(99)}
+        ${place
+          ? html`
+              <button
+                class="btn btn-primary quick-place"
+                ?disabled=${!enough || !d.name?.trim() || this._loading}
+                @click=${() => this._placeQuick(place)}
+              >
+                <span class="quick-place-where">
+                  ${this._loading
+                    ? html`<span class="loading-spinner"></span>${this._addProgress && this._quantity > 1
+                        ? html` ${this._addProgress}/${this._quantity}`
+                        : nothing}`
+                    : this._t("ui.addWine.quickPutIn", { label: place.label })}
+                </span>
+                <span class="quick-place-why">
+                  ${!enough
+                    ? this._t("ui.addWine.quickTooMany", { n: place.room, count: this._quantity })
+                    : place.insteadOf
+                      ? this._t("ui.addWine.quickInstead", { label: place.insteadOf })
+                      : place.reason}
+                </span>
+              </button>
+            `
+          : html`<div class="quick-none">${this._t("ui.addWine.quickNoSuggestion")}</div>`}
+        ${this._error ? html`<div class="error-msg">${this._error}</div>` : nothing}
+      </div>
+
+      <div class="dialog-footer">
+        <button class="btn btn-outline" ?disabled=${this._loading} @click=${this._quickRestart}>
+          ${this._t("ui.addWine.back")}
+        </button>
+        <button class="btn btn-outline" ?disabled=${this._loading} @click=${() => this._goToStep("details")}>
+          ${this._t("ui.addWine.quickAllDetails")}
+        </button>
+        <button
+          class="btn ${place ? "btn-outline" : "btn-primary"}"
+          ?disabled=${!d.name?.trim() || this._loading}
+          @click=${() => this._goToStep("location")}
+        >
+          ${this._t("ui.addWine.quickOtherPlace")}
+        </button>
+      </div>
+    `;
+  }
+
   private _renderDetailsStep() {
     return html`
       <div class="dialog-body">
-        <div class="form-group">
-          <label>${this._t("ui.addWine.wineNameLabel")}</label>
-          <input
-            type="text"
-            .value=${this._wineData.name || ""}
-            @input=${(e: InputEvent) =>
-              this._updateField("name", (e.target as HTMLInputElement).value)}
-          />
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label>${producerLabel(this._wineData.type, this.hass?.language)}</label>
-            <input
-              type="text"
-              .value=${this._wineData.winery || ""}
-              @input=${(e: InputEvent) =>
-                this._updateField("winery", (e.target as HTMLInputElement).value)}
-            />
-          </div>
-          <div class="form-group">
-            <label>${this._t("ui.addWine.vintageLabel")}</label>
-            <input
-              type="number"
-              .value=${this._wineData.vintage?.toString() || ""}
-              @input=${(e: InputEvent) =>
-                this._updateField("vintage", parseInt((e.target as HTMLInputElement).value) || null)}
-              @change=${() => this._fetchVivinoPrice()}
-            />
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label>${this._t("ui.addWine.typeLabel")}</label>
-            <select
-              @change=${(e: Event) =>
-                this._updateField("type", (e.target as HTMLSelectElement).value)}
-            >
-              ${getSelectableWineTypes(this.enableWhisky, this.enableCider, this.hass?.language).map(
-                ([value, label]) =>
-                  html`<option value=${value} ?selected=${(this._wineData.type || "red") === value}>${label}</option>`
-              )}
-            </select>
-          </div>
-          <div class="form-group">
-            <div class="label-row">
-              <label>${this._t("ui.addWine.purchasePriceLabel")}</label>
-              <label class="inline-check" title="${this._t("ui.wineDetail.giftTitle")}">
-                <input type="checkbox" .checked=${!!this._wineData.gift}
-                  @change=${(e: Event) => {
-                    const gift = (e.target as HTMLInputElement).checked;
-                    this._wineData = { ...this._wineData, gift, ...(gift ? { price: null } : {}) };
-                  }} />
-                ${this._t("ui.wineDetail.giftLabel")}
-              </label>
-            </div>
-            <input
-              type="number"
-              step="0.01"
-              ?disabled=${!!this._wineData.gift}
-              placeholder=${this._wineData.gift ? "—" : ""}
-              .value=${this._wineData.price?.toString() || ""}
-              @input=${(e: InputEvent) =>
-                this._updateField("price", parseFloat((e.target as HTMLInputElement).value) || null)}
-            />
-          </div>
-        </div>
+        ${this._renderIdentityFields()}
 
         <div class="form-row">
           <div class="form-group">
@@ -1713,18 +1902,7 @@ export class AddWineDialog extends LitElement {
                 this._updateField("country", (e.target as HTMLInputElement).value)}
             />
           </div>
-          ${this.bottleSizes.enabled
-            ? html`<div class="form-group">
-                <label>${this._t("ui.bottleSizes.fieldLabel")}</label>
-                <select @change=${(e: Event) => this._setBottleSize((e.target as HTMLSelectElement).value)}>
-                  ${offeredSizes(this.bottleSizes, [this._wineData.bottle_size]).map(
-                    (s) => html`<option value=${s.id} ?selected=${s.id === sizeId(this._wineData)}>
-                      ${sizeLabel(s, this.bottleSizes, this.hass?.language)}
-                    </option>`
-                  )}
-                </select>
-              </div>`
-            : nothing}
+          ${this._renderSizeField()}
         </div>
 
         <div class="form-group">
@@ -1822,7 +2000,7 @@ export class AddWineDialog extends LitElement {
       </div>
 
       <div class="dialog-footer">
-        <button class="btn btn-outline" @click=${() => this._goToStep("scan")}>
+        <button class="btn btn-outline" @click=${() => (this._quick && this._wineData.name ? this._backToReview() : this._goToStep("scan"))}>
           ${this._t("ui.addWine.back")}
         </button>
         ${!this.buyListMode
@@ -2139,7 +2317,7 @@ export class AddWineDialog extends LitElement {
       </div>
 
       <div class="dialog-footer">
-        <button class="btn btn-outline" @click=${() => this._goToStep("details")}>
+        <button class="btn btn-outline" @click=${() => (this._quick ? this._backToReview() : this._goToStep("details"))}>
           ${this._t("ui.addWine.back")}
         </button>
         <button class="btn btn-primary" @click=${() => this._onLocationNext()}>
@@ -2214,13 +2392,7 @@ export class AddWineDialog extends LitElement {
     this._goToStep("confirm");
   }
 
-  private _renderQuantityPicker() {
-    const available = this._availableSlots();
-    const max = available === null ? 99 : Math.max(1, Math.min(99, available));
-    const destination = this._wineData.cabinet_id
-      ? this._planSlots(this._quantity)
-      : null;
-
+  private _renderQuantityStepper(max: number) {
     return html`
       <div class="qty-row">
         <span class="qty-label">${this._t("ui.addWine.bottlesLabel")}</span>
@@ -2246,6 +2418,18 @@ export class AddWineDialog extends LitElement {
           >+</button>
         </div>
       </div>
+    `;
+  }
+
+  private _renderQuantityPicker() {
+    const available = this._availableSlots();
+    const max = available === null ? 99 : Math.max(1, Math.min(99, available));
+    const destination = this._wineData.cabinet_id
+      ? this._planSlots(this._quantity)
+      : null;
+
+    return html`
+      ${this._renderQuantityStepper(max)}
       <div class="qty-hint">
         ${available === null
           ? this._t("ui.addWine.identicalUnassigned")
@@ -2372,6 +2556,7 @@ export class AddWineDialog extends LitElement {
           <div class="dialog-header">${this.buyListMode ? this._t("ui.addWine.titleBuyList") : this._t("ui.addWine.title")}</div>
           ${this._renderStepIndicator()}
           ${this._step === "scan" ? this._renderScanStep() : nothing}
+          ${this._step === "review" ? this._renderReviewStep() : nothing}
           ${this._step === "details" ? this._renderDetailsStep() : nothing}
           ${this._step === "location" ? this._renderLocationStep() : nothing}
           ${this._step === "confirm" ? this._renderConfirmStep() : nothing}

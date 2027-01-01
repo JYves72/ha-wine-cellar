@@ -215,6 +215,7 @@
               chambering_equilibration_hours: 24,
               show_vivino_awards: true,
               show_vintage: !!mockSettings.show_vintage,
+              quick_add: !!mockSettings.quick_add,
               card_background: mockSettings.card_background || null,
               bottle_sizes_enabled: !!mockSettings.bottle_sizes_enabled,
               bottle_sizes: (mockSettings.bottle_sizes || mockSizes)
@@ -226,6 +227,8 @@
             return { result: { name: "Test Wine", winery: "Test Winery", region: "Test Region", country: "France", vintage: 2020, type: "red", grape_variety: "Merlot", rating: 4.0, ratings_count: 500, image_url: "https://images.vivino.com/thumbs/ApnxEJsiSaCuFadP5WMFKQ_375x500.jpg", price: 30, description: "A rich, full-bodied red.", food_pairings: "Beef, Pasta", alcohol: "13.5%", source: "mock" }, cached: false };
           case "wine_cellar/search_wine":
             return { results: [{ name: "Search Result Wine", winery: "Found Winery", region: "Found Region", country: "Italy", vintage: 2021, type: "red", grape_variety: "Sangiovese", rating: 3.8, ratings_count: 1200, vivino_id: 42, image_url: "https://images.vivino.com/thumbs/I64BJ-p-T2awMGz0X-nGwQ_375x500.jpg", price: 25, description: "Fresh and fruity with cherry notes.", food_pairings: "Pasta, Pizza, Poultry", alcohol: "13.0%", source: "mock" }] };
+          case "wine_cellar/recognize_label":
+            return { result: { name: "Mock Red Blend", winery: "Cellar Test Winery", region: "Rhone", country: "France", vintage: 2019, type: "red", grape_variety: "Syrah", estimated_price: 22, vivino_id: 1234567, rating: 4.1, ratings_count: 321, description: "Mock label recognition result.", source: "mock" } };
           case "wine_cellar/get_vivino_price":
             return { offer: { price: 30, currency: "EUR", vintage: msg.vintage || 2025, exact: !!msg.vintage } };
           case "wine_cellar/import_wines":
@@ -406,7 +409,7 @@
             if (msg.updates && msg.updates.dismissed_arrangements !== undefined) {
               mockSettings.dismissed_arrangements = msg.updates.dismissed_arrangements;
             }
-            for (const key of ["bottle_sizes_enabled", "bottle_sizes", "volume_unit", "show_vintage"]) {
+            for (const key of ["bottle_sizes_enabled", "bottle_sizes", "volume_unit", "show_vintage", "quick_add"]) {
               if (key in (msg.updates || {})) mockSettings[key] = msg.updates[key];
             }
             return { settings: msg.updates || {} };

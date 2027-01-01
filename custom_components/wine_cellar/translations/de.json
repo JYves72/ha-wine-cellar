@@ -52,6 +52,7 @@
       "ai_provider_incomplete": "Basis-URL, API-Schlüssel und Modell sind für einen OpenAI-kompatiblen Anbieter alle erforderlich.",
       "ai_provider_invalid_auth": "Der KI-API-Schlüssel wurde vom Endpunkt abgelehnt.",
       "ai_provider_cannot_connect": "Keine Verbindung zur KI-Basis-URL möglich. Prüfe die Adresse und versuch es erneut.",
+      "ai_provider_empty_response": "Der API-Schlüssel wurde akzeptiert, aber dieses Modell hat nichts geantwortet. Vielleicht wurde es eingestellt: Prüfe den Modellnamen bei deinem Anbieter.",
       "vivino_invalid_auth": "Vivino hat das Sitzungscookie abgelehnt — es ist möglicherweise abgelaufen oder falsch. Füge ein neues aus deinem angemeldeten Browser ein.",
       "vivino_cannot_connect": "Vivino ist nicht erreichbar — prüfe deine Netzwerkverbindung und versuch es erneut.",
       "vivino_incomplete": "Gib sowohl die Keller-URL als auch das Sitzungscookie ein, oder lass beide leer, um die Verbindung zu deaktivieren.",

@@ -31,6 +31,7 @@ from .const import (
     CONF_METADATA_CURRENCY,
     CONF_METADATA_LANGUAGE,
     CONF_SERVER_BACKUP_KEEP,
+    CONF_QUICK_ADD,
     CONF_SHOW_VINTAGE,
     CONF_SHOW_VIVINO_AWARDS,
     CONF_VIVINO_MODE,
@@ -1658,6 +1659,9 @@ def ws_get_capabilities(
             ),
             "show_vintage": bool(
                 hass.data[DOMAIN]["storage"].settings.get(CONF_SHOW_VINTAGE, False)
+            ),
+            "quick_add": bool(
+                hass.data[DOMAIN]["storage"].settings.get(CONF_QUICK_ADD, False)
             ),
             "default_wine_type": hass.data[DOMAIN]["storage"].settings.get(
                 CONF_DEFAULT_WINE_TYPE, DEFAULT_WINE_TYPE

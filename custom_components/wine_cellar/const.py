@@ -135,6 +135,10 @@ CONF_SHOW_VIVINO_AWARDS = "show_vivino_awards"
 # Write the vintage on every bottle of the racks (off by default).
 CONF_SHOW_VINTAGE = "show_vintage"
 
+# The header's Add Wine button opens the quick add: label photo, short review,
+# one button to place (off by default).
+CONF_QUICK_ADD = "quick_add"
+
 # Which wine type the add-wine form starts on. Moved here (an in-card
 # setting) from Home Assistant's own config/options flow, which is a
 # better fit for account/connection-level settings (API keys, Vivino
@@ -223,4 +227,4 @@ DEFAULT_CHAMBERING_EQUILIBRATION_HOURS = 24
 ATTR_TOTAL_BOTTLES = "total_bottles"
 ATTR_TOTAL_CAPACITY = "total_capacity"
 
-FRONTEND_VERSION = "20261231h"
+FRONTEND_VERSION = "20270101a"

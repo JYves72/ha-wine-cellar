@@ -11,6 +11,8 @@ import {
   containerUsage,
   containersOf,
   dominantType,
+  placementIn,
+  planSlots,
   sameContainer,
   storageRowFor,
   TYPE_DOMINANCE,
@@ -258,4 +260,47 @@ export function suggestDestinations(
         usage.full && cabinet ? alternativeFor(entry.container, cabinet, wines, matchIds, accepts, language) : null,
     };
   });
+}
+
+export interface QuickDestination {
+  label: string;
+  reason: string;
+  // The full place this one stands in for, "" when it is the suggestion itself.
+  insteadOf: string;
+  placement: Partial<Wine>;
+  // How many of the bottles asked for fit there.
+  room: number;
+}
+
+// The one place the quick add offers: the best-ranked suggestion that takes
+// every bottle, a full one being replaced by its alternative. When none takes
+// them all, the roomiest, so the card can say how many would fit. A full
+// container is never made bigger.
+export function quickDestination(
+  draft: Partial<Wine>,
+  wines: Wine[],
+  cabinets: Cabinet[],
+  count: number,
+  language?: string,
+  sizes?: BottleSizesConfig
+): QuickDestination | null {
+  let best: QuickDestination | null = null;
+  for (const s of suggestDestinations(draft, wines, cabinets, Infinity, language, sizes)) {
+    const target = s.usage.full ? s.alternative : s;
+    if (!target) continue;
+    const cabinet = cabinets.find((c) => c.id === target.container.cabinetId);
+    const placement = placementIn(target.container, cabinet, wines);
+    if (!placement) continue;
+    const room = planSlots({ ...draft, ...placement }, cabinets, wines, count).length;
+    if (!room || (best && room <= best.room)) continue;
+    best = {
+      label: target.label,
+      reason: s.reason,
+      insteadOf: s.usage.full ? s.label : "",
+      placement,
+      room,
+    };
+    if (room >= count) break;
+  }
+  return best;
 }

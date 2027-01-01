@@ -52,6 +52,7 @@
       "ai_provider_incomplete": "L'URL de base, la clé API et le modèle sont tous requis pour un fournisseur compatible OpenAI.",
       "ai_provider_invalid_auth": "La clé API de l'IA a été rejetée par le point de terminaison (endpoint).",
       "ai_provider_cannot_connect": "Impossible de se connecter à l'URL de base de l'IA. Vérifiez l'adresse et réessayez.",
+      "ai_provider_empty_response": "La clé API a été acceptée, mais ce modèle n'a rien répondu. Il a peut-être été retiré : vérifiez son nom auprès de votre fournisseur.",
       "vivino_invalid_auth": "Vivino a rejeté le cookie de session — il est peut-être expiré ou incorrect. Collez-en un nouveau depuis votre navigateur connecté.",
       "vivino_cannot_connect": "Impossible de joindre Vivino — vérifiez votre connexion réseau et réessayez.",
       "vivino_incomplete": "Renseignez à la fois l'URL de la cave et le cookie de session, ou laissez les deux vides pour désactiver la connexion.",

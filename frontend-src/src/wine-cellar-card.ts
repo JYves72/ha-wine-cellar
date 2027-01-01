@@ -141,6 +141,9 @@ export class WineCellarCard extends LitElement {
   @state() private _showVivinoAwards = false;
   @state() private _defaultWineType: WineType = "red";
   @state() private _showVintage = false;
+  @state() private _quickAdd = false;
+  // The dialog was opened by the header button, not from a slot of a rack.
+  @state() private _addFromHeader = false;
   @state() private _dispositionDisplay: "letter" | "label" | "dot" | "off" = "letter";
   // Main view filter on the drinking status: "" (any), "D", "H" or "P".
   @state() private _drinkFilter = "";
@@ -1004,6 +1007,7 @@ export class WineCellarCard extends LitElement {
       this._showVivinoAwards = capResult?.show_vivino_awards || false;
       this._defaultWineType = capResult?.default_wine_type || "red";
       this._showVintage = capResult?.show_vintage || false;
+      this._quickAdd = capResult?.quick_add || false;
       this._dispositionDisplay = capResult?.disposition_display || "letter";
       this._cardBackground = capResult?.card_background || null;
       this._chamberingRoomSensor = capResult?.chambering_room_sensor || "";
@@ -2730,6 +2734,21 @@ export class WineCellarCard extends LitElement {
     }
   }
 
+  private async _setQuickAdd(value: boolean) {
+    if (value === this._quickAdd) return;
+    const previous = this._quickAdd;
+    this._quickAdd = value;
+    try {
+      await this.hass.callWS({
+        type: "wine_cellar/update_settings",
+        updates: { quick_add: value },
+      });
+    } catch (err) {
+      this._quickAdd = previous;
+      this._showToast(this._t("toast.changeQuickAddFailed"));
+    }
+  }
+
   private async _setDispositionDisplay(value: "letter" | "label" | "dot" | "off") {
     if (value === this._dispositionDisplay) return;
     const previous = this._dispositionDisplay;
@@ -3181,6 +3200,7 @@ export class WineCellarCard extends LitElement {
               class="btn btn-primary"
               @click=${() => {
                 this._addPreselect = { cabinet: "", row: null, col: null, zone: "", depth: 0 };
+                this._addFromHeader = true;
                 this._showAddDialog = true;
               }}
               style="font-size: 0.8em; padding: 5px 10px; display: inline-flex; align-items: center; gap: 4px;"
@@ -3724,11 +3744,12 @@ export class WineCellarCard extends LitElement {
           .preselectedZone=${this._addPreselect.zone}
           .preselectedDepth=${this._addPreselect.depth || 0}
           .buyListMode=${this._addToBuyListMode}
+          .quickAdd=${this._quickAdd && this._addFromHeader}
           .enableWhisky=${this._enableWhisky}
           .enableCider=${this._enableCider}
           .bottleSizes=${this._bottleSizes}
           .defaultWineType=${this._defaultWineType}
-          @close=${() => { this._showAddDialog = false; this._addToBuyListMode = false; }}
+          @close=${() => { this._showAddDialog = false; this._addToBuyListMode = false; this._addFromHeader = false; }}
           @scan-list=${() => (this._showWineList = true)}
           @wine-added=${this._onWineAdded}
           @buy-list-updated=${() => this._loadData()}
@@ -3915,6 +3936,7 @@ export class WineCellarCard extends LitElement {
           .defaultWineType=${this._defaultWineType}
           .dispositionDisplay=${this._dispositionDisplay}
           .showVintage=${this._showVintage}
+          .quickAdd=${this._quickAdd}
           .metadataLanguage=${this._metadataLanguageSetting}
           .haLanguage=${this._haLanguage}
           .supportedLanguages=${this._supportedLanguages}
@@ -3932,6 +3954,7 @@ export class WineCellarCard extends LitElement {
           @set-show-vivino-awards=${(e: CustomEvent) => this._setShowVivinoAwards(e.detail.value)}
           @set-default-wine-type=${(e: CustomEvent) => this._setDefaultWineType(e.detail.value)}
           @set-show-vintage=${(e: CustomEvent) => this._setShowVintage(e.detail.value)}
+          @set-quick-add=${(e: CustomEvent) => this._setQuickAdd(e.detail.value)}
           @set-disposition-display=${(e: CustomEvent) => this._setDispositionDisplay(e.detail.value)}
           @set-metadata-language=${(e: CustomEvent) => this._setMetadataLanguage(e.detail.value)}
           @set-metadata-currency=${(e: CustomEvent) => this._setMetadataCurrency(e.detail.value)}

@@ -52,6 +52,7 @@
       "ai_provider_incomplete": "Basis-URL, API-sleutel en model zijn alle drie verplicht voor een OpenAI-compatibele provider.",
       "ai_provider_invalid_auth": "De AI API-sleutel is door het endpoint geweigerd.",
       "ai_provider_cannot_connect": "Kan geen verbinding maken met de basis-URL van de AI. Controleer het adres en probeer het opnieuw.",
+      "ai_provider_empty_response": "De API-sleutel is geaccepteerd, maar dit model gaf geen antwoord. Misschien bestaat het niet meer: controleer de modelnaam bij je provider.",
       "vivino_invalid_auth": "Vivino heeft de sessiecookie geweigerd — mogelijk is die verlopen of onjuist. Plak een nieuwe uit je ingelogde browser.",
       "vivino_cannot_connect": "Kan Vivino niet bereiken — controleer je netwerkverbinding en probeer het opnieuw.",
       "vivino_incomplete": "Vul zowel de kelder-URL als de sessiecookie in, of laat beide leeg om de verbinding uit te schakelen.",

@@ -52,6 +52,7 @@
       "ai_provider_incomplete": "Basis-URL, API-nøgle og model er alle påkrævet for en OpenAI-kompatibel udbyder.",
       "ai_provider_invalid_auth": "AI API-nøglen blev afvist af endpointet.",
       "ai_provider_cannot_connect": "Kunne ikke oprette forbindelse til AI-basis-URL’en. Tjek adressen, og prøv igen.",
+      "ai_provider_empty_response": "API-nøglen blev accepteret, men denne model svarede ikke. Den er måske udgået: tjek modelnavnet hos din udbyder.",
       "vivino_invalid_auth": "Vivino afviste sessionscookien — den er muligvis udløbet eller forkert. Indsæt en ny fra din browser, hvor du er logget ind.",
       "vivino_cannot_connect": "Kunne ikke nå Vivino — tjek din netværksforbindelse, og prøv igen.",
       "vivino_incomplete": "Angiv både kælder-URL og sessionscookie, eller lad begge være tomme for at slå forbindelsen fra.",

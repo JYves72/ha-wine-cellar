@@ -1621,6 +1621,12 @@ var ui$4 = {
 		zoneFull: "{label} er fuld ({used}/{capacity}). Frigør en plads, eller øg kapaciteten under Administrer reoler.",
 		containerFull: "{label} er fuld. Frigør en plads, eller øg kapaciteten under Administrer reoler.",
 		noFreeSlot: "Der er ingen ledige pladser tilbage på den destination.",
+		quickPutIn: "Læg i {label}",
+		quickInstead: "{label} er fuld: dette er den nærmeste ledige plads.",
+		quickTooMany: "Der er kun plads til {n} af de {count} flasker. Vælg en anden plads.",
+		quickNoSuggestion: "Ingen lignende flaske i kælderen endnu: vælg selv pladsen.",
+		quickAllDetails: "Alle oplysninger",
+		quickOtherPlace: "Anden plads",
 		addToBuyListFailed: "Kunne ikke tilføje til købslisten.",
 		addWineFailed: "Kunne ikke tilføje vinen.",
 		thisBox: "Denne kasse",
@@ -1885,6 +1891,7 @@ var ui$4 = {
 		enableWhisky: "Registrér whisky og anden spiritus (tilbyd \"Whisky\" og \"Spiritus\" som typer)",
 		enableCider: "Registrér ciderflasker (tilbyd \"Cider\" som type)",
 		showVintage: "Vis årgang på flaskerne i reolvisningen",
+		quickAdd: "Hurtig tilføjelse: fotografér etiketten, tjek, læg på plads med ét tryk (knappen Tilføj vin)",
 		showVivinoAwards: "Vis konkurrencemedaljer i Vivino-profilen",
 		defaultWineTypeLabel: "Standardvintype",
 		dispositionDisplayLabel: "Modenhed vist på flaskerne i reolvisningen",
@@ -2038,6 +2045,7 @@ var toast$4 = {
 	changeEnableWhiskyFailed: "Kunne ikke ændre whisky-indstillingen",
 	changeEnableCiderFailed: "Kunne ikke ændre cider-indstillingen",
 	changeShowVintageFailed: "Kunne ikke ændre visningen af årgang",
+	changeQuickAddFailed: "Kunne ikke ændre indstillingen for hurtig tilføjelse",
 	changeShowVivinoAwardsFailed: "Kunne ikke ændre medalje-indstillingen",
 	changeDispositionDisplayFailed: "Kunne ikke ændre visningen af modenhed",
 	changeDefaultWineTypeFailed: "Kunne ikke ændre standardvintypen",
@@ -2681,6 +2689,12 @@ var ui$3 = {
 		zoneFull: "{label} ist voll ({used}/{capacity}). Gib einen Platz frei oder erhöhe die Kapazität unter „Regale verwalten“.",
 		containerFull: "{label} ist voll. Gib einen Platz frei oder erhöhe die Kapazität unter „Regale verwalten“.",
 		noFreeSlot: "An diesem Ziel ist kein Platz mehr frei.",
+		quickPutIn: "In {label} ablegen",
+		quickInstead: "{label} ist voll: Dies ist der nächste freie Platz.",
+		quickTooMany: "Nur Platz für {n} der {count} Flaschen. Wähle einen anderen Platz.",
+		quickNoSuggestion: "Noch keine ähnliche Flasche im Keller: Wähle den Platz selbst.",
+		quickAllDetails: "Alle Angaben",
+		quickOtherPlace: "Anderer Platz",
 		addToBuyListFailed: "Hinzufügen zur Einkaufsliste fehlgeschlagen.",
 		addWineFailed: "Wein konnte nicht hinzugefügt werden.",
 		thisBox: "Diese Kiste",
@@ -2945,6 +2959,7 @@ var ui$3 = {
 		enableWhisky: "Whisky und andere Spirituosen erfassen („Whisky“ und „Spirituose“ als Typ anbieten)",
 		enableCider: "Cidre-Flaschen erfassen („Cidre“ als Typ anbieten)",
 		showVintage: "Jahrgang auf den Flaschen in der Regalansicht anzeigen",
+		quickAdd: "Schnell hinzufügen: Etikett fotografieren, prüfen, mit einem Tipp ablegen (Schaltfläche „Wein hinzufügen“)",
 		showVivinoAwards: "Wettbewerbsmedaillen im Vivino-Profil anzeigen",
 		defaultWineTypeLabel: "Standard-Weinart",
 		dispositionDisplayLabel: "Anzeige der Trinkreife auf den Flaschen in der Regalansicht",
@@ -3098,6 +3113,7 @@ var toast$3 = {
 	changeEnableWhiskyFailed: "Whisky-Einstellung konnte nicht geändert werden",
 	changeEnableCiderFailed: "Cidre-Einstellung konnte nicht geändert werden",
 	changeShowVintageFailed: "Jahrgangsanzeige konnte nicht geändert werden",
+	changeQuickAddFailed: "Einstellung für schnelles Hinzufügen konnte nicht geändert werden",
 	changeShowVivinoAwardsFailed: "Medaillen-Einstellung konnte nicht geändert werden",
 	changeDispositionDisplayFailed: "Anzeige der Trinkreife konnte nicht geändert werden",
 	changeDefaultWineTypeFailed: "Standard-Weinart konnte nicht geändert werden",
@@ -3741,6 +3757,12 @@ var ui$2 = {
 		zoneFull: "{label} is full ({used}/{capacity}). Free a slot, or raise its capacity in Manage Racks.",
 		containerFull: "{label} is full. Free a slot, or raise its capacity in Manage Racks.",
 		noFreeSlot: "No free slot left at that destination.",
+		quickPutIn: "Put in {label}",
+		quickInstead: "{label} is full: this is the nearest place with room.",
+		quickTooMany: "Room for {n} of the {count} bottles only. Choose another place.",
+		quickNoSuggestion: "No similar bottle in the cellar yet: choose the place yourself.",
+		quickAllDetails: "All details",
+		quickOtherPlace: "Other place",
 		addToBuyListFailed: "Failed to add to buy list.",
 		addWineFailed: "Failed to add wine.",
 		thisBox: "This box",
@@ -4005,6 +4027,7 @@ var ui$2 = {
 		enableWhisky: "Track whisky and other spirits (offer \"Whisky\" and \"Spirit\" as types)",
 		enableCider: "Track cider bottles (offer \"Cider\" as a type)",
 		showVintage: "Show the vintage on the bottles in the rack view",
+		quickAdd: "Quick add: photograph the label, check, place in one tap (the Add Wine button)",
 		showVivinoAwards: "Show competition medals in the Vivino profile",
 		defaultWineTypeLabel: "Default wine type",
 		dispositionDisplayLabel: "Maturity shown on the bottles in the rack view",
@@ -4158,6 +4181,7 @@ var toast$2 = {
 	changeEnableWhiskyFailed: "Failed to change the whisky setting",
 	changeEnableCiderFailed: "Failed to change the cider setting",
 	changeShowVintageFailed: "Failed to change the vintage setting",
+	changeQuickAddFailed: "Failed to change the quick add setting",
 	changeShowVivinoAwardsFailed: "Failed to change the medals setting",
 	changeDispositionDisplayFailed: "Failed to change the disposition badge setting",
 	changeDefaultWineTypeFailed: "Failed to change the default wine type",
@@ -4801,6 +4825,12 @@ var ui$1 = {
 		zoneFull: "{label} est pleine ({used}/{capacity}). Libérez un emplacement, ou augmentez sa capacité dans Gérer les racks.",
 		containerFull: "{label} est pleine. Libérez un emplacement, ou augmentez sa capacité dans Gérer les racks.",
 		noFreeSlot: "Plus d'emplacement libre à cette destination.",
+		quickPutIn: "Ranger dans {label}",
+		quickInstead: "{label} est plein : voici la place libre la plus proche.",
+		quickTooMany: "Il n'y a de la place que pour {n} des {count} bouteilles. Choisissez un autre emplacement.",
+		quickNoSuggestion: "Aucune bouteille semblable dans la cave : choisissez vous-même l'emplacement.",
+		quickAllDetails: "Tous les détails",
+		quickOtherPlace: "Autre emplacement",
 		addToBuyListFailed: "Échec de l'ajout à la liste d'achat.",
 		addWineFailed: "Échec de l'ajout du vin.",
 		thisBox: "Cette caisse",
@@ -5065,6 +5095,7 @@ var ui$1 = {
 		enableWhisky: "Suivre le whisky et les autres spiritueux (proposer \"Whisky\" et \"Spiritueux\" comme types)",
 		enableCider: "Suivre les bouteilles de cidre (proposer \"Cidre\" comme type)",
 		showVintage: "Afficher le millésime sur les bouteilles en vue par sections",
+		quickAdd: "Ajout rapide : photo de l'étiquette, vérification, rangement en un appui (bouton Ajouter un vin)",
 		showVivinoAwards: "Afficher les médailles de concours dans le profil Vivino",
 		defaultWineTypeLabel: "Type de vin par défaut",
 		dispositionDisplayLabel: "Affichage de la maturité sur les pastilles en vue par sections",
@@ -5218,6 +5249,7 @@ var toast$1 = {
 	changeEnableWhiskyFailed: "Échec du changement du paramètre whisky",
 	changeEnableCiderFailed: "Échec du changement du paramètre cidre",
 	changeShowVintageFailed: "Échec du changement d'affichage du millésime",
+	changeQuickAddFailed: "Échec du changement de l'ajout rapide",
 	changeShowVivinoAwardsFailed: "Échec du changement du paramètre des médailles",
 	changeDispositionDisplayFailed: "Échec du changement d'affichage de la pastille",
 	changeDefaultWineTypeFailed: "Échec du changement du type de vin par défaut",
@@ -5861,6 +5893,12 @@ var ui = {
 		zoneFull: "{label} is vol ({used}/{capacity}). Maak een vak vrij of verhoog de capaciteit bij Rekken beheren.",
 		containerFull: "{label} is vol. Maak een vak vrij of verhoog de capaciteit bij Rekken beheren.",
 		noFreeSlot: "Geen vrij vak meer op die plek.",
+		quickPutIn: "In {label} leggen",
+		quickInstead: "{label} is vol: dit is de dichtstbijzijnde vrije plaats.",
+		quickTooMany: "Er is maar plaats voor {n} van de {count} flessen. Kies een andere plaats.",
+		quickNoSuggestion: "Nog geen vergelijkbare fles in de kelder: kies zelf de plaats.",
+		quickAllDetails: "Alle gegevens",
+		quickOtherPlace: "Andere plaats",
 		addToBuyListFailed: "Toevoegen aan kooplijst mislukt.",
 		addWineFailed: "Wijn toevoegen mislukt.",
 		thisBox: "Deze kist",
@@ -6125,6 +6163,7 @@ var ui = {
 		enableWhisky: "Whisky en andere sterkedrank bijhouden ('Whisky' en 'Gedistilleerd' als type aanbieden)",
 		enableCider: "Ciderflessen bijhouden ('Cider' als type aanbieden)",
 		showVintage: "Oogstjaar op de flessen in de rekweergave tonen",
+		quickAdd: "Snel toevoegen: etiket fotograferen, controleren, met één tik wegleggen (knop Wijn toevoegen)",
 		showVivinoAwards: "Wedstrijdmedailles in het Vivino-profiel tonen",
 		defaultWineTypeLabel: "Standaardwijntype",
 		dispositionDisplayLabel: "Drinkrijpheid op de flessen in de rekweergave",
@@ -6278,6 +6317,7 @@ var toast = {
 	changeEnableWhiskyFailed: "Whisky-instelling wijzigen mislukt",
 	changeEnableCiderFailed: "Cider-instelling wijzigen mislukt",
 	changeShowVintageFailed: "Weergave van het oogstjaar wijzigen mislukt",
+	changeQuickAddFailed: "Instelling voor snel toevoegen wijzigen mislukt",
 	changeShowVivinoAwardsFailed: "Medaille-instelling wijzigen mislukt",
 	changeDispositionDisplayFailed: "Weergave van drinkrijpheid wijzigen mislukt",
 	changeDefaultWineTypeFailed: "Standaardwijntype wijzigen mislukt",
@@ -7436,6 +7476,35 @@ function suggestDestinations(draft, wines, cabinets, limit = 3, language, sizes)
             alternative: usage.full && cabinet ? alternativeFor(entry.container, cabinet, wines, matchIds, accepts, language) : null,
         };
     });
+}
+// The one place the quick add offers: the best-ranked suggestion that takes
+// every bottle, a full one being replaced by its alternative. When none takes
+// them all, the roomiest, so the card can say how many would fit. A full
+// container is never made bigger.
+function quickDestination(draft, wines, cabinets, count, language, sizes) {
+    let best = null;
+    for (const s of suggestDestinations(draft, wines, cabinets, Infinity, language, sizes)) {
+        const target = s.usage.full ? s.alternative : s;
+        if (!target)
+            continue;
+        const cabinet = cabinets.find((c) => c.id === target.container.cabinetId);
+        const placement = placementIn(target.container, cabinet, wines);
+        if (!placement)
+            continue;
+        const room = planSlots({ ...draft, ...placement }, cabinets, wines, count).length;
+        if (!room || (best && room <= best.room))
+            continue;
+        best = {
+            label: target.label,
+            reason: s.reason,
+            insteadOf: s.usage.full ? s.label : "",
+            placement,
+            room,
+        };
+        if (room >= count)
+            break;
+    }
+    return best;
 }
 
 const MIN_GROUP_BOTTLES = 3;
@@ -15934,6 +16003,8 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         this.preselectedZone = "";
         this.preselectedDepth = 0;
         this.buyListMode = false;
+        // Quick add: label photo, then a short review with one button to place.
+        this.quickAdd = false;
         this.enableWhisky = false;
         this.enableCider = false;
         this.bottleSizes = NO_BOTTLE_SIZES;
@@ -15966,13 +16037,19 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         this._vivinoPriceLoading = false;
         // Which wine and vintage the last price request was for.
         this._vivinoPriceKey = "";
+        this._vivinoPriceRequest = Promise.resolve();
         // The prices we put in the form ourselves (Vivino's, or the AI's estimate).
         // A field is only refilled while it still holds one of those: what the user
         // typed is never replaced.
         this._filledPrices = {};
         this._vivinoFilled = false;
     }
+    get _quick() {
+        return this.quickAdd && !this.buyListMode;
+    }
     get _steps() {
+        if (this._quick && (this._step === "scan" || this._step === "review"))
+            return ["scan", "review"];
         return this.buyListMode
             ? ["scan", "details", "confirm"]
             : ["scan", "details", "location", "confirm"];
@@ -15998,35 +16075,45 @@ let AddWineDialog = class AddWineDialog extends i$1 {
                 this._captureStage = "front";
                 this._frontImageRaw = "";
                 this._showBackPrompt = false;
-                this._wineData = {
-                    name: "",
-                    winery: "",
-                    type: this.defaultWineType,
-                    vintage: null,
-                    region: "",
-                    country: "",
-                    grape_variety: "",
-                    price: null,
-                    retail_price: null,
-                    // Most bottles are entered the day they come home; a buy-list wine
-                    // gets its date when it moves to the cellar.
-                    purchase_date: this.buyListMode ? "" : localToday(),
-                    notes: "",
-                    user_rating: null,
-                    tasting_notes: null,
-                    cabinet_id: this.preselectedCabinet || "",
-                    row: this.preselectedRow,
-                    col: this.preselectedCol,
-                    depth: this.preselectedDepth || 0,
-                    zone: this.preselectedZone || "",
-                };
-                this._checkCapabilities();
+                this._wineData = this._blankWine();
+                const session = this._session;
+                this._checkCapabilities().then(() => {
+                    // Straight to the camera, unless another way in was picked meanwhile.
+                    if (this._quick && this._hasLabelScan && this.open && session === this._session
+                        && this._step === "scan" && this._scanMode === "idle" && !this._loading) {
+                        this._scanMode = "label";
+                    }
+                });
             }
             else {
                 // Ensure cameras stop when dialog closes
                 this._scanMode = "idle";
             }
         }
+    }
+    _blankWine() {
+        return {
+            name: "",
+            winery: "",
+            type: this.defaultWineType,
+            vintage: null,
+            region: "",
+            country: "",
+            grape_variety: "",
+            price: null,
+            retail_price: null,
+            // Most bottles are entered the day they come home; a buy-list wine
+            // gets its date when it moves to the cellar.
+            purchase_date: this.buyListMode ? "" : localToday(),
+            notes: "",
+            user_rating: null,
+            tasting_notes: null,
+            cabinet_id: this.preselectedCabinet || "",
+            row: this.preselectedRow,
+            col: this.preselectedCol,
+            depth: this.preselectedDepth || 0,
+            zone: this.preselectedZone || "",
+        };
     }
     async _checkCapabilities() {
         try {
@@ -16089,8 +16176,8 @@ let AddWineDialog = class AddWineDialog extends i$1 {
                     vivino_updated_at: result.result.source === "vivino" ? new Date().toISOString() : this._wineData.vivino_updated_at,
                     vivino_checked_at: result.result.source === "vivino" ? new Date().toISOString() : this._wineData.vivino_checked_at,
                 };
-                this._step = "details";
-                this._fetchVivinoPrice();
+                this._step = this._quick ? "review" : "details";
+                this._requestVivinoPrice();
             }
             else {
                 this._wineData = { ...this._wineData, barcode: this._barcode.trim() };
@@ -16171,8 +16258,11 @@ let AddWineDialog = class AddWineDialog extends i$1 {
             vivino_checked_at: new Date().toISOString(),
         };
         this._searchResults = [];
-        this._step = "details";
-        this._fetchVivinoPrice();
+        this._step = this._quick ? "review" : "details";
+        this._requestVivinoPrice();
+    }
+    _requestVivinoPrice() {
+        this._vivinoPriceRequest = this._fetchVivinoPrice();
     }
     // Vivino's current selling price for the wine in the form, once its Vivino
     // page is known, and again when the vintage changes.
@@ -16353,8 +16443,8 @@ let AddWineDialog = class AddWineDialog extends i$1 {
                 this._filledPrices = { retail_price: this._wineData.retail_price };
                 this._vivinoFilled = false;
                 this._scanMode = "idle";
-                this._step = "details";
-                this._fetchVivinoPrice();
+                this._step = this._quick ? "review" : "details";
+                this._requestVivinoPrice();
                 this._captureStage = "front";
                 this._frontImageRaw = "";
             }
@@ -16402,7 +16492,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         if (cabinet && !this._fits(cabinet, this._wineData.zone)) {
             this._wineData = { ...this._wineData, cabinet_id: "", row: null, col: null, zone: "", depth: 0 };
         }
-        this._fetchVivinoPrice();
+        this._requestVivinoPrice();
     }
     _updateField(field, value) {
         this._wineData = { ...this._wineData, [field]: value };
@@ -16464,6 +16554,50 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         }
         this._error = "";
         this._wineData = { ...this._wineData, ...patch };
+    }
+    // Quick add: put the bottles in the suggested place, without more questions.
+    async _placeQuick(place) {
+        if (this._loading)
+            return;
+        const session = this._session;
+        this._loading = true;
+        this._error = "";
+        // The Vivino price is usually still on its way this early; it must not be
+        // lost, but it must not hold the bottle back either.
+        await Promise.race([this._vivinoPriceRequest, new Promise((r) => setTimeout(r, 4000))]);
+        if (session !== this._session || !this.open)
+            return;
+        this._wineData = { ...this._wineData, ...place.placement };
+        await this._addWine();
+        // Still open: it failed. The next try chooses its place afresh.
+        if (this.open && session === this._session)
+            this._clearPlacement();
+    }
+    _clearPlacement() {
+        this._wineData = { ...this._wineData, cabinet_id: "", row: null, col: null, zone: "", depth: 0 };
+    }
+    // Back to the quick review from the full form's steps.
+    _backToReview() {
+        this._clearPlacement();
+        this._error = "";
+        this._step = "review";
+    }
+    // Back to the photo, with an empty form: nothing of the first reading (its
+    // Vivino page, its price) may stay on the next one.
+    _quickRestart() {
+        this._error = "";
+        this._wineData = this._blankWine();
+        this._lookupResult = null;
+        this._vivinoOffer = null;
+        this._vivinoPriceLoading = false;
+        this._vivinoPriceKey = "";
+        this._filledPrices = {};
+        this._vivinoFilled = false;
+        this._captureStage = "front";
+        this._frontImageRaw = "";
+        this._showBackPrompt = false;
+        this._scanMode = this._hasLabelScan ? "label" : "idle";
+        this._step = "scan";
     }
     _planSlots(count) {
         return planSlots(this._wineData, this.cabinets, this.wines, count);
@@ -16782,69 +16916,145 @@ let AddWineDialog = class AddWineDialog extends i$1 {
       </div>
     `;
     }
-    _renderDetailsStep() {
+    // Name, producer, vintage, type and purchase price: shared by the details
+    // step and the quick add's review.
+    _renderIdentityFields() {
         return b$1 `
-      <div class="dialog-body">
+      <div class="form-group">
+        <label>${this._t("ui.addWine.wineNameLabel")}</label>
+        <input
+          type="text"
+          .value=${this._wineData.name || ""}
+          @input=${(e) => this._updateField("name", e.target.value)}
+        />
+      </div>
+
+      <div class="form-row">
         <div class="form-group">
-          <label>${this._t("ui.addWine.wineNameLabel")}</label>
+          <label>${producerLabel(this._wineData.type, this.hass?.language)}</label>
           <input
             type="text"
-            .value=${this._wineData.name || ""}
-            @input=${(e) => this._updateField("name", e.target.value)}
+            .value=${this._wineData.winery || ""}
+            @input=${(e) => this._updateField("winery", e.target.value)}
           />
         </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label>${producerLabel(this._wineData.type, this.hass?.language)}</label>
-            <input
-              type="text"
-              .value=${this._wineData.winery || ""}
-              @input=${(e) => this._updateField("winery", e.target.value)}
-            />
-          </div>
-          <div class="form-group">
-            <label>${this._t("ui.addWine.vintageLabel")}</label>
-            <input
-              type="number"
-              .value=${this._wineData.vintage?.toString() || ""}
-              @input=${(e) => this._updateField("vintage", parseInt(e.target.value) || null)}
-              @change=${() => this._fetchVivinoPrice()}
-            />
-          </div>
+        <div class="form-group">
+          <label>${this._t("ui.addWine.vintageLabel")}</label>
+          <input
+            type="number"
+            .value=${this._wineData.vintage?.toString() || ""}
+            @input=${(e) => this._updateField("vintage", parseInt(e.target.value) || null)}
+            @change=${() => this._requestVivinoPrice()}
+          />
         </div>
+      </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label>${this._t("ui.addWine.typeLabel")}</label>
-            <select
-              @change=${(e) => this._updateField("type", e.target.value)}
-            >
-              ${getSelectableWineTypes(this.enableWhisky, this.enableCider, this.hass?.language).map(([value, label]) => b$1 `<option value=${value} ?selected=${(this._wineData.type || "red") === value}>${label}</option>`)}
-            </select>
-          </div>
-          <div class="form-group">
-            <div class="label-row">
-              <label>${this._t("ui.addWine.purchasePriceLabel")}</label>
-              <label class="inline-check" title="${this._t("ui.wineDetail.giftTitle")}">
-                <input type="checkbox" .checked=${!!this._wineData.gift}
-                  @change=${(e) => {
+      <div class="form-row">
+        <div class="form-group">
+          <label>${this._t("ui.addWine.typeLabel")}</label>
+          <select
+            @change=${(e) => this._updateField("type", e.target.value)}
+          >
+            ${getSelectableWineTypes(this.enableWhisky, this.enableCider, this.hass?.language).map(([value, label]) => b$1 `<option value=${value} ?selected=${(this._wineData.type || "red") === value}>${label}</option>`)}
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="label-row">
+            <label>${this._t("ui.addWine.purchasePriceLabel")}</label>
+            <label class="inline-check" title="${this._t("ui.wineDetail.giftTitle")}">
+              <input type="checkbox" .checked=${!!this._wineData.gift}
+                @change=${(e) => {
             const gift = e.target.checked;
             this._wineData = { ...this._wineData, gift, ...(gift ? { price: null } : {}) };
         }} />
-                ${this._t("ui.wineDetail.giftLabel")}
-              </label>
-            </div>
-            <input
-              type="number"
-              step="0.01"
-              ?disabled=${!!this._wineData.gift}
-              placeholder=${this._wineData.gift ? "—" : ""}
-              .value=${this._wineData.price?.toString() || ""}
-              @input=${(e) => this._updateField("price", parseFloat(e.target.value) || null)}
-            />
+              ${this._t("ui.wineDetail.giftLabel")}
+            </label>
           </div>
+          <input
+            type="number"
+            step="0.01"
+            ?disabled=${!!this._wineData.gift}
+            placeholder=${this._wineData.gift ? "—" : ""}
+            .value=${this._wineData.price?.toString() || ""}
+            @input=${(e) => this._updateField("price", parseFloat(e.target.value) || null)}
+          />
         </div>
+      </div>
+    `;
+    }
+    _renderSizeField() {
+        return this.bottleSizes.enabled
+            ? b$1 `<div class="form-group">
+          <label>${this._t("ui.bottleSizes.fieldLabel")}</label>
+          <select @change=${(e) => this._setBottleSize(e.target.value)}>
+            ${offeredSizes(this.bottleSizes, [this._wineData.bottle_size]).map((s) => b$1 `<option value=${s.id} ?selected=${s.id === sizeId(this._wineData)}>
+                ${sizeLabel(s, this.bottleSizes, this.hass?.language)}
+              </option>`)}
+          </select>
+        </div>`
+            : A$1;
+    }
+    // The quick add's only form: what identifies the bottle, how many, and one
+    // button that puts them in the best place the cellar suggests.
+    _renderReviewStep() {
+        const d = this._wineData;
+        const place = quickDestination(d, this.wines, this.cabinets, this._quantity, this.hass?.language, this.bottleSizes);
+        const enough = !!place && place.room >= this._quantity;
+        return b$1 `
+      <div class="dialog-body">
+        ${d.image_url ? b$1 `<img class="review-photo" src=${d.image_url} alt="" />` : A$1}
+        ${this._renderIdentityFields()}
+        ${this._renderVivinoPrice()}
+        ${this._renderSizeField()}
+        ${this._renderQuantityStepper(99)}
+        ${place
+            ? b$1 `
+              <button
+                class="btn btn-primary quick-place"
+                ?disabled=${!enough || !d.name?.trim() || this._loading}
+                @click=${() => this._placeQuick(place)}
+              >
+                <span class="quick-place-where">
+                  ${this._loading
+                ? b$1 `<span class="loading-spinner"></span>${this._addProgress && this._quantity > 1
+                    ? b$1 ` ${this._addProgress}/${this._quantity}`
+                    : A$1}`
+                : this._t("ui.addWine.quickPutIn", { label: place.label })}
+                </span>
+                <span class="quick-place-why">
+                  ${!enough
+                ? this._t("ui.addWine.quickTooMany", { n: place.room, count: this._quantity })
+                : place.insteadOf
+                    ? this._t("ui.addWine.quickInstead", { label: place.insteadOf })
+                    : place.reason}
+                </span>
+              </button>
+            `
+            : b$1 `<div class="quick-none">${this._t("ui.addWine.quickNoSuggestion")}</div>`}
+        ${this._error ? b$1 `<div class="error-msg">${this._error}</div>` : A$1}
+      </div>
+
+      <div class="dialog-footer">
+        <button class="btn btn-outline" ?disabled=${this._loading} @click=${this._quickRestart}>
+          ${this._t("ui.addWine.back")}
+        </button>
+        <button class="btn btn-outline" ?disabled=${this._loading} @click=${() => this._goToStep("details")}>
+          ${this._t("ui.addWine.quickAllDetails")}
+        </button>
+        <button
+          class="btn ${place ? "btn-outline" : "btn-primary"}"
+          ?disabled=${!d.name?.trim() || this._loading}
+          @click=${() => this._goToStep("location")}
+        >
+          ${this._t("ui.addWine.quickOtherPlace")}
+        </button>
+      </div>
+    `;
+    }
+    _renderDetailsStep() {
+        return b$1 `
+      <div class="dialog-body">
+        ${this._renderIdentityFields()}
 
         <div class="form-row">
           <div class="form-group">
@@ -16876,16 +17086,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
               @input=${(e) => this._updateField("country", e.target.value)}
             />
           </div>
-          ${this.bottleSizes.enabled
-            ? b$1 `<div class="form-group">
-                <label>${this._t("ui.bottleSizes.fieldLabel")}</label>
-                <select @change=${(e) => this._setBottleSize(e.target.value)}>
-                  ${offeredSizes(this.bottleSizes, [this._wineData.bottle_size]).map((s) => b$1 `<option value=${s.id} ?selected=${s.id === sizeId(this._wineData)}>
-                      ${sizeLabel(s, this.bottleSizes, this.hass?.language)}
-                    </option>`)}
-                </select>
-              </div>`
-            : A$1}
+          ${this._renderSizeField()}
         </div>
 
         <div class="form-group">
@@ -16974,7 +17175,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
       </div>
 
       <div class="dialog-footer">
-        <button class="btn btn-outline" @click=${() => this._goToStep("scan")}>
+        <button class="btn btn-outline" @click=${() => (this._quick && this._wineData.name ? this._backToReview() : this._goToStep("scan"))}>
           ${this._t("ui.addWine.back")}
         </button>
         ${!this.buyListMode
@@ -17279,7 +17480,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
       </div>
 
       <div class="dialog-footer">
-        <button class="btn btn-outline" @click=${() => this._goToStep("details")}>
+        <button class="btn btn-outline" @click=${() => (this._quick ? this._backToReview() : this._goToStep("details"))}>
           ${this._t("ui.addWine.back")}
         </button>
         <button class="btn btn-primary" @click=${() => this._onLocationNext()}>
@@ -17346,12 +17547,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
         this._error = "";
         this._goToStep("confirm");
     }
-    _renderQuantityPicker() {
-        const available = this._availableSlots();
-        const max = available === null ? 99 : Math.max(1, Math.min(99, available));
-        const destination = this._wineData.cabinet_id
-            ? this._planSlots(this._quantity)
-            : null;
+    _renderQuantityStepper(max) {
         return b$1 `
       <div class="qty-row">
         <span class="qty-label">${this._t("ui.addWine.bottlesLabel")}</span>
@@ -17376,6 +17572,16 @@ let AddWineDialog = class AddWineDialog extends i$1 {
           >+</button>
         </div>
       </div>
+    `;
+    }
+    _renderQuantityPicker() {
+        const available = this._availableSlots();
+        const max = available === null ? 99 : Math.max(1, Math.min(99, available));
+        const destination = this._wineData.cabinet_id
+            ? this._planSlots(this._quantity)
+            : null;
+        return b$1 `
+      ${this._renderQuantityStepper(max)}
       <div class="qty-hint">
         ${available === null
             ? this._t("ui.addWine.identicalUnassigned")
@@ -17498,6 +17704,7 @@ let AddWineDialog = class AddWineDialog extends i$1 {
           <div class="dialog-header">${this.buyListMode ? this._t("ui.addWine.titleBuyList") : this._t("ui.addWine.title")}</div>
           ${this._renderStepIndicator()}
           ${this._step === "scan" ? this._renderScanStep() : A$1}
+          ${this._step === "review" ? this._renderReviewStep() : A$1}
           ${this._step === "details" ? this._renderDetailsStep() : A$1}
           ${this._step === "location" ? this._renderLocationStep() : A$1}
           ${this._step === "confirm" ? this._renderConfirmStep() : A$1}
@@ -17763,6 +17970,45 @@ AddWineDialog.styles = [
         padding: 0;
         cursor: pointer;
         text-decoration: underline;
+      }
+
+      .review-photo {
+        display: block;
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin: 0 auto 12px;
+      }
+
+      .quick-place {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        width: 100%;
+        margin-top: 14px;
+        padding: 12px 14px;
+        text-align: left;
+        white-space: normal;
+      }
+
+      .quick-place-where {
+        font-size: 1.05em;
+        font-weight: 700;
+      }
+
+      .quick-place-why {
+        font-size: 0.85em;
+        font-weight: 400;
+        opacity: 0.9;
+      }
+
+      .quick-none {
+        margin-top: 14px;
+        text-align: center;
+        font-size: 0.85em;
+        color: var(--wc-text-secondary);
       }
 
       .location-cabinet {
@@ -18179,6 +18425,9 @@ __decorate([
 __decorate([
     n$1({ type: Boolean })
 ], AddWineDialog.prototype, "buyListMode", void 0);
+__decorate([
+    n$1({ type: Boolean })
+], AddWineDialog.prototype, "quickAdd", void 0);
 __decorate([
     n$1({ type: Boolean })
 ], AddWineDialog.prototype, "enableWhisky", void 0);
@@ -25743,6 +25992,7 @@ let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i$1 {
         this.enableCider = false;
         this.showVivinoAwards = false;
         this.showVintage = false;
+        this.quickAdd = false;
         this.bottleSizes = NO_BOTTLE_SIZES;
         this.defaultWineType = "red";
         this.dispositionDisplay = "letter";
@@ -25925,6 +26175,21 @@ let VivinoAiSettingsDialog = class VivinoAiSettingsDialog extends i$1 {
         }))}
               />
               ${this._t("ui.vivinoAiSettings.showVintage")}
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <label class="fallback-label">
+              <input
+                type="checkbox"
+                .checked=${this.quickAdd}
+                @change=${(e) => this.dispatchEvent(new CustomEvent("set-quick-add", {
+            detail: { value: e.target.checked },
+            bubbles: true,
+            composed: true,
+        }))}
+              />
+              ${this._t("ui.vivinoAiSettings.quickAdd")}
             </label>
           </div>
 
@@ -26189,6 +26454,9 @@ __decorate([
 __decorate([
     n$1({ type: Boolean })
 ], VivinoAiSettingsDialog.prototype, "showVintage", void 0);
+__decorate([
+    n$1({ type: Boolean })
+], VivinoAiSettingsDialog.prototype, "quickAdd", void 0);
 __decorate([
     n$1({ attribute: false })
 ], VivinoAiSettingsDialog.prototype, "bottleSizes", void 0);
@@ -26963,6 +27231,9 @@ let WineCellarCard = class WineCellarCard extends i$1 {
         this._showVivinoAwards = false;
         this._defaultWineType = "red";
         this._showVintage = false;
+        this._quickAdd = false;
+        // The dialog was opened by the header button, not from a slot of a rack.
+        this._addFromHeader = false;
         this._dispositionDisplay = "letter";
         // Main view filter on the drinking status: "" (any), "D", "H" or "P".
         this._drinkFilter = "";
@@ -27229,6 +27500,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
             this._showVivinoAwards = capResult?.show_vivino_awards || false;
             this._defaultWineType = capResult?.default_wine_type || "red";
             this._showVintage = capResult?.show_vintage || false;
+            this._quickAdd = capResult?.quick_add || false;
             this._dispositionDisplay = capResult?.disposition_display || "letter";
             this._cardBackground = capResult?.card_background || null;
             this._chamberingRoomSensor = capResult?.chambering_room_sensor || "";
@@ -28886,6 +29158,22 @@ let WineCellarCard = class WineCellarCard extends i$1 {
             this._showToast(this._t("toast.changeShowVintageFailed"));
         }
     }
+    async _setQuickAdd(value) {
+        if (value === this._quickAdd)
+            return;
+        const previous = this._quickAdd;
+        this._quickAdd = value;
+        try {
+            await this.hass.callWS({
+                type: "wine_cellar/update_settings",
+                updates: { quick_add: value },
+            });
+        }
+        catch (err) {
+            this._quickAdd = previous;
+            this._showToast(this._t("toast.changeQuickAddFailed"));
+        }
+    }
     async _setDispositionDisplay(value) {
         if (value === this._dispositionDisplay)
             return;
@@ -29327,6 +29615,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
               class="btn btn-primary"
               @click=${() => {
             this._addPreselect = { cabinet: "", row: null, col: null, zone: "", depth: 0 };
+            this._addFromHeader = true;
             this._showAddDialog = true;
         }}
               style="font-size: 0.8em; padding: 5px 10px; display: inline-flex; align-items: center; gap: 4px;"
@@ -29858,11 +30147,12 @@ let WineCellarCard = class WineCellarCard extends i$1 {
           .preselectedZone=${this._addPreselect.zone}
           .preselectedDepth=${this._addPreselect.depth || 0}
           .buyListMode=${this._addToBuyListMode}
+          .quickAdd=${this._quickAdd && this._addFromHeader}
           .enableWhisky=${this._enableWhisky}
           .enableCider=${this._enableCider}
           .bottleSizes=${this._bottleSizes}
           .defaultWineType=${this._defaultWineType}
-          @close=${() => { this._showAddDialog = false; this._addToBuyListMode = false; }}
+          @close=${() => { this._showAddDialog = false; this._addToBuyListMode = false; this._addFromHeader = false; }}
           @scan-list=${() => (this._showWineList = true)}
           @wine-added=${this._onWineAdded}
           @buy-list-updated=${() => this._loadData()}
@@ -30049,6 +30339,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
           .defaultWineType=${this._defaultWineType}
           .dispositionDisplay=${this._dispositionDisplay}
           .showVintage=${this._showVintage}
+          .quickAdd=${this._quickAdd}
           .metadataLanguage=${this._metadataLanguageSetting}
           .haLanguage=${this._haLanguage}
           .supportedLanguages=${this._supportedLanguages}
@@ -30066,6 +30357,7 @@ let WineCellarCard = class WineCellarCard extends i$1 {
           @set-show-vivino-awards=${(e) => this._setShowVivinoAwards(e.detail.value)}
           @set-default-wine-type=${(e) => this._setDefaultWineType(e.detail.value)}
           @set-show-vintage=${(e) => this._setShowVintage(e.detail.value)}
+          @set-quick-add=${(e) => this._setQuickAdd(e.detail.value)}
           @set-disposition-display=${(e) => this._setDispositionDisplay(e.detail.value)}
           @set-metadata-language=${(e) => this._setMetadataLanguage(e.detail.value)}
           @set-metadata-currency=${(e) => this._setMetadataCurrency(e.detail.value)}
@@ -31382,6 +31674,12 @@ __decorate([
 __decorate([
     r$1()
 ], WineCellarCard.prototype, "_showVintage", void 0);
+__decorate([
+    r$1()
+], WineCellarCard.prototype, "_quickAdd", void 0);
+__decorate([
+    r$1()
+], WineCellarCard.prototype, "_addFromHeader", void 0);
 __decorate([
     r$1()
 ], WineCellarCard.prototype, "_dispositionDisplay", void 0);

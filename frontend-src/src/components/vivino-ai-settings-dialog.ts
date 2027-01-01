@@ -16,6 +16,7 @@ export class VivinoAiSettingsDialog extends LitElement {
   @property({ type: Boolean }) enableCider = false;
   @property({ type: Boolean }) showVivinoAwards = false;
   @property({ type: Boolean }) showVintage = false;
+  @property({ type: Boolean }) quickAdd = false;
   @property({ attribute: false }) bottleSizes: BottleSizesConfig = NO_BOTTLE_SIZES;
   @property({ type: String }) defaultWineType: WineType = "red";
   @property({ type: String }) dispositionDisplay: "letter" | "label" | "dot" | "off" = "letter";
@@ -359,6 +360,21 @@ export class VivinoAiSettingsDialog extends LitElement {
                 }))}
               />
               ${this._t("ui.vivinoAiSettings.showVintage")}
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <label class="fallback-label">
+              <input
+                type="checkbox"
+                .checked=${this.quickAdd}
+                @change=${(e: Event) => this.dispatchEvent(new CustomEvent("set-quick-add", {
+                  detail: { value: (e.target as HTMLInputElement).checked },
+                  bubbles: true,
+                  composed: true,
+                }))}
+              />
+              ${this._t("ui.vivinoAiSettings.quickAdd")}
             </label>
           </div>
 
