@@ -5,7 +5,7 @@ import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { resizeImageForStorage } from "../utils/image";
 import { formatMoney } from "../utils/money";
 import { t } from "../i18n";
-import { BottleSizesConfig, NO_BOTTLE_SIZES, findSize, isStandardSize, offeredSizes, sizeId, sizeLabel, specialSizeLabel } from "../utils/bottle-sizes";
+import { BottleSizesConfig, NO_BOTTLE_SIZES, findSize, offeredSizes, sizeId, sizeLabel, specialSizeLabel } from "../utils/bottle-sizes";
 import { getChamberingAdvice, formatDuration, formatServingTemp, usesFahrenheit } from "../utils/chambering";
 import "./star-rating";
 import "./label-camera";
@@ -1604,8 +1604,8 @@ export class WineDetailDialog extends LitElement {
       if (r.country) updates.country = r.country;
       if (r.grape_variety) updates.grape_variety = r.grape_variety;
       if (r.description) updates.description = r.description;
-      // The label reading estimates the price of a 75 cl bottle.
-      if (r.estimated_price && isStandardSize(this.wine)) updates.retail_price = r.estimated_price;
+      // The estimate is for the size read on the label (75 cl when none was).
+      if (r.estimated_price && sizeId(r) === sizeId(this.wine)) updates.retail_price = r.estimated_price;
       await this.hass.callWS({
         type: "wine_cellar/update_wine",
         wine_id: this.wine.id,

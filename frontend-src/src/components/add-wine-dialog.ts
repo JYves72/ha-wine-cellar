@@ -47,6 +47,7 @@ import {
   offeredSizes,
   sizeId,
   sizeLabel,
+  formatVolume,
 } from "../utils/bottle-sizes";
 
 import "./barcode-scanner";
@@ -110,6 +111,8 @@ export class AddWineDialog extends LitElement {
   // step. Every async handler here checks the session it started in.
   private _session = 0;
 
+  // Volume read on the label that matches none of the sizes, in ml.
+  @state() private _unknownVolume = 0;
   @state() private _vivinoOffer: VivinoOffer | null = null;
   @state() private _vivinoPriceLoading = false;
   // Which wine and vintage the last price request was for.
@@ -840,6 +843,7 @@ export class AddWineDialog extends LitElement {
         this._captureStage = "front";
         this._frontImageRaw = "";
         this._showBackPrompt = false;
+        this._unknownVolume = 0;
         this._wineData = this._blankWine();
         const session = this._session;
         this._checkCapabilities().then(() => {
@@ -1197,6 +1201,8 @@ export class AddWineDialog extends LitElement {
           barcode: r.barcode || this._wineData.barcode || "",
           image_url: thumbUrl,
           back_image_url: backThumbUrl,
+          // Only when the volume is printed on the label and sizes are on.
+          bottle_size: r.bottle_size,
           ...(fromVivino ? {} : { ai_updated_at: now, ai_checked_at: now }),
           // Vivino's own label recognition names the exact vintage; after an
           // AI reading, the backend ties the wine to Vivino when it finds a
@@ -1212,6 +1218,8 @@ export class AddWineDialog extends LitElement {
               }
             : {}),
         };
+        this._unknownVolume = r.volume_ml && !r.bottle_size ? r.volume_ml : 0;
+        this._dropUnfitPlace();
         this._filledPrices = { retail_price: this._wineData.retail_price };
         this._vivinoFilled = false;
         this._scanMode = "idle";
@@ -1264,12 +1272,17 @@ export class AddWineDialog extends LitElement {
       updates.retail_price = null;
     }
     this._wineData = { ...this._wineData, ...updates };
-    // The place tapped on the rack may not take that size: choose again.
+    this._unknownVolume = 0;
+    this._dropUnfitPlace();
+    this._requestVivinoPrice();
+  }
+
+  // The place tapped on the rack may not take the bottle's size: choose again.
+  private _dropUnfitPlace() {
     const cabinet = this.cabinets.find((c) => c.id === this._wineData.cabinet_id);
     if (cabinet && !this._fits(cabinet, this._wineData.zone)) {
       this._wineData = { ...this._wineData, cabinet_id: "", row: null, col: null, zone: "", depth: 0 };
     }
-    this._requestVivinoPrice();
   }
 
   private _updateField(field: string, value: any) {
@@ -1370,6 +1383,7 @@ export class AddWineDialog extends LitElement {
   // Vivino page, its price) may stay on the next one.
   private _quickRestart() {
     this._error = "";
+    this._unknownVolume = 0;
     this._wineData = this._blankWine();
     this._lookupResult = null;
     this._vivinoOffer = null;
@@ -1807,6 +1821,13 @@ export class AddWineDialog extends LitElement {
               </option>`
             )}
           </select>
+          ${this._unknownVolume
+            ? html`<div class="price-hint" role="status">
+                ${this._t("ui.bottleSizes.labelVolumeUnknown", {
+                  volume: formatVolume(this._unknownVolume, this.bottleSizes.unit, this.hass?.language),
+                })}
+              </div>`
+            : nothing}
         </div>`
       : nothing;
   }

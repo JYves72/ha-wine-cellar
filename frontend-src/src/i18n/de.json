@@ -967,7 +967,8 @@
       "acceptedWarnOne": "1 Flasche, die schon dort liegt, hat eine andere Größe. Sie bleibt an ihrem Platz.",
       "acceptedWarnMany": "{n} Flaschen, die schon dort liegen, haben eine andere Größe. Sie bleiben an ihrem Platz.",
       "refused": "{size} passt dort nicht: dieser Platz nimmt nur {accepted}",
-      "noPlace": "Dieser Platz nimmt diese Flaschengröße nicht"
+      "noPlace": "Dieser Platz nimmt diese Flaschengröße nicht",
+      "labelVolumeUnknown": "Auf dem Etikett steht {volume}, das zu keiner deiner Größen passt. Prüfe die Größe."
     }
   },
   "toast": {

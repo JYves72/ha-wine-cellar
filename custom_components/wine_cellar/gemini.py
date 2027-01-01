@@ -21,6 +21,7 @@ import aiohttp
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from .bottle_sizes import MAX_ML, MIN_ML
 from .const import NON_WINE_TYPES, SPIRIT_TYPES, WINE_TYPES
 from .disposition import clamp_peak_window, is_non_vintage_sparkling, ready_when_sold
 from .locales import LANGUAGE_NAMES
@@ -190,6 +191,15 @@ def _language_suffix(language: str) -> str:
     )
 
 
+def _volume_ml(value: Any) -> int | None:
+    """A volume answered by the AI, or None when it makes no sense."""
+    try:
+        ml = round(float(value))
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return ml if MIN_ML <= ml <= MAX_ML else None
+
+
 def _extract_base64_from_data_url(value: str | None) -> str | None:
     """Return the raw base64 payload from a `data:image/...;base64,XXXX` string.
 
@@ -287,6 +297,15 @@ Wine analysis rules:
 - "serving_temp": the ideal serving temperature range in Celsius for this wine's type and style (e.g. "16-18°C" for a full-bodied red, "8-10°C" for a light white, "6-8°C" for sparkling, "10-12°C" for dessert/fortified) — always give a range, this is standard sommelier knowledge independent of the specific bottle.
 - "notes": brief info from the label itself (appellation, classification, etc.)"""
 
+
+# What a label says about the bottle's size. Only what is printed counts: from
+# a photo without scale, a half bottle and a magnum look the same.
+VOLUME_RULES = """- "volume_ml": the bottle's volume in millilitres as an integer (e.g. 375, 750, 1500), read from the volume printed on the label, usually in small type near the alcohol (e.g. "75 cl", "37,5 cl", "750 ml", "1.5 L", "0,75 l"), or from a size name printed on it (e.g. "Magnum" = 1500, "Demi-bouteille" = 375). Never work it out from the shape or the apparent size of the bottle. null if neither is readable."""
+
+VOLUME_PROMPT = (
+    'Read the volume of the bottle in this label photo. Return ONLY a JSON object: {"volume_ml": 750}\n\n'
+    + VOLUME_RULES
+)
 
 WINE_LIST_PROMPT = """You are a master sommelier. The current year is {current_year}. Analyze this photograph of a restaurant wine list, wine menu, store receipt, or purchase receipt. Extract EVERY wine listed on the page, and provide expert analysis for each.
 
@@ -531,12 +550,23 @@ class BaseAIClient:
     ) -> dict[str, Any]:
         raise NotImplementedError
 
+    async def read_volume(
+        self, image_base64: str, back_image_base64: str | None = None
+    ) -> int | None:
+        """The volume printed on a label, in ml, for a wine identified without AI."""
+        result = await self._call_ai(
+            VOLUME_PROMPT, image_base64, timeout_s=20, temperature=0.1,
+            extra_image_base64=back_image_base64,
+        )
+        return _volume_ml(result.get("volume_ml"))
+
     async def recognize_label(
         self,
         image_base64: str,
         language: str = "en",
         back_image_base64: str | None = None,
         currency: str = "USD",
+        read_volume: bool = False,
     ) -> dict[str, Any]:
         """Send a front label photo (optionally + a back label photo) to the
         AI backend and get structured wine data. The back label often has
@@ -560,6 +590,11 @@ class BaseAIClient:
             "label. Combine information from both — the back label often has "
             "the vintage year and sometimes a barcode that the front doesn't show."
             if back_image_base64 else ""
+        ) + (
+            f'\n\nAdd one more field to the JSON object:\n{VOLUME_RULES}\n'
+            '- "estimated_price" stays the price of the usual 75 cl bottle '
+            "(70 cl for spirits), whatever the volume."
+            if read_volume else ""
         ) + _language_suffix(language)
 
         result = await self._call_ai(
@@ -633,6 +668,7 @@ class BaseAIClient:
             "serving_temp": str(result.get("serving_temp") or "").strip(),
             "notes": str(result.get("notes") or "").strip(),
             "barcode": barcode,
+            "volume_ml": _volume_ml(result.get("volume_ml")) if read_volume else None,
             "rating": None,
             "image_url": "",
             "price": None,

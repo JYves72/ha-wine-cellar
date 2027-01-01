@@ -967,7 +967,8 @@
       "acceptedWarnOne": "1 flaske, der allerede ligger der, har en anden størrelse. Den bliver liggende.",
       "acceptedWarnMany": "{n} flasker, der allerede ligger der, har en anden størrelse. De bliver liggende.",
       "refused": "{size} passer ikke der: pladsen tager kun {accepted}",
-      "noPlace": "Pladsen tager ikke denne flaskestørrelse"
+      "noPlace": "Pladsen tager ikke denne flaskestørrelse",
+      "labelVolumeUnknown": "Etiketten angiver {volume}, som ikke svarer til nogen af dine størrelser. Kontrollér størrelsen."
     }
   },
   "toast": {

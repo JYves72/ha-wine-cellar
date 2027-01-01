@@ -12,10 +12,12 @@ from custom_components.wine_cellar import websocket as ws
 from custom_components.wine_cellar.bottle_sizes import (
     accepted_sizes,
     clean_sizes,
+    match_volume,
     merged_sizes,
     price_factor,
 )
 from custom_components.wine_cellar.const import DOMAIN
+from custom_components.wine_cellar.gemini import BaseAIClient
 from custom_components.wine_cellar.wine_storage import WineCellarStorage
 
 
@@ -213,3 +215,100 @@ async def test_changing_the_size_brings_the_value_along(hass, storage):
     assert storage.get_wine(wine["id"])["retail_price"] == 80
     await save(updates={"bottle_size": "half", "price_locked": True})
     assert storage.get_wine(wine["id"])["retail_price"] == 80
+
+
+@pytest.mark.parametrize(
+    ("ml", "expected"),
+    [
+        (750, "standard"),
+        (375, "half"),
+        (1500, "magnum"),
+        # Known but switched off: still the truth about the bottle.
+        (3000, "jeroboam"),
+        # Whisky: racks that take standard bottles must keep taking it.
+        (700, "standard"),
+        (330, None),
+    ],
+)
+def test_volume_on_a_label(ml, expected):
+    assert match_volume(None, ml) == expected
+
+
+def test_volume_prefers_the_sizes_in_use():
+    spirits = [{"id": "spirits", "name": "", "ml": 700, "enabled": True}]
+    assert match_volume(spirits, 700) == "spirits"
+    own = [{"id": "can", "name": "Can", "ml": 330, "enabled": True}]
+    assert match_volume(own, 330) == "can"
+
+
+class LabelAI(BaseAIClient):
+    """Answers every call with the same label and keeps the prompts."""
+
+    def __init__(self, hass, **fields):
+        super().__init__(hass)
+        self.reply = {"name": "Cuvée", "type": "red", "estimated_price": 20, **fields}
+        self.prompts = []
+
+    async def _call_ai(self, prompt, *_args, **_kwargs):
+        self.prompts.append(prompt)
+        return dict(self.reply)
+
+
+class LabelScan:
+    """Vivino's label recognition."""
+
+    def __init__(self, wine):
+        self.wine = wine
+
+    async def async_scan_label(self, _image):
+        return {"wine": self.wine, "message": "no match"}
+
+
+async def scan_label(hass, storage, ai, account=None, enabled=True):
+    storage.settings["bottle_sizes_enabled"] = enabled
+    hass.data[DOMAIN] = {"storage": storage, "gemini": ai, "vivino_account": account}
+    return (await send(hass, ws.ws_recognize_label, image="x")).result["result"]
+
+
+async def test_label_photo_gives_the_size_and_its_price(hass, storage):
+    result = await scan_label(hass, storage, LabelAI(hass, volume_ml="1500"))
+    assert result["bottle_size"] == "magnum"
+    assert result["estimated_price"] == 44
+
+
+@pytest.mark.parametrize("volume", [None, "", "75 cl", 0, 330])
+async def test_label_photo_without_a_known_volume(hass, storage, volume):
+    result = await scan_label(hass, storage, LabelAI(hass, volume_ml=volume))
+    assert "bottle_size" not in result
+    assert result["volume_ml"] == (330 if volume == 330 else None)
+    assert result["estimated_price"] == 20
+
+
+async def test_label_photo_ignores_the_volume_when_sizes_are_off(hass, storage):
+    ai = LabelAI(hass, volume_ml=1500)
+    result = await scan_label(hass, storage, ai, enabled=False)
+    assert "bottle_size" not in result
+    assert "volume_ml" not in ai.prompts[0]
+
+
+async def test_label_known_to_vivino_still_gets_its_size(hass, storage):
+    ai = LabelAI(hass, volume_ml=375)
+    result = await scan_label(hass, storage, ai, LabelScan({"name": "Cuvée", "type": "red"}))
+    assert result["source"] == "vivino_label"
+    assert result["bottle_size"] == "half"
+    assert len(ai.prompts) == 1
+
+
+async def test_label_known_to_vivino_when_the_ai_fails(hass, storage):
+    ai = LabelAI(hass)
+    ai.reply = {"error": "quota"}
+    result = await scan_label(hass, storage, ai, LabelScan({"name": "Cuvée", "type": "red"}))
+    assert result["name"] == "Cuvée"
+    assert "bottle_size" not in result
+
+
+async def test_label_unknown_to_vivino_is_read_in_full(hass, storage):
+    ai = LabelAI(hass, volume_ml=1500)
+    result = await scan_label(hass, storage, ai, LabelScan(None))
+    assert result["source"] == "gemini"
+    assert result["bottle_size"] == "magnum"

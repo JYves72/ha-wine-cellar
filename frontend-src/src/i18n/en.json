@@ -967,7 +967,8 @@
       "acceptedWarnOne": "1 bottle already there is of another size. It stays where it is.",
       "acceptedWarnMany": "{n} bottles already there are of another size. They stay where they are.",
       "refused": "{size} does not fit there: this place takes {accepted}",
-      "noPlace": "This zone does not take this bottle size"
+      "noPlace": "This zone does not take this bottle size",
+      "labelVolumeUnknown": "The label reads {volume}, which is not one of your sizes. Check the size."
     }
   },
   "toast": {

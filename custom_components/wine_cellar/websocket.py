@@ -58,6 +58,7 @@ from .bottle_sizes import (
     accepted_sizes_error,
     clean_sizes,
     find_size,
+    match_volume,
     price_factor,
     merged_sizes,
     size_id,
@@ -1498,6 +1499,28 @@ async def ws_remove_cabinet(
     connection.send_result(msg["id"], {"success": success})
 
 
+def _apply_label_volume(
+    hass: HomeAssistant, result: dict[str, Any], ml: int | None
+) -> None:
+    """Turn the volume read on a label into one of the user's sizes.
+
+    ``volume_ml`` stays in the answer so the card can say that a volume was
+    read but matches no size. The AI's price is for the usual bottle.
+    """
+    result["volume_ml"] = ml
+    if not ml:
+        return
+    sizes = hass.data[DOMAIN]["storage"].settings.get(CONF_BOTTLE_SIZES)
+    size = match_volume(sizes, ml)
+    if not size:
+        return
+    result["bottle_size"] = size
+    if result.get("estimated_price"):
+        result["estimated_price"] = round(
+            result["estimated_price"] * _price_factor(hass, result), 2
+        )
+
+
 @websocket_api.websocket_command(
     {
         vol.Required("type"): "wine_cellar/recognize_label",
@@ -1518,19 +1541,30 @@ async def ws_recognize_label(
     bottle gets its vivino_id, rating and details at once). AI vision is the
     fallback when Vivino does not recognise the label, and the only path
     without the app sign-in.
+
+    With bottle sizes on, the AI also reads the printed volume. Vivino does
+    not give it, so a short AI call runs beside Vivino's recognition.
     """
     domain_data = hass.data[DOMAIN]
     gemini = domain_data.get("gemini")
     account = domain_data.get("vivino_account")
     vivino_error = ""
+    read_volume = bool(domain_data["storage"].settings.get(CONF_BOTTLE_SIZES_ENABLED))
 
     if account is not None and hasattr(account, "async_scan_label"):
+        volume_task = (
+            hass.async_create_task(gemini.read_volume(msg["image"], msg.get("back_image")))
+            if read_volume and gemini
+            else None
+        )
         try:
             scan = await account.async_scan_label(msg["image"])
         except Exception as err:  # noqa: BLE001 - fall back to AI, say why
             _LOGGER.warning("Vivino label recognition failed: %s", err)
             scan = {"wine": None, "message": str(err)}
         wine = scan.get("wine")
+        if volume_task and not wine:
+            volume_task.cancel()  # the full AI reading below includes it
         if wine:
             result = {
                 key: wine.get(key)
@@ -1549,6 +1583,11 @@ async def ws_recognize_label(
                     {"drink_window": wine["drink_window"], "drink_by": wine["drink_by"]},
                 )
                 result.update(window_updates)
+            if volume_task:
+                try:
+                    _apply_label_volume(hass, result, await volume_task)
+                except Exception as err:  # noqa: BLE001 - the wine itself is known
+                    _LOGGER.debug("Reading the volume on the label failed: %s", err)
             connection.send_result(msg["id"], {"result": result, "error": None})
             return
         vivino_error = scan.get("message") or "Vivino did not recognise this label"
@@ -1571,6 +1610,7 @@ async def ws_recognize_label(
         _get_metadata_language(hass),
         back_image_base64=msg.get("back_image"),
         currency=_get_metadata_currency(hass),
+        read_volume=read_volume,
     )
 
     # The gemini client now returns {"error": "..."} on failure
@@ -1581,6 +1621,7 @@ async def ws_recognize_label(
             error = f"{vivino_error}; AI: {error}"
         connection.send_result(msg["id"], {"result": None, "error": error})
     else:
+        _apply_label_volume(hass, result, result.get("volume_ml"))
         # As soon as the wine is recognised, tie it to Vivino (rating, id and
         # Vivino's drinking window). Best effort: the AI's reading stands if
         # Vivino is unreachable or finds nothing it trusts.

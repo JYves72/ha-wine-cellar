@@ -102,6 +102,23 @@ def find_size(stored: list[dict[str, Any]] | None, item: dict[str, Any]) -> dict
     return sizes.get(size_id(item)) or sizes[STANDARD_SIZE]
 
 
+def match_volume(
+    stored: list[dict[str, Any]] | None, ml: int, tolerance: int = 5
+) -> str | None:
+    """The size id for a volume printed on a label, or None if none matches.
+
+    Sizes in use win over those switched off. A full bottle of another kind
+    (70 cl of whisky, 62 cl of vin jaune) stays a standard one unless the user
+    switched that size on: racks that take "standard" must keep taking it.
+    """
+    near = [s for s in merged_sizes(stored) if abs(s["ml"] - ml) <= tolerance]
+    used = [s for s in near if s["enabled"]]
+    if not used and 600 <= ml <= 800:
+        return STANDARD_SIZE
+    near = used or near
+    return min(near, key=lambda s: abs(s["ml"] - ml))["id"] if near else None
+
+
 def price_factor(size: dict[str, Any], wine_type: str | None = None) -> float:
     """What a bottle of this size costs compared with the usual bottle.
 

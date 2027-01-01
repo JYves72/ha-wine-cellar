@@ -967,7 +967,8 @@
       "acceptedWarnOne": "1 fles die er al ligt, heeft een ander formaat. Die blijft op zijn plaats.",
       "acceptedWarnMany": "{n} flessen die er al liggen, hebben een ander formaat. Die blijven op hun plaats.",
       "refused": "{size} past daar niet: deze plek neemt alleen {accepted}",
-      "noPlace": "Deze plek neemt dit flesformaat niet"
+      "noPlace": "Deze plek neemt dit flesformaat niet",
+      "labelVolumeUnknown": "Op het etiket staat {volume}, dat bij geen van je formaten past. Controleer het formaat."
     }
   },
   "toast": {

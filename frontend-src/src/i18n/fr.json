@@ -967,7 +967,8 @@
       "acceptedWarnOne": "1 bouteille déjà rangée ici est d'une autre taille. Elle reste à sa place.",
       "acceptedWarnMany": "{n} bouteilles déjà rangées ici sont d'une autre taille. Elles restent à leur place.",
       "refused": "{size} : cette zone n'accepte que {accepted}",
-      "noPlace": "Cette zone n'accepte pas cette taille de bouteille"
+      "noPlace": "Cette zone n'accepte pas cette taille de bouteille",
+      "labelVolumeUnknown": "L'étiquette indique {volume}, qui ne correspond à aucune de vos tailles. Vérifiez la taille."
     }
   },
   "toast": {
