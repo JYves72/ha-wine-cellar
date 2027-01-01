@@ -230,7 +230,7 @@
       "moveToCellar": "Déplacer vers la cave",
       "addToCellarBtn": "+ Cave",
       "removeFromBuyList": "Retirer de la liste d'achat",
-      "unassignedHint": "Ces vins ne sont assignés à aucun rack. Touchez un vin pour voir ses détails, puis utilisez Déplacer pour le placer.",
+      "unassignedHint": "Ces vins ne sont assignés à aucun rack. Touchez longuement un vin (ou faites-le glisser à la souris), puis touchez une case pour le placer. Un appui court ouvre sa fiche.",
       "cellarEmpty": "Votre cave est vide",
       "cellarEmptyHint": "Touchez « Ajouter un vin » pour commencer votre collection",
       "slot": "Emplacement {n}",

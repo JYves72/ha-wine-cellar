@@ -230,7 +230,7 @@
       "moveToCellar": "Move to cellar",
       "addToCellarBtn": "+ Cellar",
       "removeFromBuyList": "Remove from buy list",
-      "unassignedHint": "These wines are not assigned to any rack. Tap a wine to view details, then use Move to place it.",
+      "unassignedHint": "These wines are not assigned to any rack. Press and hold a wine (or drag it with the mouse), then tap a cell to place it. A short tap opens its details.",
       "cellarEmpty": "Your cellar is empty",
       "cellarEmptyHint": "Tap \"Add Wine\" to start building your collection",
       "slot": "Slot {n}",

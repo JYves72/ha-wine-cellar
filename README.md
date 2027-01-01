@@ -89,6 +89,8 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **Unassigned Tab** — When wines exist that are not assigned to any rack (e.g., after rack deletion), an orange "Unassigned" tab appears automatically
 - **Always Visible** — Unassigned wines also appear at the bottom of the "All Sections" view so they are never hidden
 - **Easy Reassignment** — Tap any unassigned wine to open its detail, then use Move to place it in a rack
+- **Press and Hold to Place** — On a touch screen, hold an unassigned wine, then tap a slot or a bin (with a mouse, drag it)
+- **Suggested Place** — The first ten unassigned wines each show where they could go and why; one button puts the bottle there. No AI is used
 
 ### Buy List
 - **Wine Wishlist** — Save wines you want to purchase with full detail tracking (ratings, pricing, tasting notes)

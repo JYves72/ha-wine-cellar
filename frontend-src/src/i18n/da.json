@@ -230,7 +230,7 @@
       "moveToCellar": "Flyt til kælder",
       "addToCellarBtn": "+ Kælder",
       "removeFromBuyList": "Fjern fra købsliste",
-      "unassignedHint": "Disse vine er ikke placeret i nogen reol. Tryk på en vin for at se detaljer, og brug derefter Flyt for at placere den.",
+      "unassignedHint": "Disse vine er ikke placeret i nogen reol. Hold fingeren på en vin (eller træk den med musen), og tryk derefter på en plads for at placere den. Et kort tryk åbner detaljerne.",
       "cellarEmpty": "Din kælder er tom",
       "cellarEmptyHint": "Tryk på \"Tilføj vin\" for at begynde din samling",
       "slot": "Plads {n}",

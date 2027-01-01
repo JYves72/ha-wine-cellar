@@ -7,6 +7,8 @@ import { resizeImageForStorage } from "./utils/image";
 import { matchesQuery } from "./utils/search";
 import { formatMoney } from "./utils/money";
 import { Finding, analyzeArrangement } from "./utils/arrange";
+import { storageRowFor } from "./utils/location";
+import { QuickDestination, quickDestination } from "./utils/suggest";
 
 import "./components/arrangement-dialog";
 import "./components/cabinet-grid";
@@ -33,6 +35,9 @@ import "./components/vivino-ai-settings-dialog";
 // on how often it may do so at all.
 const REFRESH_DEBOUNCE_MS = 400;
 const REFRESH_MIN_INTERVAL_MS = 3000;
+// After a large import the list can hold hundreds of bottles: only the first
+// ones get a suggested place, the next ones theirs as the list empties.
+const MAX_SUGGESTED_PLACES = 10;
 
 interface WineCellarCardConfig {
   type: string;
@@ -101,6 +106,18 @@ export class WineCellarCard extends LitElement {
   @state() private _showRackSettings = false;
   @state() private _copiedWine: Wine | null = null;
   @state() private _movingWine: Wine | null = null;
+  // The unassigned bottle being put in its suggested place.
+  @state() private _placingWineId = "";
+  private _unassignedPressTimer: number | null = null;
+  private _unassignedPressed = false;
+  private _unassignedTouching = false;
+  private _placesCache: {
+    wines: Wine[];
+    cabinets: Cabinet[];
+    sizes: BottleSizesConfig;
+    language: string | undefined;
+    places: Map<string, QuickDestination>;
+  } | null = null;
   @state() private _analyzing = false;
   @state() private _batchVivino = false;
   @state() private _showBatchVivinoConfirm = false;
@@ -475,6 +492,38 @@ export class WineCellarCard extends LitElement {
 
       .wine-list-item:hover {
         background: var(--wc-hover);
+      }
+
+      /* A held finger must neither select the text nor open the image menu. */
+      .unassigned-row {
+        flex-wrap: wrap;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      .unassigned-row .wine-list-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .unassigned-place {
+        flex-basis: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
+        font-size: 0.8em;
+        color: var(--wc-text-secondary);
+      }
+
+      .unassigned-place .btn {
+        font-size: 1em;
+        padding: 6px 12px;
+      }
+
+      cabinet-grid {
+        scroll-margin-top: 72px; /* Home Assistant's own header */
       }
 
       .wine-list-dot {
@@ -890,6 +939,7 @@ export class WineCellarCard extends LitElement {
     window.removeEventListener("location-changed", this._onLocationChanged);
     window.removeEventListener("popstate", this._onLocationChanged);
     window.removeEventListener("hashchange", this._onLocationChanged);
+    this._cancelUnassignedPress();
     // Invalidates any subscription still being set up.
     this._connectionGeneration++;
     this._unsubscribe?.();
@@ -2065,13 +2115,166 @@ export class WineCellarCard extends LitElement {
     }
   }
 
-  private async _executeMoveWine(cabinetId: string, row: number | null, col: number | null, zone: string, depth = 0, exactPosition = false) {
-    if (!this._movingWine) return;
-    if (this._sizeBlocked(this._movingWine, cabinetId, zone)) return;
+  // Arms the "tap a slot to place it" mode. Closes any open side panel and
+  // shows every rack, so the whole cellar is reachable as a target.
+  private _pickUpWine(wine: Wine) {
+    this._zonePanelOpen = false;
+    this._rackPanelOpen = false;
+    this._shelfPanelOpen = false;
+    this._depthPanelOpen = false;
+    this._activeTab = "all";
+    this._movingWine = wine;
+    this._showToast(this._t("toast.tapToMove", { name: wine.name }));
+  }
+
+  // --- Unassigned list: long press, and a suggested place per bottle ---
+
+  // Touch only: a mouse drags the row onto the rack instead.
+  private _onUnassignedTouchStart(wine: Wine) {
+    this._cancelUnassignedPress();
+    this._unassignedPressed = false;
+    this._unassignedTouching = true;
+    this._unassignedPressTimer = window.setTimeout(async () => {
+      this._unassignedPressTimer = null;
+      this._unassignedPressed = true;
+      this._pickUpWine(wine);
+      // The list sits below the racks: bring them back on screen.
+      await this.updateComplete;
+      this.shadowRoot?.querySelector("cabinet-grid")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 500);
+  }
+
+  private _cancelUnassignedPress() {
+    if (this._unassignedPressTimer !== null) {
+      clearTimeout(this._unassignedPressTimer);
+      this._unassignedPressTimer = null;
+    }
+  }
+
+  // The racks may now be under the finger: without preventDefault, lifting it
+  // could click one and place the bottle there.
+  private _onUnassignedTouchEnd(e: TouchEvent) {
+    this._cancelUnassignedPress();
+    this._unassignedTouching = false;
+    if (this._unassignedPressed && e.cancelable) e.preventDefault();
+    this._unassignedPressed = false;
+  }
+
+  // Where each unassigned bottle would go, from the same calculation as the
+  // quick add. Worked out one after the other, so that two bottles are never
+  // sent to the same slot: a place already promised is held by a stand-in
+  // without name, winery or region, which takes the room but is not mistaken
+  // for a bottle that is really there.
+  private _unassignedPlaces(unassigned: Wine[]): Map<string, QuickDestination> {
+    const language = this.hass?.language;
+    const c = this._placesCache;
+    if (c && c.wines === this._wines && c.cabinets === this._cabinets
+      && c.sizes === this._bottleSizes && c.language === language) return c.places;
+    const places = new Map<string, QuickDestination>();
+    const occupied = [...this._wines];
+    for (const wine of unassigned.slice(0, MAX_SUGGESTED_PLACES)) {
+      const place = quickDestination(wine, occupied, this._cabinets, 1, language, this._bottleSizes);
+      if (!place) continue;
+      places.set(wine.id, place);
+      occupied.push({
+        id: `held-${wine.id}`, bottle_size: wine.bottle_size, ...place.placement,
+      } as Wine);
+    }
+    this._placesCache = {
+      wines: this._wines, cabinets: this._cabinets, sizes: this._bottleSizes, language, places,
+    };
+    return places;
+  }
+
+  private async _acceptPlace(wine: Wine, place: QuickDestination) {
+    if (this._placingWineId) return;
+    this._placingWineId = wine.id;
+    const p = place.placement;
+    const type = storageRowFor(this._cabinets.find((c) => c.id === p.cabinet_id), p.zone || "")?.type;
+    try {
+      await this._executeMoveWine(
+        p.cabinet_id || "", p.row ?? null, p.col ?? null, p.zone || "", p.depth || 0,
+        type === "shelf" || type === "stepped", wine,
+      );
+    } finally {
+      this._placingWineId = "";
+    }
+  }
+
+  private _renderUnassignedRow(wine: Wine, place: QuickDestination | undefined, showDisposition: boolean) {
+    const typeColor = WINE_TYPE_COLORS[wine.type as WineType] || WINE_TYPE_COLORS.red;
+    return html`
+      <div
+        class="wine-list-item unassigned-row"
+        draggable="true"
+        @dragstart=${(e: DragEvent) => {
+          // A held finger starts a browser drag on some Android versions,
+          // which would cancel the long press.
+          if (this._unassignedTouching) e.preventDefault();
+          else this._onUnassignedDragStart(e, wine);
+        }}
+        @touchstart=${() => this._onUnassignedTouchStart(wine)}
+        @touchmove=${this._cancelUnassignedPress}
+        @touchend=${this._onUnassignedTouchEnd}
+        @touchcancel=${this._onUnassignedTouchEnd}
+        @contextmenu=${(e: Event) => { if (this._unassignedTouching) e.preventDefault(); }}
+        @click=${() => {
+          if (this._movingBuyListItem) return;
+          this._selectedWine = wine;
+          this._detailMode = "cellar";
+          this._showDetail = true;
+        }}
+      >
+        ${wine.image_url
+          ? html`<img class="wine-list-thumb" src="${wine.image_url}" alt="" />`
+          : html`<div class="wine-list-dot" style="background: ${typeColor}"></div>`}
+        <div class="wine-list-info">
+          <div class="wine-list-name">${wine.name}</div>
+          <div class="wine-list-meta">
+            ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}${this._sizeTag(wine)}
+            ${wine.rating ? ` · ★${wine.rating}` : ""}
+            ${showDisposition && wine.disposition
+              ? html` · <span style="color: ${
+                  wine.disposition === "D" ? "#2e7d32" :
+                  wine.disposition === "H" ? "#1565c0" :
+                  wine.disposition === "P" ? "#c62828" : "inherit"
+                }">${
+                  wine.disposition === "D" ? this._t("ui.disposition.drink") :
+                  wine.disposition === "H" ? this._t("ui.disposition.hold") :
+                  wine.disposition === "P" ? this._t("ui.disposition.pastPeak") : ""
+                }</span>`
+              : nothing}
+          </div>
+        </div>
+        <div class="wine-list-location" style="color:#e65100">${this._t("wineLocation.unassigned")}</div>
+        ${place
+          ? html`
+              <div class="unassigned-place">
+                <button
+                  class="btn btn-outline"
+                  ?disabled=${!!this._placingWineId}
+                  @touchstart=${(e: Event) => e.stopPropagation()}
+                  @click=${(e: Event) => { e.stopPropagation(); this._acceptPlace(wine, place); }}
+                >
+                  ${this._t("ui.addWine.quickPutIn", { label: place.label })}
+                </button>
+                <span>${place.insteadOf
+                  ? this._t("ui.addWine.quickInstead", { label: place.insteadOf })
+                  : place.reason}</span>
+              </div>
+            `
+          : nothing}
+      </div>
+    `;
+  }
+
+  private async _executeMoveWine(cabinetId: string, row: number | null, col: number | null, zone: string, depth = 0, exactPosition = false, wine = this._movingWine) {
+    if (!wine) return;
+    if (this._sizeBlocked(wine, cabinetId, zone)) return;
     try {
       await this.hass.callWS({
         type: "wine_cellar/move_wine",
-        wine_id: this._movingWine.id,
+        wine_id: wine.id,
         cabinet_id: cabinetId,
         zone,
         depth,
@@ -2083,9 +2286,9 @@ export class WineCellarCard extends LitElement {
       // A slot zone (shelf) was given its exact depth above — reordering
       // to the top of the pile would scramble every other bottle's fixed
       // position there, so only bulk/box zones get that treatment.
-      if (zone && !exactPosition) await this._placeOnTopOfBin(cabinetId, zone, [this._movingWine.id]);
-      this._showToast(this._t("toast.wineMoved", { name: this._movingWine.name }));
-      this._movingWine = null;
+      if (zone && !exactPosition) await this._placeOnTopOfBin(cabinetId, zone, [wine.id]);
+      this._showToast(this._t("toast.wineMoved", { name: wine.name }));
+      if (this._movingWine?.id === wine.id) this._movingWine = null;
       await this._loadData();
     } catch (err) {
       console.error("Failed to move wine:", err);
@@ -3428,33 +3631,7 @@ export class WineCellarCard extends LitElement {
                       </div>
                     </div>
                     <div class="wine-list" style="border-top: 1px solid var(--wc-border)">
-                      ${unassignedWines.map((wine) => {
-                          const typeColor = WINE_TYPE_COLORS[wine.type as WineType] || WINE_TYPE_COLORS.red;
-                          return html`
-                            <div
-                              class="wine-list-item"
-                              draggable="true"
-                              @dragstart=${(e: DragEvent) => this._onUnassignedDragStart(e, wine)}
-                              @click=${() => {
-                                this._selectedWine = wine;
-                                this._detailMode = "cellar";
-                                this._showDetail = true;
-                              }}
-                            >
-                              ${wine.image_url
-                                ? html`<img class="wine-list-thumb" src="${wine.image_url}" alt="" />`
-                                : html`<div class="wine-list-dot" style="background: ${typeColor}"></div>`}
-                              <div class="wine-list-info">
-                                <div class="wine-list-name">${wine.name}</div>
-                                <div class="wine-list-meta">
-                                  ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}${this._sizeTag(wine)}
-                                  ${wine.rating ? ` · ★${wine.rating}` : ""}
-                                </div>
-                              </div>
-                              <div class="wine-list-location" style="color:#e65100">${this._t("wineLocation.unassigned")}</div>
-                            </div>
-                          `;
-                        })}
+                      ${unassignedWines.map((wine) => this._renderUnassignedRow(wine, this._unassignedPlaces(unassignedWines).get(wine.id), false))}
                     </div>
                   `
                 : nothing}
@@ -3522,45 +3699,7 @@ export class WineCellarCard extends LitElement {
                 <div style="padding: 12px 16px 4px; font-size: 0.85em; color: var(--wc-text-secondary)">
                   ${this._t("ui.card.unassignedHint")}
                 </div>
-                ${unassignedWines.map((wine) => {
-                    const typeColor = WINE_TYPE_COLORS[wine.type as WineType] || WINE_TYPE_COLORS.red;
-                    return html`
-                      <div
-                        class="wine-list-item"
-                        draggable="true"
-                        @dragstart=${(e: DragEvent) => this._onUnassignedDragStart(e, wine)}
-                        @click=${() => {
-                          if (this._movingBuyListItem) return;
-                          this._selectedWine = wine;
-                          this._detailMode = "cellar";
-                          this._showDetail = true;
-                        }}
-                      >
-                        ${wine.image_url
-                          ? html`<img class="wine-list-thumb" src="${wine.image_url}" alt="" />`
-                          : html`<div class="wine-list-dot" style="background: ${typeColor}"></div>`}
-                        <div class="wine-list-info">
-                          <div class="wine-list-name">${wine.name}</div>
-                          <div class="wine-list-meta">
-                            ${wine.winery}${wine.vintage ? ` · ${wine.vintage}` : ""}${this._sizeTag(wine)}
-                            ${wine.rating ? ` · ★${wine.rating}` : ""}
-                            ${wine.disposition
-                              ? html` · <span style="color: ${
-                                  wine.disposition === "D" ? "#2e7d32" :
-                                  wine.disposition === "H" ? "#1565c0" :
-                                  wine.disposition === "P" ? "#c62828" : "inherit"
-                                }">${
-                                  wine.disposition === "D" ? this._t("ui.disposition.drink") :
-                                  wine.disposition === "H" ? this._t("ui.disposition.hold") :
-                                  wine.disposition === "P" ? this._t("ui.disposition.pastPeak") : ""
-                                }</span>`
-                              : nothing}
-                          </div>
-                        </div>
-                        <div class="wine-list-location">${this._t("wineLocation.unassigned")}</div>
-                      </div>
-                    `;
-                  })}
+                ${unassignedWines.map((wine) => this._renderUnassignedRow(wine, this._unassignedPlaces(unassignedWines).get(wine.id), true))}
               </div>
             `
           : nothing}
@@ -3721,14 +3860,7 @@ export class WineCellarCard extends LitElement {
           @set-ai-fallback-always=${(e: CustomEvent) => this._setAiFallbackAlways(e.detail.value)}
           @move-wine=${(e: CustomEvent) => {
             this._showDetail = false;
-            // Close any open side panel and show every rack, so any rack/zone in the cellar is reachable as a target.
-            this._zonePanelOpen = false;
-            this._rackPanelOpen = false;
-            this._shelfPanelOpen = false;
-            this._depthPanelOpen = false;
-            this._activeTab = "all";
-            this._movingWine = e.detail.wine;
-            this._showToast(this._t("toast.tapToMove", { name: e.detail.wine.name }));
+            this._pickUpWine(e.detail.wine);
           }}
         ></wine-detail-dialog>
 
@@ -3812,13 +3944,7 @@ export class WineCellarCard extends LitElement {
           }}
           @move-wine=${(e: CustomEvent) => {
             this._showInventory = false;
-            this._zonePanelOpen = false;
-            this._rackPanelOpen = false;
-            this._shelfPanelOpen = false;
-            this._depthPanelOpen = false;
-            this._activeTab = "all";
-            this._movingWine = e.detail.wine;
-            this._showToast(this._t("toast.tapToMove", { name: e.detail.wine.name }));
+            this._pickUpWine(e.detail.wine);
           }}
           @remove-wine=${this._onRemoveWine}
           @batch-ai-scan=${this._batchAnalyzeWines}

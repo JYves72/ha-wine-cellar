@@ -230,7 +230,7 @@
       "moveToCellar": "Naar kelder verplaatsen",
       "addToCellarBtn": "+ Kelder",
       "removeFromBuyList": "Van kooplijst verwijderen",
-      "unassignedHint": "Deze wijnen zijn aan geen enkel rek toegewezen. Tik op een wijn voor details en gebruik dan Verplaatsen om hem een plek te geven.",
+      "unassignedHint": "Deze wijnen zijn aan geen enkel rek toegewezen. Houd een wijn ingedrukt (of sleep hem met de muis) en tik dan op een vak om hem te plaatsen. Kort tikken opent de details.",
       "cellarEmpty": "Je kelder is leeg",
       "cellarEmptyHint": "Tik op 'Wijn toevoegen' om je collectie op te bouwen",
       "slot": "Vak {n}",

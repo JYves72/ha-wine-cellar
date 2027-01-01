@@ -230,7 +230,7 @@
       "moveToCellar": "In den Keller verschieben",
       "addToCellarBtn": "+ Keller",
       "removeFromBuyList": "Von der Einkaufsliste entfernen",
-      "unassignedHint": "Diese Weine sind keinem Regal zugeordnet. Tippe auf einen Wein, um die Details zu sehen, und platziere ihn dann mit „Verschieben“.",
+      "unassignedHint": "Diese Weine sind keinem Regal zugeordnet. Halte einen Wein gedrückt (oder ziehe ihn mit der Maus) und tippe dann auf einen Platz, um ihn abzulegen. Kurzes Tippen öffnet die Details.",
       "cellarEmpty": "Dein Keller ist leer",
       "cellarEmptyHint": "Tippe auf „Wein hinzufügen“, um deine Sammlung aufzubauen",
       "slot": "Platz {n}",
