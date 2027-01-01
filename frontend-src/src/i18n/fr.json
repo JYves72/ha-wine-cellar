@@ -945,7 +945,9 @@
       "fromWinery": "{bottles} de {winery} ici",
       "ofKind": "{bottles} de {kind} ici",
       "freePlace": "Aucune bouteille semblable dans la cave : voici une place libre.",
-      "freeElsewhere": "Plus assez de place près des bouteilles semblables : voici une place libre."
+      "freeElsewhere": "Plus assez de place près des bouteilles semblables : voici une place libre.",
+      "matchesRules": "Cet emplacement correspond à vos critères.",
+      "againstRules": "Hors de vos critères : aucune autre place libre ne convient."
     },
     "bottleSizes": {
       "enable": "Gérer les tailles de bouteilles (demi-bouteille, magnum…)",
@@ -968,6 +970,35 @@
       "acceptedWarnMany": "{n} bouteilles déjà rangées ici sont d'une autre taille. Elles restent à leur place.",
       "refused": "{size} : cette zone n'accepte que {accepted}",
       "noPlace": "Cette zone n'accepte pas cette taille de bouteille"
+    },
+    "rules": {
+      "typesLabel": "Vins souhaités ici",
+      "any": "Tous",
+      "stageAny": "À boire ou à garder",
+      "stageSoon": "À boire bientôt",
+      "stageKeep": "À garder",
+      "notePlaceholder": "Précision pour l'IA (facultatif), ex. : plutôt des bordeaux",
+      "hint": "Ces critères guident les emplacements proposés. Vous pouvez toujours ranger une bouteille ailleurs."
+    },
+    "plan": {
+      "button": "Plan de rangement par l'IA",
+      "header": "✨ Plan de rangement",
+      "thinking": "L'IA prépare le plan…",
+      "intro": "Décochez ce que vous ne voulez pas. Rien n'est déplacé avant votre accord.",
+      "noRules": "Aucun critère n'est défini. Vous pouvez en ajouter dans les réglages de chaque rack.",
+      "limited": "Plan pour les {n} premières bouteilles sur {total}.",
+      "noPlace": "Aucune place libre pour cette bouteille",
+      "byCard": "{reason} (choix de la carte, l'IA n'a pas donné de place utilisable)",
+      "apply": "Ranger ({n})",
+      "applying": "Rangement…",
+      "done": "Bouteilles rangées : {n}.",
+      "skipped": "Laissées de côté, leur place a été prise entre-temps : {n}.",
+      "undo": "Annuler ce rangement",
+      "undoHint": "L'annulation est possible tant que cette fenêtre reste ouverte.",
+      "undone": "Rangement annulé. Bouteilles de nouveau non assignées : {n}.",
+      "undoPartial": "Non remises, car déplacées entre-temps : {n}.",
+      "failed": "Le plan a échoué : {detail}",
+      "applyFailed": "Le rangement s'est arrêté : {detail}"
     }
   },
   "toast": {

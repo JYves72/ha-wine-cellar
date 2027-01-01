@@ -2,6 +2,7 @@ import { Cabinet, Wine, getWineTypeLabels } from "../models";
 import { t } from "../i18n";
 import { normalizeText } from "./search";
 import { BottleSizesConfig, acceptsSize } from "./bottle-sizes";
+import { ruleScore } from "./placement-rules";
 import {
   Container,
   ContainerUsage,
@@ -246,6 +247,11 @@ export function suggestDestinations(
       .sort((a, b) => Number(a.full) - Number(b.full) || b.matches.length - a.matches.length);
   }
 
+  // The user's own rules come before the cellar's habits. The sort is stable:
+  // without rules, or between places that suit them equally, nothing changes.
+  const score = (c: Container) => ruleScore(cabinets.find((x) => x.id === c.cabinetId), c.zone, draft);
+  ranked.sort((a, b) => score(b.container) - score(a.container));
+
   return ranked.slice(0, limit).map((entry) => {
     const cabinet = cabinets.find((c) => c.id === entry.container.cabinetId);
     const usage = containerUsage(entry.container, cabinet, wines);
@@ -279,6 +285,9 @@ export interface QuickDestination {
 // nothing takes them all, the roomiest, so the card can say how many would fit.
 // Null only when no free place accepts the bottle. A full container is never
 // made bigger.
+//
+// The user's placement rules come first: places that meet them best, then those
+// they say nothing about, and one they rule out only when nothing else is free.
 export function quickDestination(
   draft: Partial<Wine>,
   wines: Wine[],
@@ -300,15 +309,29 @@ export function quickDestination(
   };
 
   const suggestions = suggestDestinations(draft, wines, cabinets, Infinity, language, sizes);
-  for (const s of suggestions) {
-    const target = s.usage.full ? s.alternative : s;
-    if (target && consider(target.container, target.label, s.reason, s.usage.full ? s.label : "")) return best;
-  }
-  const reason = t(suggestions.length ? "ui.suggest.freeElsewhere" : "ui.suggest.freePlace", language);
-  for (const c of freePlaces(draft, wines, cabinets, sizes)) {
-    if (consider(c, containerLabel(c, cabinets, language), reason)) return best;
+  const free = freePlaces(draft, wines, cabinets, sizes);
+  const score = (c: Container) => ruleScore(cabinets.find((x) => x.id === c.cabinetId), c.zone, draft);
+  const freeReason = t(suggestions.length ? "ui.suggest.freeElsewhere" : "ui.suggest.freePlace", language);
+  for (const level of [2, 1, 0, -1, -2]) {
+    const off = level < 0 ? t("ui.suggest.againstRules", language) : "";
+    for (const s of suggestions) {
+      const target = s.usage.full ? s.alternative : s;
+      if (!target || score(target.container) !== level) continue;
+      if (consider(target.container, target.label, off || s.reason, !off && s.usage.full ? s.label : "")) return best;
+    }
+    const reason = off || (level > 0 ? t("ui.suggest.matchesRules", language) : freeReason);
+    for (const c of free) {
+      if (score(c) !== level) continue;
+      if (consider(c, containerLabel(c, cabinets, language), reason)) return best;
+    }
   }
   return best;
+}
+
+// A bottle promised to a place but not put there yet. It takes the room, and
+// without name, winery or region is not mistaken for one that is really there.
+export function heldBottle(wine: Partial<Wine>, placement: Partial<Wine>): Wine {
+  return { id: `held-${wine.id}`, bottle_size: wine.bottle_size, ...placement } as Wine;
 }
 
 // Every part of every rack with room for the bottle (the grid's next open slot,

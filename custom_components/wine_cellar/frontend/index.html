@@ -387,6 +387,11 @@
               mw.depth = msg.depth || 0;
             }
             return { wine: mw };
+          case "wine_cellar/plan_placement": {
+            // Everything in the first place, so the card has to sort out the rest.
+            await new Promise(r => setTimeout(r, 600));
+            return { placements: Object.fromEntries(msg.wine_ids.map(id => [id, { place: "P1", reason: "Mock reason" }])) };
+          }
           case "wine_cellar/extract_wine_list":
             return {
               restaurant_name: "Mock Restaurant",

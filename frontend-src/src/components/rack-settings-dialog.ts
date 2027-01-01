@@ -1,10 +1,12 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { Cabinet, CabinetLayout, Wine, StorageRow, getStorageRowTypeLabels, BOX_SIZES, getSteppedLevels, rowSlotCount, isStaggered } from "../models";
+import { Cabinet, CabinetLayout, Wine, StorageRow, getStorageRowTypeLabels, BOX_SIZES, getSteppedLevels, rowSlotCount, isStaggered, PlacementRules, WineType, getSelectableWineTypes, getWineTypeLabels } from "../models";
 import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { t } from "../i18n";
 import { MANUAL_SENSOR, usesFahrenheit } from "../utils/chambering";
 import { BottleSizesConfig, NO_BOTTLE_SIZES, acceptsSize, offeredSizes, sizeLabel } from "../utils/bottle-sizes";
+
+import { hasRules } from "../utils/placement-rules";
 
 type Mode = "list" | "add" | "edit" | "delete-confirm";
 type RackStyle = "grid" | "shelf" | "bulk" | "box" | "stepped";
@@ -28,6 +30,9 @@ export class RackSettingsDialog extends LitElement {
   @property({ attribute: false }) cabinets: Cabinet[] = [];
   @property({ attribute: false }) wines: Wine[] = [];
   @property({ attribute: false }) bottleSizes: BottleSizesConfig = NO_BOTTLE_SIZES;
+  @property({ type: Boolean }) enableWhisky = false;
+  @property({ type: Boolean }) enableCider = false;
+  @property({ type: Boolean }) hasGemini = false;
 
   @state() private _mode: Mode = "list";
   @state() private _editCabinet: Partial<Cabinet> = {};
@@ -57,6 +62,8 @@ export class RackSettingsDialog extends LitElement {
   @state() private _rowCols: number[] = [];
   // Bottle sizes each zone takes (ids); an empty list means all of them.
   @state() private _slotSizes: Record<SecondarySlot, string[]> = { primary: [], secondary: [] };
+  // Which bottles the user wants in each zone.
+  @state() private _slotRules: Record<SecondarySlot, PlacementRules> = { primary: {}, secondary: {} };
   @state() private _deleteCabinet: Cabinet | null = null;
   @state() private _loading = false;
   @state() private _error = "";
@@ -799,8 +806,11 @@ export class RackSettingsDialog extends LitElement {
   // needs to be internally consistent at save time.
   private _slotFinalRows(slot: SecondarySlot, offset: number): StorageRow[] {
     const rows = this._slotShapeRows(slot, offset);
-    if (!this._savesSizes()) return rows;
-    return rows.map((sr) => ({ ...sr, accepted_sizes: this._slotSizes[slot] }));
+    const extra: Partial<StorageRow> = {
+      ...(this._savesSizes() ? { accepted_sizes: this._slotSizes[slot] } : {}),
+      ...(this._savesRules() ? { placement_rules: this._slotRules[slot] } : {}),
+    };
+    return rows.map((sr) => ({ ...sr, ...extra }));
   }
 
   // Racks of a cellar that never used bottle sizes are saved without them.
@@ -811,8 +821,26 @@ export class RackSettingsDialog extends LitElement {
   // The rack's own list is the one its plain grid follows; bins, crates and
   // shelves each carry theirs (see _slotFinalRows).
   private _finalAcceptedSizes(): string[] {
-    const slot = this._primaryStyle !== "grid" && this._secondaryStyle === "grid" ? "secondary" : "primary";
-    return this._slotSizes[slot];
+    return this._slotSizes[this._gridSlot()];
+  }
+
+  private _gridSlot(): SecondarySlot {
+    return this._primaryStyle !== "grid" && this._secondaryStyle === "grid" ? "secondary" : "primary";
+  }
+
+  // Racks that never had placement rules are saved without them; clearing them
+  // writes the empty ones.
+  private _savesRules(): boolean {
+    return (
+      hasRules(this._slotRules.primary) ||
+      hasRules(this._slotRules.secondary) ||
+      !!this._editCabinet.placement_rules ||
+      (this._editCabinet.storage_rows || []).some((sr) => sr.placement_rules)
+    );
+  }
+
+  private _setRules(slot: SecondarySlot, changes: PlacementRules) {
+    this._slotRules = { ...this._slotRules, [slot]: { ...this._slotRules[slot], ...changes } };
   }
 
   private _toggleSize(slot: SecondarySlot, id: string) {
@@ -964,6 +992,7 @@ export class RackSettingsDialog extends LitElement {
     this._secondaryGridRows = 1;
     this._rowCols = [];
     this._slotSizes = { primary: [], secondary: [] };
+    this._slotRules = { primary: {}, secondary: {} };
   }
 
   // Re-derives (primary style, secondary style + position) from a saved
@@ -1014,10 +1043,13 @@ export class RackSettingsDialog extends LitElement {
 
     this._rowCols = [];
     this._slotSizes = { primary: [...(cabinet.accepted_sizes || [])], secondary: [] };
+    this._slotRules = { primary: { ...cabinet.placement_rules }, secondary: {} };
     const applySlot = (slot: SecondarySlot, cluster: Cluster | undefined) => {
       if (cluster) {
         const sizes = cluster.rows[0]?.accepted_sizes ?? cabinet.accepted_sizes ?? [];
         this._slotSizes = { ...this._slotSizes, [slot]: [...sizes] };
+        const rules = cluster.rows[0]?.placement_rules ?? cabinet.placement_rules ?? {};
+        this._slotRules = { ...this._slotRules, [slot]: { ...rules } };
       }
       if (slot === "primary" && cluster?.style === "grid") {
         // The rows stepper counts the primary grid's own rows, not the whole
@@ -1367,6 +1399,7 @@ export class RackSettingsDialog extends LitElement {
           ...(this._savesSizes() || this._editCabinet.accepted_sizes?.length
             ? { accepted_sizes: this._finalAcceptedSizes() }
             : {}),
+          ...(this._savesRules() ? { placement_rules: this._slotRules[this._gridSlot()] } : {}),
         },
       });
       if (result?.error) throw new Error(result.error);
@@ -1411,6 +1444,7 @@ export class RackSettingsDialog extends LitElement {
           ...(this._savesSizes() || this._editCabinet.accepted_sizes?.length
             ? { accepted_sizes: this._finalAcceptedSizes() }
             : {}),
+          ...(this._savesRules() ? { placement_rules: this._slotRules[this._gridSlot()] } : {}),
         },
       });
 
@@ -1864,6 +1898,52 @@ export class RackSettingsDialog extends LitElement {
     `;
   }
 
+  private _renderRules(slot: SecondarySlot) {
+    if (slot === "secondary" && this._primaryStyle === "grid" && this._secondaryStyle === "grid") return nothing;
+    const rules = this._slotRules[slot];
+    const types = rules.types || [];
+    const labels = getWineTypeLabels(this.hass?.language);
+    // The types in use, plus one chosen before its option was switched off.
+    const offered = [...new Set<WineType>([
+      ...getSelectableWineTypes(this.enableWhisky, this.enableCider, this.hass?.language).map(([id]) => id),
+      ...types,
+    ])];
+    const choice = (active: boolean, label: string, onClick: () => void) => html`
+      <button
+        class="style-toggle-btn ${active ? "active" : ""}"
+        aria-pressed=${active ? "true" : "false"}
+        @click=${onClick}
+      >${label}</button>
+    `;
+    return html`
+      <div class="form-group">
+        <label>${this._t("ui.rules.typesLabel")}</label>
+        <div class="style-toggle size-toggle">
+          ${choice(!types.length, this._t("ui.rules.any"), () => this._setRules(slot, { types: [] }))}
+          ${offered.map((id) => choice(types.includes(id), labels[id] || id, () =>
+            this._setRules(slot, { types: types.includes(id) ? types.filter((x) => x !== id) : [...types, id] })))}
+        </div>
+        <div class="style-toggle size-toggle" style="margin-top:6px">
+          ${(["", "soon", "keep"] as const).map((stage) =>
+            choice((rules.stage || "") === stage, this._t(`ui.rules.stage${stage ? (stage === "soon" ? "Soon" : "Keep") : "Any"}`),
+              () => this._setRules(slot, { stage })))}
+        </div>
+        ${this.hasGemini
+          ? html`<input
+              type="text"
+              maxlength="200"
+              style="margin-top:6px"
+              placeholder=${this._t("ui.rules.notePlaceholder")}
+              aria-label=${this._t("ui.rules.notePlaceholder")}
+              .value=${rules.note || ""}
+              @input=${(e: Event) => this._setRules(slot, { note: (e.target as HTMLInputElement).value })}
+            />`
+          : nothing}
+        <p style="font-size:0.75em;color:var(--wc-text-secondary);margin:4px 0 0">${this._t("ui.rules.hint")}</p>
+      </div>
+    `;
+  }
+
   private _renderForm() {
     const isEdit = this._mode === "edit";
 
@@ -1938,6 +2018,7 @@ export class RackSettingsDialog extends LitElement {
 
         <div class="grid-editor">${this._renderSlotForm("primary")}</div>
         ${this._renderAcceptedSizes("primary")}
+        ${this._renderRules("primary")}
 
         <!-- Secondary zone: optional, stacked above or below the primary
              style chosen above. Not offered for bins and crates. -->
@@ -1975,6 +2056,7 @@ export class RackSettingsDialog extends LitElement {
               </div>
               <div class="grid-editor">${this._renderSlotForm("secondary")}</div>
               ${this._renderAcceptedSizes("secondary")}
+              ${this._renderRules("secondary")}
             `
           : nothing}
 

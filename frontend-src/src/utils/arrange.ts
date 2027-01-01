@@ -13,6 +13,7 @@ import {
 } from "./location";
 import { cuveeKey } from "./suggest";
 import { BottleSizesConfig, acceptsSize } from "./bottle-sizes";
+import { ruleScore } from "./placement-rules";
 import { t } from "../i18n";
 
 // Reading the cellar's current state back as advice.
@@ -135,7 +136,10 @@ function findScatter(
         const entry = live.get(ck)!;
         // Bottles too big (or too small) for this place cannot be gathered here.
         const strays = entries.filter(
-          (e) => containerKey(e.container) !== ck && acceptsSize(sizes, entry.cabinet, entry.container.zone, e.wine)
+          (e) =>
+            containerKey(e.container) !== ck &&
+            acceptsSize(sizes, entry.cabinet, entry.container.zone, e.wine) &&
+            ruleScore(entry.cabinet, entry.container.zone, e.wine) >= 0
         );
         const usage = containerUsage(entry.container, entry.cabinet, wines);
         return { ck, held, strays, free: usage.free, container: entry.container };
@@ -223,14 +227,23 @@ function findOutliers(
     if (bottles.length < MIN_CONTAINER_BOTTLES) continue;
     const dom = dominantType(bottles);
     if (!dom || dom.share < TYPE_DOMINANCE) continue;
-    const intruders = bottles.filter((w) => w.type !== dom.type);
+    // A bottle the user's own rules want here is no intruder.
+    const held = live.get(ck)!;
+    const intruders = bottles.filter(
+      (w) => w.type !== dom.type && ruleScore(held.cabinet, held.container.zone, w) <= 0
+    );
     if (!intruders.length || intruders.length > MAX_INTRUDERS) continue;
 
-    const here = live.get(ck)!;
+    const here = held;
     const moves: Move[] = [];
     for (const wine of intruders) {
       const better = (homes.get(wine.type) || [])
-        .filter((h) => containerKey(h.container) !== ck && acceptsSize(sizes, h.cabinet, h.container.zone, wine))
+        .filter(
+          (h) =>
+            containerKey(h.container) !== ck &&
+            acceptsSize(sizes, h.cabinet, h.container.zone, wine) &&
+            ruleScore(h.cabinet, h.container.zone, wine) >= 0
+        )
         .map((h) => ({ ...h, free: containerUsage(h.container, h.cabinet, wines).free }))
         .filter((h) => h.free > 0)
         .sort((a, b) => b.count - a.count || b.free - a.free)[0];

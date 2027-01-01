@@ -8,9 +8,10 @@ import { matchesQuery } from "./utils/search";
 import { formatMoney } from "./utils/money";
 import { Finding, analyzeArrangement } from "./utils/arrange";
 import { storageRowFor } from "./utils/location";
-import { QuickDestination, quickDestination } from "./utils/suggest";
+import { QuickDestination, heldBottle, quickDestination } from "./utils/suggest";
 
 import "./components/arrangement-dialog";
+import "./components/placement-plan-dialog";
 import "./components/cabinet-grid";
 import "./components/wine-detail-dialog";
 import "./components/add-wine-dialog";
@@ -187,6 +188,7 @@ export class WineCellarCard extends LitElement {
   private _toastTimer = 0;
 
   @state() private _showArrangement = false;
+  @state() private _showPlacementPlan = false;
   @state() private _dismissedArrangements: string[] = [];
   @state() private _buyList: Wine[] = [];
   @state() private _addToBuyListMode = false;
@@ -2162,9 +2164,7 @@ export class WineCellarCard extends LitElement {
 
   // Where each unassigned bottle would go, from the same calculation as the
   // quick add. Worked out one after the other, so that two bottles are never
-  // sent to the same slot: a place already promised is held by a stand-in
-  // without name, winery or region, which takes the room but is not mistaken
-  // for a bottle that is really there.
+  // sent to the same slot.
   private _unassignedPlaces(unassigned: Wine[]): Map<string, QuickDestination> {
     const language = this.hass?.language;
     const c = this._placesCache;
@@ -2176,9 +2176,7 @@ export class WineCellarCard extends LitElement {
       const place = quickDestination(wine, occupied, this._cabinets, 1, language, this._bottleSizes);
       if (!place) continue;
       places.set(wine.id, place);
-      occupied.push({
-        id: `held-${wine.id}`, bottle_size: wine.bottle_size, ...place.placement,
-      } as Wine);
+      occupied.push(heldBottle(wine, place.placement));
     }
     this._placesCache = {
       wines: this._wines, cabinets: this._cabinets, sizes: this._bottleSizes, language, places,
@@ -2199,6 +2197,15 @@ export class WineCellarCard extends LitElement {
     } finally {
       this._placingWineId = "";
     }
+  }
+
+  private _renderPlanButton() {
+    if (!this._hasGemini || !this._cabinets.length) return nothing;
+    return html`
+      <button class="btn btn-outline" style="margin:4px 0 8px" @click=${() => (this._showPlacementPlan = true)}>
+        ✨ ${this._t("ui.plan.button")}
+      </button>
+    `;
   }
 
   private _renderUnassignedRow(wine: Wine, place: QuickDestination | undefined, showDisposition: boolean) {
@@ -3629,6 +3636,7 @@ export class WineCellarCard extends LitElement {
                       <div style="font-size: 0.9em; font-weight: 600; color: var(--wc-text-secondary); margin-bottom: 4px">
                         ${this._t("ui.card.unassignedSectionHeader", { n: unassignedWines.length })}
                       </div>
+                      ${this._renderPlanButton()}
                     </div>
                     <div class="wine-list" style="border-top: 1px solid var(--wc-border)">
                       ${unassignedWines.map((wine) => this._renderUnassignedRow(wine, this._unassignedPlaces(unassignedWines).get(wine.id), false))}
@@ -3699,6 +3707,7 @@ export class WineCellarCard extends LitElement {
                 <div style="padding: 12px 16px 4px; font-size: 0.85em; color: var(--wc-text-secondary)">
                   ${this._t("ui.card.unassignedHint")}
                 </div>
+                ${this._renderPlanButton()}
                 ${unassignedWines.map((wine) => this._renderUnassignedRow(wine, this._unassignedPlaces(unassignedWines).get(wine.id), true))}
               </div>
             `
@@ -3898,6 +3907,17 @@ export class WineCellarCard extends LitElement {
           @buy-list-updated=${() => this._loadData()}
         ></wine-list-dialog>
 
+        <!-- AI plan for the unassigned bottles -->
+        <placement-plan-dialog
+          .bottleSizes=${this._bottleSizes}
+          .open=${this._showPlacementPlan}
+          .hass=${this.hass}
+          .wines=${this._wines}
+          .cabinets=${this._cabinets}
+          @close=${() => (this._showPlacementPlan = false)}
+          @moves-applied=${() => this._loadData()}
+        ></placement-plan-dialog>
+
         <!-- Arrangement report -->
         <arrangement-dialog
           .bottleSizes=${this._bottleSizes}
@@ -4043,6 +4063,9 @@ export class WineCellarCard extends LitElement {
         <rack-settings-dialog
           .bottleSizes=${this._bottleSizes}
           .open=${this._showRackSettings}
+          .enableWhisky=${this._enableWhisky}
+          .enableCider=${this._enableCider}
+          .hasGemini=${this._hasGemini}
           .hass=${this.hass}
           .cabinets=${this._cabinets}
           .wines=${this._wines}

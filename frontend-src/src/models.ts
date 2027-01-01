@@ -112,6 +112,13 @@ export function getStorageRowTypeLabels(language?: string): Record<StorageRowTyp
 
 export const BOX_SIZES = [1, 3, 6, 12, 24] as const;
 
+// Which bottles the user wants in a rack or zone (see utils/placement-rules.ts).
+export interface PlacementRules {
+  types?: WineType[]; // empty: any
+  stage?: "" | "soon" | "keep";
+  note?: string; // free text, read by the AI plan only
+}
+
 export interface StorageRow {
   row: number;
   name: string;
@@ -130,6 +137,8 @@ export interface StorageRow {
   stepped_levels?: number[];
   // Bottle size ids this zone takes. Missing: same as the rack; empty: all.
   accepted_sizes?: string[];
+  // What the user wants here. Missing: same as the rack; {}: no wish.
+  placement_rules?: PlacementRules;
 }
 
 // A true quinconce alternates: the bottom row holds `firstRow` bottles: the
@@ -243,6 +252,7 @@ export interface Cabinet {
   layout?: CabinetLayout;
   // Bottle size ids the rack takes; missing or empty: all of them.
   accepted_sizes?: string[];
+  placement_rules?: PlacementRules;
   // Live temp/humidity sensors of this zone (the whole rack card) — shown in
   // its title banner, and what bottles stored here are assumed to be at
   // (see utils/chambering.ts).

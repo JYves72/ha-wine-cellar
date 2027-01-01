@@ -91,6 +91,8 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **Easy Reassignment** — Tap any unassigned wine to open its detail, then use Move to place it in a rack
 - **Press and Hold to Place** — On a touch screen, hold an unassigned wine, then tap a slot or a bin (with a mouse, drag it)
 - **Suggested Place** — The first ten unassigned wines each show where they could go and why; one button puts the bottle there. No AI is used
+- **Placement Preferences** — In a rack's settings, choose which wine types it is for, and whether it holds bottles to drink soon or to keep. Suggested places follow them; you can still put any bottle anywhere
+- **AI Placement Plan** — With an AI configured, one button plans all unassigned bottles (up to 40) in a single AI call. Untick what you do not want, apply, and undo while the window is open
 
 ### Buy List
 - **Wine Wishlist** — Save wines you want to purchase with full detail tracking (ratings, pricing, tasting notes)

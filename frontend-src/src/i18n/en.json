@@ -945,7 +945,9 @@
       "fromWinery": "{bottles} from {winery} here",
       "ofKind": "{bottles} of {kind} here",
       "freePlace": "No similar bottle in the cellar yet: here is a free place.",
-      "freeElsewhere": "No room near the similar bottles: here is a free place."
+      "freeElsewhere": "No room near the similar bottles: here is a free place.",
+      "matchesRules": "This place matches your preferences.",
+      "againstRules": "Outside your preferences: no other free place is suitable."
     },
     "bottleSizes": {
       "enable": "Manage bottle sizes (half bottle, magnum…)",
@@ -968,6 +970,35 @@
       "acceptedWarnMany": "{n} bottles already there are of another size. They stay where they are.",
       "refused": "{size} does not fit there: this place takes {accepted}",
       "noPlace": "This zone does not take this bottle size"
+    },
+    "rules": {
+      "typesLabel": "Wines wanted here",
+      "any": "All",
+      "stageAny": "Drink or hold",
+      "stageSoon": "To drink soon",
+      "stageKeep": "To keep",
+      "notePlaceholder": "Hint for the AI (optional), e.g. mostly Bordeaux",
+      "hint": "These preferences guide the suggested places. You can still put any bottle anywhere."
+    },
+    "plan": {
+      "button": "AI placement plan",
+      "header": "✨ Placement plan",
+      "thinking": "The AI is preparing the plan…",
+      "intro": "Untick what you do not want. Nothing moves until you agree.",
+      "noRules": "No preferences are set. You can add some in each rack's settings.",
+      "limited": "Plan for the first {n} bottles out of {total}.",
+      "noPlace": "No free place for this bottle",
+      "byCard": "{reason} (chosen by the card, the AI gave no usable place)",
+      "apply": "Place ({n})",
+      "applying": "Placing…",
+      "done": "Bottles placed: {n}.",
+      "skipped": "Left out, their place was taken in the meantime: {n}.",
+      "undo": "Undo this placement",
+      "undoHint": "You can undo as long as this window stays open.",
+      "undone": "Placement undone. Bottles unassigned again: {n}.",
+      "undoPartial": "Not put back, moved in the meantime: {n}.",
+      "failed": "The plan failed: {detail}",
+      "applyFailed": "Placement stopped: {detail}"
     }
   },
   "toast": {

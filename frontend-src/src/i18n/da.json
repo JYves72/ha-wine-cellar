@@ -945,7 +945,9 @@
       "fromWinery": "{bottles} fra {winery} her",
       "ofKind": "{bottles} her: {kind}",
       "freePlace": "Ingen lignende flaske i kælderen endnu: her er en ledig plads.",
-      "freeElsewhere": "Ikke plads nok ved de lignende flasker: her er en ledig plads."
+      "freeElsewhere": "Ikke plads nok ved de lignende flasker: her er en ledig plads.",
+      "matchesRules": "Denne plads passer til dine ønsker.",
+      "againstRules": "Uden for dine ønsker: ingen anden ledig plads passer."
     },
     "bottleSizes": {
       "enable": "Administrér flaskestørrelser (halvflaske, magnum…)",
@@ -968,6 +970,35 @@
       "acceptedWarnMany": "{n} flasker, der allerede ligger der, har en anden størrelse. De bliver liggende.",
       "refused": "{size} passer ikke der: pladsen tager kun {accepted}",
       "noPlace": "Pladsen tager ikke denne flaskestørrelse"
+    },
+    "rules": {
+      "typesLabel": "Ønskede vine her",
+      "any": "Alle",
+      "stageAny": "Drik eller gem",
+      "stageSoon": "Drikkes snart",
+      "stageKeep": "Gemmes",
+      "notePlaceholder": "Tip til AI'en (valgfrit), f.eks. mest bordeaux",
+      "hint": "Disse ønsker styrer de foreslåede pladser. Du kan stadig lægge en flaske et andet sted."
+    },
+    "plan": {
+      "button": "AI-placeringsplan",
+      "header": "✨ Placeringsplan",
+      "thinking": "AI'en laver planen…",
+      "intro": "Fjern markeringen ved det, du ikke ønsker. Intet flyttes uden din accept.",
+      "noRules": "Der er ikke angivet nogen ønsker. Du kan tilføje dem i hver reols indstillinger.",
+      "limited": "Plan for de første {n} af {total} flasker.",
+      "noPlace": "Ingen ledig plads til denne flaske",
+      "byCard": "{reason} (valgt af kortet, AI'en gav ingen brugbar plads)",
+      "apply": "Placér ({n})",
+      "applying": "Placerer…",
+      "done": "Placerede flasker: {n}.",
+      "skipped": "Sprunget over, pladsen blev taget i mellemtiden: {n}.",
+      "undo": "Fortryd placeringen",
+      "undoHint": "Du kan fortryde, så længe dette vindue er åbent.",
+      "undone": "Fortrudt. Flasker, der igen ikke er tildelt: {n}.",
+      "undoPartial": "Ikke lagt tilbage, flyttet i mellemtiden: {n}.",
+      "failed": "Planen mislykkedes: {detail}",
+      "applyFailed": "Placeringen stoppede: {detail}"
     }
   },
   "toast": {
