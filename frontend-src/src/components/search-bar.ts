@@ -11,6 +11,9 @@ export class WineSearchBar extends LitElement {
   @property({ type: String }) filter = "all";
   // Drinking status: "" (any), "D", "H" or "P".
   @property({ type: String }) drinkFilter = "";
+  // Bottles each chip would show, given the other filters. Null hides them.
+  @property({ attribute: false }) typeCounts: Record<string, number> | null = null;
+  @property({ attribute: false }) drinkCounts: Record<string, number> | null = null;
   @property({ type: Boolean }) enableWhisky = false;
   @property({ type: Boolean }) enableCider = false;
 
@@ -125,6 +128,11 @@ export class WineSearchBar extends LitElement {
         margin-left: 8px;
       }
 
+      .chip-count {
+        opacity: 0.7;
+        font-variant-numeric: tabular-nums;
+      }
+
       .drink-dot {
         display: inline-block;
         width: 8px;
@@ -155,27 +163,26 @@ export class WineSearchBar extends LitElement {
     return t(key, this.hass?.language, params);
   }
 
-  private _onInput(e: InputEvent) {
-    const value = (e.target as HTMLInputElement).value;
+  // Every change sends the whole set of filters, with what changed in `detail`.
+  private _emit(detail: Record<string, string>) {
+    const input = this.shadowRoot?.querySelector("input") as HTMLInputElement;
     this.dispatchEvent(
       new CustomEvent("search-change", {
-        detail: { query: value, filter: this.filter, drinkFilter: this.drinkFilter },
+        detail: { query: input?.value || "", filter: this.filter, drinkFilter: this.drinkFilter, ...detail },
         bubbles: true,
         composed: true,
       })
     );
   }
 
+  private _onInput(e: InputEvent) {
+    this._emit({ query: (e.target as HTMLInputElement).value });
+  }
+
   // Emptying the field by hand is fiddly on a phone even once it is wide
   // enough to see. One tap, and the caret stays where the user can keep typing.
   private _clear() {
-    this.dispatchEvent(
-      new CustomEvent("search-change", {
-        detail: { query: "", filter: this.filter, drinkFilter: this.drinkFilter },
-        bubbles: true,
-        composed: true,
-      })
-    );
+    this._emit({ query: "" });
     const input = this.shadowRoot?.querySelector("input") as HTMLInputElement;
     if (input) {
       input.value = "";
@@ -185,27 +192,17 @@ export class WineSearchBar extends LitElement {
 
   private _onFilterChange(filter: string) {
     this.filter = filter;
-    const input = this.shadowRoot?.querySelector("input") as HTMLInputElement;
-    this.dispatchEvent(
-      new CustomEvent("search-change", {
-        detail: { query: input?.value || "", filter, drinkFilter: this.drinkFilter },
-        bubbles: true,
-        composed: true,
-      })
-    );
+    this._emit({ filter });
   }
 
   // A second filter, independent of the type: tap again to clear.
   private _onDrinkFilterChange(code: string) {
     this.drinkFilter = this.drinkFilter === code ? "" : code;
-    const input = this.shadowRoot?.querySelector("input") as HTMLInputElement;
-    this.dispatchEvent(
-      new CustomEvent("search-change", {
-        detail: { query: input?.value || "", filter: this.filter, drinkFilter: this.drinkFilter },
-        bubbles: true,
-        composed: true,
-      })
-    );
+    this._emit({ drinkFilter: this.drinkFilter });
+  }
+
+  private _count(counts: Record<string, number> | null, id: string) {
+    return counts ? html`<span class="chip-count">${counts[id] ?? 0}</span>` : nothing;
   }
 
   render() {
@@ -254,7 +251,7 @@ export class WineSearchBar extends LitElement {
                 style=${typeChipStyle(f.id)}
                 @click=${() => this._onFilterChange(f.id)}
               >
-                ${f.label}
+                ${f.label}${this._count(this.typeCounts, f.id)}
               </button>
             `
           )}
@@ -269,7 +266,7 @@ export class WineSearchBar extends LitElement {
                 style="--chip-color:${f.color};--chip-tint:${f.color}22;--chip-glow:${f.color}66;--chip-ink:#fff"
                 @click=${() => this._onDrinkFilterChange(f.id)}
               >
-                <span class="drink-dot"></span>${this._t(`ui.disposition.${f.key}`)}
+                <span class="drink-dot"></span>${this._t(`ui.disposition.${f.key}`)}${this._count(this.drinkCounts, f.id)}
               </button>
             `
           )}

@@ -608,6 +608,11 @@ export const sharedStyles = css`
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   }
 
+  /* Not among the bottles the search bar's filters keep. */
+  .depth-slot.filtered-out {
+    opacity: 0.4;
+  }
+
   .depth-slot.drag-over {
     box-shadow: 0 0 0 2px rgba(66, 165, 245, 0.8);
     background: rgba(66, 165, 245, 0.15);

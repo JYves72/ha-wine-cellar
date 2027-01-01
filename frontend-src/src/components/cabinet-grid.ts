@@ -28,6 +28,9 @@ export class CabinetGrid extends LitElement {
   // the "picked up" look to _movingWine's own lifecycle instead means it
   // can't desync from either end of that.
   @property({ attribute: false }) movingWineId: string | null = null;
+  // Set while the card's filters are on: every other bottle is dimmed. The
+  // racks stay fully usable, nothing is hidden or moved.
+  @property({ attribute: false }) matchIds: Set<string> | null = null;
   // "letter" (default): the classic D/H/P badge. "dot": a plain colored
   // circle with no letter (green/blue/purple) — a settings-level choice,
   // not per-bottle.
@@ -381,6 +384,28 @@ export class CabinetGrid extends LitElement {
         pointer-events: none;
         border: 1px solid rgba(255, 255, 255, 0.5);
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      }
+
+      .filtered-out {
+        opacity: 0.2;
+      }
+
+      /* The front bottle doesn't match but one behind it does: the front is
+         veiled, and the frame says to open the slot. */
+      .cell.match-behind {
+        outline: 2px dashed #ffd45c;
+        outline-offset: 1px;
+      }
+
+      .cell.match-behind::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: rgba(13, 13, 43, 0.6);
+        /* Over the status badge, under the depth dots. */
+        z-index: 2;
+        pointer-events: none;
       }
 
       .depth-dots {
@@ -1233,6 +1258,12 @@ export class CabinetGrid extends LitElement {
     );
   }
 
+  private _dimClass(wines: (Wine | undefined)[]): string {
+    const matchIds = this.matchIds;
+    if (!matchIds || !wines.some(Boolean)) return "";
+    return wines.some((w) => w && matchIds.has(w.id)) ? "" : "filtered-out";
+  }
+
   private _brightenColor(hex: string): string {
     // Make wine type colors brighter for the ring border
     const brightMap: Record<string, string> = {
@@ -1530,7 +1561,7 @@ export class CabinetGrid extends LitElement {
           const bgColor = WINE_TYPE_COLORS[wine.type as WineType] || WINE_TYPE_COLORS.red;
           return html`
             <div
-              class="zone-bottle ${this._dragOverCell === bottleKey ? "drag-over" : ""} ${wine.id === this.highlightWineId ? "locate-highlight" : ""} ${this.removalHighlightIds.includes(wine.id) ? "removal-highlight" : ""} ${wine.id === this.movingWineId ? "move-source" : ""}"
+              class="zone-bottle ${this._dragOverCell === bottleKey ? "drag-over" : ""} ${wine.id === this.highlightWineId ? "locate-highlight" : ""} ${this.removalHighlightIds.includes(wine.id) ? "removal-highlight" : ""} ${wine.id === this.movingWineId ? "move-source" : ""} ${this._dimClass([wine])}"
               style="background: ${bgColor};${this._dispositionRingStyle(dispClass, this._brightenColor(bgColor), wine)}"
               data-wine-id="${wine.id}"
               draggable="true"
@@ -1571,6 +1602,7 @@ export class CabinetGrid extends LitElement {
         size: boxSize,
         start,
         wineCount: boxWines.length,
+        dimClass: this._dimClass(boxWines),
         vintage: this._boxVintage(boxWines),
         hasHighlight:
           !!this.highlightWineId && boxWines.some((w) => w.id === this.highlightWineId),
@@ -1589,7 +1621,7 @@ export class CabinetGrid extends LitElement {
         ${name ? html`<div class="bottom-zone-label">${name}</div>` : nothing}
         <div class="zone-box-grid">
           ${boxSegments.map((seg) => html`
-            <div class="zone-box-item ${seg.wineCount > 0 ? "has-wine" : ""} ${seg.hasHighlight ? "locate-highlight" : ""} ${seg.hasRemoval ? "removal-highlight" : ""}">
+            <div class="zone-box-item ${seg.wineCount > 0 ? "has-wine" : ""} ${seg.hasHighlight ? "locate-highlight" : ""} ${seg.hasRemoval ? "removal-highlight" : ""} ${seg.dimClass}">
               <div class="zone-box-shape">
                 <div class="box-lid"></div>
                 <div class="box-body">
@@ -1667,7 +1699,7 @@ export class CabinetGrid extends LitElement {
       const dispClass = disp === "D" ? "drink" : disp === "H" ? "hold" : disp === "P" ? "past" : "";
       const basis = scale === 1 ? dotBasis : `calc(${dotBasis} * ${scale})`;
       return html`<span
-        class="zone-shelf-dot ${wine ? "filled" : ""} ${this._dragOverCell === dotKey ? "drag-over" : ""} ${wine && wine.id === this.highlightWineId ? "locate-highlight" : ""} ${wine && this.removalHighlightIds.includes(wine.id) ? "removal-highlight" : ""} ${wine && wine.id === this.movingWineId ? "move-source" : ""}"
+        class="zone-shelf-dot ${wine ? "filled" : ""} ${this._dragOverCell === dotKey ? "drag-over" : ""} ${wine && wine.id === this.highlightWineId ? "locate-highlight" : ""} ${wine && this.removalHighlightIds.includes(wine.id) ? "removal-highlight" : ""} ${wine && wine.id === this.movingWineId ? "move-source" : ""} ${this._dimClass([wine])}"
         style="flex-basis:${basis};max-width:${basis}${wine ? `;background:${bg};--bottle-type-color:${ring};${this._dispositionRingStyle(dispClass, ring, wine)}` : ""}"
         title="${wine ? this._bottleTitle(wine) : ""}"
         draggable=${wine ? "true" : "false"}
@@ -1734,7 +1766,7 @@ export class CabinetGrid extends LitElement {
           const disp = wine?.disposition || "";
           const dispClass = disp === "D" ? "drink" : disp === "H" ? "hold" : disp === "P" ? "past" : "";
           return html`<span
-            class="zone-shelf-dot ${wine ? "filled" : ""} ${this._dragOverCell === dotKey ? "drag-over" : ""} ${wine && wine.id === this.highlightWineId ? "locate-highlight" : ""} ${wine && this.removalHighlightIds.includes(wine.id) ? "removal-highlight" : ""} ${wine && wine.id === this.movingWineId ? "move-source" : ""}"
+            class="zone-shelf-dot ${wine ? "filled" : ""} ${this._dragOverCell === dotKey ? "drag-over" : ""} ${wine && wine.id === this.highlightWineId ? "locate-highlight" : ""} ${wine && this.removalHighlightIds.includes(wine.id) ? "removal-highlight" : ""} ${wine && wine.id === this.movingWineId ? "move-source" : ""} ${this._dimClass([wine])}"
             style="flex-basis:${dotBasis};max-width:${dotBasis}${wine ? `;background:${bg};--bottle-type-color:${ring};${this._dispositionRingStyle(dispClass, ring, wine)}` : ""}"
             title="${wine ? this._bottleTitle(wine) : ""}"
             draggable=${wine ? "true" : "false"}
@@ -1798,10 +1830,12 @@ export class CabinetGrid extends LitElement {
           const isRemovalCandidate =
             this.removalHighlightIds.length > 0 &&
             wines.some((w) => this.removalHighlightIds.includes(w.id));
+          const matchBehind = !!this.matchIds && !!frontWine && !this.matchIds.has(frontWine.id)
+            && wines.some((w) => this.matchIds!.has(w.id));
           const isMoving = !!this.movingWineId && wines.some((w) => w.id === this.movingWineId);
           return html`
             <div
-              class="cell ${cabinetDepth >= 2 ? "deep" : ""} ${frontWine ? "filled" : "empty"} ${isDragOver ? "drag-over" : ""} ${isHighlighted ? "locate-highlight" : ""} ${isRemovalCandidate ? "removal-highlight" : ""} ${isMoving ? "move-source" : ""}"
+              class="cell ${cabinetDepth >= 2 ? "deep" : ""} ${frontWine ? "filled" : "empty"} ${isDragOver ? "drag-over" : ""} ${isHighlighted ? "locate-highlight" : ""} ${isRemovalCandidate ? "removal-highlight" : ""} ${isMoving ? "move-source" : ""} ${this._dimClass(wines)} ${matchBehind ? "match-behind" : ""}"
               style=${frontWine ? `background: ${bgColor}; --bottle-type-color: ${ringColor};${this._dispositionRingStyle(dispClass, ringColor, frontWine)}` : ""}
               draggable=${frontWine ? "true" : "false"}
               @click=${() => this._onCellClick(row, col, frontWine, wineCount, cabinetDepth, wines)}
@@ -1833,7 +1867,7 @@ export class CabinetGrid extends LitElement {
                                 ? WINE_TYPE_COLORS[wineAtDepth.type as WineType] || WINE_TYPE_COLORS.red
                                 : "";
                               return html`<span
-                                class="depth-dot ${wineAtDepth ? "" : "empty"}"
+                                class="depth-dot ${wineAtDepth ? "" : "empty"} ${this._dimClass([wineAtDepth])}"
                                 style=${wineAtDepth ? `background: ${dotColor}` : ""}
                               ></span>`;
                             })}
@@ -1906,7 +1940,7 @@ export class CabinetGrid extends LitElement {
                 ${this._getBottomZoneWines().map(
                   (wine) => html`
                     <div
-                      class="zone-bottle"
+                      class="zone-bottle ${this._dimClass([wine])}"
                       style="background: ${WINE_TYPE_COLORS[wine.type as WineType] || WINE_TYPE_COLORS.red}"
                       draggable="true"
                       @click=${(e: Event) => {
