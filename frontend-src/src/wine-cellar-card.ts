@@ -1101,7 +1101,9 @@ export class WineCellarCard extends LitElement {
     let wines = [...this._wines];
 
     // Filter by active tab (cabinet)
-    if (this._activeTab !== "all") {
+    if (this._activeTab === "unassigned") {
+      wines = this._getUnassignedWines();
+    } else if (this._activeTab !== "all") {
       wines = wines.filter((w) => w.cabinet_id === this._activeTab);
     }
 
