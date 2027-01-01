@@ -64,6 +64,26 @@ function cabinetPlacement(cab: Cabinet): string {
   return "";
 }
 
+// A rack of one or two columns is mostly height: on a phone it can share its
+// line. Bins, crates and shelves need the full width to stay readable.
+function isNarrowRack(cab: Cabinet): boolean {
+  return cab.cols <= 2 && !cab.storage_rows?.length && !cab.has_bottom_zone && cab.layout !== "full_width";
+}
+
+// Racks shown two to a line on a phone: neighbours that are both narrow. A
+// narrow rack on its own keeps the whole line, as before.
+function pairedRacks(cabinets: Cabinet[]): Set<string> {
+  const paired = new Set<string>();
+  for (let i = 0; i + 1 < cabinets.length; i++) {
+    const [a, b] = [cabinets[i], cabinets[i + 1]];
+    if (isNarrowRack(a) && isNarrowRack(b) && b.layout !== "new_line") {
+      paired.add(a.id).add(b.id);
+      i++;
+    }
+  }
+  return paired;
+}
+
 @customElement("wine-cellar-card")
 export class WineCellarCard extends LitElement {
   // `language:` in the card's config overrides the viewer's own language, for
@@ -275,7 +295,7 @@ export class WineCellarCard extends LitElement {
       /* Room for the floating copy/move banner, so it never sits on top of
          the last row of cells. */
       ha-card.mode-armed {
-        padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(72px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
       }
 
       /* The card paints its own background, one screen tall, sticking to
@@ -594,7 +614,7 @@ export class WineCellarCard extends LitElement {
       .buy-list-banner {
         position: fixed;
         left: 50%;
-        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(16px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
         transform: translateX(-50%);
         z-index: 900;
         box-sizing: border-box;
@@ -649,7 +669,7 @@ export class WineCellarCard extends LitElement {
 
       /* Keep toasts clear of a floating mode banner. */
       .toast.above-banner {
-        bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(80px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
       }
 
       .toast {
@@ -793,9 +813,12 @@ export class WineCellarCard extends LitElement {
           font-size: 0.8em;
         }
         .cabinets-row {
-          grid-template-columns: 1fr;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 10px;
           padding: 8px 12px 12px;
+        }
+        .cabinets-row > cabinet-grid:not(.paired) {
+          grid-column: 1 / -1 !important;
         }
         .wine-list-item {
           padding: 8px;
@@ -3345,6 +3368,7 @@ export class WineCellarCard extends LitElement {
     // A typed search replaces the racks with its results; the chips keep the
     // racks on screen, with the same results listed underneath.
     const showGrid = !this._searchQuery && this._activeTab !== "buy-list" && this._activeTab !== "unassigned" && (this._activeTab === "all" || this._cabinets.some((c) => c.id === this._activeTab));
+    const paired = pairedRacks(this._cabinets);
     const showBuyList = this._activeTab === "buy-list" && !isSearching;
     const showUnassigned = this._activeTab === "unassigned" && !isSearching;
 
@@ -3636,6 +3660,7 @@ export class WineCellarCard extends LitElement {
                   ? this._cabinets.map(
                       (cab) => html`
                         <cabinet-grid
+                          class=${paired.has(cab.id) ? "paired" : ""}
                           style=${cabinetPlacement(cab)}
                           .hass=${this.hass}
                           .cabinet=${cab}

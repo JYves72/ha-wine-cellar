@@ -382,6 +382,10 @@ export const sharedStyles = css`
     to { transform: translateY(0); opacity: 1; }
   }
 
+  /* Room for the status bar, the notch and the gesture bar. Home Assistant's
+     own variables come first: its Android app sets them, and there env()
+     alone can read 0. They are all 0 in a desktop browser. */
+
   /* Phone: full-screen dialogs, compact forms */
   @media (max-width: 599px) {
     /* The sheet stops below the iPhone's Dynamic Island / notch / status
@@ -394,7 +398,7 @@ export const sharedStyles = css`
       /* Stay below the status bar / notch. In the Companion app the page runs
          edge-to-edge, so a full-height dialog put its top-right close button
          under the clock and battery, where touches never reach it. */
-      max-height: calc(100vh - env(safe-area-inset-top, 0px));
+      max-height: calc(100vh - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
       border-radius: 20px 20px 0 0;
       border-bottom: none;
       /* One wide child (a long unbroken name, a row of chips) must not make
@@ -404,10 +408,12 @@ export const sharedStyles = css`
       overscroll-behavior: contain;
       overflow-wrap: anywhere;
       margin-top: auto;
+      box-sizing: border-box;
+      padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
     }
     .dialog-overlay {
       align-items: flex-end;
-      padding-top: env(safe-area-inset-top, 0px);
+      padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
       box-sizing: border-box;
     }
     .dialog-header {
@@ -435,8 +441,6 @@ export const sharedStyles = css`
     .depth-panel {
       width: 100% !important;
       border-radius: 0 !important;
-      /* Full-screen here, so it too must clear the Dynamic Island. */
-      padding-top: env(safe-area-inset-top, 0px);
     }
   }
 
@@ -463,6 +467,10 @@ export const sharedStyles = css`
     top: 0;
     bottom: 0;
     width: 300px;
+    /* Against the screen's edges at every width, so it always clears them. */
+    padding: var(--safe-area-inset-top, env(safe-area-inset-top, 0px))
+      var(--safe-area-inset-right, env(safe-area-inset-right, 0px))
+      var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) 0;
     background: var(--wc-bg);
     -webkit-backdrop-filter: var(--wc-blur);
     backdrop-filter: var(--wc-blur);

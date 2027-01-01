@@ -134,7 +134,7 @@ export class WineDetailDialog extends LitElement {
 
       .photo-zoom .dialog-close {
         position: absolute;
-        top: env(safe-area-inset-top, 0px);
+        top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
         right: 0;
       }
 
