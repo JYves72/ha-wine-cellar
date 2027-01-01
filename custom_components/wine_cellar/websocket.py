@@ -64,6 +64,7 @@ from .bottle_sizes import (
     size_id,
     size_name,
 )
+from .placement_rules import MAX_NOTE, placement_rules_error
 from .disposition import (
     clamp_peak_window,
     compute_disposition,
@@ -610,6 +611,8 @@ def _cabinet_shape_error(fields: dict[str, Any]) -> str | None:
 
     if problem := accepted_sizes_error(fields.get("accepted_sizes")):
         return problem
+    if problem := placement_rules_error(fields.get("placement_rules")):
+        return problem
 
     row_cols = fields.get("row_cols")
     if row_cols is not None:
@@ -634,6 +637,8 @@ def _cabinet_shape_error(fields: dict[str, Any]) -> str | None:
             if isinstance(row, bool) or not isinstance(row, int) or row < 0:
                 return "each storage row needs a row index of 0 or more"
             if problem := accepted_sizes_error(entry.get("accepted_sizes")):
+                return problem
+            if problem := placement_rules_error(entry.get("placement_rules")):
                 return problem
             capacity = entry.get("capacity")
             if capacity is not None and (
@@ -947,6 +952,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_batch_analyze_wines)
     websocket_api.async_register_command(hass, ws_batch_refresh_vivino)
     websocket_api.async_register_command(hass, ws_extract_wine_list)
+    websocket_api.async_register_command(hass, ws_plan_placement)
     websocket_api.async_register_command(hass, ws_enrich_wine_vivino)
     websocket_api.async_register_command(hass, ws_analyze_wine_transient)
     websocket_api.async_register_command(hass, ws_get_buy_list)
@@ -2675,6 +2681,52 @@ async def ws_batch_refresh_vivino(
             "mismatched": mismatched,
             "ai_fallback_used": ai_fallback_used,
         },
+    )
+
+
+# --- AI placement plan ---
+
+# The card sends the free places it knows about and applies the answer itself,
+# once the user has agreed: this command moves nothing.
+_PLAN_PLACE = vol.Schema(
+    {
+        vol.Required("id"): vol.All(str, vol.Length(min=1, max=10)),
+        vol.Required("name"): vol.All(str, vol.Length(max=200)),
+        vol.Required("free"): vol.All(int, vol.Range(min=1)),
+        vol.Optional("types", default=[]): [str],
+        vol.Optional("stage", default=""): vol.In(["", "soon", "keep"]),
+        vol.Optional("note", default=""): vol.All(str, vol.Length(max=MAX_NOTE)),
+        vol.Optional("holds", default=[]): vol.All([vol.All(str, vol.Length(max=200))], vol.Length(max=20)),
+    }
+)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "wine_cellar/plan_placement",
+        vol.Required("wine_ids"): vol.All([str], vol.Length(min=1, max=40)),
+        vol.Required("places"): vol.All([_PLAN_PLACE], vol.Length(min=1, max=100)),
+    }
+)
+@websocket_api.async_response
+async def ws_plan_placement(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Ask the AI where a batch of unassigned bottles should go."""
+    gemini = hass.data[DOMAIN].get("gemini")
+    if not gemini:
+        connection.send_result(msg["id"], {"error": "AI is not configured."})
+        return
+    storage = hass.data[DOMAIN]["storage"]
+    wines = [w for w in map(storage.get_wine, msg["wine_ids"]) if w]
+    if not wines:
+        connection.send_result(msg["id"], {"placements": {}})
+        return
+    connection.send_result(
+        msg["id"],
+        await gemini.plan_placement(wines, msg["places"], _get_metadata_language(hass)),
     )
 
 

@@ -947,7 +947,9 @@
       "fromWinery": "{bottles} van {winery} hier",
       "ofKind": "{bottles} hier: {kind}",
       "freePlace": "Nog geen vergelijkbare fles in de kelder: hier is een vrije plaats.",
-      "freeElsewhere": "Geen plaats meer bij de vergelijkbare flessen: hier is een vrije plaats."
+      "freeElsewhere": "Geen plaats meer bij de vergelijkbare flessen: hier is een vrije plaats.",
+      "matchesRules": "Deze plaats past bij je voorkeuren.",
+      "againstRules": "Buiten je voorkeuren: geen andere vrije plaats is geschikt."
     },
     "bottleSizes": {
       "enable": "Flesformaten beheren (halve fles, magnum…)",
@@ -971,6 +973,35 @@
       "refused": "{size} past daar niet: deze plek neemt alleen {accepted}",
       "noPlace": "Deze plek neemt dit flesformaat niet",
       "labelVolumeUnknown": "Op het etiket staat {volume}, dat bij geen van je formaten past. Controleer het formaat."
+    },
+    "rules": {
+      "typesLabel": "Gewenste wijnen hier",
+      "any": "Alle",
+      "stageAny": "Drinken of bewaren",
+      "stageSoon": "Binnenkort drinken",
+      "stageKeep": "Bewaren",
+      "notePlaceholder": "Aanwijzing voor de AI (optioneel), bijv. vooral bordeaux",
+      "hint": "Deze voorkeuren sturen de voorgestelde plaatsen. Je kunt een fles altijd ergens anders leggen."
+    },
+    "plan": {
+      "button": "AI-opbergplan",
+      "header": "✨ Opbergplan",
+      "thinking": "De AI maakt het plan…",
+      "intro": "Vink uit wat je niet wilt. Er wordt niets verplaatst zonder je akkoord.",
+      "noRules": "Er zijn geen voorkeuren ingesteld. Je kunt ze toevoegen in de instellingen van elk rek.",
+      "limited": "Plan voor de eerste {n} van {total} flessen.",
+      "noPlace": "Geen vrije plaats voor deze fles",
+      "byCard": "{reason} (gekozen door de kaart, de AI gaf geen bruikbare plaats)",
+      "apply": "Opbergen ({n})",
+      "applying": "Bezig met opbergen…",
+      "done": "Opgeborgen flessen: {n}.",
+      "skipped": "Overgeslagen, plaats intussen ingenomen: {n}.",
+      "undo": "Opbergen ongedaan maken",
+      "undoHint": "Ongedaan maken kan zolang dit venster open blijft.",
+      "undone": "Ongedaan gemaakt. Flessen weer niet toegewezen: {n}.",
+      "undoPartial": "Niet teruggezet, intussen verplaatst: {n}.",
+      "failed": "Het plan is mislukt: {detail}",
+      "applyFailed": "Het opbergen is gestopt: {detail}"
     }
   },
   "toast": {

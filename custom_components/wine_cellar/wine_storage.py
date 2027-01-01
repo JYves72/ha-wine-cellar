@@ -479,6 +479,7 @@ class WineCellarStorage:
             "row_cols": cabinet_data.get("row_cols", []),
             "layout": cabinet_data.get("layout") or "auto",
             "accepted_sizes": cabinet_data.get("accepted_sizes") or [],
+            "placement_rules": cabinet_data.get("placement_rules") or {},
             "order": cabinet_data.get("order", len(self.cabinets)),
             "temp_sensor_entity_id": cabinet_data.get("temp_sensor_entity_id", ""),
             "humidity_sensor_entity_id": cabinet_data.get("humidity_sensor_entity_id", ""),

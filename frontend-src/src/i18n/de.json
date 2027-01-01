@@ -947,7 +947,9 @@
       "fromWinery": "{bottles} von {winery} hier",
       "ofKind": "{bottles} hier: {kind}",
       "freePlace": "Noch keine ähnliche Flasche im Keller: Hier ist ein freier Platz.",
-      "freeElsewhere": "Kein Platz mehr bei den ähnlichen Flaschen: Hier ist ein freier Platz."
+      "freeElsewhere": "Kein Platz mehr bei den ähnlichen Flaschen: Hier ist ein freier Platz.",
+      "matchesRules": "Dieser Platz entspricht deinen Vorgaben.",
+      "againstRules": "Außerhalb deiner Vorgaben: Kein anderer freier Platz passt."
     },
     "bottleSizes": {
       "enable": "Flaschengrößen verwalten (halbe Flasche, Magnum…)",
@@ -971,6 +973,35 @@
       "refused": "{size} passt dort nicht: dieser Platz nimmt nur {accepted}",
       "noPlace": "Dieser Platz nimmt diese Flaschengröße nicht",
       "labelVolumeUnknown": "Auf dem Etikett steht {volume}, das zu keiner deiner Größen passt. Prüfe die Größe."
+    },
+    "rules": {
+      "typesLabel": "Gewünschte Weine hier",
+      "any": "Alle",
+      "stageAny": "Trinken oder lagern",
+      "stageSoon": "Bald trinken",
+      "stageKeep": "Lagern",
+      "notePlaceholder": "Hinweis für die KI (optional), z. B. vor allem Bordeaux",
+      "hint": "Diese Vorgaben bestimmen die vorgeschlagenen Plätze. Du kannst jede Flasche trotzdem woanders ablegen."
+    },
+    "plan": {
+      "button": "KI-Einräumplan",
+      "header": "✨ Einräumplan",
+      "thinking": "Die KI erstellt den Plan…",
+      "intro": "Entferne das Häkchen bei allem, was du nicht möchtest. Ohne deine Zustimmung wird nichts verschoben.",
+      "noRules": "Es sind keine Vorgaben festgelegt. Du kannst sie in den Einstellungen jedes Regals hinzufügen.",
+      "limited": "Plan für die ersten {n} von {total} Flaschen.",
+      "noPlace": "Kein freier Platz für diese Flasche",
+      "byCard": "{reason} (von der Karte gewählt, die KI nannte keinen brauchbaren Platz)",
+      "apply": "Einräumen ({n})",
+      "applying": "Wird eingeräumt…",
+      "done": "Eingeräumte Flaschen: {n}.",
+      "skipped": "Ausgelassen, Platz inzwischen belegt: {n}.",
+      "undo": "Einräumen rückgängig machen",
+      "undoHint": "Rückgängig machen geht, solange dieses Fenster offen ist.",
+      "undone": "Rückgängig gemacht. Wieder nicht zugeordnete Flaschen: {n}.",
+      "undoPartial": "Nicht zurückgesetzt, da inzwischen bewegt: {n}.",
+      "failed": "Der Plan ist fehlgeschlagen: {detail}",
+      "applyFailed": "Das Einräumen wurde abgebrochen: {detail}"
     }
   },
   "toast": {

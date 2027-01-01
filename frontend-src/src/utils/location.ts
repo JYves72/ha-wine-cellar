@@ -121,7 +121,14 @@ export function containerLabel(c: Container, cabinets: Cabinet[], language?: str
   if (c.kind === "zone") {
     const sr = storageRowFor(cabinet, c.zone);
     const typeLabels = getStorageRowTypeLabels(language);
-    return `${cabinet.name} · ${sr?.name || typeLabels[sr?.type || "bulk"]}`;
+    if (sr?.name) return `${cabinet.name} · ${sr.name}`;
+    // Several unnamed zones of one kind, as in a wine fridge: number them from
+    // the top, or nobody could tell which one is meant.
+    const alike = (cabinet.storage_rows || [])
+      .filter((r) => !r.name && r.type === sr?.type)
+      .sort((x, y) => x.row - y.row);
+    const n = alike.length > 1 && sr ? ` ${alike.indexOf(sr) + 1}` : "";
+    return `${cabinet.name} · ${typeLabels[sr?.type || "bulk"]}${n}`;
   }
   const idx = getRackSlots(cabinet).findIndex((s) => s.row === c.row && s.col === c.col);
   const slot = idx >= 0 ? `${loc.slot} ${idx + 1}` : `R${(c.row ?? 0) + 1}C${(c.col ?? 0) + 1}`;
