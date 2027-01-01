@@ -4,7 +4,8 @@ import { sharedStyles, touchStyles, closeIcon } from "./styles";
 import { Wine, Cabinet, CellarStats, WINE_TYPE_COLORS, WineType, StorageRow, StorageRowType, BOX_SIZES, getStorageRowTypeLabels, getRackSlots, getWineLocation, isStaggered, rowSlotCount, getShelfSlotGroups, ShelfSlotGroup, getSteppedSlotGroups, SteppedSlotGroup } from "./models";
 import { t, withLanguage } from "./i18n";
 import { resizeImageForStorage } from "./utils/image";
-import { matchesQuery } from "./utils/search";
+import { foodCategoriesOf } from "./utils/foodCategories";
+import { DRINK_FILTERS, matchesDrinkFilter, matchesQuery } from "./utils/search";
 import { formatMoney } from "./utils/money";
 import { Finding, analyzeArrangement } from "./utils/arrange";
 import { storageRowFor } from "./utils/location";
@@ -61,6 +62,26 @@ function cabinetPlacement(cab: Cabinet): string {
   if (cab.layout === "full_width") return "grid-column: 1 / -1;";
   if (cab.layout === "new_line") return "grid-column-start: 1;";
   return "";
+}
+
+// A rack of one or two columns is mostly height: on a phone it can share its
+// line. Bins, crates and shelves need the full width to stay readable.
+function isNarrowRack(cab: Cabinet): boolean {
+  return cab.cols <= 2 && !cab.storage_rows?.length && !cab.has_bottom_zone && cab.layout !== "full_width";
+}
+
+// Racks shown two to a line on a phone: neighbours that are both narrow. A
+// narrow rack on its own keeps the whole line, as before.
+function pairedRacks(cabinets: Cabinet[]): Set<string> {
+  const paired = new Set<string>();
+  for (let i = 0; i + 1 < cabinets.length; i++) {
+    const [a, b] = [cabinets[i], cabinets[i + 1]];
+    if (isNarrowRack(a) && isNarrowRack(b) && b.layout !== "new_line") {
+      paired.add(a.id).add(b.id);
+      i++;
+    }
+  }
+  return paired;
 }
 
 @customElement("wine-cellar-card")
@@ -164,6 +185,9 @@ export class WineCellarCard extends LitElement {
   @state() private _dispositionDisplay: "letter" | "label" | "dot" | "off" = "letter";
   // Main view filter on the drinking status: "" (any), "D", "H" or "P".
   @state() private _drinkFilter = "";
+  @state() private _foodFilter = "";
+  // Worked out at each render, see _rackMatches().
+  private _dimMatches: Set<string> | null = null;
   @state() private _cardBackground: string | null = null;
   @state() private _chamberingRoomSensor = "";
   @state() private _chamberingTimeConstantMinutes = 75;
@@ -271,7 +295,7 @@ export class WineCellarCard extends LitElement {
       /* Room for the floating copy/move banner, so it never sits on top of
          the last row of cells. */
       ha-card.mode-armed {
-        padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(72px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
       }
 
       /* The card paints its own background, one screen tall, sticking to
@@ -590,7 +614,7 @@ export class WineCellarCard extends LitElement {
       .buy-list-banner {
         position: fixed;
         left: 50%;
-        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(16px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
         transform: translateX(-50%);
         z-index: 900;
         box-sizing: border-box;
@@ -645,7 +669,7 @@ export class WineCellarCard extends LitElement {
 
       /* Keep toasts clear of a floating mode banner. */
       .toast.above-banner {
-        bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(80px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
       }
 
       .toast {
@@ -789,9 +813,12 @@ export class WineCellarCard extends LitElement {
           font-size: 0.8em;
         }
         .cabinets-row {
-          grid-template-columns: 1fr;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 10px;
           padding: 8px 12px 12px;
+        }
+        .cabinets-row > cabinet-grid:not(.paired) {
+          grid-column: 1 / -1 !important;
         }
         .wine-list-item {
           padding: 8px;
@@ -1097,21 +1124,28 @@ export class WineCellarCard extends LitElement {
     this._loading = false;
   }
 
-  private _getFilteredWines(): Wine[] {
+  // `skip` leaves one filter out, to count what each of its choices would give.
+  private _getFilteredWines(skip?: "type" | "drink" | "food"): Wine[] {
     let wines = [...this._wines];
 
     // Filter by active tab (cabinet)
-    if (this._activeTab !== "all") {
+    if (this._activeTab === "unassigned") {
+      wines = this._getUnassignedWines();
+    } else if (this._activeTab !== "all") {
       wines = wines.filter((w) => w.cabinet_id === this._activeTab);
     }
 
     // Filter by wine type
-    if (this._searchFilter !== "all") {
+    if (skip !== "type" && this._searchFilter !== "all") {
       wines = wines.filter((w) => w.type === this._searchFilter);
     }
 
-    if (this._drinkFilter) {
-      wines = wines.filter((w) => w.disposition === this._drinkFilter);
+    if (skip !== "drink" && this._drinkFilter) {
+      wines = wines.filter((w) => matchesDrinkFilter(w, this._drinkFilter));
+    }
+
+    if (skip !== "food" && this._foodFilter) {
+      wines = wines.filter((w) => foodCategoriesOf(w, this._metadataLanguage).includes(this._foodFilter));
     }
 
     // Filter by search query — same matcher as the inventory dialog, so a
@@ -1122,6 +1156,51 @@ export class WineCellarCard extends LitElement {
     }
 
     return wines;
+  }
+
+  // No counts on the buy list: the chips don't filter it.
+  private _typeCounts(): Record<string, number> | null {
+    if (this._activeTab === "buy-list") return null;
+    const wines = this._getFilteredWines("type");
+    const counts: Record<string, number> = { all: wines.length };
+    for (const w of wines) counts[w.type] = (counts[w.type] ?? 0) + 1;
+    return counts;
+  }
+
+  private _drinkCounts(): Record<string, number> | null {
+    if (this._activeTab === "buy-list") return null;
+    const counts: Record<string, number> = {};
+    const wines = this._getFilteredWines("drink");
+    for (const id of DRINK_FILTERS) counts[id] = wines.filter((w) => matchesDrinkFilter(w, id)).length;
+    return counts;
+  }
+
+  // Every food the cellar pairs with, so the list doesn't change under the
+  // finger, with the count the other filters leave.
+  private _foodCounts(): Record<string, number> | null {
+    if (this._activeTab === "buy-list") return null;
+    const counts: Record<string, number> = {};
+    for (const w of this._wines) {
+      for (const id of foodCategoriesOf(w, this._metadataLanguage)) counts[id] = 0;
+    }
+    for (const w of this._getFilteredWines("food")) {
+      for (const id of foodCategoriesOf(w, this._metadataLanguage)) counts[id]++;
+    }
+    return counts;
+  }
+
+  // The bottles the chips keep lit on the racks, or null when nothing is
+  // dimmed: no filter, a typed search (it shows a list instead), or a bottle
+  // being placed, which needs every slot readable.
+  private _rackMatches(filtered: Wine[]): Set<string> | null {
+    const filtering = this._searchFilter !== "all" || !!this._drinkFilter || !!this._foodFilter;
+    if (!filtering || this._searchQuery) return null;
+    if (this._movingWine || this._copiedWine || this._movingBuyListItem) return null;
+    return new Set(filtered.map((w) => w.id));
+  }
+
+  private _dimmedSlot(wine?: Wine): string {
+    return wine && this._dimMatches && !this._dimMatches.has(wine.id) ? "filtered-out" : "";
   }
 
   // Shorthand for t(key, this.hass?.language, params) — every call site in
@@ -1729,6 +1808,7 @@ export class WineCellarCard extends LitElement {
     this._searchQuery = "";
     this._searchFilter = "all";
     this._drinkFilter = "";
+    this._foodFilter = "";
     this._activeTab = loc.cabinet.id;
 
     // Mark the bottle on the rack drawing regardless of whether a side panel
@@ -3259,6 +3339,7 @@ export class WineCellarCard extends LitElement {
     this._searchQuery = e.detail.query;
     this._searchFilter = e.detail.filter;
     this._drinkFilter = e.detail.drinkFilter || "";
+    this._foodFilter = e.detail.foodFilter || "";
   }
 
   private _getCabinetWines(cabinetId: string): Wine[] {
@@ -3281,9 +3362,13 @@ export class WineCellarCard extends LitElement {
 
     const title = this._config?.title || "Cork Dork";
     const filteredWines = this._getFilteredWines();
-    const isSearching = !!(this._searchQuery || this._searchFilter !== "all" || this._drinkFilter);
+    const isSearching = !!(this._searchQuery || this._searchFilter !== "all" || this._drinkFilter || this._foodFilter);
     const unassignedWines = this._getUnassignedWines();
-    const showGrid = !isSearching && this._activeTab !== "buy-list" && this._activeTab !== "unassigned" && (this._activeTab === "all" || this._cabinets.some((c) => c.id === this._activeTab));
+    this._dimMatches = this._rackMatches(filteredWines);
+    // A typed search replaces the racks with its results; the chips keep the
+    // racks on screen, with the same results listed underneath.
+    const showGrid = !this._searchQuery && this._activeTab !== "buy-list" && this._activeTab !== "unassigned" && (this._activeTab === "all" || this._cabinets.some((c) => c.id === this._activeTab));
+    const paired = pairedRacks(this._cabinets);
     const showBuyList = this._activeTab === "buy-list" && !isSearching;
     const showUnassigned = this._activeTab === "unassigned" && !isSearching;
 
@@ -3503,6 +3588,10 @@ export class WineCellarCard extends LitElement {
           .value=${this._searchQuery}
           .filter=${this._searchFilter}
           .drinkFilter=${this._drinkFilter}
+          .foodFilter=${this._foodFilter}
+          .foodCounts=${this._foodCounts()}
+          .typeCounts=${this._typeCounts()}
+          .drinkCounts=${this._drinkCounts()}
           .enableWhisky=${this._enableWhisky}
           .enableCider=${this._enableCider}
           @search-change=${this._onSearch}
@@ -3571,11 +3660,13 @@ export class WineCellarCard extends LitElement {
                   ? this._cabinets.map(
                       (cab) => html`
                         <cabinet-grid
+                          class=${paired.has(cab.id) ? "paired" : ""}
                           style=${cabinetPlacement(cab)}
                           .hass=${this.hass}
                           .cabinet=${cab}
                           .wines=${this._getCabinetWines(cab.id)}
                           .highlightWineId=${this._highlightWineId}
+                          .matchIds=${this._dimMatches}
                           .removalHighlightIds=${this._removalHighlightIds}
                           .movingWineId=${this._movingWine?.id || null}
                           .dispositionDisplay=${this._dispositionDisplay}
@@ -3603,6 +3694,7 @@ export class WineCellarCard extends LitElement {
                             .cabinet=${cab}
                             .wines=${this._getCabinetWines(cab.id)}
                             .highlightWineId=${this._highlightWineId}
+                            .matchIds=${this._dimMatches}
                             .removalHighlightIds=${this._removalHighlightIds}
                             .movingWineId=${this._movingWine?.id || null}
                             .dispositionDisplay=${this._dispositionDisplay}
@@ -3623,7 +3715,7 @@ export class WineCellarCard extends LitElement {
                         `
                       )}
               </div>
-              ${this._activeTab === "all" && unassignedWines.length > 0
+              ${!isSearching && this._activeTab === "all" && unassignedWines.length > 0
                 ? html`
                     <div style="padding: 8px 16px 2px">
                       <div style="font-size: 0.9em; font-weight: 600; color: var(--wc-text-secondary); margin-bottom: 4px">
@@ -4108,7 +4200,7 @@ export class WineCellarCard extends LitElement {
                     const dispClass = disp === "D" ? "drink" : disp === "H" ? "hold" : disp === "P" ? "past" : "";
                     return html`
                       <div
-                        class="depth-slot ${wine ? "filled" : "empty"}"
+                        class="depth-slot ${wine ? "filled" : "empty"} ${this._dimmedSlot(wine)}"
                         @click=${() => this._onDepthSlotClick(i, wine)}
                       >
                         <div class="depth-slot-label">${this._getDepthLabel(i)}</div>
@@ -4215,7 +4307,7 @@ export class WineCellarCard extends LitElement {
                           return html`
                             <div
                               id=${highlighted ? "highlight-slot" : nothing}
-                              class="depth-slot ${wine ? "filled" : "empty"} ${this._zonePanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
+                              class="depth-slot ${wine ? "filled" : "empty"} ${this._dimmedSlot(wine)} ${this._zonePanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
                               draggable=${wine ? "true" : "false"}
                               @click=${() => this._onZonePanelSlotClick(slotIdx, wine)}
                               @dragstart=${wine ? (e: DragEvent) => this._onZonePanelDragStart(e, wine) : nothing}
@@ -4283,7 +4375,7 @@ export class WineCellarCard extends LitElement {
                             return html`
                               <div
                                 id=${highlighted ? "highlight-slot" : nothing}
-                                class="depth-slot ${wine ? "filled" : "empty"} ${this._zonePanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
+                                class="depth-slot ${wine ? "filled" : "empty"} ${this._dimmedSlot(wine)} ${this._zonePanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
                                 draggable=${wine ? "true" : "false"}
                                 @click=${() => this._onZonePanelSlotClick(depthIdx, wine)}
                                 @dragstart=${wine ? (e: DragEvent) => this._onZonePanelDragStart(e, wine) : nothing}
@@ -4346,7 +4438,7 @@ export class WineCellarCard extends LitElement {
                             return html`
                               <div
                                 id=${highlighted ? "highlight-slot" : nothing}
-                                class="depth-slot ${wine ? "filled" : "empty"} ${this._zonePanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
+                                class="depth-slot ${wine ? "filled" : "empty"} ${this._dimmedSlot(wine)} ${this._zonePanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
                                 draggable=${wine ? "true" : "false"}
                                 @click=${() => this._onZonePanelSlotClick(depthIdx, wine)}
                                 @dragstart=${wine ? (e: DragEvent) => this._onZonePanelDragStart(e, wine) : nothing}
@@ -4416,7 +4508,7 @@ export class WineCellarCard extends LitElement {
                                 return html`
                                   <div
                                     id=${highlighted ? "highlight-slot" : nothing}
-                                    class="depth-slot ${wine ? "filled" : "empty"} ${this._zonePanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
+                                    class="depth-slot ${wine ? "filled" : "empty"} ${this._dimmedSlot(wine)} ${this._zonePanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
                                     draggable=${wine ? "true" : "false"}
                                     @click=${() => this._onZonePanelSlotClick(depthIdx, wine)}
                                     @dragstart=${wine ? (e: DragEvent) => this._onZonePanelDragStart(e, wine) : nothing}
@@ -4505,7 +4597,7 @@ export class WineCellarCard extends LitElement {
                     return html`
                       <div
                         id=${highlighted ? "highlight-slot" : nothing}
-                        class="depth-slot ${wine ? "filled" : "empty"} ${this._rackPanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
+                        class="depth-slot ${wine ? "filled" : "empty"} ${this._dimmedSlot(wine)} ${this._rackPanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
                         draggable=${wine ? "true" : "false"}
                         @click=${() => this._onRackPanelSlotClick(row, col, wine)}
                         @dragstart=${wine ? (e: DragEvent) => this._onRackPanelDragStart(e, wine) : nothing}
@@ -4605,7 +4697,7 @@ export class WineCellarCard extends LitElement {
                           return html`
                             <div
                               id=${highlighted ? "highlight-slot" : nothing}
-                              class="depth-slot ${wine ? "filled" : "empty"} ${this._shelfPanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
+                              class="depth-slot ${wine ? "filled" : "empty"} ${this._dimmedSlot(wine)} ${this._shelfPanelDragOverKey === dragKey ? "drag-over" : ""} ${highlighted ? "highlight" : ""}"
                               draggable=${wine ? "true" : "false"}
                               @click=${() => this._onShelfPanelSlotClick(zone, depthIdx, wine)}
                               @dragstart=${wine ? (e: DragEvent) => this._onShelfPanelDragStart(e, wine) : nothing}

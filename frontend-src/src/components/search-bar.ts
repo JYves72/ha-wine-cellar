@@ -2,6 +2,7 @@ import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { sharedStyles, touchStyles, typeChipStyles } from "../styles";
 import { typeChipStyle } from "../models";
+import { FOOD_ICONS, isFoodCategoryId } from "../utils/foodCategories";
 import { t } from "../i18n";
 
 @customElement("wine-search-bar")
@@ -9,8 +10,14 @@ export class WineSearchBar extends LitElement {
   @property({ attribute: false }) hass: any;
   @property({ type: String }) value = "";
   @property({ type: String }) filter = "all";
-  // Drinking status: "" (any), "D", "H" or "P".
+  // "" (any) or one of DRINK_FILTERS (utils/search.ts).
   @property({ type: String }) drinkFilter = "";
+  // "" (any) or a food category id (utils/foodCategories.ts).
+  @property({ type: String }) foodFilter = "";
+  // Bottles each chip would show, given the other filters. Null hides them.
+  @property({ attribute: false }) typeCounts: Record<string, number> | null = null;
+  @property({ attribute: false }) drinkCounts: Record<string, number> | null = null;
+  @property({ attribute: false }) foodCounts: Record<string, number> | null = null;
   @property({ type: Boolean }) enableWhisky = false;
   @property({ type: Boolean }) enableCider = false;
 
@@ -125,6 +132,18 @@ export class WineSearchBar extends LitElement {
         margin-left: 8px;
       }
 
+      .chip-count {
+        opacity: 0.7;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .food-select {
+        max-width: 100%;
+        min-width: 0;
+        font-family: inherit;
+        text-overflow: ellipsis;
+      }
+
       .drink-dot {
         display: inline-block;
         width: 8px;
@@ -155,27 +174,26 @@ export class WineSearchBar extends LitElement {
     return t(key, this.hass?.language, params);
   }
 
-  private _onInput(e: InputEvent) {
-    const value = (e.target as HTMLInputElement).value;
+  // Every change sends the whole set of filters, with what changed in `detail`.
+  private _emit(detail: Record<string, string>) {
+    const input = this.shadowRoot?.querySelector("input") as HTMLInputElement;
     this.dispatchEvent(
       new CustomEvent("search-change", {
-        detail: { query: value, filter: this.filter, drinkFilter: this.drinkFilter },
+        detail: { query: input?.value || "", filter: this.filter, drinkFilter: this.drinkFilter, foodFilter: this.foodFilter, ...detail },
         bubbles: true,
         composed: true,
       })
     );
   }
 
+  private _onInput(e: InputEvent) {
+    this._emit({ query: (e.target as HTMLInputElement).value });
+  }
+
   // Emptying the field by hand is fiddly on a phone even once it is wide
   // enough to see. One tap, and the caret stays where the user can keep typing.
   private _clear() {
-    this.dispatchEvent(
-      new CustomEvent("search-change", {
-        detail: { query: "", filter: this.filter, drinkFilter: this.drinkFilter },
-        bubbles: true,
-        composed: true,
-      })
-    );
+    this._emit({ query: "" });
     const input = this.shadowRoot?.querySelector("input") as HTMLInputElement;
     if (input) {
       input.value = "";
@@ -185,27 +203,41 @@ export class WineSearchBar extends LitElement {
 
   private _onFilterChange(filter: string) {
     this.filter = filter;
-    const input = this.shadowRoot?.querySelector("input") as HTMLInputElement;
-    this.dispatchEvent(
-      new CustomEvent("search-change", {
-        detail: { query: input?.value || "", filter, drinkFilter: this.drinkFilter },
-        bubbles: true,
-        composed: true,
-      })
-    );
+    this._emit({ filter });
   }
 
   // A second filter, independent of the type: tap again to clear.
   private _onDrinkFilterChange(code: string) {
     this.drinkFilter = this.drinkFilter === code ? "" : code;
-    const input = this.shadowRoot?.querySelector("input") as HTMLInputElement;
-    this.dispatchEvent(
-      new CustomEvent("search-change", {
-        detail: { query: input?.value || "", filter: this.filter, drinkFilter: this.drinkFilter },
-        bubbles: true,
-        composed: true,
-      })
-    );
+    this._emit({ drinkFilter: this.drinkFilter });
+  }
+
+  // A list rather than chips: a cellar easily pairs with fifteen foods.
+  private _renderFoodFilter() {
+    const counts = this.foodCounts;
+    if (!counts) return nothing;
+    // The chosen food stays listed after its last bottle has gone.
+    const ids = [...new Set([...Object.keys(counts), ...(this.foodFilter ? [this.foodFilter] : [])])];
+    if (!ids.length) return nothing;
+    const label = (id: string) => (isFoodCategoryId(id) ? this._t(`foodCategory.${id}`) : id);
+    return html`
+      <select
+        class="type-chip food-select ${this.foodFilter ? "active" : ""}"
+        aria-label=${this._t("ui.inventory.pairsWith")}
+        @change=${(e: Event) => this._emit({ foodFilter: (e.target as HTMLSelectElement).value })}
+      >
+        <option value="" ?selected=${!this.foodFilter}>🍽️ ${this._t("ui.inventory.pairsWith")}</option>
+        ${ids
+          .sort((a, b) => label(a).localeCompare(label(b)))
+          .map((id) => html`<option value=${id} ?selected=${this.foodFilter === id}>
+            ${FOOD_ICONS[id] ?? "🍽️"} ${label(id)} (${counts[id] ?? 0})
+          </option>`)}
+      </select>
+    `;
+  }
+
+  private _count(counts: Record<string, number> | null, id: string) {
+    return counts ? html`<span class="chip-count">${counts[id] ?? 0}</span>` : nothing;
   }
 
   render() {
@@ -254,7 +286,7 @@ export class WineSearchBar extends LitElement {
                 style=${typeChipStyle(f.id)}
                 @click=${() => this._onFilterChange(f.id)}
               >
-                ${f.label}
+                ${f.label}${this._count(this.typeCounts, f.id)}
               </button>
             `
           )}
@@ -262,6 +294,8 @@ export class WineSearchBar extends LitElement {
             { id: "D", key: "drinkNow", color: "#2e7d32" },
             { id: "H", key: "hold", color: "#1565c0" },
             { id: "P", key: "pastPeak", color: "#c62828" },
+            { id: "year", key: "thisYear", color: "#e65100" },
+            { id: "peak", key: "atPeak", color: "#1b5e20" },
           ].map(
             (f, i) => html`
               <button
@@ -269,10 +303,11 @@ export class WineSearchBar extends LitElement {
                 style="--chip-color:${f.color};--chip-tint:${f.color}22;--chip-glow:${f.color}66;--chip-ink:#fff"
                 @click=${() => this._onDrinkFilterChange(f.id)}
               >
-                <span class="drink-dot"></span>${this._t(`ui.disposition.${f.key}`)}
+                <span class="drink-dot"></span>${this._t(`ui.disposition.${f.key}`)}${this._count(this.drinkCounts, f.id)}
               </button>
             `
           )}
+          ${this._renderFoodFilter()}
         </div>
       </div>
     `;

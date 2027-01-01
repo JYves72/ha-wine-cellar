@@ -25,7 +25,8 @@ A custom Home Assistant integration for managing your wine collection. Track bot
 - **Move & Swap** — Move button in wine detail or long-press on mobile; bottles swap automatically if the target cell is occupied
 - **Copy & Paste** — Duplicate wines across your cellar for multi-bottle purchases
 - **Search & Filter** — Filter by wine type or search by name, winery, region, or grape variety
-- **Drinking Status** — *Drink now / Hold / Past peak* chips under the search bar filter the main view; on the racks the status can be shown as a letter badge, a text label, a coloured ring, or hidden
+- **Drinking Status** — *Drink now / Hold / Past peak / Drink this year / At peak* chips under the search bar filter the main view; on the racks the status can be shown as a letter badge, a text label, a coloured ring, or hidden
+- **Filters on the Racks** — The type, drinking and food filters keep the racks on screen and dim the other bottles; a dashed frame marks a slot whose match lies behind its front bottle. Each choice shows how many bottles it gives, and the same bottles are listed underneath. Typing a search shows the list alone
 - **Tidy-up Suggestions** — The card points out arrangement issues and proposes moves, applied only when you tick them
 - **Interface Languages** — The card and the integration's settings are available in English, French, German, Dutch and Danish, and follow your Home Assistant language; set `language:` on a card to pick another one
 - **Statistics Dashboard** — Total bottles, capacity, available slots, total cellar value, and gain/loss at a glance

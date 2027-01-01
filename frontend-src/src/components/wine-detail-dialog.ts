@@ -4,6 +4,7 @@ import { Wine, VivinoTaste, Cabinet, TastingNotes, getWineTypeLabels, getSelecta
 import { sharedStyles, touchStyles, dialogClose } from "../styles";
 import { resizeImageForStorage } from "../utils/image";
 import { formatMoney } from "../utils/money";
+import { isAtPeak } from "../utils/search";
 import { t } from "../i18n";
 import { BottleSizesConfig, NO_BOTTLE_SIZES, findSize, offeredSizes, sizeId, sizeLabel, specialSizeLabel } from "../utils/bottle-sizes";
 import { getChamberingAdvice, formatDuration, formatServingTemp, usesFahrenheit } from "../utils/chambering";
@@ -133,7 +134,7 @@ export class WineDetailDialog extends LitElement {
 
       .photo-zoom .dialog-close {
         position: absolute;
-        top: env(safe-area-inset-top, 0px);
+        top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
         right: 0;
       }
 
@@ -1184,16 +1185,6 @@ export class WineDetailDialog extends LitElement {
     return false;
   }
 
-  private _isInOrAfterPeakWindow(wine: Wine): boolean {
-    if (!wine.peak_window || !wine.drink_window) return false;
-    const currentYear = new Date().getFullYear();
-    const peakYears = wine.peak_window.split("-").map(y => parseInt(y, 10));
-    const drinkYears = wine.drink_window.split("-").map(y => parseInt(y, 10));
-    const peakStart = peakYears[0];
-    const drinkEnd = drinkYears.length === 2 ? drinkYears[1] : drinkYears[0];
-    return currentYear >= peakStart && currentYear <= drinkEnd;
-  }
-
   private _renderChamberingBanner(wine: Wine) {
     const cabinet = this.cabinets.find((c) => c.id === wine.cabinet_id);
     const advice = getChamberingAdvice(
@@ -2105,7 +2096,7 @@ export class WineDetailDialog extends LitElement {
                 <!-- Drink by banner for disposition wines -->
                 ${wine.disposition
                   ? html`
-                      <div class="drink-by-banner ${wine.disposition === 'D' ? 'drink' : wine.disposition === 'H' ? 'hold' : wine.disposition === 'P' ? 'past' : ''} ${wine.disposition === 'D' && this._isInOrAfterPeakWindow(wine) ? 'peak' : ''}" title="${wine.peak_window ? this._t('ui.wineDetail.peakEstimateNote') : ''}">
+                      <div class="drink-by-banner ${wine.disposition === 'D' ? 'drink' : wine.disposition === 'H' ? 'hold' : wine.disposition === 'P' ? 'past' : ''} ${wine.disposition === 'D' && isAtPeak(wine) ? 'peak' : ''}" title="${wine.peak_window ? this._t('ui.wineDetail.peakEstimateNote') : ''}">
                         ${wine.disposition === "D"
                           ? (wine.drink_window
                               ? (wine.peak_window ? this._t("ui.wineDetail.drinkNowWithPeak", { window: wine.drink_window, peak: wine.peak_window }) : this._t("ui.wineDetail.drinkNowWithWindow", { window: wine.drink_window }))

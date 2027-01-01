@@ -1,4 +1,4 @@
-import { Wine, Cabinet } from "../models";
+import type { Wine, Cabinet } from "../models";
 
 // Shared search / filter / sort helpers.
 //
@@ -129,6 +129,33 @@ export function drinkByYear(wine: Wine): number | null {
     return parseInt(windowYears[windowYears.length - 1], 10);
   }
   return null;
+}
+
+// Due by the end of the year, or marked "Drink" with no year known. A bottle
+// past its peak is late, not due: it has its own filter.
+export function isDueThisYear(wine: Wine, year = new Date().getFullYear()): boolean {
+  if (wine.disposition === "P") return false;
+  const by = drinkByYear(wine);
+  return by !== null ? by <= year : wine.disposition === "D";
+}
+
+// From the first year of the peak to the end of the drinking window: the
+// plateau counts, until the decline.
+export function isAtPeak(wine: Wine | undefined, year = new Date().getFullYear()): boolean {
+  if (!wine?.peak_window || !wine.drink_window) return false;
+  const from = parseInt(wine.peak_window.split("-")[0], 10);
+  const until = parseInt(wine.drink_window.split("-").slice(0, 2).pop()!, 10);
+  return year >= from && year <= until;
+}
+
+export const DRINK_FILTERS = ["D", "H", "P", "year", "peak"];
+
+// The search bar's drinking chips: a status code, or one of the two dates.
+export function matchesDrinkFilter(wine: Wine, filter: string): boolean {
+  if (filter === "year") return isDueThisYear(wine);
+  // The same bottles as the darker green "Drink" badge.
+  if (filter === "peak") return wine.disposition === "D" && isAtPeak(wine);
+  return wine.disposition === filter;
 }
 
 // Wines with no drink-by data sort to the bottom in *both* directions —

@@ -116,6 +116,8 @@
     "disposition": {
       "drink": "Trinken",
       "drinkNow": "Jetzt trinken",
+      "thisYear": "Dieses Jahr trinken",
+      "atPeak": "Auf dem Höhepunkt",
       "hold": "Lagern",
       "pastPeak": "Über dem Höhepunkt",
       "past": "Vorbei"
